@@ -1,0 +1,60 @@
+// Draft of proto/katalab/runner/v1/runner.proto: backend ↔ runner. Internal:
+// every call carries "Authorization: Bearer <KATALAB_RUNNER_TOKEN>".
+syntax = "proto3";
+
+package katalab.runner.v1;
+
+import "google/protobuf/duration.proto";
+
+service RunnerService {
+  // Check runs one source text in a fresh sandbox. The caller gives no
+  // commands and no limits. Cancelling the call removes the sandbox.
+  //
+  // resource_exhausted: every place is taken; the backend keeps count itself,
+  // so this is the exception. unavailable: isolation not working.
+  rpc Check(CheckRequest) returns (CheckResponse);
+  // GetStatus says whether the isolation works and how many places there are.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+}
+
+enum Language {
+  LANGUAGE_UNSPECIFIED = 0;
+  LANGUAGE_RUST = 1;
+  LANGUAGE_C = 2;
+}
+
+message CheckRequest {
+  Language language = 1;
+  string source = 2;
+  bool has_tests = 3;
+  bool strict_lints = 4;
+}
+
+message CheckResponse {
+  // solved, does_not_compile, tests_failed, lint_failed, program_failed,
+  // time_limit, memory_limit, output_limit
+  string verdict = 1;
+  string limit = 2;
+  repeated CheckStep steps = 3;
+}
+
+message CheckStep {
+  // build, test, lint, run
+  string kind = 1;
+  int32 exit_code = 2;
+  string output = 3;
+  bool truncated = 4;
+  google.protobuf.Duration duration = 5;
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  bool ready = 1;
+  // Why not, if not ready.
+  string reason = 2;
+  int32 capacity = 3;
+  int32 active = 4;
+  // For example "gVisor release-20261207.4".
+  string isolation = 5;
+}

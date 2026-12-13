@@ -44,7 +44,7 @@ own sandbox, and other learners do not notice.
 **Acceptance Scenarios**:
 
 1. **Given** code that loops forever, **When** the time limit is reached, **Then** the run is stopped and the verdict says "time limit" and names the limit.
-2. **Given** code that allocates memory, starts processes or fills the disk without end, **When** a limit is reached, **Then** only this run ends, with a verdict that names the limit.
+2. **Given** code that allocates memory without end, **When** the limit is reached, **Then** only this run ends and the verdict names the limit. **Given** code that starts processes or fills the disk without end, **Then** only this run is affected; the program gets the error of its system ("no space left") and the verdict is "program failed".
 3. **Given** code that prints without end, **When** the output limit is reached, **Then** the output is cut, marked as cut, and the run is stopped.
 4. **Given** code that opens a connection to the internet, the local network or a service on the same machine, **When** it runs, **Then** every attempt fails.
 5. **Given** code that looks for files, environment values or processes of the host, the backend or another run, **When** it runs, **Then** it finds none.
@@ -104,7 +104,7 @@ load spreads, without a change to the backend's code.
 - **FR-001**: The system MUST check a submitted source text against one known exercise and return one verdict: solved, does not compile, tests failed, lint failed, program failed, time limit, memory limit, output limit, cancelled or interrupted.
 - **FR-002**: The result MUST contain the output of compiler, linter, program and tests, and the duration.
 - **FR-003**: The system MUST support exercises in Rust and in C. Adding a language MUST NOT change what a learner's request or result looks like.
-- **FR-004**: What "solved" means MUST match the original: for Rustlings compiling, running, passing tests and, where the exercise demands it, lints; for C compiling and running successfully.
+- **FR-004**: What "solved" means MUST match the original: for Rustlings compiling, running, passing tests and passing lints (a few lints always, every warning where the exercise demands it); for C compiling without warnings and running successfully under the checks for memory errors that the original uses.
 - **FR-005**: Only signed-in accounts MUST be able to run code.
 - **FR-006**: The learner MUST only be able to choose the exercise and the source text, never commands, compiler options, limits or file names.
 - **FR-007**: Exercises whose tests are in the learner's own file MAY be passed by changing the tests. This is accepted, as in the original; the learner only cheats themselves.
@@ -137,7 +137,7 @@ load spreads, without a change to the backend's code.
 
 ## Assumptions
 
-- The first runner stands on the same machine as Jean's other services, which has about 4 GB of free memory. So few runs at a time are planned (two), and the waiting line carries the rest.
+- The first runner stands on the same machine as Jean's other services (`public`). With its 6 GB of memory (2026-12-13) that means two runs at a time; with 12 GB, which Jean can assign, eight. The number is a setting, and the waiting line carries the rest.
 - Starting values of the limits: 10 s for compiling and 10 s for running, 512 MB memory, one processor core, 64 processes, 64 MB disk, 64 KB output, 64 KB source, 30 runs per account and minute. A first measurement on Jean's PC (one core, plain container, 2026-12-13) took 0.1 to 0.3 s to compile a Rustlings solution and stayed below 350 MB; the plan repeats it on the target machine with the isolation.
 - The isolation technology is chosen in the plan. It must be replaceable without changing the backend.
 - Accounts come from the template (created by an admin). Registration and Google sign-in follow in spec 003.
