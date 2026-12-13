@@ -21,7 +21,7 @@ example and after an update of Rust in `docker/sandbox-host/Dockerfile`, which
 clang's macros, values from its intermediate code; so nothing runs on Windows
 or an Arduino.
 
-What the texts claim is in `content.ts` and `memory.ts`, and their tests hold it
+What the texts claim is in `content.ts`, `memory.ts` and `ownership.ts`, and their tests hold it
 against the record: that the loop is gone at O2, that a ribbon ends at the brace of its
 block, that the marked line is the one the compiler names. If a new compiler
 answers differently, the test fails and the text needs a look.

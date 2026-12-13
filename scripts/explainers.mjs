@@ -115,6 +115,30 @@ function program(file) {
 	run(['clang', '-w', '-o', '/tmp/c', file]);
 	return run(['/tmp/c']).trimEnd();
 }
+/** What AddressSanitizer says about a C program: the lines about our own code, without addresses that change. */
+function sanitized(file) {
+	run(['gcc', '-g', '-w', '-fsanitize=address', '-o', '/tmp/s', file]);
+	return run(['/tmp/s'], true)
+		.split('\n')
+		.filter((l) => /ERROR:|^(READ|WRITE) of|^(freed|previously allocated) by|^Direct leak|^SUMMARY| in (main|squares) /.test(l))
+		.map((l) =>
+			l
+				.trim()
+				.replace(/^==\d+==/, '')
+				.replace(/ (on|at) (unknown )?address 0x.*/, '')
+				.replace(/ (at|thread|allocated from).*0x.*|( by)? thread T0.*/, '$2')
+				.replace(/^#\d+ 0x[0-9a-f]+ /, '    ')
+				.replace(/ \(.*BuildId.*\)/, '')
+				.replace('/examples/', '')
+		)
+		.join('\n');
+}
+/** The warnings of clang for a program that it does compile. */
+function warnings(file) {
+	const r = docker(['exec', id, 'clang', '-Wall', '-fsyntax-only', file]);
+	if (r.status !== 0) throw new Error(r.stderr);
+	return r.stderr.trimEnd();
+}
 function rust(file) {
 	run(['rustc', '--edition', '2024', '-o', '/tmp/a', file]);
 	return run(['/tmp/a']).trimEnd();
@@ -124,7 +148,8 @@ try {
 	const recorded = {
 		tools: {
 			clang: run(['clang', '--version']).match(/version (\d+\.\d+\.\d+)/)[1],
-			rustc: run(['rustc', '--version']).match(/rustc (\S+)/)[1]
+			rustc: run(['rustc', '--version']).match(/rustc (\S+)/)[1],
+			gcc: run(['gcc', '-dumpfullversion']).trim()
 		},
 		machines: Object.fromEntries(Object.entries(machines).map(([name, target]) => [name, sizes(target)])),
 		assembly: Object.fromEntries(
@@ -157,6 +182,14 @@ try {
 				])
 			),
 			rust: rust('padding.rs')
+		},
+		owner: {
+			ok: program('owner_ok.c'),
+			leak: sanitized('owner_leak.c'),
+			after: sanitized('owner_after.c'),
+			local: warnings('owner_local.c'),
+			'rust-ok': rust('owner_ok.rs'),
+			'rust-moved': run(['rustc', '--edition', '2024', '-o', '/tmp/a', 'owner_moved.rs'], true).trimEnd()
 		},
 		numbers: {
 			order: { little: bytes('x86_64-linux-gnu'), big: bytes('s390x-linux-gnu') },

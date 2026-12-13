@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: User stories 1 to 5 deployed (2026-12-13), 6 and 7 built; SC-001 open
+**Status**: User stories 1 to 7 deployed (2026-12-14), 8 built; SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -119,6 +119,18 @@ Explainers and exercises lead to each other.
 3. **Given** 0.1 + 0.2, **When** the learner switches between `double` and `float`, **Then** they see the bits and the exact values behind them.
 4. **Given** three small programs, **When** the learner reads what they print, **Then** the page explains promotion, mixing signed and unsigned, and `EOF` in a `char`.
 
+---
+
+### User Story 8 - Who cleans up this memory? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Say after the page why a forgotten `free` is noticed late, and why Rust needs none.
+
+**Acceptance Scenarios**:
+
+1. **Given** a small program in C or Rust, **When** the learner goes forward and back step by step, **Then** they see the line, the stack with its functions and variables, the heap, and which address leads where.
+2. **Given** C, **When** the learner chooses a mistake (`free` forgotten, used after `free`, address of a local variable), **Then** they see how it comes about and what a tool says about it.
+3. **Given** Rust, **When** a value is moved, **Then** they see that the owner changes and the memory stays, and why the old name cannot be used.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -167,10 +179,9 @@ Explainers and exercises lead to each other.
 
 Agreed topics, in this order, each a small addition of its own:
 
-1. Stack, heap and ownership: `malloc` and `free` next to Rust
-2. Race condition, mutex and atomics
-3. Deadlock and priority inversion, with the Mars Pathfinder
-4. Interrupts: what a service routine may do
-5. From source to program: compiler, linker, libraries
+1. Race condition, mutex and atomics
+2. Deadlock and priority inversion, with the Mars Pathfinder
+3. Interrupts: what a service routine may do
+4. From source to program: compiler, linker, libraries
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.

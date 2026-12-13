@@ -1,7 +1,8 @@
 {
 	"tools": {
 		"clang": "19.1.7",
-		"rustc": "1.100.1"
+		"rustc": "1.100.1",
+		"gcc": "14.2.0"
 	},
 	"machines": {
 		"linux-x86": {
@@ -422,6 +423,14 @@
 			}
 		},
 		"rust": "Reading: 16 bytes\nLikeC: 24 bytes"
+	},
+	"owner": {
+		"ok": "4",
+		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",
+		"after": "ERROR: AddressSanitizer: heap-use-after-free\nREAD of size 4\n    in main owner_after.c:14\nfreed by\n    in main owner_after.c:13\npreviously allocated by\n    in squares owner_after.c:5\n    in main owner_after.c:12\nSUMMARY: AddressSanitizer: heap-use-after-free owner_after.c:14 in main",
+		"local": "owner_local.c:7:12: warning: address of stack memory associated with local variable 'list' returned [-Wreturn-stack-address]\n    7 |     return list;\n      |            ^~~~\n1 warning generated.",
+		"rust-ok": "4",
+		"rust-moved": "error[E0382]: borrow of moved value: `mine`\n  --> owner_moved.rs:12:20\n   |\n10 |     let mine = squares(3);\n   |         ---- move occurs because `mine` has type `Vec<i32>`, which does not implement the `Copy` trait\n11 |     let yours = mine;\n   |                 ---- value moved here\n12 |     println!(\"{}\", mine[2]);\n   |                    ^^^^ value borrowed here after move\n   |\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n11 |     let yours = mine.clone();\n   |                     ++++++++\n\nwarning: unused variable: `yours`\n  --> owner_moved.rs:11:9\n   |\n11 |     let yours = mine;\n   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_yours`\n   |\n   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`."
 	},
 	"numbers": {
 		"order": {

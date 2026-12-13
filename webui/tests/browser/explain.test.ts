@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4'].map(
 	(p) => '/explained' + p
 );
 
@@ -78,6 +78,25 @@ describe('the explainers', () => {
 		await expect.poll(size).toBe('16 bytes, 2 of them empty');
 		await page.getByText('Arduino Uno').click();
 		await expect.poll(size).toBe('8 bytes');
+	});
+
+	it('go step by step through stack and heap', async () => {
+		const page = await visitor('/explained/ownership');
+		const next = page.getByRole('button', { name: 'Next' });
+		const line = () => page.locator('pre [aria-current=step]').textContent();
+		await expect.poll(line).toContain('int main(void)');
+		await next.click();
+		await expect.poll(line).toContain('malloc');
+		await page.getByTestId('heap').getByText('in use').waitFor();
+		for (let i = 0; i < 5; i++) await next.click();
+		await page.getByText('Step 7 of 7').waitFor();
+		expect(await next.isDisabled()).toBe(true);
+		await page.getByText('free forgotten').click();
+		await page.getByText('Step 1 of 6').waitFor();
+		await page.getByTestId('output').getByText('Direct leak').waitFor();
+		await page.getByText('Rust', { exact: true }).first().click();
+		await page.getByText('Used after a move').click();
+		await page.getByTestId('output').getByText('E0382').first().waitFor();
 	});
 
 	it('flip bits, and start again at the end', async () => {

@@ -26,6 +26,12 @@
 		<rect x="24" y="88" width="30" height="26" rx="8" style:fill="var(--silk-core)" />
 		<rect x="62" y="89" width="94" height="24" rx="8" stroke-width="2" stroke-dasharray="5 6" style:stroke={tone(10)} />
 		<rect x="164" y="88" width="132" height="26" rx="8" style:fill={tone(30)} />
+	{:else if id === 'ownership'}
+		<rect x="24" y="22" width="96" height="36" rx="9" style:fill={tone(15)} />
+		<rect x="24" y="66" width="96" height="36" rx="9" style:fill={tone(45)} />
+		<path d="M122 84C166 84 160 52 206 52" stroke-width="7" style:stroke="var(--silk-core)" />
+		<rect x="208" y="30" width="88" height="44" rx="10" style:fill="var(--silk-core)" />
+		<path d="M122 40C150 40 150 100 196 104" stroke-width="3" stroke-dasharray="5 7" style:stroke={tone(0)} />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

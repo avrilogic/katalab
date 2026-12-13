@@ -13,3 +13,4 @@
 - [ ] T009 SC-001: three people try the pages
 - [x] T010 [US6] Padding
 - [x] T011 [US7] Numbers
+- [x] T012 [US8] Stack, heap and ownership

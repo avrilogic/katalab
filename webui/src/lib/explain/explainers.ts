@@ -78,6 +78,19 @@ export const explainers: Explainer[] = [
 			['clings', '24_unions_bitfields'],
 			['rustlings', '23_conversions']
 		]
+	},
+	{
+		id: 'ownership',
+		question: 'Who cleans up this memory?',
+		summary: 'One small program in C and in Rust, step by step through stack and heap, and what happens when nobody or everybody feels responsible.',
+		rule: 'Whatever is fetched from the heap must be given back exactly once. C leaves that to you; in Rust the owner does it.',
+		tools: `Output and messages: clang ${recorded.tools.clang}, AddressSanitizer of gcc ${recorded.tools.gcc} and rustc ${recorded.tools.rustc} on 64-bit x86 Linux; addresses left out.`,
+		lessons: [
+			['clings', '16_malloc_free'],
+			['rustlings', '06_move_semantics'],
+			['clings', '17_realloc'],
+			['rustlings', '19_smart_pointers']
+		]
 	}
 ];
 
