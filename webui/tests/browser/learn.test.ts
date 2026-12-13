@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest';
-import { newPerson } from '../api/client.js';
+import { mailTo, newAddress, newPerson } from '../api/client.js';
 
 // KATALAB_BROWSER: an installed browser, "msedge" (default) or "chrome".
 // KATALAB_SHOTS: a folder for screenshots.
@@ -28,12 +28,23 @@ afterEach(async ({ task }) => {
 
 type Person = Awaited<ReturnType<typeof newPerson>>;
 
-/** A device of this person, signed in. */
-async function device(who: Person, path = '/') {
-	const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: url });
+/** A fresh browser. */
+async function visitor(path?: string) {
+	const context = await browser.newContext({
+		viewport: { width: 1440, height: 900 },
+		baseURL: url,
+		extraHTTPHeaders: { 'X-Forwarded-For': `10.9.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}` }
+	});
 	open.push(context);
 	const page = await context.newPage();
 	page.on('pageerror', (e) => problems.push(String(e)));
+	if (path) await page.goto(path);
+	return page;
+}
+
+/** A device of this person, signed in. */
+async function device(who: Person, path = '/') {
+	const page = await visitor();
 	await page.goto('/login?next=' + encodeURIComponent(path));
 	await page.getByLabel('E-mail').fill(who.email);
 	await page.getByLabel('Password').fill(who.password);
@@ -73,6 +84,89 @@ async function shot(page: Page, name: string) {
 	mkdirSync(dir, { recursive: true });
 	await page.screenshot({ path: `${dir}/${name}.png` });
 }
+
+describe('a guest', () => {
+	it.runIf(inject('hasRunner'))('starts at once, and an account takes the work along', async () => {
+		const page = await visitor('/');
+		const start = Date.now();
+		await page.getByRole('link', { name: 'Start' }).first().click();
+		await ready(page, 'intro1');
+		await page.keyboard.press('Control+Enter');
+		await result(page).getByText('Solved', { exact: true }).waitFor();
+		expect(Date.now() - start).toBeLessThan(30_000);
+		await page.getByTestId('guest').getByText('in this browser only').waitFor();
+		await shot(page, '8-guest');
+
+		await page.keyboard.press('Alt+N');
+		await ready(page, 'intro2');
+		await type(page, '// typed as a guest');
+		await expect.poll(() => saving(page).textContent()).toBe('Kept in this browser');
+		await page.reload();
+		await ready(page, 'intro2');
+		expect(await code(page)).toBe('// typed as a guest');
+		await page.goto('/');
+		await page.getByText('1 of 95 solved').waitFor();
+		await page.getByRole('link', { name: 'Continue with intro2' }).waitFor();
+
+		const email = newAddress();
+		await page.getByRole('link', { name: 'Create account' }).click();
+		await page.getByLabel('Name').fill('Pat');
+		await page.getByLabel('E-mail').fill(email);
+		await page.getByLabel(/Password/).fill('a long enough password');
+		await shot(page, '9-register');
+		await page.getByRole('button', { name: 'Create account' }).click();
+		await page.getByText('Look into your mailbox').waitFor();
+		await page.goto((await mailTo(email)).match(/http\S+/)![0]);
+		await page.getByRole('button', { name: 'Account' }).waitFor();
+		await page.getByText('1 of 95 solved').waitFor();
+
+		// On another device it is there as well.
+		const other = await device({ email, password: 'a long enough password' } as Person, '/rustlings/intro2');
+		await ready(other, 'intro2');
+		expect(await code(other)).toBe('// typed as a guest');
+	});
+
+	it('is asked before code in the account is replaced', async () => {
+		const who = await newPerson();
+		await who.browser.courses.saveWork({ exerciseId: 'rustlings/if1', source: '// in the account', version: 0n });
+		const page = await visitor('/rustlings/if1');
+		await ready(page, 'if1');
+		await type(page, '// as a guest');
+		await expect.poll(() => saving(page).textContent()).toBe('Kept in this browser');
+		await page.getByRole('link', { name: 'Sign in' }).click();
+		await page.getByLabel('E-mail').fill(who.email);
+		await page.getByLabel('Password').fill(who.password);
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		await ready(page, 'if1');
+		await page.getByText('two versions of your code').waitFor();
+		expect(await code(page)).toBe('// as a guest');
+		await page.getByRole('button', { name: 'The other one' }).click();
+		await expect.poll(() => code(page)).toBe('// in the account');
+		await saved(page);
+	});
+
+	it('signs in with Google and comes back to the exercise', async () => {
+		const page = await visitor('/rustlings/if2');
+		await ready(page, 'if2');
+		await page.getByRole('link', { name: 'Sign in' }).click();
+		await page.getByRole('link', { name: 'Continue with Google' }).click();
+		await page.waitForURL('**/rustlings/if2');
+		await page.getByRole('button', { name: 'Account' }).waitFor();
+
+		await page.goto('/account');
+		await page.getByText('connected with Google').waitFor();
+		const email = (await page.getByText('connected with Google').textContent())!.trim().split(',')[0]!;
+		await page.getByRole('button', { name: /Delete my account/ }).click();
+		await page.getByLabel(email).fill(email);
+		await page.getByRole('button', { name: 'Delete everything' }).click();
+		await page.getByRole('link', { name: 'Create account' }).waitFor();
+	});
+
+	it('finds the pages for members closed', async () => {
+		const page = await visitor('/accounts');
+		await page.waitForURL('**/login?next=%2Faccounts');
+	});
+});
 
 describe('learning', () => {
 	it.runIf(inject('hasRunner'))('starts on the first page and leads from exercise to exercise', async () => {
@@ -159,9 +253,9 @@ describe('learning', () => {
 		await type(a, '// from a');
 		await saved(a);
 		await type(b, '// from b');
-		await b.getByText('changed on another device').waitFor();
+		await b.getByText('two versions of your code').waitFor();
 		await shot(b, '6-conflict');
-		await b.getByRole('button', { name: 'The one from the other device' }).click();
+		await b.getByRole('button', { name: 'The other one' }).click();
 		await saved(b);
 		await expect.poll(() => code(b)).toBe('// from a');
 	});

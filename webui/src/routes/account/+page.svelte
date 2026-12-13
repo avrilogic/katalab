@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
+	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
+	import { session } from '#lib/session.svelte.js';
 
 	let current = $state('');
 	let next = $state('');
 	let busy = $state(false);
 
-	async function submit(e: SubmitEvent) {
+	async function change(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
 		try {
@@ -23,26 +26,99 @@
 			busy = false;
 		}
 	}
+
+	let deleting = $state(false);
+	let email = $state('');
+	let password = $state('');
+	let error = $state('');
+
+	async function remove(e: SubmitEvent) {
+		e.preventDefault();
+		busy = true;
+		error = '';
+		try {
+			await accounts.deleteAccount({ email, password });
+			// Drafts of this account that were never sent go, too.
+			const mine = Object.keys(localStorage).filter((k) => k.startsWith(`katalab:${session.me?.id}:`));
+			for (const k of mine) localStorage.removeItem(k);
+			location.assign('/');
+		} catch (err) {
+			error = errorText(err);
+			busy = false;
+		}
+	}
 </script>
 
-<svelte:head><title>Password · KataLab</title></svelte:head>
+<svelte:head><title>Account · KataLab</title></svelte:head>
 
-<Card.Root class="max-w-md">
-	<Card.Header>
-		<Card.Title><h1>Change password</h1></Card.Title>
-		<Card.Description>Every other browser is signed out.</Card.Description>
-	</Card.Header>
-	<Card.Content>
-		<form class="grid gap-4" onsubmit={submit}>
+<h1 class="mb-1 text-xl font-semibold tracking-tight">{session.me?.name}</h1>
+<p class="mb-6 text-muted-foreground">
+	{session.me?.email}{session.me?.hasGoogle ? ', connected with Google' : ''}
+</p>
+
+<div class="grid max-w-md gap-6">
+	<Card.Root>
+		<Card.Header>
+			<Card.Title><h2>Password</h2></Card.Title>
+			{#if session.me?.hasPassword}<Card.Description>With a new one, every other browser is signed out.</Card.Description>{/if}
+		</Card.Header>
+		<Card.Content>
+			{#if session.me?.hasPassword}
+				<form class="grid gap-4" onsubmit={change}>
+					<div class="grid gap-2">
+						<Label for="current">Current password</Label>
+						<Input id="current" type="password" autocomplete="current-password" required bind:value={current} />
+					</div>
+					<div class="grid gap-2">
+						<Label for="next">New password (at least 12 characters)</Label>
+						<Input id="next" type="password" required minlength={12} maxlength={200} bind:value={next} />
+					</div>
+					<Button type="submit" class="justify-self-start" disabled={busy}>Change password</Button>
+				</form>
+			{:else}
+				<p class="text-sm">
+					You sign in with Google and have no password. If you want one as well, let us
+					<a class="underline underline-offset-4" href="/password">send you a link</a>.
+				</p>
+			{/if}
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title><h2>Delete the account</h2></Card.Title>
+			<Card.Description>Name, address, code and progress are gone at once and cannot be brought back.</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<Button variant="destructive" onclick={() => (deleting = true)}>Delete my account…</Button>
+		</Card.Content>
+	</Card.Root>
+</div>
+
+<Dialog.Root bind:open={deleting}>
+	<Dialog.Content>
+		<form class="grid gap-4" onsubmit={remove}>
+			<Dialog.Header>
+				<Dialog.Title>Delete the account for good?</Dialog.Title>
+				<Dialog.Description>All your code and progress is deleted. Type your e-mail address to confirm.</Dialog.Description>
+			</Dialog.Header>
+			{#if error}
+				<Alert.Root variant="destructive"><Alert.Description>{error}</Alert.Description></Alert.Root>
+			{/if}
 			<div class="grid gap-2">
-				<Label for="current">Current password</Label>
-				<Input id="current" type="password" autocomplete="current-password" required bind:value={current} />
+				<Label for="confirm">{session.me?.email}</Label>
+				<Input id="confirm" required bind:value={email} />
 			</div>
-			<div class="grid gap-2">
-				<Label for="next">New password (at least 12 characters)</Label>
-				<Input id="next" type="password" required minlength={12} maxlength={200} bind:value={next} />
-			</div>
-			<Button type="submit" class="justify-self-start" disabled={busy}>Change password</Button>
+			{#if session.me?.hasPassword}
+				<div class="grid gap-2">
+					<Label for="password">Password</Label>
+					<Input id="password" type="password" autocomplete="current-password" required bind:value={password} />
+				</div>
+			{/if}
+			<Dialog.Footer>
+				<Button type="button" variant="outline" onclick={() => (deleting = false)}>Keep it</Button>
+				<Button type="submit" variant="destructive" disabled={busy}>Delete everything</Button>
+			</Dialog.Footer>
 		</form>
-	</Card.Content>
-</Card.Root>
+	</Dialog.Content>
+</Dialog.Root>

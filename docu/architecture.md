@@ -107,8 +107,8 @@ Closed in the middle, or without a connection: the text is still in
 
 1. **HTTP:** a request from a page of another site is refused
    (`Sec-Fetch-Site`, `Origin`); requests over 1 MiB too.
-2. **Interceptor:** no session, no call. Only `SignIn` is public. The actor
-   goes into the context.
+2. **Interceptor:** finds out who calls and lets them through if they may. The
+   actor, member or guest, goes into the context.
 3. **rpc:** protobuf into plain values. Decides nothing.
 4. **Service:** loads with the actor, compares the version, lets the aggregate
    decide, saves.
@@ -126,14 +126,57 @@ Closed in the middle, or without a connection: the text is still in
 | changed in the meantime | `aborted` |
 | limit reached | `resource_exhausted` |
 
+## Who may call what
+
+Every call is in one of three classes (`internal/account/rpc/rpc.go`); a new
+one is for members only until somebody puts it into a list.
+
+| Class | Calls |
+|---|---|
+| public | signing in, registering, passwords, `GetSite` |
+| open to guests | courses, exercises, solutions, running code |
+| members only | everything else |
+
+A **guest** is a browser without a session. Looking around leaves no trace;
+the first run sets the cookie `katalab_guest` and makes a row in `guests`. The
+server keeps only what a guest has solved, the code stays in `localStorage`
+(`webui/src/lib/learn/guest.ts`). After signing in, both move into the account;
+where the account has other code, the learner chooses.
+
 ## Signing in
 
-E-mail and password, argon2id (19 MiB, 2 passes). The session is a random
-token in an `HttpOnly`, `SameSite=Lax` cookie for 30 days; the database keeps
-only its SHA-256. Ten wrong passwords for one e-mail from one address mean
-waiting 15 minutes. That count lives in memory, so it assumes one process. A
-new password ends all other sessions. Organisations, roles and single sign-on
-are left to the projects that need them.
+E-mail and password, argon2id (19 MiB, 2 passes), or Google. The session is a
+random token in an `HttpOnly`, `SameSite=Lax` cookie for 30 days; the database
+keeps only its SHA-256. Ten wrong passwords for one e-mail from one address
+mean waiting 15 minutes. Those counts live in memory, so they assume one
+process. A new password ends all other sessions.
+
+- **Registering** stores name and password hash with the hash of a token in
+  `mail_links`. The account exists only after the link in the mail was used.
+- **Nobody learns who has an account.** Registering and asking for a password
+  always answer the same and always send one mail; only its text differs.
+- **Google:** authorisation code flow with PKCE. State, nonce and verifier are
+  in a cookie for ten minutes. `/auth/google/start` and `/callback` are the only
+  plain HTTP addresses besides the probes and the web app.
+
+## The waiting line
+
+`Line` in `internal/run/line.go` holds every rule: members first, a guest after
+three members at most, a quarter of the places never for guests.
+
+```mermaid
+flowchart TD
+    F[a place is free] --> M{member waits?}
+    M -- no --> G{guest waits and<br/>guests below their share?}
+    M -- yes --> P{such a guest waits and<br/>three members passed?}
+    P -- no --> RM[member runs]
+    P -- yes --> RG[guest runs]
+    G -- yes --> RG
+    G -- no --> E[the place stays free]
+```
+
+The estimate plays the same rules on with the usual time of each language. A
+test compares it with what then happens.
 
 ## The web app
 

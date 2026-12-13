@@ -1,7 +1,6 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { Code, ConnectError } from '@connectrpc/connect';
 	import { ModeWatcher } from 'mode-watcher';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -11,30 +10,41 @@
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import ThemePicker from '#lib/components/ThemePicker.svelte';
+	import Legal from '#lib/components/Legal.svelte';
 	import { accounts, errorText } from '#lib/api.js';
+	import { learn } from '#lib/learn/learn.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { defaultTheme } from '#lib/themes.js';
 	import { cn } from '#lib/utils.js';
 
 	let { children } = $props();
 
-	const signingIn = $derived(page.url.pathname === '/login');
+	/** Pages with nothing around them. */
+	const bare = $derived(['/login', '/register', '/confirm', '/password'].includes(page.url.pathname));
+	/** Pages that need an account. */
+	const members = $derived(['/account', '/accounts'].includes(page.url.pathname));
+	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));
 	/** The exercise page uses the whole window. */
 	const wide = $derived(page.route.id === '/[course]/[...exercise]');
 	let failed = $state('');
+	let ready = $state(false);
 
 	async function load() {
 		failed = '';
 		try {
 			await session.load();
+			// What is left stays in the browser for the next time.
+			await learn.adopt().catch((err) => console.warn('work of the guest', err));
+			ready = true;
 		} catch (err) {
-			// api.ts sends an unknown visitor to /login; anything else is shown.
-			if (ConnectError.from(err).code !== Code.Unauthenticated) failed = errorText(err);
+			failed = errorText(err);
 		}
 	}
+	onMount(load);
 
-	onMount(() => {
-		if (!signingIn) load();
+	$effect(() => {
+		if (!ready || session.me || bare || texts) return;
+		if (members || !session.site?.guests) void goto('/login?next=' + encodeURIComponent(page.url.pathname));
 	});
 
 	const nav = $derived([
@@ -44,7 +54,7 @@
 
 	function active(href: string) {
 		const p = page.url.pathname;
-		return href === '/' ? !['/account', '/accounts', '/themes'].includes(p) : p === href;
+		return href === '/' ? p === '/' || !!page.route.id?.startsWith('/[course]') : p === href;
 	}
 
 	async function signOut() {
@@ -52,7 +62,7 @@
 			await accounts.signOut({});
 		} finally {
 			// A fresh page: nothing of this person stays in memory.
-			location.assign('/login');
+			location.assign('/');
 		}
 	}
 </script>
@@ -60,14 +70,16 @@
 <ModeWatcher {defaultTheme} disableHeadScriptInjection />
 <Toaster richColors />
 
-{#if signingIn}
-	{@render children()}
-{:else if failed}
+{#if failed}
 	<div class="grid min-h-screen place-content-center gap-4 p-8 text-center">
 		<p class="text-muted-foreground">{failed}</p>
 		<Button variant="outline" onclick={load}>Try again</Button>
 	</div>
-{:else if session.me}
+{:else if !ready}
+	<!-- Only for a moment. -->
+{:else if bare}
+	{@render children()}
+{:else if session.me || texts || (session.site?.guests && !members)}
 	<header class="border-b bg-card">
 		<div class={cn('mx-auto flex h-14 items-center gap-3 px-4 sm:gap-6', !wide && 'max-w-5xl')}>
 			<a href="/" class="font-semibold tracking-tight">KataLab</a>
@@ -85,24 +97,30 @@
 			</nav>
 			<div class="ml-auto flex items-center gap-1">
 				<ThemePicker />
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger class={buttonVariants({ variant: 'ghost', size: 'sm' })} aria-label="Account">
-						<CircleUser class="sm:hidden" />
-						<span class="hidden max-w-32 truncate sm:inline">{session.me.name}</span>
-						<ChevronDown />
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end" class="w-auto min-w-48">
-						<div class="px-2 py-1.5 text-xs text-muted-foreground">{session.me.email}</div>
-						<DropdownMenu.Separator />
-						<DropdownMenu.Item onSelect={() => goto('/account')}>Password</DropdownMenu.Item>
-						<DropdownMenu.Item onSelect={() => goto('/themes')}>Themes</DropdownMenu.Item>
-						<DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
+				{#if session.me}
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger class={buttonVariants({ variant: 'ghost', size: 'sm' })} aria-label="Account">
+							<CircleUser class="sm:hidden" />
+							<span class="hidden max-w-32 truncate sm:inline">{session.me.name}</span>
+							<ChevronDown />
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="end" class="w-auto min-w-48">
+							<div class="px-2 py-1.5 text-xs text-muted-foreground">{session.me.email}</div>
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item onSelect={() => goto('/account')}>Account</DropdownMenu.Item>
+							<DropdownMenu.Item onSelect={() => goto('/themes')}>Themes</DropdownMenu.Item>
+							<DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				{:else}
+					<Button href="/login?next={encodeURIComponent(page.url.pathname)}" variant="ghost" size="sm">Sign in</Button>
+					{#if session.site?.registration}<Button href="/register" size="sm">Create account</Button>{/if}
+				{/if}
 			</div>
 		</div>
 	</header>
 	<main class={wide ? 'lg:h-[calc(100dvh-3.5rem-1px)]' : 'mx-auto max-w-5xl px-4 py-6'}>
 		{@render children()}
+		{#if !wide}<Legal class="mt-12 border-t pt-4" />{/if}
 	</main>
 {/if}

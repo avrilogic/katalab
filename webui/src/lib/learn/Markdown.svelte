@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Marked } from 'marked';
 
-	// Only for texts out of backend/exercises, which are part of the program.
-	// Never for anything a learner or a program wrote.
+	// Only for texts out of backend/exercises, which are part of the program,
+	// and the operator's legal texts. Never for what a learner or a program
+	// wrote.
 	let { text }: { text: string } = $props();
 
 	const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -12,9 +13,11 @@
 			// The page has a first heading of its own.
 			heading({ tokens, depth }) {
 				const tag = `h${Math.min(depth + 1, 6)}`;
-				return `<${tag}>${this.parser.parseInline(tokens)}</${tag}>`;
+				const id = tokens.map((t) => t.raw).join('').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+				return `<${tag} id="${escape(id)}">${this.parser.parseInline(tokens)}</${tag}>`;
 			},
 			link({ href, tokens }) {
+				if (/^(mailto:|#)/.test(href)) return `<a href="${escape(href)}">${this.parser.parseInline(tokens)}</a>`;
 				const safe = /^https?:\/\//.test(href) ? href : '#';
 				return `<a href="${escape(safe)}" target="_blank" rel="noreferrer">${this.parser.parseInline(tokens)}</a>`;
 			}

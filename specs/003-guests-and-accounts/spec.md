@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Agreed (Jean, 2026-12-13)
+**Status**: Built (2026-12-13); not deployed
 
 **Input**: User description: "Practising without an account is allowed. Two queues for running code: high priority for members, low priority for guests, with an estimate until the run. Accounts with e-mail registration and Google sign-in."
 
@@ -109,7 +109,7 @@ A member deletes their account with everything in it, by themselves.
 - A guest registers on a device where another person was signed in before: only the guest's own work moves.
 - A guest signs in on a second browser with other guest work: it is merged there in the same way.
 - Google sign-in is not set up: the button does not appear, everything else works.
-- The estimate cannot be made yet (no runs so far): only the place is shown.
+- No runs so far: the estimate begins with two seconds per run.
 
 ## Requirements *(mandatory)*
 
@@ -153,7 +153,7 @@ A member deletes their account with everything in it, by themselves.
 
 ## Assumptions
 
-- E-mails go out through a mailbox on Jean's own mail server. Jean provides the mailbox.
+- E-mails go out through the existing mailbox `no-reply@jeanavril.com`.
 - For Google sign-in Jean creates the access in the Google console; it needs the public address of KataLab.
 - The texts of privacy notice and legal notice need Jean's data and Jean's approval. A draft is part of this feature.
 - E-mails are in English like the pages.

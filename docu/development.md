@@ -7,7 +7,7 @@ Go: `go.mod` names the version; an older installed Go fetches it by itself
 ## Run it
 
 ```sh
-docker compose up -d db          # PostgreSQL on localhost:5436
+docker compose up -d db mail     # PostgreSQL on localhost:5436, mails on http://localhost:8025
 docker compose up -d --build runner   # runs code, on localhost:8821; the first build takes minutes
 cd webui && npm ci && cd ..
 ```
@@ -17,6 +17,12 @@ Settings for development, as a file `.env` (ignored by git) or in the shell:
 ```sh
 KATALAB_DATABASE_URL=postgres://katalab:katalab@localhost:5436/katalab?sslmode=disable
 KATALAB_COOKIE_SECURE=false
+KATALAB_PUBLIC_URL=http://localhost:5173
+KATALAB_GUESTS=true
+KATALAB_REGISTRATION=true
+KATALAB_SMTP_HOST=localhost:1025
+KATALAB_SMTP_PLAIN=true
+KATALAB_MAIL_FROM=KataLab <katalab@example.test>
 KATALAB_RUNNERS=http://localhost:8821
 KATALAB_RUNNER_TOKEN=development-only-runner-token-0000
 ```
@@ -43,7 +49,7 @@ into the backend; then `go build`. The `Dockerfile` does the same.
 | web app: view logic, themes, no-fill | `npm test` in `webui/` | nothing |
 | exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
 | the pages in a real browser | `npm run test:browser` in `webui/` | the same as below, with the web app built in, and an installed Edge or Chrome (`KATALAB_BROWSER=chrome`); `KATALAB_SHOTS=<folder>` keeps screenshots |
-| user stories through the contract | `npm run test:api` in `webui/` | the database and `KATALAB_BIN`, the built backend |
+| user stories through the contract | `npm run test:api` in `webui/` | the database, the mail server and `KATALAB_BIN`, the built backend |
 
 Tests use the database `katalab_test`. Each store test gets a schema of its
 own. The API tests start the backend themselves on a free port and add a new

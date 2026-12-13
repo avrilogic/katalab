@@ -19,7 +19,6 @@ export interface Remote {
 export type DraftState = 'saved' | 'saving' | 'unsaved' | 'offline' | 'refused' | 'conflict';
 
 export const maxSource = 64 << 10;
-const pause = 1000;
 const retry = 3000;
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -45,7 +44,9 @@ export class Draft {
 		saved: Saved,
 		private remote: Remote,
 		private storage: Storage | undefined,
-		private key: string
+		private key: string,
+		/** How long after the last key it is saved. */
+		private pause = 1000
 	) {
 		this.source = saved.source;
 		this.version = saved.version;
@@ -77,7 +78,7 @@ export class Draft {
 			return;
 		}
 		if (this.state !== 'offline') this.state = 'unsaved';
-		this.later(pause);
+		this.later(this.pause);
 	}
 
 	/** Sends now what is not saved yet. */
@@ -138,7 +139,7 @@ export class Draft {
 		} else {
 			this.state = 'unsaved';
 			this.remember();
-			this.later(pause);
+			this.later(this.pause);
 		}
 	}
 

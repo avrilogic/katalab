@@ -1,0 +1,98 @@
+*The German text is the binding one. [English summary](#english-summary) at the
+end.*
+
+Stand: 13. Dezember 2026
+
+## 1. Verantwortlicher
+
+Jean Jacques Avril, Weberstraße 14, 83374 Traunwalchen, Deutschland\
+E-Mail: [jean@jeanavril.com](mailto:jean@jeanavril.com)
+
+## 2. Das Wichtigste in Kürze
+
+- Üben geht ohne Konto. Code und Fortschritt bleiben dann in Ihrem Browser.
+- Kein Tracking, keine Werbung, keine Analyse-Werkzeuge, keine Inhalte von
+  fremden Servern.
+- Wer ein Konto anlegt, kann es jederzeit selbst mit allen Daten löschen.
+
+## 3. Aufruf der Seiten und Server-Logfiles
+
+Anfragen erreichen zuerst einen angemieteten Server (VPS) bei der Contabo
+GmbH, Aschauer Straße 32a, 81549 München. Er reicht sie über eine
+verschlüsselte Verbindung an meinen eigenen Server weiter. Dabei können in
+Logfiles stehen: IP-Adresse, Zeitpunkt, aufgerufene Adresse, Referrer, Browser
+und Betriebssystem, Statuscode und Größe der Antwort. Einträge sind nach
+spätestens 14 Tagen gelöscht, soweit sie nicht zur Aufklärung eines Angriffs
+länger gebraucht werden. Auf dem vorgelagerten Server sperrt die Software
+CrowdSec auffällige IP-Adressen vorübergehend; sie läuft nur dort und gibt
+nichts weiter.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; mein Interesse ist der
+zuverlässige und sichere Betrieb. Mit dem Anbieter des VPS besteht ein Vertrag
+zur Auftragsverarbeitung nach Art. 28 DSGVO.
+
+## 4. Üben ohne Konto
+
+- **In Ihrem Browser** (lokaler Speicher) stehen Ihr Code und welche Übungen
+  Sie begonnen haben. Das wird nicht an mich übertragen.
+- **Beim Ausführen** geht der Code an den Server, wird in einer abgeschotteten
+  Umgebung übersetzt und gestartet und danach verworfen. Er wird nicht
+  gespeichert und steht in keinem Logfile.
+- **Mit dem ersten Ausführen** bekommt Ihr Browser das Cookie `katalab_guest`
+  mit einer zufälligen Kennung. Dazu speichert der Server nur, welche Übungen
+  gelöst sind, damit Sie die Musterlösung sehen können. Nach 30 Tagen ohne
+  Besuch wird beides gelöscht.
+- **Ihre IP-Adresse** wird kurz im Arbeitsspeicher gehalten, um die Zahl der
+  Läufe zu begrenzen.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Dienstes,
+den Sie aufrufen) und für die Begrenzung lit. f (Schutz vor Missbrauch). Cookie
+und Speicher sind dafür unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+
+## 5. Konto
+
+Gespeichert werden Name, E-Mail-Adresse, der Zeitpunkt der Anmeldung, das
+Passwort als nicht umkehrbarer Wert (argon2id), Ihr Code zu jeder Übung und
+wann Sie sie zuletzt geändert und zuerst gelöst haben. Das Cookie
+`katalab_session` hält Sie 30 Tage angemeldet. Die Daten liegen auf meinem
+eigenen Server. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+
+**E-Mails** bekommen Sie nur zur Bestätigung der Adresse und wenn jemand für
+Ihre Adresse ein neues Passwort anfordert. Sie gehen über meinen eigenen
+Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
+wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht.
+
+**Löschen:** Unter *Account* löschen Sie Ihr Konto mit allen Daten sofort.
+
+## 6. Anmelden mit Google (freiwillig)
+
+Wenn Sie „Continue with Google“ wählen, leitet Ihr Browser Sie zu Google
+weiter (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland).
+Google erfährt dabei, dass Sie sich bei KataLab anmelden. Ich bekomme von
+Google Ihren Namen, Ihre E-Mail-Adresse, ob sie bestätigt ist, und eine
+Kennung, an der ich Sie wiedererkenne; mehr frage ich nicht ab. Für die
+Verarbeitung bei Google gilt die
+[Datenschutzerklärung von Google](https://policies.google.com/privacy).
+Während der Anmeldung merkt sich das Cookie `katalab_google` für höchstens
+zehn Minuten den Vorgang. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+
+## 7. Ihre Rechte
+
+Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
+Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und
+Widerspruch gegen Verarbeitungen nach Art. 6 Abs. 1 lit. f (Art. 21). Eine
+E-Mail genügt. Außerdem können Sie sich bei einer Aufsichtsbehörde beschweren;
+für mich zuständig ist das Bayerische Landesamt für Datenschutzaufsicht
+(BayLDA), Promenade 18, 91522 Ansbach.
+
+## English summary
+
+You can practise without an account; your code and progress then stay in your
+browser. Code you run is sent to the server, executed in an isolated
+environment and discarded. A random identifier in a cookie remembers which
+exercises your browser has solved, for 30 days after your last visit. With an
+account, name, e-mail address, a hash of your password, your code and your
+progress are stored on my own server until you delete the account, which you
+can do yourself at any time. Signing in with Google is optional and gives me
+your name, address and an identifier. There is no tracking and no advertising.
+Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).

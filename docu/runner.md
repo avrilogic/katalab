@@ -43,8 +43,8 @@ flowchart LR
 
 **What remains:** the sandbox host is a privileged container. Whoever breaks
 out of gVisor is root there and can reach the machine's disks. With few and
-known users that is acceptable (Jean, 2026-12-13); with many strangers the
-stack moves to a machine of its own.
+known users that is acceptable (Jean, 2026-12-13). With `KATALAB_GUESTS` or open
+registration strangers run code, so the stack stands on a machine of its own.
 
 ## Operating it
 

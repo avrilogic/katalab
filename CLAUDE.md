@@ -28,8 +28,10 @@ technology). How the parts fit: `docu/architecture.md`.
   never edited; `npm run gen` writes it.
 - `backend/exercises/<course>/` is written by `scripts/exercises.py`, never by
   hand. An exercise's id never changes: saved work hangs on it.
-- `{@html}` only for texts out of `backend/exercises`; what a learner or a
-  program wrote is text.
+- `{@html}` only for texts out of `backend/exercises` and the operator's legal
+  texts; what a learner or a program wrote is text.
+- A new call is for members only. Opening it to guests or everybody is a line in
+  `backend/internal/account/rpc/rpc.go` and a decision.
 - SQL is written in `pg/query.sql`, never as a string in Go.
 - After `npx shadcn-svelte add`, compare `git diff webui/package.json`: the
   tool writes older versions.
@@ -48,6 +50,6 @@ npm run test:browser
 node scripts/deps.mjs audit                   # from the root
 ```
 
-They need `docker compose up -d --build db runner` (PostgreSQL on
-localhost:5436, the runner on localhost:8821). CI has no runner yet and skips
+They need `docker compose up -d --build db mail runner` (PostgreSQL on
+localhost:5436, mails on localhost:8025, the runner on localhost:8821). CI has no runner yet and skips
 its tests.

@@ -9,6 +9,16 @@ of being ignored.
 | `KATALAB_ADDR` | `:8820` | address and port to listen on |
 | `KATALAB_COOKIE_SECURE` | `true` | send the session cookie over HTTPS only; `false` for plain HTTP in development |
 | `KATALAB_TRUST_PROXY` | `false` | take the client's address from the last `X-Forwarded-For` entry; only behind a proxy that sets it (edgegate) |
+| `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails and Google |
+| `KATALAB_GUESTS` | `false` | people may practise without an account. Then **anybody** can run code on the runner, so it should stand on a machine of its own ([runner.md](runner.md)) |
+| `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail or with Google |
+| `KATALAB_SMTP_HOST` | empty | mail server with port, e.g. `mx.example.org:587`; it must offer STARTTLS |
+| `KATALAB_SMTP_USER`, `KATALAB_SMTP_PASSWORD` | empty | sign-in at the mail server |
+| `KATALAB_SMTP_PLAIN` | `false` | allow a mail server without encryption; for tests |
+| `KATALAB_MAIL_FROM` | required with a mail server | sender, e.g. `KataLab <no-reply@example.org>` |
+| `KATALAB_GOOGLE_CLIENT_ID`, `KATALAB_GOOGLE_CLIENT_SECRET` | empty | OAuth client of type "web application"; redirect address: `<public url>/auth/google/callback` |
+| `KATALAB_GOOGLE_ISSUER` | Google | another OpenID provider; for tests |
+| `KATALAB_LEGAL_DIR` | empty | folder with `imprint.md` and `privacy.md`; the drafts are in `legal/` |
 | `KATALAB_RUNNERS` | empty | addresses of the runners, separated by commas, e.g. `http://runner:8821`; empty means that no code runs |
 | `KATALAB_RUNNER_TOKEN` | required with runners | secret shared with the runners, at least 32 characters |
 
@@ -34,8 +44,10 @@ What the runner is: [runner.md](runner.md).
 | `KATALAB_RUNNER_NAME` | `runner` | must differ if two runners share a sandbox host |
 | `KATALAB_RUNNER_DOCKER_HOST` | `unix:///run/sandbox/docker.sock` | the sandbox host's daemon |
 
-A source text may have 64 KiB, an account 30 runs a minute, the line 100
-places. These are constants in `backend/internal/run`.
+A source text may have 64 KiB. Members have 30 runs a minute and 100 places in
+the line; guests 10 runs, 60 per network address, and 50 places. These are
+constants in `backend/internal/run`, the limits for mails and new guests in
+`backend/internal/account`.
 
 ## Commands
 

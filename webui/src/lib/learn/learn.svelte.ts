@@ -4,6 +4,7 @@ import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
 import { session } from '#lib/session.svelte.js';
 import { plain } from './ansi.js';
 import { Draft } from './draft.svelte.js';
+import { adopt, guestEntry, guestRemote, lastOfGuest, storage } from './guest.js';
 import { marks, type Mark } from './messages.js';
 
 export interface Summary {
@@ -45,6 +46,8 @@ export interface Result {
 export class Desk {
 	run = $state<'idle' | 'sending' | 'waiting' | 'running'>('idle');
 	position = $state(0);
+	/** Seconds until the run probably starts. */
+	estimate = $state(0);
 	result = $state.raw<Result>();
 	problem = $state('');
 	hintOpen = $state(false);
@@ -85,8 +88,11 @@ export class Desk {
 		try {
 			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source }, { signal: mine.signal })) {
 				if (this.abort !== mine) return;
-				if (event.case === 'waiting') [this.run, this.position] = ['waiting', event.value.position];
-				else if (event.case === 'started') this.run = 'running';
+				if (event.case === 'waiting') {
+					this.run = 'waiting';
+					this.position = event.value.position;
+					this.estimate = Number(event.value.estimate?.seconds ?? 0n);
+				} else if (event.case === 'started') this.run = 'running';
 				else if (event.case === 'result') {
 					const { verdict, limit, steps } = event.value;
 					this.result = {
@@ -164,7 +170,28 @@ class Learn {
 		// From the state's own objects, so that a change shows everywhere.
 		for (const c of this.courses) c.all = c.lessons.flatMap((l) => l.exercises);
 		this.latest = res.latestCourseId;
+		if (!session.me) this.overlay();
 		this.loaded = true;
+	}
+
+	/** The server does not know what a guest has typed; the browser does. */
+	private overlay() {
+		const last = lastOfGuest();
+		for (const c of this.courses) {
+			for (const e of c.all) if (guestEntry(e.id)?.started) this.note(e.id, WorkState.STARTED);
+			const at = c.all.findIndex((e) => e.id === last);
+			if (at < 0) continue;
+			this.latest = c.id;
+			c.next = c.all[at]!.state === WorkState.SOLVED ? (nextUnsolved(c.all, at)?.id ?? '') : last;
+		}
+	}
+
+	/** Takes the work of the guest along into the account. */
+	async adopt() {
+		const me = session.me;
+		if (!me) return;
+		await api.adoptGuest({});
+		await adopt(me.id, (exerciseId, source) => api.saveWork({ exerciseId, source, version: 0n }));
 	}
 
 	course(id: string | undefined) {
@@ -185,21 +212,23 @@ class Learn {
 
 	private async fetch(id: string): Promise<Desk> {
 		const { exercise: e, work: w } = await api.getExercise({ id });
-		const remote = {
-			save: async (source: string, version: bigint) => {
-				const { work } = await api.saveWork({ exerciseId: id, source, version });
-				this.note(id, work!.state);
-				return work!;
-			},
-			load: async () => (await api.getExercise({ id })).work!
-		};
-		let storage: Storage | undefined;
-		try {
-			storage = localStorage;
-		} catch {
-			// blocked
+		const note = (state: WorkState) => this.note(id, state);
+		let draft: Draft;
+		if (!session.me) {
+			const remote = guestRemote(id, e!.source, (started) => note(started ? WorkState.STARTED : WorkState.UNTOUCHED));
+			// Saving is quick here, so it needs no second copy.
+			draft = new Draft(await remote.load(), remote, undefined, '', 0);
+		} else {
+			const remote = {
+				save: async (source: string, version: bigint) => {
+					const { work } = await api.saveWork({ exerciseId: id, source, version });
+					note(work!.state);
+					return work!;
+				},
+				load: async () => (await api.getExercise({ id })).work!
+			};
+			draft = new Draft(w!, remote, storage(), `katalab:${this.owner}:${id}`);
 		}
-		const draft = new Draft(w!, remote, storage, `katalab:${this.owner}:${id}`);
 		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft);
 	}
 

@@ -4,6 +4,7 @@ import { createConnectTransport } from '@connectrpc/connect-web';
 import { goto } from '$app/navigation';
 import { AccountService } from './gen/katalab/v1/account_pb.js';
 import { CourseService } from './gen/katalab/v1/course_pb.js';
+import { SiteService } from './gen/katalab/v1/site_pb.js';
 import { RunService } from './gen/katalab/v1/run_pb.js';
 
 // An expired session sends the browser to the login page and back.
@@ -11,8 +12,9 @@ const signInAgain: Interceptor = (next) => async (req) => {
 	try {
 		return await next(req);
 	} catch (err) {
-		const signingIn = req.method === AccountService.method.signIn;
-		if (ConnectError.from(err).code === Code.Unauthenticated && !signingIn && location.pathname !== '/login') {
+		// These two only ask; being nobody is an answer for them.
+		const asking = req.method === AccountService.method.signIn || req.method === AccountService.method.getMe;
+		if (ConnectError.from(err).code === Code.Unauthenticated && !asking && location.pathname !== '/login') {
 			await goto('/login?next=' + encodeURIComponent(location.pathname + location.search));
 		}
 		throw err;
@@ -33,6 +35,7 @@ const transport = createConnectTransport({
 
 export const accounts = createClient(AccountService, transport);
 export const courses = createClient(CourseService, transport);
+export const site = createClient(SiteService, transport);
 export const runs = createClient(RunService, transport);
 
 /** The message of a failed call, for a toast or an alert. */

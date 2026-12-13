@@ -26,6 +26,8 @@
 	import Search from '#lib/learn/Search.svelte';
 	import { actionOf, keysFor, shortcuts, type Action } from '#lib/learn/shortcuts.js';
 	import Sidebar from '#lib/learn/Sidebar.svelte';
+	import Legal from '#lib/components/Legal.svelte';
+	import { session } from '#lib/session.svelte.js';
 
 	const id = $derived(`${page.params.course}/${page.params.exercise}`);
 	const course = $derived(learn.course(page.params.course));
@@ -82,6 +84,7 @@
 		if (desk?.id === id && course) learn.prepare([course.all[at + 1]?.id, course.all[at - 1]?.id, following?.id]);
 	});
 
+	const guest = $derived(!session.me);
 	const open = (to: string | undefined) => to && void goto(`/${to}`);
 
 	const actions: Record<Action, () => unknown> = {
@@ -126,11 +129,14 @@
 			case 'conflict':
 				return 'Not saved';
 			default:
-				return 'Saved';
+				return guest ? 'Kept in this browser' : 'Saved';
 		}
 	});
 	const status = $derived.by(() => {
-		if (desk?.run === 'waiting') return `Waiting, place ${desk.position}`;
+		if (desk?.run === 'waiting') {
+			const s = desk.estimate;
+			return `Waiting, place ${desk.position}: ${s > 0 ? `about ${s} second${s === 1 ? '' : 's'}` : 'any moment now'}`;
+		}
 		if (desk?.busy) return 'Running…';
 		return '';
 	});
@@ -178,12 +184,14 @@
 		</div>
 		{#if desk?.draft.state === 'conflict'}
 			<Alert.Root class="rounded-none border-x-0 border-t-0">
-				<Alert.Title>This exercise was changed on another device</Alert.Title>
+				<Alert.Title>There are two versions of your code</Alert.Title>
 				<Alert.Description>
-					<p>What you typed here is not saved yet. Which version do you want to keep?</p>
+					<p>
+						The other one was saved on another device, in another tab or before you signed in. Which one do you want to keep?
+					</p>
 					<div class="mt-2 flex gap-2">
 						<Button size="sm" onclick={() => desk?.draft.keep('mine')}>The one in this editor</Button>
-						<Button size="sm" variant="outline" onclick={() => desk?.draft.keep('theirs')}>The one from the other device</Button>
+						<Button size="sm" variant="outline" onclick={() => desk?.draft.keep('theirs')}>The other one</Button>
 					</div>
 				</Alert.Description>
 			</Alert.Root>
@@ -250,6 +258,18 @@
 				{/if}
 				{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
 				<Markdown text={desk.intro} />
+				{#if guest}
+					<p class="border-t pt-4 text-sm text-muted-foreground" data-testid="guest">
+						Your code and progress are kept in this browser only.
+						{#if session.site?.registration}
+							<a class="underline underline-offset-4" href="/register">Create an account</a> to have them everywhere, and to go first when many
+							people are running code.
+						{:else}
+							<a class="underline underline-offset-4" href="/login">Sign in</a> to have them everywhere.
+						{/if}
+					</p>
+				{/if}
+				<Legal />
 			</div>
 		{/if}
 	</section>

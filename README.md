@@ -16,10 +16,14 @@ installing a toolchain, run in isolated runners on the server.
 
 ```sh
 docker compose --profile app up -d --build       # the first time takes minutes
-docker compose exec app /katalab create-admin --email me@example.test --name Me
 ```
 
-The second command prints a password, once. Then open http://localhost:8820.
+Open http://localhost:8820 and start. Mails, for example after registering,
+appear on http://localhost:8025. An admin, who can see and make accounts:
+
+```sh
+docker compose exec app /katalab create-admin --email me@example.test --name Me
+```
 
 ## Work on it
 

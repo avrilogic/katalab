@@ -2,6 +2,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { plain, spans } from './ansi.js';
 import { Draft, type Saved } from './draft.svelte.js';
+import { adopt, guestEntry, guestIds, guestRemote, lastOfGuest } from './guest.js';
 import { marks } from './messages.js';
 import { search } from './search.js';
 import { actionOf, keysFor } from './shortcuts.js';
@@ -204,5 +205,75 @@ describe('a draft', () => {
 		open(true).write('a');
 		await vi.advanceTimersByTimeAsync(1200);
 		expect(server.source).toBe('a');
+	});
+});
+
+describe('the work of a guest', () => {
+	/** The storage of a browser; full once `room` entries are in it. */
+	function browser(room = 100) {
+		const map = new Map<string, string>();
+		return {
+			map,
+			get length() {
+				return map.size;
+			},
+			key: (i: number) => [...map.keys()][i] ?? null,
+			getItem: (k: string) => map.get(k) ?? null,
+			removeItem: (k: string) => void map.delete(k),
+			setItem(k: string, v: string) {
+				if (!map.has(k) && map.size >= room) throw new Error('full');
+				map.set(k, v);
+			}
+		};
+	}
+	const id = 'rustlings/if1';
+
+	it('stays in the browser, and two tabs notice each other', async () => {
+		const store = browser();
+		const changed = vi.fn();
+		const remote = guestRemote(id, 'original', changed, store);
+		expect(await remote.load()).toEqual({ source: 'original', version: 0n });
+		await remote.save('mine', 0n);
+		expect(changed).toHaveBeenLastCalledWith(true);
+		expect([guestEntry(id, store)?.source, lastOfGuest(store), guestIds(store)]).toEqual(['mine', id, [id]]);
+		await expect(remote.save('other tab', 0n)).rejects.toMatchObject({ code: Code.Aborted });
+		await remote.save('original', 1n);
+		expect(changed).toHaveBeenLastCalledWith(false);
+	});
+
+	it('says so when the browser keeps nothing', async () => {
+		const full = guestRemote(id, 'o', () => {}, browser(0));
+		await expect(full.save('x', 0n)).rejects.toMatchObject({ code: Code.InvalidArgument });
+	});
+
+	it('goes into the account, and nothing is overwritten', async () => {
+		const store = browser();
+		const put = (id: string, source: string) => guestRemote(id, 'original', () => {}, store).save(source, 0n);
+		await put('a/free', 'mine');
+		await put('a/taken', 'mine');
+		await put('a/gone', 'mine');
+		await put('a/same', 'original');
+		const account = new Map<string, string>();
+		const save = async (id: string, source: string) => {
+			if (id === 'a/taken') throw new ConnectError('', Code.Aborted);
+			if (id === 'a/gone') throw new ConnectError('', Code.NotFound);
+			account.set(id, source);
+		};
+		expect(await adopt('me', save, store)).toBe(1);
+		expect([...account]).toEqual([['a/free', 'mine']]);
+		expect([...store.map]).toEqual([['katalab:me:a/taken', JSON.stringify({ source: 'mine', version: '0' })]]);
+		// Opening it asks, as after a change on another device.
+		const d = new Draft({ source: 'theirs', version: 3n }, { save: vi.fn(), load: vi.fn() }, store, 'katalab:me:a/taken');
+		expect([d.state, d.source]).toEqual(['conflict', 'mine']);
+	});
+
+	it('waits if the server is away', async () => {
+		const store = browser();
+		await guestRemote(id, 'o', () => {}, store).save('mine', 0n);
+		const away = async () => {
+			throw new ConnectError('', Code.Unavailable);
+		};
+		await expect(adopt('me', away, store)).rejects.toThrow();
+		expect(guestEntry(id, store)?.source).toBe('mine');
 	});
 });
