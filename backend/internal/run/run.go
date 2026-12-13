@@ -17,6 +17,9 @@ import (
 // MaxSource is the largest source text in bytes; the runner has the same.
 const MaxSource = 64 << 10
 
+// Solved is the runner's word for success, the only one this core needs.
+const Solved = "solved"
+
 // statusAge is how long a runner's word about itself counts.
 const statusAge = 2 * time.Second
 
@@ -24,6 +27,9 @@ const statusAge = 2 * time.Second
 type Exercise struct {
 	ID, Language          string
 	HasTests, StrictLints bool
+	// Files the program reads, and warnings that do not count.
+	Files map[string]string
+	Relax []string
 }
 
 // Job is what a runner gets.
@@ -66,6 +72,11 @@ type Catalogue interface {
 	Exercise(id string) (Exercise, bool)
 }
 
+// Recorder is told what is solved.
+type Recorder interface {
+	Solved(ctx context.Context, actor kernel.Actor, exercise string) error
+}
+
 // Progress of a run: the place in the line, or 0 once it runs.
 type Progress func(position int) error
 
@@ -73,6 +84,7 @@ type Progress func(position int) error
 // process; a restart loses who waits.
 type Service struct {
 	catalogue Catalogue
+	recorder  Recorder
 	runners   []Runner
 	now       kernel.Clock
 
@@ -89,8 +101,8 @@ type entry struct {
 }
 
 // New returns a service in front of the runners.
-func New(c Catalogue, runners []Runner, now kernel.Clock) *Service {
-	return &Service{catalogue: c, runners: runners, now: now, line: NewLine(len(runners)), entries: map[*Ticket]entry{}}
+func New(c Catalogue, rec Recorder, runners []Runner, now kernel.Clock) *Service {
+	return &Service{catalogue: c, recorder: rec, runners: runners, now: now, line: NewLine(len(runners)), entries: map[*Ticket]entry{}}
 }
 
 var (
@@ -134,7 +146,12 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, exercise, sourc
 			}
 		}
 		if runner != nil {
-			return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+			res, err := s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+			if err == nil && res.Verdict == Solved {
+				// Also if the page was closed in the last moment.
+				err = s.recorder.Solved(context.WithoutCancel(ctx), actor, exercise)
+			}
+			return res, err
 		}
 		select {
 		case <-ctx.Done():

@@ -52,6 +52,23 @@ services:
     volumes:
       - sandbox-socket:/run/sandbox
 
+  # Everything together on localhost:8820, as it will be deployed:
+  # docker compose --profile app up -d --build
+  app:
+    build: .
+    image: katalab
+    profiles: [app]
+    depends_on:
+      db: { condition: service_healthy }
+      runner: { condition: service_healthy }
+    environment:
+      KATALAB_DATABASE_URL: postgres://katalab:katalab@db:5432/katalab?sslmode=disable
+      KATALAB_COOKIE_SECURE: "false"
+      KATALAB_RUNNERS: http://runner:8821
+      KATALAB_RUNNER_TOKEN: development-only-runner-token-0000
+    ports:
+      - "127.0.0.1:8820:8820"
+
   # A second runner, to try out several: docker compose --profile two up -d
   # and KATALAB_RUNNERS=http://localhost:8821,http://localhost:8822.
   runner-two:

@@ -25,6 +25,8 @@ flowchart LR
      `cargo`, which would take ten times as long.
    - **C**, like a-hariti/clings: `gcc` with its warnings as errors and with
      the address and undefined-behaviour sanitizers, then run.
+   Input files of an exercise go in together with the source, and a few C
+   exercises name warnings that do not count. `tokio` is prebuilt.
 3. The first command that fails decides the verdict. Time and output are
    watched by the runner, memory by the kernel.
 4. The container is removed, whatever happened.
@@ -83,5 +85,3 @@ cd backend && go test -count=1 -run Speed -v ./internal/check/rpc/
   limit.
 - After a fork bomb under load Docker can need ten seconds to end a sandbox;
   its place is taken for that long.
-- Exercises that use `tokio`, and the few C exercises with compiler flags of
-  their own, are not supported yet (spec 002).

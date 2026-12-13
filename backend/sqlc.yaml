@@ -8,18 +8,16 @@ sql:
   - &module
     engine: postgresql
     schema: internal/platform/db/migrations
-    queries: internal/notice/pg/query.sql
+    queries: internal/course/pg/query.sql
     gen:
       go: &go
         package: pg
-        out: internal/notice/pg
+        out: internal/course/pg
         output_db_file_name: sqlc_db.go
         output_models_file_name: sqlc_models.go
         sql_package: pgx/v5
         omit_unused_structs: true
         emit_pointers_for_null_types: true
-        rename:
-          webhook_url: WebhookURL
         overrides:
           - db_type: uuid
             go_type: { import: uuid, type: UUID }
@@ -31,9 +29,6 @@ sql:
           - db_type: timestamptz
             nullable: true
             go_type: { import: time, type: Time, pointer: true }
-          # The columns of this module that have a type of their own.
-          - column: notices.state
-            go_type: katalab/internal/notice.State
   - <<: *module
     queries: internal/account/pg/query.sql
     gen:

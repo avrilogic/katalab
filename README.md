@@ -12,15 +12,18 @@ installing a toolchain, run in isolated runners on the server.
 | `docu/` | [architecture](docu/architecture.md), [development](docu/development.md), [configuration](docu/configuration.md), [runner](docu/runner.md), [updates](docu/updates.md), [versions](docu/versions.md) |
 | `specs/` | features, written with Spec Kit |
 
-## Start
+## Try it
 
 ```sh
-docker compose up -d db
-cd webui && npm ci && npm run dev
+docker compose --profile app up -d --build       # the first time takes minutes
+docker compose exec app /katalab create-admin --email me@example.test --name Me
 ```
 
-and the backend next to it: [docu/development.md](docu/development.md).
+The second command prints a password, once. Then open http://localhost:8820.
 
-Made from `jean/starter-template`. The module `notice` is its example; delete
-it once there is a module of your own. Then write what this project is for
-into the constitution (`.specify/memory/constitution.md`) and here.
+## Work on it
+
+[docu/development.md](docu/development.md)
+
+Made from `jean/starter-template`. Where the exercises come from:
+[backend/exercises/README.md](backend/exercises/README.md).

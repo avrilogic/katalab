@@ -51,10 +51,11 @@ describe('without a session', () => {
 			() => b.accounts.listAccounts({}),
 			() => b.accounts.createAccount({}),
 			() => b.accounts.changePassword({}),
-			() => b.notices.listNotices({}),
-			() => b.notices.createNotice({}),
-			() => b.notices.sendNotice({}),
-			() => check(b, 'clings/deref', 'int main(void) { return 0; }')
+			() => b.courses.listCourses({}),
+			() => b.courses.getExercise({ id: 'rustlings/if1' }),
+			() => b.courses.saveWork({}),
+			() => b.courses.getSolution({}),
+			() => check(b, 'clings/11_pointers/deref', 'int main(void) { return 0; }')
 		];
 		for (const call of calls) await refused(call(), Code.Unauthenticated);
 		b.cookie = 'katalab_session=made-up';
@@ -124,6 +125,6 @@ describe('http', () => {
 
 	it('refuses a request that is too large', async () => {
 		const b = await signedIn();
-		await refused(b.notices.createNotice({ text: 'x'.repeat(2 << 20) }), Code.ResourceExhausted);
+		await refused(b.courses.saveWork({ source: 'x'.repeat(2 << 20) }), Code.ResourceExhausted);
 	});
 });

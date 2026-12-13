@@ -30,7 +30,12 @@ type CheckRequest struct {
 	Source   string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
 	HasTests bool   `protobuf:"varint,3,opt,name=has_tests,json=hasTests,proto3" json:"has_tests,omitempty"`
 	// Every warning counts.
-	StrictLints   bool `protobuf:"varint,4,opt,name=strict_lints,json=strictLints,proto3" json:"strict_lints,omitempty"`
+	StrictLints bool `protobuf:"varint,4,opt,name=strict_lints,json=strictLints,proto3" json:"strict_lints,omitempty"`
+	// Files the program reads, by plain name; together up to 64 KiB.
+	Files map[string]string `protobuf:"bytes,5,rep,name=files,proto3" json:"files,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Warnings that do not count, only for C. The runner knows which ones it
+	// accepts.
+	Relax         []string `protobuf:"bytes,6,rep,name=relax,proto3" json:"relax,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -91,6 +96,20 @@ func (x *CheckRequest) GetStrictLints() bool {
 		return x.StrictLints
 	}
 	return false
+}
+
+func (x *CheckRequest) GetFiles() map[string]string {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+func (x *CheckRequest) GetRelax() []string {
+	if x != nil {
+		return x.Relax
+	}
+	return nil
 }
 
 type CheckResponse struct {
@@ -345,12 +364,18 @@ var File_katalab_runner_v1_runner_proto protoreflect.FileDescriptor
 
 const file_katalab_runner_v1_runner_proto_rawDesc = "" +
 	"\n" +
-	"\x1ekatalab/runner/v1/runner.proto\x12\x11katalab.runner.v1\x1a\x1egoogle/protobuf/duration.proto\"\x82\x01\n" +
+	"\x1ekatalab/runner/v1/runner.proto\x12\x11katalab.runner.v1\x1a\x1egoogle/protobuf/duration.proto\"\x94\x02\n" +
 	"\fCheckRequest\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1b\n" +
 	"\thas_tests\x18\x03 \x01(\bR\bhasTests\x12!\n" +
-	"\fstrict_lints\x18\x04 \x01(\bR\vstrictLints\"s\n" +
+	"\fstrict_lints\x18\x04 \x01(\bR\vstrictLints\x12@\n" +
+	"\x05files\x18\x05 \x03(\v2*.katalab.runner.v1.CheckRequest.FilesEntryR\x05files\x12\x14\n" +
+	"\x05relax\x18\x06 \x03(\tR\x05relax\x1a8\n" +
+	"\n" +
+	"FilesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"s\n" +
 	"\rCheckResponse\x12\x18\n" +
 	"\averdict\x18\x01 \x01(\tR\averdict\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\tR\x05limit\x122\n" +
@@ -384,27 +409,29 @@ func file_katalab_runner_v1_runner_proto_rawDescGZIP() []byte {
 	return file_katalab_runner_v1_runner_proto_rawDescData
 }
 
-var file_katalab_runner_v1_runner_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_katalab_runner_v1_runner_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_katalab_runner_v1_runner_proto_goTypes = []any{
 	(*CheckRequest)(nil),        // 0: katalab.runner.v1.CheckRequest
 	(*CheckResponse)(nil),       // 1: katalab.runner.v1.CheckResponse
 	(*CheckStep)(nil),           // 2: katalab.runner.v1.CheckStep
 	(*GetStatusRequest)(nil),    // 3: katalab.runner.v1.GetStatusRequest
 	(*GetStatusResponse)(nil),   // 4: katalab.runner.v1.GetStatusResponse
-	(*durationpb.Duration)(nil), // 5: google.protobuf.Duration
+	nil,                         // 5: katalab.runner.v1.CheckRequest.FilesEntry
+	(*durationpb.Duration)(nil), // 6: google.protobuf.Duration
 }
 var file_katalab_runner_v1_runner_proto_depIdxs = []int32{
-	2, // 0: katalab.runner.v1.CheckResponse.steps:type_name -> katalab.runner.v1.CheckStep
-	5, // 1: katalab.runner.v1.CheckStep.duration:type_name -> google.protobuf.Duration
-	0, // 2: katalab.runner.v1.RunnerService.Check:input_type -> katalab.runner.v1.CheckRequest
-	3, // 3: katalab.runner.v1.RunnerService.GetStatus:input_type -> katalab.runner.v1.GetStatusRequest
-	1, // 4: katalab.runner.v1.RunnerService.Check:output_type -> katalab.runner.v1.CheckResponse
-	4, // 5: katalab.runner.v1.RunnerService.GetStatus:output_type -> katalab.runner.v1.GetStatusResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	5, // 0: katalab.runner.v1.CheckRequest.files:type_name -> katalab.runner.v1.CheckRequest.FilesEntry
+	2, // 1: katalab.runner.v1.CheckResponse.steps:type_name -> katalab.runner.v1.CheckStep
+	6, // 2: katalab.runner.v1.CheckStep.duration:type_name -> google.protobuf.Duration
+	0, // 3: katalab.runner.v1.RunnerService.Check:input_type -> katalab.runner.v1.CheckRequest
+	3, // 4: katalab.runner.v1.RunnerService.GetStatus:input_type -> katalab.runner.v1.GetStatusRequest
+	1, // 5: katalab.runner.v1.RunnerService.Check:output_type -> katalab.runner.v1.CheckResponse
+	4, // 6: katalab.runner.v1.RunnerService.GetStatus:output_type -> katalab.runner.v1.GetStatusResponse
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_katalab_runner_v1_runner_proto_init() }
@@ -418,7 +445,7 @@ func file_katalab_runner_v1_runner_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_runner_v1_runner_proto_rawDesc), len(file_katalab_runner_v1_runner_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

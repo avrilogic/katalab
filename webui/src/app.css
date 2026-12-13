@@ -63,9 +63,37 @@
 	}
 }
 
+/* Colours of terminal output (lib/learn/ansi.ts): the theme's own ones, so
+   that they can be read on its background. */
+.terminal {
+	& .b {
+		font-weight: 600;
+	}
+	& .c1 {
+		color: var(--destructive);
+	}
+	& .c2 {
+		color: var(--success);
+	}
+	& .c3 {
+		color: var(--warning);
+	}
+	& .c4,
+	& .c6 {
+		color: var(--info);
+	}
+	& .c5 {
+		color: var(--chart-1);
+	}
+	& .c8 {
+		color: var(--muted-foreground);
+	}
+}
 
-/* Screenshots are shown in their stored pixel orientation, so redaction boxes
-   and the rendered image line up (Go ignores EXIF orientation). */
-img.raw-pixels {
-	image-orientation: none;
+/* The editor marks a line that a message is about. */
+.kata-line-error {
+	background: color-mix(in oklch, var(--destructive) 12%, transparent);
+}
+.kata-line-warning {
+	background: color-mix(in oklch, var(--warning) 12%, transparent);
 }

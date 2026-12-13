@@ -26,6 +26,10 @@ technology). How the parts fit: `docu/architecture.md`.
 - Generated code (`webui/src/lib/gen`,
   `backend/gen`, `query.sql.go` and `sqlc_*.go` in the `pg` packages) is
   never edited; `npm run gen` writes it.
+- `backend/exercises/<course>/` is written by `scripts/exercises.py`, never by
+  hand. An exercise's id never changes: saved work hangs on it.
+- `{@html}` only for texts out of `backend/exercises`; what a learner or a
+  program wrote is text.
 - SQL is written in `pg/query.sql`, never as a string in Go.
 - After `npx shadcn-svelte add`, compare `git diff webui/package.json`: the
   tool writes older versions.
@@ -39,6 +43,8 @@ npm run check && npm test && npm run build
 cd ../backend && gofmt -l . && go vet ./... && KATALAB_TEST_REQUIRE_DB=1 KATALAB_TEST_REQUIRE_RUNNER=1 go test ./...
 go build -o bin/katalab ./cmd/katalab
 cd ../webui && KATALAB_TEST_REQUIRE_RUNNER=1 KATALAB_BIN=../backend/bin/katalab npm run test:api   # Windows: bin/katalab.exe
+# after node scripts/webui.mjs and go build, with the same variables:
+npm run test:browser
 node scripts/deps.mjs audit                   # from the root
 ```
 

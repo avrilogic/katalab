@@ -16,9 +16,8 @@ func TestLoad(t *testing.T) {
 	if c, err := Load(get); err != nil || !reflect.DeepEqual(c, want) {
 		t.Errorf("defaults: %+v %v", c, err)
 	}
-	env["KATALAB_WEBHOOK_HOSTS"] = " A.test, ,b.test"
 	env["KATALAB_COOKIE_SECURE"] = "false"
-	if c, err := Load(get); err != nil || c.CookieSecure || !reflect.DeepEqual(c.WebhookHosts, []string{"a.test", "b.test"}) {
+	if c, err := Load(get); err != nil || c.CookieSecure {
 		t.Errorf("settings: %+v %v", c, err)
 	}
 	env["KATALAB_COOKIE_SECURE"] = "maybe"
@@ -46,7 +45,7 @@ func TestLoadRunners(t *testing.T) {
 func TestLoadRunner(t *testing.T) {
 	env := map[string]string{"KATALAB_RUNNER_TOKEN": "0123456789abcdef0123456789abcdef", "KATALAB_RUNNER_CAPACITY": "2"}
 	get := func(k string) string { return env[k] }
-	if r, err := LoadRunner(get); err != nil || r.Capacity != 2 || r.MemoryMB != 512 || r.BuildTime.Seconds() != 10 {
+	if r, err := LoadRunner(get); err != nil || r.Capacity != 2 || r.MemoryMB != 512 || r.BuildTime.Seconds() != 20 {
 		t.Errorf("%+v %v", r, err)
 	}
 	for k, v := range map[string]string{"TOKEN": "short", "CAPACITY": "0", "MEMORY_MB": "lots", "RUN_SECONDS": "1e9"} {

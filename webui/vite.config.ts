@@ -13,7 +13,7 @@ export default defineConfig({
 		sveltekit({
 			preprocess: vitePreprocess(),
 			// A pure SPA: the backend serves build/ and falls back to index.html.
-			adapter: adapter({ pages: 'build', assets: 'build', fallback: 'index.html', strict: true })
+			adapter: adapter({ pages: 'build', assets: 'build', fallback: 'index.html', strict: true, precompress: true })
 		})
 	],
 	server: {
@@ -32,6 +32,16 @@ export default defineConfig({
 					include: ['tests/api/**/*.test.ts'],
 					globalSetup: ['tests/api/setup.ts'],
 					testTimeout: 20_000
+				}
+			},
+			{
+				// The app in a real browser; KATALAB_BIN must have it built in.
+				extends: true,
+				test: {
+					name: 'browser',
+					include: ['tests/browser/**/*.test.ts'],
+					globalSetup: ['tests/api/setup.ts'],
+					testTimeout: 60_000
 				}
 			}
 		]

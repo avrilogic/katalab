@@ -19,6 +19,8 @@
 	let { children } = $props();
 
 	const signingIn = $derived(page.url.pathname === '/login');
+	/** The exercise page uses the whole window. */
+	const wide = $derived(page.route.id === '/[course]/[...exercise]');
 	let failed = $state('');
 
 	async function load() {
@@ -36,21 +38,21 @@
 	});
 
 	const nav = $derived([
-		{ href: '/', label: 'Notices' },
+		{ href: '/', label: 'Courses' },
 		...(session.me?.isAdmin ? [{ href: '/accounts', label: 'Accounts' }] : [])
 	]);
 
 	function active(href: string) {
 		const p = page.url.pathname;
-		return href === '/' ? p === '/' || p.startsWith('/notices') : p.startsWith(href);
+		return href === '/' ? !['/account', '/accounts', '/themes'].includes(p) : p === href;
 	}
 
 	async function signOut() {
 		try {
 			await accounts.signOut({});
 		} finally {
-			await goto('/login');
-			session.me = null;
+			// A fresh page: nothing of this person stays in memory.
+			location.assign('/login');
 		}
 	}
 </script>
@@ -67,8 +69,8 @@
 	</div>
 {:else if session.me}
 	<header class="border-b bg-card">
-		<div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:gap-6">
-			<a href="/" class="font-semibold tracking-tight">katalab</a>
+		<div class={cn('mx-auto flex h-14 items-center gap-3 px-4 sm:gap-6', !wide && 'max-w-5xl')}>
+			<a href="/" class="font-semibold tracking-tight">KataLab</a>
 			<nav class="flex items-center gap-1 text-sm">
 				{#each nav as n (n.href)}
 					<a
@@ -100,7 +102,7 @@
 			</div>
 		</div>
 	</header>
-	<main class="mx-auto max-w-5xl px-4 py-6">
+	<main class={wide ? 'lg:h-[calc(100dvh-3.5rem-1px)]' : 'mx-auto max-w-5xl px-4 py-6'}>
 		{@render children()}
 	</main>
 {/if}

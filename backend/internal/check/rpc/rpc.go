@@ -67,6 +67,7 @@ func (h *Handler) Check(ctx context.Context, r *pb.CheckRequest) (*pb.CheckRespo
 	}
 	res, err := h.Service.Check(ctx, check.Job{
 		Language: check.Language(r.Language), Source: r.Source, HasTests: r.HasTests, StrictLints: r.StrictLints,
+		Files: r.Files, Relax: r.Relax,
 	})
 	if err != nil {
 		return nil, err

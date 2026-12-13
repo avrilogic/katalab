@@ -1,0 +1,250 @@
+import { courses as api, errorText, runs } from '#lib/api.js';
+import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
+import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
+import { session } from '#lib/session.svelte.js';
+import { plain } from './ansi.js';
+import { Draft } from './draft.svelte.js';
+import { marks, type Mark } from './messages.js';
+
+export interface Summary {
+	id: string;
+	name: string;
+	description: string;
+	lesson: string;
+	course: string;
+	state: WorkState;
+}
+export interface Lesson {
+	id: string;
+	name: string;
+	exercises: Summary[];
+}
+export interface Course {
+	id: string;
+	name: string;
+	description: string;
+	origin: string;
+	license: string;
+	credits: string;
+	lessons: Lesson[];
+	/** Every exercise in order. */
+	all: Summary[];
+	next: string;
+}
+
+export interface Result {
+	verdict: RunVerdict;
+	limit: string;
+	steps: { kind: RunStepKind; output: string; truncated: boolean; ms: number }[];
+	marks: Mark[];
+	/** The text that was checked. */
+	source: string;
+}
+
+/** Everything the page knows about one exercise; stays while it is open. */
+export class Desk {
+	run = $state<'idle' | 'sending' | 'waiting' | 'running'>('idle');
+	position = $state(0);
+	result = $state.raw<Result>();
+	problem = $state('');
+	hintOpen = $state(false);
+	/** Cursor and scroll position, for the editor. */
+	view: unknown;
+	private abort: AbortController | undefined;
+
+	constructor(
+		readonly id: string,
+		readonly name: string,
+		readonly language: string,
+		readonly description: string,
+		readonly hint: string,
+		readonly intro: string,
+		/** The source as it came. */
+		readonly original: string,
+		readonly draft: Draft
+	) {}
+
+	get busy() {
+		return this.run !== 'idle';
+	}
+
+	/** Ends a run whose result nobody waits for any more. */
+	stop() {
+		this.abort?.abort();
+		this.abort = undefined;
+		this.run = 'idle';
+	}
+
+	async check() {
+		this.stop();
+		const mine = (this.abort = new AbortController());
+		const source = this.draft.source;
+		this.run = 'sending';
+		this.problem = '';
+		void this.draft.flush();
+		try {
+			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source }, { signal: mine.signal })) {
+				if (this.abort !== mine) return;
+				if (event.case === 'waiting') [this.run, this.position] = ['waiting', event.value.position];
+				else if (event.case === 'started') this.run = 'running';
+				else if (event.case === 'result') {
+					const { verdict, limit, steps } = event.value;
+					this.result = {
+						verdict,
+						limit,
+						source,
+						steps: steps.map((s) => ({
+							kind: s.kind,
+							output: s.output,
+							truncated: s.truncated,
+							ms: s.duration ? Number(s.duration.seconds) * 1000 + s.duration.nanos / 1e6 : 0
+						})),
+						marks: marks(plain(steps.at(-1)?.output ?? ''))
+					};
+					if (verdict === RunVerdict.SOLVED) learn.note(this.id, WorkState.SOLVED);
+				}
+			}
+		} catch (err) {
+			if (this.abort === mine) this.problem = errorText(err);
+		} finally {
+			if (this.abort === mine) {
+				this.abort = undefined;
+				this.run = 'idle';
+			}
+		}
+	}
+}
+
+/** The courses, the progress and the exercises that were opened. */
+class Learn {
+	courses = $state<Course[]>([]);
+	latest = $state('');
+	loaded = $state(false);
+	private desks = new Map<string, Promise<Desk>>();
+	private owner = '';
+
+	/** Forgets everything if somebody else has signed in. */
+	private claim() {
+		const me = session.me?.id ?? '';
+		if (me === this.owner) return;
+		this.owner = me;
+		this.desks.clear();
+		this.courses = [];
+		this.loaded = false;
+	}
+
+	async load() {
+		this.claim();
+		const res = await api.listCourses({});
+		this.courses = res.courses.map((c) => {
+			const lessons = c.lessons.map((l) => ({
+				id: l.id,
+				name: l.name,
+				exercises: l.exercises.map((e) => ({
+					id: e.id,
+					name: e.name,
+					description: e.description,
+					state: e.state,
+					lesson: l.name,
+					course: c.id
+				}))
+			}));
+			return {
+				id: c.id,
+				name: c.name,
+				description: c.description,
+				origin: c.origin,
+				license: c.license,
+				credits: c.credits,
+				next: c.continueExerciseId,
+				lessons,
+				all: []
+			};
+		});
+		// From the state's own objects, so that a change shows everywhere.
+		for (const c of this.courses) c.all = c.lessons.flatMap((l) => l.exercises);
+		this.latest = res.latestCourseId;
+		this.loaded = true;
+	}
+
+	course(id: string | undefined) {
+		return this.courses.find((c) => c.id === id);
+	}
+
+	/** Opens an exercise; a second time it is as it was left. */
+	open(id: string): Promise<Desk> {
+		this.claim();
+		let desk = this.desks.get(id);
+		if (!desk) {
+			desk = this.fetch(id);
+			this.desks.set(id, desk);
+			desk.catch(() => this.desks.delete(id));
+		}
+		return desk;
+	}
+
+	private async fetch(id: string): Promise<Desk> {
+		const { exercise: e, work: w } = await api.getExercise({ id });
+		const remote = {
+			save: async (source: string, version: bigint) => {
+				const { work } = await api.saveWork({ exerciseId: id, source, version });
+				this.note(id, work!.state);
+				return work!;
+			},
+			load: async () => (await api.getExercise({ id })).work!
+		};
+		let storage: Storage | undefined;
+		try {
+			storage = localStorage;
+		} catch {
+			// blocked
+		}
+		const draft = new Draft(w!, remote, storage, `katalab:${this.owner}:${id}`);
+		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft);
+	}
+
+	/** Fetches what is probably opened next. */
+	prepare(ids: (string | undefined)[]) {
+		for (const id of ids) if (id) this.open(id).catch(() => {});
+	}
+
+	/** The state of an exercise has changed; solved stays solved. */
+	note(id: string, state: WorkState) {
+		const e = this.course(id.split('/')[0])?.all.find((x) => x.id === id);
+		if (e && e.state !== WorkState.SOLVED) e.state = state;
+	}
+}
+
+export const learn = new Learn();
+
+export function solvedOf(list: Summary[]): number {
+	return list.filter((e) => e.state === WorkState.SOLVED).length;
+}
+
+/** The next unsolved exercise after the one at `at`, from the start again if need be. */
+export function nextUnsolved(all: Summary[], at: number): Summary | undefined {
+	for (let i = 1; i < all.length; i++) {
+		const e = all[(at + i) % all.length]!;
+		if (e.state !== WorkState.SOLVED) return e;
+	}
+}
+
+export const verdicts: Record<RunVerdict, string> = {
+	[RunVerdict.UNSPECIFIED]: 'No verdict',
+	[RunVerdict.SOLVED]: 'Solved',
+	[RunVerdict.DOES_NOT_COMPILE]: 'Does not compile',
+	[RunVerdict.TESTS_FAILED]: 'Tests failed',
+	[RunVerdict.LINT_FAILED]: 'Works, but the linter complains',
+	[RunVerdict.PROGRAM_FAILED]: 'The program failed',
+	[RunVerdict.TIME_LIMIT]: 'Took too long',
+	[RunVerdict.MEMORY_LIMIT]: 'Needed too much memory',
+	[RunVerdict.OUTPUT_LIMIT]: 'Wrote too much'
+};
+
+export const stepNames: Record<RunStepKind, string> = {
+	[RunStepKind.UNSPECIFIED]: '',
+	[RunStepKind.BUILD]: 'Compiler',
+	[RunStepKind.TEST]: 'Tests',
+	[RunStepKind.LINT]: 'Linter',
+	[RunStepKind.RUN]: 'Program'
+};

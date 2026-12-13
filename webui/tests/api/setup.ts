@@ -56,7 +56,6 @@ export default async function setup(project: TestProject) {
 			'postgres://katalab:katalab@localhost:5436/katalab_test?sslmode=disable',
 		KATALAB_ADDR: `127.0.0.1:${port}`,
 		KATALAB_COOKIE_SECURE: 'false',
-		KATALAB_WEBHOOK_HOSTS: '127.0.0.1',
 		KATALAB_RUNNERS: runner,
 		KATALAB_RUNNER_TOKEN: process.env.KATALAB_TEST_RUNNER_TOKEN ?? 'development-only-runner-token-0000'
 	};

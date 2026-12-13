@@ -14,12 +14,12 @@ spec, not into the code.
 
 ### II. A core that knows no technology
 
-The backend is cut by business module (`notice`, `account`), not by layer.
+The backend is cut by business module (`course`, `run`, `account`), not by layer.
 Each module has a core: its rules, its use cases and its ports. SQL, HTTP and
 protobuf are adapters around it. `docu/architecture.md` shows the parts.
 
 1. **A change of state is decided by a method of the aggregate.** SQL stores
-   the result and nothing more: no `UPDATE … WHERE state = 'draft'` that
+   the result and nothing more: no `UPDATE … WHERE state = …` that
    replaces a rule, no rule in a handler.
 2. **The core uses the standard library and the kernel only.** The
    architecture test checks it. If it fails, the code is in the wrong place.
@@ -30,8 +30,7 @@ protobuf are adapters around it. `docu/architecture.md` shows the parts.
    uses it and is named after what that module needs, not after a table or a
    product.
 4. **One port method is one transaction**, and no network call happens while
-   one is open. What must survive a crash in between gets a state of its own
-   (`sending`).
+   one is open. What must survive a crash in between gets a state of its own.
 5. **Every store method over owned data takes the actor and filters by it.**
    What belongs to somebody else is "not found". Each store has a test for
    this.
@@ -132,4 +131,4 @@ says why under *Complexity Tracking*. Amendments change the version (MAJOR: a
 principle removed or redefined; MINOR: one added; PATCH: wording) and the
 date below.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
+**Version**: 1.1.1 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13

@@ -11,6 +11,17 @@ FROM rust:1.100.1-slim AS sandbox
 RUN rustup component add clippy \
     && ln -s "$(rustc --print sysroot)" /opt/rust \
     && rm -rf /opt/rust/share/doc /usr/share/doc /usr/share/man
+# tokio, for the exercises about async: built once, all its parts in one
+# folder where rustc finds them.
+WORKDIR /build
+COPY crates.toml Cargo.toml
+RUN mkdir src && echo 'fn main() {}' > src/main.rs \
+    && cargo build -q \
+    && mkdir /opt/crates \
+    && find target/debug \( -name 'lib*.rlib' -o -name 'lib*.so' \) -exec cp {} /opt/crates/ \; \
+    && cp "$(find target/debug -name 'libtokio-*.rlib' | head -1)" /opt/crates/libtokio.rlib \
+    && rm -rf /build /usr/local/cargo/registry
+WORKDIR /
 COPY clings.h /opt/clings/include/clings.h
 # Nobody, and no way to become somebody.
 RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +

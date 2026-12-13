@@ -57,7 +57,7 @@
 	}
 </script>
 
-<svelte:head><title>Accounts · katalab</title></svelte:head>
+<svelte:head><title>Accounts · KataLab</title></svelte:head>
 
 <div class="mb-4 flex items-center">
 	<h1 class="mr-auto text-xl font-semibold tracking-tight">Accounts</h1>

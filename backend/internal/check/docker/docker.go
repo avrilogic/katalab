@@ -203,7 +203,7 @@ func (b *sandbox) Run(ctx context.Context, c check.Command) (check.Outcome, erro
 
 func (b *sandbox) exec(ctx context.Context, c check.Command, out io.Writer) (int, error) {
 	e, err := b.docker.ExecCreate(ctx, b.id, client.ExecCreateOptions{
-		Cmd: c.Args, AttachStdin: c.Stdin != "", AttachStdout: true, AttachStderr: true,
+		Cmd: c.Args, AttachStdin: c.Stdin != nil, AttachStdout: true, AttachStderr: true,
 	})
 	if err != nil {
 		return -1, err
@@ -215,9 +215,9 @@ func (b *sandbox) exec(ctx context.Context, c check.Command, out io.Writer) (int
 	defer conn.Close()
 	// Reading knows no context, so its end closes the connection.
 	defer context.AfterFunc(ctx, conn.Close)()
-	if c.Stdin != "" {
+	if c.Stdin != nil {
 		go func() {
-			_, _ = io.WriteString(conn.Conn, c.Stdin)
+			_, _ = conn.Conn.Write(c.Stdin)
 			_ = conn.CloseWrite()
 		}()
 	}

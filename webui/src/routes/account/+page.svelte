@@ -25,7 +25,7 @@
 	}
 </script>
 
-<svelte:head><title>Password · katalab</title></svelte:head>
+<svelte:head><title>Password · KataLab</title></svelte:head>
 
 <Card.Root class="max-w-md">
 	<Card.Header>

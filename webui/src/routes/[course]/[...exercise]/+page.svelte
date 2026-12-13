@@ -1,0 +1,305 @@
+<script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Lightbulb from '@lucide/svelte/icons/lightbulb';
+	import PanelLeft from '@lucide/svelte/icons/panel-left';
+	import Play from '@lucide/svelte/icons/play';
+	import Rotate from '@lucide/svelte/icons/rotate-ccw';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.js';
+	import { courses as api, errorText } from '#lib/api.js';
+	import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
+	import { RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
+	import Compare from '#lib/learn/Compare.svelte';
+	import Editor from '#lib/learn/Editor.svelte';
+	import { learn, nextUnsolved, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
+	import Markdown from '#lib/learn/Markdown.svelte';
+	import Output from '#lib/learn/Output.svelte';
+	import Search from '#lib/learn/Search.svelte';
+	import { actionOf, keysFor, shortcuts, type Action } from '#lib/learn/shortcuts.js';
+	import Sidebar from '#lib/learn/Sidebar.svelte';
+
+	const id = $derived(`${page.params.course}/${page.params.exercise}`);
+	const course = $derived(learn.course(page.params.course));
+	const at = $derived(course?.all.findIndex((e) => e.id === id) ?? -1);
+	const here = $derived(course?.all[at]);
+	const following = $derived(course ? nextUnsolved(course.all, at) : undefined);
+	const solved = $derived(here?.state === WorkState.SOLVED);
+
+	let desk = $state.raw<Desk>();
+	let error = $state('');
+	let editor = $state<Editor>();
+	let sidebar = $state(true);
+	let searching = $state(false);
+	let helping = $state(false);
+	let resetting = $state(false);
+	let comparing = $state(false);
+	let solution = $state('');
+
+	onMount(() => {
+		if (!learn.loaded) learn.load().catch((err) => (error = errorText(err)));
+		const leave = () => void desk?.draft.flush();
+		const hidden = () => document.visibilityState === 'hidden' && leave();
+		document.addEventListener('visibilitychange', hidden);
+		window.addEventListener('online', leave);
+		return () => {
+			document.removeEventListener('visibilitychange', hidden);
+			window.removeEventListener('online', leave);
+			desk?.stop();
+			leave();
+		};
+	});
+
+	// Another exercise: the one before is saved, its run ends.
+	$effect(() => {
+		const wanted = id;
+		error = '';
+		learn.open(wanted).then(
+			(d) => {
+				if (wanted !== id) return;
+				const before = untrack(() => desk);
+				if (before && before !== d) {
+					before.stop();
+					void before.draft.flush();
+				}
+				desk = d;
+			},
+			(err) => {
+				if (wanted === id) error = errorText(err);
+			}
+		);
+	});
+	// The neighbours are probably next.
+	$effect(() => {
+		if (desk?.id === id && course) learn.prepare([course.all[at + 1]?.id, course.all[at - 1]?.id, following?.id]);
+	});
+
+	const open = (to: string | undefined) => to && void goto(`/${to}`);
+
+	const actions: Record<Action, () => unknown> = {
+		run: () => desk?.check(),
+		next: () => open(course?.all[at + 1]?.id),
+		previous: () => open(course?.all[at - 1]?.id),
+		unsolved: () => open(following?.id),
+		search: () => (searching = !searching),
+		hint: () => desk && (desk.hintOpen = !desk.hintOpen),
+		sidebar: () => (sidebar = !sidebar),
+		reset: () => (resetting = true),
+		help: () => (helping = !helping)
+	};
+
+	function key(e: KeyboardEvent) {
+		const action = actionOf(e);
+		if (!action) return;
+		e.preventDefault();
+		e.stopPropagation();
+		const dialog = searching || helping || resetting || comparing;
+		if (!dialog || action === 'search' || action === 'help') actions[action]();
+	}
+
+	async function compare() {
+		try {
+			solution = (await api.getSolution({ exerciseId: id })).source;
+			comparing = true;
+		} catch (err) {
+			error = errorText(err);
+		}
+	}
+
+	const saving = $derived.by(() => {
+		switch (desk?.draft.state) {
+			case 'saving':
+			case 'unsaved':
+				return 'Saving…';
+			case 'offline':
+				return 'Not saved: no connection. Your code is kept in this browser.';
+			case 'refused':
+				return desk.draft.reason;
+			case 'conflict':
+				return 'Not saved';
+			default:
+				return 'Saved';
+		}
+	});
+	const status = $derived.by(() => {
+		if (desk?.run === 'waiting') return `Waiting, place ${desk.position}`;
+		if (desk?.busy) return 'Running…';
+		return '';
+	});
+</script>
+
+<svelte:head><title>{here?.name ?? 'Exercise'} · KataLab</title></svelte:head>
+<svelte:window onkeydowncapture={key} />
+
+<div class="flex h-full flex-col lg:flex-row">
+	{#if sidebar && course}
+		<aside class="max-h-64 shrink-0 border-b bg-card lg:max-h-none lg:w-64 lg:border-r lg:border-b-0">
+			<!-- Lessons of different courses may have the same id. -->
+			{#key course.id}<Sidebar {course} current={id} />{/key}
+		</aside>
+	{/if}
+
+	<section class="flex min-w-0 flex-1 flex-col">
+		<div class="flex flex-wrap items-center gap-1 border-b bg-card px-2 py-1.5">
+			<Button variant="ghost" size="icon-sm" onclick={actions.sidebar} title="Sidebar ({keysFor('sidebar')})" aria-label="Sidebar"
+				><PanelLeft /></Button
+			>
+			<h1 class="truncate px-1 text-sm font-medium">{here?.name ?? ''}</h1>
+			{#if course && at >= 0}
+				<span class="text-xs text-muted-foreground tabular-nums">{here?.lesson}, {at + 1} of {course.all.length}</span>
+			{/if}
+			<span
+				class="ml-auto truncate px-2 text-xs {['offline', 'refused', 'conflict'].includes(desk?.draft.state ?? '')
+					? 'text-destructive'
+					: 'text-muted-foreground'}"
+				role="status"
+				data-testid="saving">{desk ? saving : ''}</span
+			>
+			<Button variant="ghost" size="icon-sm" onclick={actions.search} title="Search ({keysFor('search')})" aria-label="Search"
+				><SearchIcon /></Button
+			>
+			<Button variant="ghost" size="icon-sm" onclick={actions.help} title="Shortcuts ({keysFor('help')})" aria-label="Shortcuts"
+				><Keyboard /></Button
+			>
+			<Button variant="ghost" size="icon-sm" onclick={actions.reset} title="Start over ({keysFor('reset')})" aria-label="Start over"
+				><Rotate /></Button
+			>
+			<Button size="sm" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
+				{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run
+			</Button>
+		</div>
+		{#if desk?.draft.state === 'conflict'}
+			<Alert.Root class="rounded-none border-x-0 border-t-0">
+				<Alert.Title>This exercise was changed on another device</Alert.Title>
+				<Alert.Description>
+					<p>What you typed here is not saved yet. Which version do you want to keep?</p>
+					<div class="mt-2 flex gap-2">
+						<Button size="sm" onclick={() => desk?.draft.keep('mine')}>The one in this editor</Button>
+						<Button size="sm" variant="outline" onclick={() => desk?.draft.keep('theirs')}>The one from the other device</Button>
+					</div>
+				</Alert.Description>
+			</Alert.Root>
+		{/if}
+		{#if error}
+			<Alert.Root variant="destructive" class="rounded-none border-x-0 border-t-0"
+				><Alert.Description>{error}</Alert.Description></Alert.Root
+			>
+		{/if}
+		<div class="h-[60vh] min-h-0 bg-card lg:h-auto lg:flex-1">
+			{#if desk}<Editor bind:this={editor} {desk} marks={desk.result?.marks ?? []} />{/if}
+		</div>
+	</section>
+
+	<section class="flex min-w-0 flex-col overflow-y-auto border-t lg:w-2/5 lg:border-t-0 lg:border-l" aria-label="Task and result">
+		{#if desk}
+			<div class="border-b p-4" aria-live="polite" data-testid="result">
+				{#if status}
+					<p class="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> {status}</p>
+				{:else if desk.problem}
+					<p class="text-sm text-destructive">{desk.problem}</p>
+				{:else if desk.result}
+					{@const r = desk.result}
+					<div class="flex flex-wrap items-center gap-3">
+						<p class="font-medium {r.verdict === RunVerdict.SOLVED ? 'text-success' : 'text-destructive'}">
+							{verdicts[r.verdict]}{r.limit ? `: the limit is ${r.limit}` : ''}
+						</p>
+						{#if r.verdict === RunVerdict.SOLVED}
+							{#if following}
+								<Button size="sm" class="ml-auto" onclick={actions.unsolved}
+									>Next: {following.name} <ArrowRight /> <Kbd>{keysFor('unsolved')}</Kbd></Button
+								>
+							{:else}
+								<span class="ml-auto text-sm">You have solved the whole course!</span>
+							{/if}
+						{/if}
+					</div>
+				{:else}
+					<p class="text-sm text-muted-foreground">Fix the code and run it with <Kbd>{keysFor('run')}</Kbd>.</p>
+				{/if}
+				{#if desk.result && !status}
+					{#each desk.result.steps.filter((s) => s.output.trim()) as s (s.kind)}
+						<h2 class="mt-4 mb-1 text-xs font-medium text-muted-foreground">{stepNames[s.kind]}</h2>
+						<Output output={s.output} onplace={(line, column) => editor?.reveal(line, column)} />
+						{#if s.truncated}<p class="mt-1 text-xs text-muted-foreground">There was more output; it was cut off here.</p>{/if}
+					{/each}
+				{/if}
+			</div>
+			<div class="grid gap-4 p-4">
+				<div class="flex flex-wrap gap-2">
+					{#if desk.hint}
+						<Button size="sm" variant="outline" onclick={actions.hint} aria-expanded={desk.hintOpen}
+							><Lightbulb /> {desk.hintOpen ? 'Hide hint' : 'Hint'}</Button
+						>
+					{/if}
+					{#if solved}
+						<Button size="sm" variant="outline" onclick={compare}>Compare with the solution</Button>
+					{:else}
+						<span class="self-center text-xs text-muted-foreground">The solution appears once you have solved it.</span>
+					{/if}
+				</div>
+				{#if desk.hintOpen && desk.hint}
+					<div class="rounded-md border bg-card p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
+				{/if}
+				{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
+				<Markdown text={desk.intro} />
+			</div>
+		{/if}
+	</section>
+</div>
+
+<Search bind:open={searching} />
+
+<Dialog.Root bind:open={helping}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Shortcuts</Dialog.Title>
+			<Dialog.Description>To leave the editor with Tab, press Ctrl+M first.</Dialog.Description>
+		</Dialog.Header>
+		<dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+			{#each shortcuts as s (s.action)}
+				<dt><Kbd>{keysFor(s.action)}</Kbd></dt>
+				<dd>{s.does}</dd>
+			{/each}
+		</dl>
+	</Dialog.Content>
+</Dialog.Root>
+
+<AlertDialog.Root bind:open={resetting}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Start over?</AlertDialog.Title>
+			<AlertDialog.Description
+				>Your code of this exercise is replaced by the original.{solved ? ' It stays solved.' : ''}</AlertDialog.Description
+			>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel>Keep my code</AlertDialog.Cancel>
+			<AlertDialog.Action
+				onclick={() => {
+					desk?.draft.write(desk.original);
+					resetting = false;
+				}}>Start over</AlertDialog.Action
+			>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<Dialog.Root bind:open={comparing}>
+	<Dialog.Content class="flex h-[85vh] flex-col sm:max-w-6xl">
+		<Dialog.Header>
+			<Dialog.Title>Your code and the solution</Dialog.Title>
+			<Dialog.Description>Yours is on the left. There is often more than one good way.</Dialog.Description>
+		</Dialog.Header>
+		<div class="min-h-0 flex-1 overflow-hidden rounded-md border">
+			{#if desk && comparing}<Compare mine={desk.draft.source} theirs={solution} language={desk.language} />{/if}
+		</div>
+	</Dialog.Content>
+</Dialog.Root>

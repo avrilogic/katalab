@@ -2,7 +2,7 @@ import { Code, ConnectError, createClient } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import { expect, inject } from 'vitest';
 import { AccountService } from '../../src/lib/gen/katalab/v1/account_pb.js';
-import { NoticeService } from '../../src/lib/gen/katalab/v1/notice_pb.js';
+import { CourseService } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { RunService } from '../../src/lib/gen/katalab/v1/run_pb.js';
 
 /** A browser of its own: the services sharing one cookie jar. */
@@ -29,7 +29,7 @@ export class Browser {
 		}
 	});
 	accounts = createClient(AccountService, this.transport);
-	notices = createClient(NoticeService, this.transport);
+	courses = createClient(CourseService, this.transport);
 	runs = createClient(RunService, this.transport);
 }
 

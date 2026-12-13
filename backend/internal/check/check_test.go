@@ -90,7 +90,7 @@ func TestSourceGoesInOnce(t *testing.T) {
 	if _, err := service(box).Check(t.Context(), Job{Language: C, Source: "int main;"}); err != nil {
 		t.Fatal(err)
 	}
-	if len(box.commands) != 2 || box.commands[0].Stdin != "int main;" || box.commands[1].Stdin != "" {
+	if len(box.commands) != 2 || !strings.Contains(string(box.commands[0].Stdin), "int main;") || box.commands[1].Stdin != nil {
 		t.Errorf("commands: %+v", box.commands)
 	}
 }
@@ -141,6 +141,10 @@ func TestRefused(t *testing.T) {
 		"binary":   {Language: C, Source: "\xff"},
 		"nul":      {Language: C, Source: "a\x00b"},
 		"language": {Language: "cobol", Source: "x"},
+		"path":     {Language: C, Source: "x", Files: map[string]string{"../x.txt": ""}},
+		"clash":    {Language: C, Source: "x", Files: map[string]string{"exercise.c": ""}},
+		"files":    {Language: C, Source: "x", Files: map[string]string{"a.txt": strings.Repeat("x", MaxSource+1)}},
+		"flag":     {Language: C, Source: "x", Relax: []string{"error"}},
 	} {
 		box := &script{}
 		if _, err := service(box).Check(t.Context(), j); !kernel.Is(err, kernel.Invalid) || box.removed != 0 {

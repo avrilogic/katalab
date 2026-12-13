@@ -9,30 +9,29 @@ flowchart LR
     B[Browser<br/>webui/]
     subgraph service[katalab, one process]
         RPC[rpc<br/>protobuf ↔ core]
-        subgraph core[Core: no SQL, no HTTP, no protobuf]
-            SVC[Service<br/>use cases]
-            AGG[Notice<br/>rules and states]
-            PORTS{{Ports<br/>Store, Sender}}
+        subgraph core[Cores: no SQL, no HTTP, no protobuf]
+            CO[course<br/>exercises, work, progress]
+            RU[run<br/>waiting line, limits]
+            AC[account<br/>sessions]
         end
         PG[pg<br/>SQL]
-        HOOK[webhook<br/>HTTP]
+        CAT[catalogue<br/>exercises in the binary]
     end
     DB[(PostgreSQL)]
-    W[Webhook]
+    R[katalab-runner<br/>sandboxes]
 
-    B -- Connect, session cookie --> RPC --> SVC --> AGG
-    SVC --> PORTS
-    PG -. implements .-> PORTS
-    HOOK -. implements .-> PORTS
+    B -- Connect, session cookie --> RPC --> core
+    PG -. implements ports .-> core
+    CAT -. implements ports .-> core
+    RU -- "solved", wired in server --> CO
     PG --> DB
-    HOOK --> W
+    RPC -- Check --> R
 ```
 
-Arrows of use point inwards: adapters know the core, the core knows nobody.
-The wiring is in one place and is the only code that knows everything.
-
-Code of strangers runs in a second service, `katalab-runner`, and never in
-this one: [runner.md](runner.md).
+Arrows of use point inwards: adapters know the core, the core knows nobody,
+and no module knows another one. The wiring is in one place and is the only
+code that knows everything. Code of strangers runs in the second service and
+never in this one: [runner.md](runner.md).
 
 ## Where things are (Go)
 
@@ -41,8 +40,7 @@ this one: [runner.md](runner.md).
 | `cmd/katalab` | `serve`, `migrate`, `create-admin`, `healthcheck` |
 | `internal/server` | the wiring: adapters into services, services into the mux, security headers, cross-origin check |
 | `internal/kernel` | errors with a kind, the actor, clock and ids |
-| `internal/notice` | core of the example: `notice.go` (aggregate), `service.go` (use cases), `ports.go` |
-| `internal/notice/pg`, `webhook`, `rpc` | its adapters. In `pg`, `query.sql` holds the SQL, sqlc writes `query.sql.go` and `sqlc_*.go` from it, and `store.go` translates between those and the core |
+| `internal/course` | core of learning: `course.go` (aggregate `Work`: saving against a version, solved once), `service.go` (use cases). `pg`, `rpc`, `catalogue` are its adapters. In `pg`, `query.sql` holds the SQL, sqlc writes `query.sql.go` and `sqlc_*.go` from it |
 | `internal/run` | core of checking solutions: `line.go` (aggregate: who runs, who waits, fairness), `run.go` (use case, ports `Runner` and `Catalogue`). Keeps nothing in the database |
 | `internal/run/rpc`, `catalogue` | its adapters; `rpc` also holds the client that calls the runners |
 | `internal/check` | core of the runner: commands, verdict, limits. `docker` makes the sandboxes, `rpc` serves the backend |
@@ -54,7 +52,7 @@ this one: [runner.md](runner.md).
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |
 
-The aggregate keeps its fields closed (`type Notice struct{ d Data }`).
+The aggregate keeps its fields closed (`type Work struct`).
 `Data()` hands out a copy, `Restore` is for stores. So a state can only change
 through a method.
 
@@ -63,47 +61,47 @@ The architecture test reads the source files itself instead of running
 itself; with `go list` it kept answering "ok" after a forbidden import had
 been added.
 
-## A notice's life
+## A work's life
+
+What an account has for an exercise. The row appears with the first save or
+the first success.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> draft: create
-    draft --> draft: edit
-    draft --> approved: approve
-    approved --> sending: send
-    failed --> sending: send again
-    sending --> delivered: answer 2xx
-    sending --> failed: anything else
-    sending --> sending: send again, after two minutes
-    delivered --> [*]
+    [*] --> untouched
+    untouched --> started: save
+    started --> untouched: back to the original
+    untouched --> solved: a run succeeds
+    started --> solved: a run succeeds
+    solved --> solved: save, start over
 ```
 
-## Sending without an open transaction
+- **Solved comes from a run only.** `run` tells its port `Recorder`, and the
+  wiring leads that to `course`. The page cannot claim it.
+- **The version belongs to the source.** Noting a success does not raise it, so
+  it never disturbs somebody who is typing.
 
-A webhook can take ten seconds. Holding a row lock for that long blocks
-others, and a crash would lose whether it was sent. So sending takes three
-steps, and the state `sending` is the lock:
+## Saving while typing
 
 ```mermaid
 sequenceDiagram
-    participant U as Browser
+    participant E as Editor
+    participant L as localStorage
     participant S as Service
-    participant D as PostgreSQL
-    participant W as Webhook
-    U->>S: SendNotice(id, version 3)
-    S->>D: save "sending" if the version is still 3
-    Note over S,D: a second click finds version 4 and gets "aborted"
-    S->>W: POST, Idempotency-Key: id
-    W-->>S: 200
-    S->>D: save "delivered"
-    S-->>U: notice, version 5
+    E->>L: every change, at once
+    Note over E: one second of silence, or another exercise, or the page is hidden
+    E->>S: SaveWork(source, version 3)
+    alt still version 3
+        S-->>E: version 4
+        E->>L: remove
+    else another device was faster
+        S-->>E: aborted
+        Note over E: the learner chooses one of the two
+    end
 ```
 
-- The result is noted even if the browser goes away in between.
-- If the service stops in between, the notice stays `sending`. After two
-  minutes it counts as *stalled*: the app says that nobody knows whether it
-  arrived, and a person decides about sending it again.
-- The receiver gets the same `Idempotency-Key` every time.
+Closed in the middle, or without a connection: the text is still in
+`localStorage` and is sent at the next chance (`webui/src/lib/learn/draft.svelte.ts`).
 
 ## A call from outside to inside
 
@@ -158,5 +156,3 @@ Themes: `src/themes.css` (see `docu/development.md`).
 4. `rpc`, then one line in the wiring.
 5. API tests in `webui/tests/api`, then the pages.
 
-When the project has its own modules, delete `notice` everywhere; it is only
-an example.

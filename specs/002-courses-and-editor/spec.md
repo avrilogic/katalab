@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Built (2026-12-13); not deployed
 
 **Input**: User description: "Do the Rustlings and Clings exercises in the browser, so that starting costs nothing. Monaco editor with fast switching between exercises (sidebar, shortcuts, autosave), progress display per course."
 
@@ -113,8 +113,8 @@ model solution.
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST offer two courses: all 95 exercises of Rustlings and all 81 of Clings (a-hariti), in the order of the originals, grouped into their lessons.
-- **FR-002**: Every exercise MUST behave as in its original, including the one with an asynchronous runtime and input files, and the six C exercises with compiler settings of their own.
+- **FR-001**: The system MUST offer two courses: all 95 exercises of Rustlings and 80 of the 81 of Clings (a-hariti), in the order of the originals, grouped into their lessons. Left out is `include_guards`: its task is to change a second file, and as published it already works.
+- **FR-002**: Every exercise MUST behave as in its original, including the one with an asynchronous runtime and input files, and the seven C exercises with compiler settings of their own.
 - **FR-003**: Each exercise MUST show its source, its lesson's introduction, and its hint if there is one. Rustlings has hints for its exercises; Clings has short descriptions instead.
 - **FR-004**: The editor MUST offer colours for Rust and C, line numbers, undo, search, and bracket matching. Automatic completion by a language server is not part of this feature.
 - **FR-005**: The system MUST save typed code automatically, per account and exercise, within 2 seconds after the last key, and MUST show the state.
@@ -143,7 +143,7 @@ model solution.
 
 - **SC-001**: A signed-in learner solves the first exercise within 2 minutes after opening the start page for the first time.
 - **SC-002**: Switching to another exercise shows its code within 200 ms, as felt by the learner, on an ordinary connection.
-- **SC-003**: For all 176 exercises the model solution is "solved", and the original is not, except where the original says otherwise.
+- **SC-003**: For all 175 exercises the model solution is "solved", and the original is not, except where the original says otherwise.
 - **SC-004**: In a test with 100 interrupted sessions (tab closed, connection lost) no change older than 3 seconds is lost.
 - **SC-005**: Ten exercises in a row can be opened, run and left with the keyboard only.
 - **SC-006**: The exercise page is usable within 3 seconds on the first visit with 10 Mbit/s, and within 1 second on the next.
@@ -159,5 +159,5 @@ model solution.
 ### Later, not here
 
 - Backup as download and upload, streaks, points, badges (V2).
-- Trying an exercise without an account. It would lower the threshold most, but needs protection against misuse first; to be decided in spec 003.
+- Practising without an account. Decided by Jean on 2026-12-13, to be specified in spec 003: guests may run code, in a second line with lower priority than members, and everybody who waits sees an estimate until the run starts.
 - AI explanations, further languages, teams.

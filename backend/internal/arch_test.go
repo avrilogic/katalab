@@ -68,7 +68,7 @@ func sources(t *testing.T, dir string) []file {
 	return list
 }
 
-// place splits a package path into its module and what is below it: "notice"
+// place splits a package path into its module and what is below it: "course"
 // and "pg", "platform" and "db".
 func place(path string) (module, below string) {
 	module, below, _ = strings.Cut(strings.TrimPrefix(path, root), "/")
@@ -158,27 +158,27 @@ func TestRule(t *testing.T) {
 		from, imported string
 		ok             bool
 	}{
-		{"notice", "strings", true},
-		{"notice", "uuid", true},
-		{"notice", root + "kernel", true},
-		{"notice", root + "account", false},
-		{"notice", root + "notice/pg", false},
-		{"notice", root + "platform/rpcx", false},
-		{"notice", "github.com/jackc/pgx/v5", false},
-		{"notice", "katalab/gen/katalab/v1", false},
-		{"notice", "net/http", false},
-		{"notice/pg", "github.com/jackc/pgx/v5/pgxpool", true},
-		{"notice/pg", root + "notice", true},
-		{"notice/pg", root + "account", false},
-		{"notice/pg", root + "account/pg", false},
-		{"notice/pg", root + "notice/rpc", false},
-		{"notice/pg", "katalab/gen/katalab/v1", false},
-		{"notice/rpc", "katalab/gen/katalab/v1", true},
-		{"notice/rpc", "github.com/jackc/pgx/v5", false},
+		{"course", "strings", true},
+		{"course", "uuid", true},
+		{"course", root + "kernel", true},
+		{"course", root + "account", false},
+		{"course", root + "course/pg", false},
+		{"course", root + "platform/rpcx", false},
+		{"course", "github.com/jackc/pgx/v5", false},
+		{"course", "katalab/gen/katalab/v1", false},
+		{"course", "net/http", false},
+		{"course/pg", "github.com/jackc/pgx/v5/pgxpool", true},
+		{"course/pg", root + "course", true},
+		{"course/pg", root + "account", false},
+		{"course/pg", root + "account/pg", false},
+		{"course/pg", root + "course/rpc", false},
+		{"course/pg", "katalab/gen/katalab/v1", false},
+		{"course/rpc", "katalab/gen/katalab/v1", true},
+		{"course/rpc", "github.com/jackc/pgx/v5", false},
 		{"platform/db", "github.com/jackc/pgx/v5", true},
-		{"platform/db", root + "notice", false},
+		{"platform/db", root + "course", false},
 		{"kernel", "golang.org/x/crypto/argon2", false},
-		{"server", root + "notice/pg", true},
+		{"server", root + "course/pg", true},
 	} {
 		if got := breaks(root+c.from, c.imported) == ""; got != c.ok {
 			t.Errorf("%s → %s: allowed %v, want %v", c.from, c.imported, got, c.ok)

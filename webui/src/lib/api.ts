@@ -3,7 +3,8 @@ import { Code, ConnectError, createClient, type Interceptor } from '@connectrpc/
 import { createConnectTransport } from '@connectrpc/connect-web';
 import { goto } from '$app/navigation';
 import { AccountService } from './gen/katalab/v1/account_pb.js';
-import { NoticeService } from './gen/katalab/v1/notice_pb.js';
+import { CourseService } from './gen/katalab/v1/course_pb.js';
+import { RunService } from './gen/katalab/v1/run_pb.js';
 
 // An expired session sends the browser to the login page and back.
 const signInAgain: Interceptor = (next) => async (req) => {
@@ -20,11 +21,19 @@ const signInAgain: Interceptor = (next) => async (req) => {
 
 const transport = createConnectTransport({
 	baseUrl: typeof location === 'undefined' ? 'http://localhost' : location.origin,
-	interceptors: [signInAgain]
+	interceptors: [signInAgain],
+	// A save that is on its way when the page closes shall still arrive.
+	// Browsers allow that for small requests only.
+	fetch: (input, init) => {
+		const size = init?.body instanceof Uint8Array ? init.body.length : Infinity;
+		const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+		return fetch(input, { ...init, keepalive: url.endsWith('/SaveWork') && size < 60_000 });
+	}
 });
 
 export const accounts = createClient(AccountService, transport);
-export const notices = createClient(NoticeService, transport);
+export const courses = createClient(CourseService, transport);
+export const runs = createClient(RunService, transport);
 
 /** The message of a failed call, for a toast or an alert. */
 export function errorText(err: unknown): string {
@@ -32,9 +41,4 @@ export function errorText(err: unknown): string {
 	// The browser's own words for "no connection" help nobody.
 	if (e.cause instanceof TypeError) return 'The server cannot be reached.';
 	return e.rawMessage || 'Something went wrong.';
-}
-
-/** Whether somebody else changed the thing in the meantime. */
-export function isStale(err: unknown): boolean {
-	return ConnectError.from(err).code === Code.Aborted;
 }

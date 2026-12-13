@@ -54,6 +54,19 @@ func (r *timed) Check(ctx context.Context, _ Job) (Result, error) {
 	return Result{Verdict: "solved"}, nil
 }
 
+// book remembers what was solved.
+type book struct {
+	mu   sync.Mutex
+	list []string
+}
+
+func (b *book) Solved(_ context.Context, _ kernel.Actor, exercise string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.list = append(b.list, exercise)
+	return nil
+}
+
 func quiet(int) error { return nil }
 
 func someone() kernel.Actor { return kernel.Actor{ID: uuid.New()} }
@@ -61,7 +74,7 @@ func someone() kernel.Actor { return kernel.Actor{ID: uuid.New()} }
 func TestEverybodyGetsAnAnswer(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		a, b := &timed{capacity: 2}, &timed{capacity: 1}
-		s := New(all{}, []Runner{a, b}, time.Now)
+		s := New(all{}, &book{}, []Runner{a, b}, time.Now)
 		var wg sync.WaitGroup
 		for range 20 {
 			wg.Go(func() {
@@ -88,7 +101,8 @@ func TestEverybodyGetsAnAnswer(t *testing.T) {
 func TestNewerRunReplaces(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r := &timed{capacity: 1}
-		s, me := New(all{}, []Runner{r}, time.Now), someone()
+		solved := &book{}
+		s, me := New(all{}, solved, []Runner{r}, time.Now), someone()
 		old := make(chan error, 1)
 		go func() {
 			_, err := s.Check(t.Context(), me, "x", "x", quiet)
@@ -101,13 +115,16 @@ func TestNewerRunReplaces(t *testing.T) {
 		if err := <-old; !kernel.Is(err, kernel.Conflict) || r.stopped != 1 {
 			t.Errorf("the older run: %v, %d stopped", err, r.stopped)
 		}
+		if !slices.Equal(solved.list, []string{"x"}) {
+			t.Errorf("noted as solved: %q", solved.list)
+		}
 	})
 }
 
 func TestLostRunner(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		a, b := &timed{capacity: 1}, &timed{capacity: 1}
-		s := New(all{}, []Runner{a, b}, time.Now)
+		s := New(all{}, &book{}, []Runner{a, b}, time.Now)
 		var wg sync.WaitGroup
 		var mu sync.Mutex
 		lost := 0
@@ -151,7 +168,7 @@ func TestLostRunner(t *testing.T) {
 func TestCallerLeaves(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r := &timed{capacity: 1}
-		s := New(all{}, []Runner{r}, time.Now)
+		s := New(all{}, &book{}, []Runner{r}, time.Now)
 		for _, after := range []time.Duration{100 * time.Millisecond, 200 * time.Millisecond} {
 			ctx, cancel := context.WithTimeout(t.Context(), after)
 			defer cancel()
@@ -166,7 +183,7 @@ func TestCallerLeaves(t *testing.T) {
 }
 
 func TestRefusals(t *testing.T) {
-	s := New(all{}, []Runner{&timed{capacity: 1}}, time.Now)
+	s := New(all{}, &book{}, []Runner{&timed{capacity: 1}}, time.Now)
 	for name, c := range map[string]struct {
 		exercise, source string
 		kind             kernel.Kind
@@ -180,7 +197,7 @@ func TestRefusals(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	if _, err := New(all{}, nil, time.Now).Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
+	if _, err := New(all{}, &book{}, nil, time.Now).Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
 		t.Errorf("no runner at all: %v", err)
 	}
 }

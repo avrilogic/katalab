@@ -28,7 +28,7 @@ func TestAppAndAPITogether(t *testing.T) {
 		body         string
 	}{
 		{"GET", "/", 200, "the app"},
-		{"GET", "/notices/1", 200, "the app"},
+		{"GET", "/rustlings/if1", 200, "the app"},
 		{"POST", "/", 405, "method not allowed"},
 		{"GET", "/healthz", 200, "ok"},
 		{"GET", "/readyz", 503, "database unavailable"},

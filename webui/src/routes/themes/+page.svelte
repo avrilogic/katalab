@@ -45,7 +45,7 @@
 	let on = $state(true);
 </script>
 
-<svelte:head><title>Themes · katalab</title></svelte:head>
+<svelte:head><title>Themes · KataLab</title></svelte:head>
 
 <h1 class="mb-1 text-xl font-semibold tracking-tight">Themes</h1>
 <p class="mb-4 text-sm text-muted-foreground">Pick one; the rest of the page shows the components in it.</p>

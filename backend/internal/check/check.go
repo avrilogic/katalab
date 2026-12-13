@@ -4,9 +4,14 @@
 package check
 
 import (
+	"archive/tar"
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -34,6 +39,10 @@ type Job struct {
 	HasTests bool
 	// StrictLints makes every warning count.
 	StrictLints bool
+	// Files the program reads, by plain name.
+	Files map[string]string
+	// Relax names warnings of the C compiler that do not count.
+	Relax []string
 }
 
 // Verdict is the outcome of a job.
@@ -93,7 +102,7 @@ type Limits struct {
 // Command to run in a sandbox.
 type Command struct {
 	Args  []string
-	Stdin string
+	Stdin []byte
 	// MaxOutput in bytes. One more, and the command is given up.
 	MaxOutput int
 }
@@ -156,18 +165,28 @@ var cFlags = strings.Fields(`-Wall -Wextra -Werror -Wpedantic -Wshadow -Wformat=
 	-fsanitize=address,undefined -I /opt/clings/include
 	-Wconversion -Wlogical-op -Wduplicated-cond -Wduplicated-branches -fdiagnostics-color=always`)
 
+// relaxable are the warnings an exercise of Clings may switch off.
+var relaxable = []string{"unused-parameter", "unused-variable", "sign-conversion"}
+
+var plainName = regexp.MustCompile(`^[a-z0-9_]+\.[a-z]+$`)
+
 // steps are the fixed commands of a language. Nothing of them comes from the
 // caller.
 func steps(j Job) []step {
 	src := file[j.Language]
 	if j.Language == C {
+		gcc := append([]string{"gcc"}, cFlags...)
+		for _, w := range j.Relax {
+			gcc = append(gcc, "-Wno-"+w)
+		}
 		return []step{
-			{Build, append(append([]string{"gcc"}, cFlags...), src, "-o", "program"), DoesNotCompile},
+			{Build, append(gcc, src, "-o", "program"), DoesNotCompile},
 			{Run, []string{"./program"}, ProgramFailed},
 		}
 	}
-	rustc := append([]string{"rustc", "--edition=2024", "--color=always"}, rustLints...)
-	clippy := append([]string{"clippy-driver", "--edition=2024", "--color=always", "--test", "--emit=metadata"}, rustLints...)
+	common := append([]string{"--edition=2024", "--color=always", "--extern=tokio=/opt/crates/libtokio.rlib", "-L/opt/crates"}, rustLints...)
+	rustc := append([]string{"rustc"}, common...)
+	clippy := append([]string{"clippy-driver", "--test", "--emit=metadata"}, common...)
 	clippy = append(clippy, clippyLints...)
 	if j.StrictLints {
 		clippy = append(clippy, "-Dwarnings")
@@ -194,7 +213,35 @@ func (j Job) validate() error {
 	case !utf8.ValidString(j.Source) || strings.ContainsRune(j.Source, 0):
 		return kernel.Fail(kernel.Invalid, "the source is not a text in UTF-8")
 	}
+	size := 0
+	for name, text := range j.Files {
+		if size += len(text); size > MaxSource || !plainName.MatchString(name) || strings.HasPrefix(name, "exercise.") {
+			return kernel.Fail(kernel.Invalid, "the file %q is not possible", name)
+		}
+	}
+	for _, w := range j.Relax {
+		if !slices.Contains(relaxable, w) {
+			return kernel.Fail(kernel.Invalid, "the warning %q always counts", w)
+		}
+	}
 	return nil
+}
+
+// archive packs the source and the files as they go into the sandbox.
+func (j Job) archive() []byte {
+	var b bytes.Buffer
+	w := tar.NewWriter(&b)
+	put := func(name, text string) {
+		// Writing into memory does not fail, and the names were checked.
+		_ = w.WriteHeader(&tar.Header{Name: name, Mode: 0o644, Size: int64(len(text))})
+		_, _ = w.Write([]byte(text))
+	}
+	put(file[j.Language], j.Source)
+	for _, name := range slices.Sorted(maps.Keys(j.Files)) {
+		put(name, j.Files[name])
+	}
+	_ = w.Close()
+	return b.Bytes()
 }
 
 // Check runs a job in a fresh sandbox. It returns an error only if it could
@@ -223,9 +270,9 @@ func (s *Service) Check(ctx context.Context, j Job) (Result, error) {
 
 func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 	res := Result{Verdict: Solved}
-	// The first command also puts the source into the sandbox.
-	write := []string{"sh", "-c", `cat > "$0" && exec "$@"`, file[j.Language]}
-	stdin := j.Source
+	// The first command also puts the files into the sandbox.
+	write := []string{"sh", "-c", `tar -xf - --no-same-owner && exec "$@"`, "sh"}
+	stdin := j.archive()
 	left := s.Limits.Output
 
 	building, cancelBuilding := context.WithTimeout(ctx, s.Limits.BuildTime)
@@ -238,7 +285,7 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 			phase, limit, what = running, s.Limits.RunTime, "running"
 		}
 		out, err := box.Run(phase, Command{Args: append(write, st.args...), Stdin: stdin, MaxOutput: left})
-		write, stdin = nil, ""
+		write, stdin = nil, nil
 		if ctx.Err() != nil {
 			return Result{}, context.Cause(ctx)
 		}

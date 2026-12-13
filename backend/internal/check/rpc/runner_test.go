@@ -2,10 +2,8 @@ package rpc_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"os"
-	"path"
 	"slices"
 	"strings"
 	"sync"
@@ -93,35 +91,31 @@ func empty(t *testing.T, c runnerv1connect.RunnerServiceClient) {
 // Every solution is solved, every original is not (SC-004).
 func TestExercises(t *testing.T) {
 	c := runner(t)
-	raw, err := exercises.Files.ReadFile("index.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var index []struct {
-		ID, Language, File string
-		HasTests           bool `json:"has_tests"`
-		StrictLints        bool `json:"strict_lints"`
-	}
-	if err := json.Unmarshal(raw, &index); err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range index {
+	var wg sync.WaitGroup
+	places := make(chan struct{}, 4)
+	for _, e := range exercises.All() {
 		for _, solved := range []bool{false, true} {
-			file := e.File
-			if solved {
-				file = path.Join(path.Dir(file), "solutions", path.Base(file))
-			}
-			src, err := exercises.Files.ReadFile(file)
-			if err != nil {
-				t.Fatal(err)
-			}
-			res, out := run(t, c, &pb.CheckRequest{Language: e.Language, Source: string(src), HasTests: e.HasTests, StrictLints: e.StrictLints})
-			if (res.Verdict == "solved") != solved {
-				t.Errorf("%s: %s\n%s", file, res.Verdict, out)
-			}
-			t.Logf("%-45s %s", file, res.Verdict)
+			wg.Go(func() {
+				places <- struct{}{}
+				defer func() { <-places }()
+				src := e.Source
+				if solved {
+					src = e.Solution
+				}
+				res, err := c.Check(t.Context(), &pb.CheckRequest{
+					Language: e.Language, Source: src, HasTests: e.HasTests, StrictLints: e.StrictLints, Files: e.Files, Relax: e.Relax,
+				})
+				if err != nil {
+					t.Error(e.ID, err)
+					return
+				}
+				if (res.Verdict == "solved") != (solved || e.SolvedAsIs) {
+					t.Errorf("%s, solution %v: %s\n%.1500s", e.ID, solved, res.Verdict, res.Steps[len(res.Steps)-1].Output)
+				}
+			})
 		}
 	}
+	wg.Wait()
 	empty(t, c)
 }
 
@@ -160,17 +154,14 @@ func TestSpeed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range []struct {
-		name, file, language string
-		tests                bool
+		name, id string
 	}{
-		{"Rust with tests", "rustlings/solutions/if1.rs", "rust", true},
-		{"Rust without tests", "rustlings/solutions/variables1.rs", "rust", false},
-		{"C", "clings/solutions/deref.c", "c", false},
+		{"Rust with tests", "rustlings/if1"},
+		{"Rust without tests", "rustlings/variables1"},
+		{"C", "clings/11_pointers/deref"},
 	} {
-		src, err := exercises.Files.ReadFile(e.file)
-		if err != nil {
-			t.Fatal(err)
-		}
+		all := exercises.All()
+		ex := all[slices.IndexFunc(all, func(x exercises.Exercise) bool { return x.ID == e.id })]
 		for _, at := range []int{1, int(s.Capacity)} {
 			var wg sync.WaitGroup
 			var mu sync.Mutex
@@ -179,7 +170,7 @@ func TestSpeed(t *testing.T) {
 				wg.Go(func() {
 					for range 10 {
 						start := time.Now()
-						_, err := c.Check(t.Context(), &pb.CheckRequest{Language: e.language, Source: string(src), HasTests: e.tests})
+						_, err := c.Check(t.Context(), &pb.CheckRequest{Language: ex.Language, Source: ex.Solution, HasTests: ex.HasTests})
 						if err != nil {
 							t.Error(err)
 							return

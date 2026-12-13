@@ -5,6 +5,7 @@ package webui
 import (
 	"embed"
 	"io/fs"
+	"mime"
 	"net/http"
 	"path"
 	"strings"
@@ -25,6 +26,20 @@ func Embedded() fs.FS {
 	return sub
 }
 
+func exists(app fs.FS, name string) bool {
+	_, err := fs.Stat(app, name)
+	return err == nil
+}
+
+func accepts(r *http.Request, encoding string) bool {
+	for v := range strings.SplitSeq(r.Header.Get("Accept-Encoding"), ",") {
+		if name, _, _ := strings.Cut(strings.TrimSpace(v), ";"); name == encoding {
+			return true
+		}
+	}
+	return false
+}
+
 // Handler serves files and answers every other path with index.html, where
 // the app's router takes over.
 func Handler(app fs.FS) http.Handler {
@@ -40,6 +55,14 @@ func Handler(app fs.FS) http.Handler {
 		case err == nil && !st.IsDir() && p != "index.html":
 			if strings.HasPrefix(p, "_app/immutable/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			}
+			if packed := p + ".br"; accepts(r, "br") && exists(app, packed) {
+				// The build has compressed it already (adapter-static).
+				w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(p)))
+				w.Header().Set("Content-Encoding", "br")
+				w.Header().Add("Vary", "Accept-Encoding")
+				http.ServeFileFS(w, r, app, packed)
+				return
 			}
 			files.ServeHTTP(w, r)
 		case strings.HasPrefix(p, "_app/"):

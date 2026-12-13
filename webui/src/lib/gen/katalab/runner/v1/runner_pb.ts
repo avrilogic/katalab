@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/runner/v1/runner.proto.
  */
 export const file_katalab_runner_v1_runner: GenFile = /*@__PURE__*/
-  fileDesc("Ch5rYXRhbGFiL3J1bm5lci92MS9ydW5uZXIucHJvdG8SEWthdGFsYWIucnVubmVyLnYxIlkKDENoZWNrUmVxdWVzdBIQCghsYW5ndWFnZRgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEQoJaGFzX3Rlc3RzGAMgASgIEhQKDHN0cmljdF9saW50cxgEIAEoCCJcCg1DaGVja1Jlc3BvbnNlEg8KB3ZlcmRpY3QYASABKAkSDQoFbGltaXQYAiABKAkSKwoFc3RlcHMYAyADKAsyHC5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1N0ZXAifAoJQ2hlY2tTdGVwEgwKBGtpbmQYASABKAkSEQoJZXhpdF9jb2RlGAIgASgFEg4KBm91dHB1dBgDIAEoCRIRCgl0cnVuY2F0ZWQYBCABKAgSKwoIZHVyYXRpb24YBSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24iEgoQR2V0U3RhdHVzUmVxdWVzdCJXChFHZXRTdGF0dXNSZXNwb25zZRINCgVyZWFkeRgBIAEoCBIOCgZyZWFzb24YAiABKAkSEAoIY2FwYWNpdHkYAyABKAUSEQoJc2FuZGJveGVzGAQgASgFMrMBCg1SdW5uZXJTZXJ2aWNlEkoKBUNoZWNrEh8ua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tSZXF1ZXN0GiAua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tSZXNwb25zZRJWCglHZXRTdGF0dXMSIy5rYXRhbGFiLnJ1bm5lci52MS5HZXRTdGF0dXNSZXF1ZXN0GiQua2F0YWxhYi5ydW5uZXIudjEuR2V0U3RhdHVzUmVzcG9uc2VCsgEKFWNvbS5rYXRhbGFiLnJ1bm5lci52MUILUnVubmVyUHJvdG9QAVoma2F0YWxhYi9nZW4va2F0YWxhYi9ydW5uZXIvdjE7cnVubmVydjGiAgNLUliqAhFLYXRhbGFiLlJ1bm5lci5WMcoCEUthdGFsYWJcUnVubmVyXFYx4gIdS2F0YWxhYlxSdW5uZXJcVjFcR1BCTWV0YWRhdGHqAhNLYXRhbGFiOjpSdW5uZXI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
+  fileDesc("Ch5rYXRhbGFiL3J1bm5lci92MS9ydW5uZXIucHJvdG8SEWthdGFsYWIucnVubmVyLnYxItEBCgxDaGVja1JlcXVlc3QSEAoIbGFuZ3VhZ2UYASABKAkSDgoGc291cmNlGAIgASgJEhEKCWhhc190ZXN0cxgDIAEoCBIUCgxzdHJpY3RfbGludHMYBCABKAgSOQoFZmlsZXMYBSADKAsyKi5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1JlcXVlc3QuRmlsZXNFbnRyeRINCgVyZWxheBgGIAMoCRosCgpGaWxlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiXAoNQ2hlY2tSZXNwb25zZRIPCgd2ZXJkaWN0GAEgASgJEg0KBWxpbWl0GAIgASgJEisKBXN0ZXBzGAMgAygLMhwua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tTdGVwInwKCUNoZWNrU3RlcBIMCgRraW5kGAEgASgJEhEKCWV4aXRfY29kZRgCIAEoBRIOCgZvdXRwdXQYAyABKAkSEQoJdHJ1bmNhdGVkGAQgASgIEisKCGR1cmF0aW9uGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIhIKEEdldFN0YXR1c1JlcXVlc3QiVwoRR2V0U3RhdHVzUmVzcG9uc2USDQoFcmVhZHkYASABKAgSDgoGcmVhc29uGAIgASgJEhAKCGNhcGFjaXR5GAMgASgFEhEKCXNhbmRib3hlcxgEIAEoBTKzAQoNUnVubmVyU2VydmljZRJKCgVDaGVjaxIfLmthdGFsYWIucnVubmVyLnYxLkNoZWNrUmVxdWVzdBogLmthdGFsYWIucnVubmVyLnYxLkNoZWNrUmVzcG9uc2USVgoJR2V0U3RhdHVzEiMua2F0YWxhYi5ydW5uZXIudjEuR2V0U3RhdHVzUmVxdWVzdBokLmthdGFsYWIucnVubmVyLnYxLkdldFN0YXR1c1Jlc3BvbnNlQrIBChVjb20ua2F0YWxhYi5ydW5uZXIudjFCC1J1bm5lclByb3RvUAFaJmthdGFsYWIvZ2VuL2thdGFsYWIvcnVubmVyL3YxO3J1bm5lcnYxogIDS1JYqgIRS2F0YWxhYi5SdW5uZXIuVjHKAhFLYXRhbGFiXFJ1bm5lclxWMeICHUthdGFsYWJcUnVubmVyXFYxXEdQQk1ldGFkYXRh6gITS2F0YWxhYjo6UnVubmVyOjpWMWIGcHJvdG8z", [file_google_protobuf_duration]);
 
 /**
  * @generated from message katalab.runner.v1.CheckRequest
@@ -43,6 +43,21 @@ export type CheckRequest = Message<"katalab.runner.v1.CheckRequest"> & {
    * @generated from field: bool strict_lints = 4;
    */
   strictLints: boolean;
+
+  /**
+   * Files the program reads, by plain name; together up to 64 KiB.
+   *
+   * @generated from field: map<string, string> files = 5;
+   */
+  files: { [key: string]: string };
+
+  /**
+   * Warnings that do not count, only for C. The runner knows which ones it
+   * accepts.
+   *
+   * @generated from field: repeated string relax = 6;
+   */
+  relax: string[];
 };
 
 /**

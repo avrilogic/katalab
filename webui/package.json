@@ -16,7 +16,8 @@
 		"gen": "node ../scripts/gen.mjs",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "vitest --run --project unit",
-		"test:api": "vitest --run --project api"
+		"test:api": "vitest --run --project api",
+		"test:browser": "vitest --run --project browser"
 	},
 	"devDependencies": {
 		"@bufbuild/buf": "^1.76.0",
@@ -31,7 +32,10 @@
 		"@types/node": "^26.6.12",
 		"bits-ui": "^2.24.1",
 		"clsx": "^2.1.1",
+		"marked": "^18.4.1",
 		"mode-watcher": "^1.1.0",
+		"monaco-editor": "^0.58.0",
+		"playwright-core": "^1.66.0",
 		"shadcn-svelte": "^1.8.2",
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.8.0",
@@ -47,7 +51,8 @@
 	"overrides": {
 		"runed": {
 			"@sveltejs/kit": "$@sveltejs/kit"
-		}
+		},
+		"dompurify": "^3.5.1"
 	},
 	"dependencies": {
 		"@bufbuild/protobuf": "^2.17.0",

@@ -38,8 +38,8 @@ func LoadRunner(get func(string) string) (Runner, error) {
 		}
 		return v
 	}
-	seconds := func(name string) time.Duration {
-		return time.Duration(number(name, 10, 1, 120) * float64(time.Second))
+	seconds := func(name string, def float64) time.Duration {
+		return time.Duration(number(name, def, 1, 120) * float64(time.Second))
 	}
 	r := Runner{
 		Addr: text("ADDR", ":8821"), Token: text("TOKEN", ""), Name: text("NAME", "runner"),
@@ -50,7 +50,7 @@ func LoadRunner(get func(string) string) (Runner, error) {
 		OutputKB:   int(number("OUTPUT_KB", 64, 1, 1024)),
 		Processes:  int(number("PROCESSES", 128, 32, 4096)),
 		CPUs:       number("CPUS", 1, 0.1, 16),
-		BuildTime:  seconds("BUILD_SECONDS"), RunTime: seconds("RUN_SECONDS"),
+		BuildTime:  seconds("BUILD_SECONDS", 20), RunTime: seconds("RUN_SECONDS", 10),
 	}
 	if err := checkToken(r.Token); err != nil {
 		errs = append(errs, err)

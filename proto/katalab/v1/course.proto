@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// CourseService serves the courses and keeps what the signed-in account has
+// typed and solved. Nobody sees the work of another account.
+service CourseService {
+  // ListCourses returns every course with lessons, exercises and progress.
+  rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse);
+  // GetExercise returns an exercise and the code the account has for it.
+  rpc GetExercise(GetExerciseRequest) returns (GetExerciseResponse);
+  // SaveWork keeps the code of an exercise. If it has changed since the
+  // version it is based on, the call fails with `aborted` and changes
+  // nothing. Starting over is saving the original.
+  rpc SaveWork(SaveWorkRequest) returns (SaveWorkResponse);
+  // GetSolution returns the model solution, once the exercise is solved;
+  // before that it fails with `failed_precondition`.
+  rpc GetSolution(GetSolutionRequest) returns (GetSolutionResponse);
+}
+
+enum WorkState {
+  WORK_STATE_UNSPECIFIED = 0;
+  // Never changed, or back to the original.
+  WORK_STATE_UNTOUCHED = 1;
+  WORK_STATE_STARTED = 2;
+  // A run was successful once; this never goes back.
+  WORK_STATE_SOLVED = 3;
+}
+
+message ListCoursesRequest {}
+
+message ListCoursesResponse {
+  repeated Course courses = 1;
+  // The course the account worked on last; empty for a new one.
+  string latest_course_id = 2;
+}
+
+message Course {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  // "rust" or "c".
+  string language = 4;
+  // Where the exercises come from, under which licence, and by whom.
+  string origin = 5;
+  string license = 6;
+  string credits = 7;
+  repeated Lesson lessons = 8;
+  // The exercise to go on with; empty if all are solved.
+  string continue_exercise_id = 9;
+}
+
+message Lesson {
+  string id = 1;
+  string name = 2;
+  repeated ExerciseSummary exercises = 3;
+}
+
+message ExerciseSummary {
+  // Begins with the course's id: "rustlings/if1".
+  string id = 1;
+  string name = 2;
+  // One sentence; may be empty.
+  string description = 3;
+  WorkState state = 4;
+}
+
+message GetExerciseRequest {
+  string id = 1;
+}
+
+message GetExerciseResponse {
+  Exercise exercise = 1;
+  Work work = 2;
+}
+
+message Exercise {
+  string id = 1;
+  string name = 2;
+  string language = 3;
+  string description = 4;
+  // Markdown; may be empty.
+  string hint = 5;
+  // The lesson's introduction in Markdown.
+  string intro = 6;
+  // The original source.
+  string source = 7;
+}
+
+message Work {
+  // The original if nothing was saved.
+  string source = 1;
+  // 0 if nothing was saved.
+  int64 version = 2;
+  WorkState state = 3;
+  google.protobuf.Timestamp changed_at = 4;
+}
+
+message SaveWorkRequest {
+  string exercise_id = 1;
+  // Up to 64 KiB.
+  string source = 2;
+  // The version this is based on; 0 for the first one.
+  int64 version = 3;
+}
+
+message SaveWorkResponse {
+  Work work = 1;
+}
+
+message GetSolutionRequest {
+  string exercise_id = 1;
+}
+
+message GetSolutionResponse {
+  string source = 1;
+}

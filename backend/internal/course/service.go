@@ -1,0 +1,125 @@
+package course
+
+import (
+	"context"
+	"time"
+
+	"katalab/internal/kernel"
+)
+
+// Service holds the use cases of learning.
+type Service struct {
+	Store     Store
+	Catalogue Catalogue
+	Now       kernel.Clock
+}
+
+// Overview is every course with the actor's progress.
+type Overview struct {
+	Courses []Course
+	States  map[string]State
+	// Continue is, for each course, the exercise to go on with; none for a
+	// course that is solved completely.
+	Continue map[string]string
+	// Latest is the course the actor worked on last; empty for a new one.
+	Latest string
+}
+
+// Overview returns all courses with the progress of the actor.
+func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, error) {
+	works, err := s.Store.List(ctx, actor)
+	if err != nil {
+		return Overview{}, err
+	}
+	o := Overview{Courses: s.Catalogue.Courses(), States: map[string]State{}, Continue: map[string]string{}}
+	var latest time.Time
+	for _, c := range o.Courses {
+		list := exercises(c)
+		last, at := -1, time.Time{}
+		for i, e := range list {
+			w := works[e.ID]
+			o.States[e.ID] = w.StateFor(e.Source)
+			if !w.ChangedAt.IsZero() && !w.ChangedAt.Before(at) {
+				last, at = i, w.ChangedAt
+			}
+		}
+		if last >= 0 && !at.Before(latest) {
+			o.Latest, latest = c.ID, at
+		}
+		if next := proceed(list, o.States, last); next != "" {
+			o.Continue[c.ID] = next
+		}
+	}
+	return o, nil
+}
+
+func exercises(c Course) []Exercise {
+	var list []Exercise
+	for _, l := range c.Lessons {
+		list = append(list, l.Exercises...)
+	}
+	return list
+}
+
+// proceed returns the exercise worked on last, or if that is solved the next
+// unsolved one after it, or the first unsolved one.
+func proceed(list []Exercise, states map[string]State, last int) string {
+	for i := range list {
+		e := list[(max(last, 0)+i)%len(list)]
+		if states[e.ID] != Solved {
+			return e.ID
+		}
+	}
+	return ""
+}
+
+// Open returns an exercise and what the actor has for it.
+func (s *Service) Open(ctx context.Context, actor kernel.Actor, id string) (Exercise, *Work, error) {
+	e, ok := s.Catalogue.Exercise(id)
+	if !ok {
+		return Exercise{}, nil, kernel.Fail(kernel.NotFound, "there is no exercise %q", id)
+	}
+	w, err := s.Store.Get(ctx, actor, e)
+	return e, w, err
+}
+
+// Save keeps a source text. version is the one it is based on.
+func (s *Service) Save(ctx context.Context, actor kernel.Actor, id, source string, version int64) (*Work, error) {
+	_, w, err := s.Open(ctx, actor, id)
+	if err != nil {
+		return nil, err
+	}
+	if w.Data().Version == version && w.Data().Source == source {
+		return w, nil
+	}
+	if err := w.Write(source, version, s.Now()); err != nil {
+		return nil, err
+	}
+	return s.Store.Save(ctx, actor, w)
+}
+
+// Solved notes that the actor's code has passed its run.
+func (s *Service) Solved(ctx context.Context, actor kernel.Actor, id string) error {
+	// The page may save at the same moment; then the work is read again.
+	for try := 0; ; try++ {
+		_, w, err := s.Open(ctx, actor, id)
+		if err != nil {
+			return err
+		}
+		if !w.Solve(s.Now()) {
+			return nil
+		}
+		if _, err = s.Store.Save(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+			return err
+		}
+	}
+}
+
+// Solution returns the model solution.
+func (s *Service) Solution(ctx context.Context, actor kernel.Actor, id string) (string, error) {
+	e, w, err := s.Open(ctx, actor, id)
+	if err != nil {
+		return "", err
+	}
+	return w.Solution(e)
+}

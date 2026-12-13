@@ -10,3 +10,5 @@ webui/build
 webui/.svelte-kit
 **/.env*
 **/*.md
+# The introductions of the lessons are built into the binary.
+!backend/exercises/**/*.md

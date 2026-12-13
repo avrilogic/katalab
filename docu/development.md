@@ -17,7 +17,6 @@ Settings for development, as a file `.env` (ignored by git) or in the shell:
 ```sh
 KATALAB_DATABASE_URL=postgres://katalab:katalab@localhost:5436/katalab?sslmode=disable
 KATALAB_COOKIE_SECURE=false
-KATALAB_WEBHOOK_HOSTS=localhost
 KATALAB_RUNNERS=http://localhost:8821
 KATALAB_RUNNER_TOKEN=development-only-runner-token-0000
 ```
@@ -33,10 +32,8 @@ cd webui
 npm run dev                      # web app on :5173, forwards the API to :8820
 ```
 
-For the whole thing in one binary build the web app first and copy
-`webui/build/` into the folder the backend embeds:
-`backend/internal/platform/webui/dist/`.
-The `Dockerfile` does the same.
+For the whole thing in one binary, `node scripts/webui.mjs` builds the web app
+into the backend; then `go build`. The `Dockerfile` does the same.
 
 ## Tests
 
@@ -45,6 +42,7 @@ The `Dockerfile` does the same.
 | rules, stores, adapters, architecture | `go test ./...` in `backend/` | the database; without it the store tests are skipped, with `KATALAB_TEST_REQUIRE_DB=1` they fail |
 | web app: view logic, themes, no-fill | `npm test` in `webui/` | nothing |
 | exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
+| the pages in a real browser | `npm run test:browser` in `webui/` | the same as below, with the web app built in, and an installed Edge or Chrome (`KATALAB_BROWSER=chrome`); `KATALAB_SHOTS=<folder>` keeps screenshots |
 | user stories through the contract | `npm run test:api` in `webui/` | the database and `KATALAB_BIN`, the built backend |
 
 Tests use the database `katalab_test`. Each store test gets a schema of its
@@ -64,9 +62,14 @@ it changes; CI compares.
 - **The contract:** `proto/` is the source; buf comes with the web app's
   packages.
 - **The queries:** `query.sql` of each module is the source. sqlc compares it
-  with the migrations, so a wrong column or type fails here. It knows the
-  types of the core through `backend/sqlc.yaml` (`notices.state` becomes
-  `notice.State`). The first run builds sqlc and takes a minute or two.
+  with the migrations, so a wrong column or type fails here. The first run builds sqlc and takes a minute or two.
+
+## Exercises
+
+`backend/exercises/` is written by `scripts/exercises.py` (Python 3.11) from
+fixed commits of the collections. What has to be handled specially in a
+collection stands in that script with its reason. After a change run the
+exercises in the runner: `go test -run Exercises ./internal/check/rpc/`.
 
 ## Themes
 

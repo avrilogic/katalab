@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { match } from '$app/paths';
 	import { page } from '$app/state';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -8,7 +7,6 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
-	import { session } from '#lib/session.svelte.js';
 
 	let email = $state('');
 	let password = $state('');
@@ -20,11 +18,12 @@
 		busy = true;
 		error = '';
 		try {
-			session.me = (await accounts.signIn({ email, password })).account ?? null;
+			await accounts.signIn({ email, password });
 			const next = page.url.searchParams.get('next') ?? '/';
 			// Only pages of this app: goto() refuses any other path.
 			const known = next.startsWith('/') && !next.startsWith('//') && (await match(next));
-			await goto(known ? next : '/');
+			// A fresh page, in case somebody else was signed in before.
+			location.assign(known ? next : '/');
 		} catch (err) {
 			error = errorText(err);
 		} finally {
@@ -33,13 +32,13 @@
 	}
 </script>
 
-<svelte:head><title>Sign in · katalab</title></svelte:head>
+<svelte:head><title>Sign in · KataLab</title></svelte:head>
 
 <main class="flex min-h-screen items-center justify-center p-4">
 	<Card.Root class="w-full max-w-sm">
 		<Card.Header>
-			<Card.Title class="text-xl"><h1>katalab</h1></Card.Title>
-			<Card.Description>Sign in to continue.</Card.Description>
+			<Card.Title class="text-xl"><h1>KataLab</h1></Card.Title>
+			<Card.Description>Rust and C exercises in the browser. Sign in to continue.</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			<form class="grid gap-4" onsubmit={submit}>

@@ -1,10 +1,7 @@
-// Package catalogue reads the exercises that are built into the binary.
+// Package catalogue tells module run how the built-in exercises are checked.
 package catalogue
 
 import (
-	"encoding/json"
-	"io/fs"
-
 	"katalab/exercises"
 	"katalab/internal/run"
 )
@@ -20,25 +17,13 @@ func (c Catalogue) Exercise(id string) (run.Exercise, bool) {
 	return e, ok
 }
 
-// Embedded returns the built-in exercises. They are part of the program, so
-// a mistake in them is a mistake in the program.
+// Embedded returns the built-in exercises.
 func Embedded() Catalogue {
-	raw, err := fs.ReadFile(exercises.Files, "index.json")
-	if err != nil {
-		panic(err)
-	}
-	var list []struct {
-		ID          string `json:"id"`
-		Language    string `json:"language"`
-		HasTests    bool   `json:"has_tests"`
-		StrictLints bool   `json:"strict_lints"`
-	}
-	if err := json.Unmarshal(raw, &list); err != nil {
-		panic(err)
-	}
 	c := Catalogue{}
-	for _, e := range list {
-		c[e.ID] = run.Exercise{ID: e.ID, Language: e.Language, HasTests: e.HasTests, StrictLints: e.StrictLints}
+	for _, e := range exercises.All() {
+		c[e.ID] = run.Exercise{
+			ID: e.ID, Language: e.Language, HasTests: e.HasTests, StrictLints: e.StrictLints, Files: e.Files, Relax: e.Relax,
+		}
 	}
 	return c
 }

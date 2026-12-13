@@ -16,7 +16,6 @@ type Config struct {
 	Addr         string
 	CookieSecure bool
 	TrustProxy   bool
-	WebhookHosts []string
 	// Runners are the addresses of the runners; none means that no code runs.
 	Runners     []string
 	RunnerToken string
@@ -37,11 +36,6 @@ func Load(get func(string) string) (Config, error) {
 	}
 	if c.TrustProxy, err = boolean(get, "KATALAB_TRUST_PROXY", false); err != nil {
 		return c, err
-	}
-	for h := range strings.SplitSeq(get("KATALAB_WEBHOOK_HOSTS"), ",") {
-		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
-			c.WebhookHosts = append(c.WebhookHosts, h)
-		}
 	}
 	for r := range strings.SplitSeq(get("KATALAB_RUNNERS"), ",") {
 		if r = strings.TrimRight(strings.TrimSpace(r), "/"); r == "" {

@@ -61,6 +61,7 @@ func (r Runner) Check(ctx context.Context, j run.Job) (run.Result, error) {
 	defer cancel()
 	res, err := r.client.Check(ctx, &runnerpb.CheckRequest{
 		Language: j.Exercise.Language, Source: j.Source, HasTests: j.Exercise.HasTests, StrictLints: j.Exercise.StrictLints,
+		Files: j.Exercise.Files, Relax: j.Exercise.Relax,
 	})
 	if connect.CodeOf(err) == connect.CodeInvalidArgument {
 		return run.Result{}, kernel.Fail(kernel.Invalid, "the runner refused the source text")

@@ -1,0 +1,609 @@
+{
+	"id": "clings",
+	"name": "Clings",
+	"language": "c",
+	"description": "Small exercises to get used to reading and writing C, from the first variable to undefined behaviour.",
+	"origin": "https://github.com/a-hariti/clings",
+	"license": "MIT",
+	"credits": "a-hariti",
+	"lessons": [
+		{
+			"id": "00_intro",
+			"name": "Intro",
+			"exercises": [
+				{
+					"id": "00_intro/start",
+					"name": "start",
+					"description": "Entry points and return types.",
+					"solved_as_is": true
+				},
+				{
+					"id": "00_intro/comments",
+					"name": "comments",
+					"description": "Fix the nested comments."
+				}
+			]
+		},
+		{
+			"id": "01_variables",
+			"name": "Variables",
+			"exercises": [
+				{
+					"id": "01_variables/declaration",
+					"name": "declaration",
+					"description": "Fix the missing declaration."
+				},
+				{
+					"id": "01_variables/initialization",
+					"name": "initialization",
+					"description": "Initialize the variable before use."
+				},
+				{
+					"id": "01_variables/const",
+					"name": "const",
+					"description": "Ensure const correctness."
+				}
+			]
+		},
+		{
+			"id": "02_types",
+			"name": "Types",
+			"exercises": [
+				{
+					"id": "02_types/overflow",
+					"name": "overflow",
+					"description": "Handle integer overflow."
+				},
+				{
+					"id": "02_types/casting",
+					"name": "casting",
+					"description": "Fix the integer division bug."
+				},
+				{
+					"id": "02_types/signed_unsigned",
+					"name": "signed_unsigned",
+					"description": "Fix signed/unsigned comparison pitfalls."
+				},
+				{
+					"id": "02_types/integer_promotions",
+					"name": "integer_promotions",
+					"description": "Avoid narrowing after integer promotions."
+				}
+			]
+		},
+		{
+			"id": "03_fixed_width_ints",
+			"name": "Fixed width ints",
+			"exercises": [
+				{
+					"id": "03_fixed_width_ints/int_types",
+					"name": "int_types",
+					"description": "Use fixed-width integers for portability."
+				},
+				{
+					"id": "03_fixed_width_ints/limits",
+					"name": "limits",
+					"description": "Use standard limit macros (e.g., UINT8_MAX)."
+				}
+			]
+		},
+		{
+			"id": "04_string_literals",
+			"name": "String literals",
+			"exercises": [
+				{
+					"id": "04_string_literals/printing",
+					"name": "printing",
+					"description": "Print a string literal."
+				},
+				{
+					"id": "04_string_literals/assignment",
+					"name": "assignment",
+					"description": "Assign a string literal to a pointer."
+				}
+			]
+		},
+		{
+			"id": "05_input_parsing",
+			"name": "Input parsing",
+			"exercises": [
+				{
+					"id": "05_input_parsing/fgets_basic",
+					"name": "fgets_basic",
+					"description": "Read a line safely using fgets."
+				},
+				{
+					"id": "05_input_parsing/sscanf_numbers",
+					"name": "sscanf_numbers",
+					"description": "Parse numbers using sscanf."
+				}
+			]
+		},
+		{
+			"id": "06_simple_structs",
+			"name": "Simple structs",
+			"exercises": [
+				{
+					"id": "06_simple_structs/definition",
+					"name": "definition",
+					"description": "Define and initialize a simple struct."
+				},
+				{
+					"id": "06_simple_structs/access",
+					"name": "access",
+					"description": "Access struct members using the dot operator."
+				}
+			]
+		},
+		{
+			"id": "07_enums_typedefs",
+			"name": "Enums typedefs",
+			"exercises": [
+				{
+					"id": "07_enums_typedefs/enum_def",
+					"name": "enum_def",
+					"description": "Define and use an enumeration."
+				},
+				{
+					"id": "07_enums_typedefs/typedef_struct",
+					"name": "typedef_struct",
+					"description": "Use typedef to simplify struct usage."
+				}
+			]
+		},
+		{
+			"id": "08_control_flow",
+			"name": "Control flow",
+			"exercises": [
+				{
+					"id": "08_control_flow/switch_fallthrough",
+					"name": "switch_fallthrough",
+					"description": "Fix the accidental switch fallthrough."
+				},
+				{
+					"id": "08_control_flow/loops",
+					"name": "loops",
+					"description": "Fix the loop scope issue."
+				}
+			]
+		},
+		{
+			"id": "09_error_handling",
+			"name": "Error handling",
+			"exercises": [
+				{
+					"id": "09_error_handling/errno_strerror",
+					"name": "errno_strerror",
+					"description": "Use errno and strerror for diagnostics."
+				},
+				{
+					"id": "09_error_handling/return_codes",
+					"name": "return_codes",
+					"description": "Return error codes from helper functions.",
+					"relax": [
+						"unused-parameter"
+					]
+				}
+			]
+		},
+		{
+			"id": "10_functions",
+			"name": "Functions",
+			"exercises": [
+				{
+					"id": "10_functions/prototypes",
+					"name": "prototypes",
+					"description": "Add the missing function prototype."
+				},
+				{
+					"id": "10_functions/pass_by_value",
+					"name": "pass_by_value",
+					"description": "Understand pass-by-value vs pass-by-reference."
+				}
+			]
+		},
+		{
+			"id": "11_pointers",
+			"name": "Pointers",
+			"exercises": [
+				{
+					"id": "11_pointers/address_of",
+					"name": "address_of",
+					"description": "Assign the address, not the value."
+				},
+				{
+					"id": "11_pointers/deref",
+					"name": "deref",
+					"description": "Modify data through a pointer."
+				},
+				{
+					"id": "11_pointers/const_pointers",
+					"name": "const_pointers",
+					"description": "Understand const int* vs int *const."
+				},
+				{
+					"id": "11_pointers/const_qualifiers",
+					"name": "const_qualifiers",
+					"description": "Apply const qualifiers to pointer parameters."
+				}
+			]
+		},
+		{
+			"id": "12_ptr_structs",
+			"name": "Ptr structs",
+			"exercises": [
+				{
+					"id": "12_ptr_structs/dot_arrow",
+					"name": "dot_arrow",
+					"description": "Use the correct operator for struct pointers."
+				}
+			]
+		},
+		{
+			"id": "13_arrays",
+			"name": "Arrays",
+			"exercises": [
+				{
+					"id": "13_arrays/decay",
+					"name": "decay",
+					"description": "Fix the array size calculation (array decay)."
+				},
+				{
+					"id": "13_arrays/out_of_bounds",
+					"name": "out_of_bounds",
+					"description": "Fix the off-by-one error."
+				},
+				{
+					"id": "13_arrays/bounds_checked",
+					"name": "bounds_checked",
+					"description": "Implement a bounds-checked accessor.",
+					"relax": [
+						"unused-parameter"
+					]
+				},
+				{
+					"id": "13_arrays/array_pointer_equiv",
+					"name": "array_pointer_equiv",
+					"description": "Compare array and pointer expressions."
+				},
+				{
+					"id": "13_arrays/vla_params",
+					"name": "vla_params",
+					"description": "Pass a VLA with runtime sizes."
+				}
+			]
+		},
+		{
+			"id": "14_pointer_arithmetic",
+			"name": "Pointer arithmetic",
+			"exercises": [
+				{
+					"id": "14_pointer_arithmetic/increment",
+					"name": "increment",
+					"description": "Iterate using pointer increment."
+				},
+				{
+					"id": "14_pointer_arithmetic/distance",
+					"name": "distance",
+					"description": "Calculate distance between pointers."
+				}
+			]
+		},
+		{
+			"id": "15_string_manipulation",
+			"name": "String manipulation",
+			"exercises": [
+				{
+					"id": "15_string_manipulation/terminator",
+					"name": "terminator",
+					"description": "Ensure the string is null-terminated."
+				},
+				{
+					"id": "15_string_manipulation/string_libs",
+					"name": "string_libs",
+					"description": "Use string manipulation functions safely."
+				},
+				{
+					"id": "15_string_manipulation/strlen_vs_sizeof",
+					"name": "strlen_vs_sizeof",
+					"description": "Use strlen instead of sizeof for string length."
+				},
+				{
+					"id": "15_string_manipulation/strncpy_termination",
+					"name": "strncpy_termination",
+					"description": "Ensure strncpy results are null-terminated."
+				},
+				{
+					"id": "15_string_manipulation/strncat_remaining",
+					"name": "strncat_remaining",
+					"description": "Append using the remaining buffer space."
+				},
+				{
+					"id": "15_string_manipulation/memcmp_vs_strcmp",
+					"name": "memcmp_vs_strcmp",
+					"description": "Compare raw buffers with memcmp."
+				},
+				{
+					"id": "15_string_manipulation/strchr_strrchr",
+					"name": "strchr_strrchr",
+					"description": "Find first and last occurrences in a string."
+				}
+			]
+		},
+		{
+			"id": "16_malloc_free",
+			"name": "Malloc free",
+			"exercises": [
+				{
+					"id": "16_malloc_free/heap_alloc",
+					"name": "heap_alloc",
+					"description": "Allocate memory before writing to it."
+				},
+				{
+					"id": "16_malloc_free/memory_leak",
+					"name": "memory_leak",
+					"description": "Free the allocated memory."
+				},
+				{
+					"id": "16_malloc_free/calloc_vs_malloc",
+					"name": "calloc_vs_malloc",
+					"description": "Use calloc for zero-initialized memory."
+				}
+			]
+		},
+		{
+			"id": "17_realloc",
+			"name": "Realloc",
+			"exercises": [
+				{
+					"id": "17_realloc/resize",
+					"name": "resize",
+					"description": "Handle realloc pointer movement correctly."
+				},
+				{
+					"id": "17_realloc/flexible_array",
+					"name": "flexible_array",
+					"description": "Use Flexible Array Members (FAMs) for variable-length structs.",
+					"solved_as_is": true
+				},
+				{
+					"id": "17_realloc/safe_realloc",
+					"name": "safe_realloc",
+					"description": "Use a safe realloc pattern."
+				}
+			]
+		},
+		{
+			"id": "18_memory_layout",
+			"name": "Memory layout",
+			"exercises": [
+				{
+					"id": "18_memory_layout/offsetof",
+					"name": "offsetof",
+					"description": "Compute offsets with offsetof."
+				},
+				{
+					"id": "18_memory_layout/padding_calc",
+					"name": "padding_calc",
+					"description": "Calculate padding using offsetof and sizeof."
+				},
+				{
+					"id": "18_memory_layout/padding",
+					"name": "padding",
+					"description": "Optimize struct layout."
+				}
+			]
+		},
+		{
+			"id": "19_double_pointers",
+			"name": "Double pointers",
+			"exercises": [
+				{
+					"id": "19_double_pointers/modify_ptr",
+					"name": "modify_ptr",
+					"description": "Allocate memory for the caller using double pointers."
+				},
+				{
+					"id": "19_double_pointers/2d_arrays",
+					"name": "2d_arrays",
+					"description": "Allocate and free a 2D array.",
+					"relax": [
+						"unused-parameter"
+					]
+				}
+			]
+		},
+		{
+			"id": "20_command_line_args",
+			"name": "Command line args",
+			"exercises": [
+				{
+					"id": "20_command_line_args/argc_argv",
+					"name": "argc_argv",
+					"description": "Read command line arguments."
+				}
+			]
+		},
+		{
+			"id": "21_macros",
+			"name": "Macros",
+			"exercises": [
+				{
+					"id": "21_macros/syntax",
+					"name": "syntax",
+					"description": "Fix macro operator precedence.",
+					"solved_as_is": true
+				},
+				{
+					"id": "21_macros/side_effects",
+					"name": "side_effects",
+					"description": "Prevent double evaluation in macros."
+				},
+				{
+					"id": "21_macros/do_while",
+					"name": "do_while",
+					"description": "Make a macro behave like a single statement."
+				},
+				{
+					"id": "21_macros/stringify",
+					"name": "stringify",
+					"description": "Expand then stringify a macro argument."
+				},
+				{
+					"id": "21_macros/token_paste",
+					"name": "token_paste",
+					"description": "Build identifiers with token pasting."
+				},
+				{
+					"id": "21_macros/variadic_log",
+					"name": "variadic_log",
+					"description": "Define a variadic logging macro."
+				}
+			]
+		},
+		{
+			"id": "22_preprocessor",
+			"name": "Preprocessor",
+			"exercises": [
+				{
+					"id": "22_preprocessor/ifdef",
+					"name": "ifdef",
+					"description": "Use conditional compilation."
+				}
+			]
+		},
+		{
+			"id": "23_files",
+			"name": "Files",
+			"exercises": [
+				{
+					"id": "23_files/fopen",
+					"name": "fopen",
+					"description": "Check for file opening errors."
+				},
+				{
+					"id": "23_files/binary_io",
+					"name": "binary_io",
+					"description": "Read and write binary data.",
+					"relax": [
+						"unused-variable"
+					]
+				},
+				{
+					"id": "23_files/text_io",
+					"name": "text_io",
+					"description": "Read and write text lines with fgets."
+				}
+			]
+		},
+		{
+			"id": "24_unions_bitfields",
+			"name": "Unions bitfields",
+			"exercises": [
+				{
+					"id": "24_unions_bitfields/union_type",
+					"name": "union_type",
+					"description": "Understand union memory sharing."
+				},
+				{
+					"id": "24_unions_bitfields/bitmasks",
+					"name": "bitmasks",
+					"description": "Manipulate specific bits.",
+					"relax": [
+						"sign-conversion"
+					]
+				}
+			]
+		},
+		{
+			"id": "25_linkage",
+			"name": "Linkage",
+			"exercises": [
+				{
+					"id": "25_linkage/static",
+					"name": "static",
+					"description": "Fix the linkage error using static."
+				},
+				{
+					"id": "25_linkage/persistence",
+					"name": "persistence",
+					"description": "Use a static local variable."
+				},
+				{
+					"id": "25_linkage/extern",
+					"name": "extern",
+					"description": "Declare an external variable."
+				},
+				{
+					"id": "25_linkage/static_local",
+					"name": "static_local",
+					"description": "Use a static local variable to preserve state."
+				}
+			]
+		},
+		{
+			"id": "26_function_pointers",
+			"name": "Function pointers",
+			"exercises": [
+				{
+					"id": "26_function_pointers/callback",
+					"name": "callback",
+					"description": "Implement a map function."
+				},
+				{
+					"id": "26_function_pointers/qsort",
+					"name": "qsort",
+					"description": "Sort structs using qsort."
+				},
+				{
+					"id": "26_function_pointers/void_pointer",
+					"name": "void_pointer",
+					"description": "Use void* for generic data handling.",
+					"relax": [
+						"unused-parameter"
+					]
+				},
+				{
+					"id": "26_function_pointers/callback_ctx",
+					"name": "callback_ctx",
+					"description": "Use callbacks with context pointers.",
+					"relax": [
+						"unused-parameter"
+					]
+				}
+			]
+		},
+		{
+			"id": "27_variadic_functions",
+			"name": "Variadic functions",
+			"exercises": [
+				{
+					"id": "27_variadic_functions/sum",
+					"name": "sum",
+					"description": "Implement a variadic sum function."
+				}
+			]
+		},
+		{
+			"id": "28_undefined_behavior",
+			"name": "Undefined behavior",
+			"exercises": [
+				{
+					"id": "28_undefined_behavior/dangling",
+					"name": "dangling",
+					"description": "Avoid returning stack pointers."
+				},
+				{
+					"id": "28_undefined_behavior/use_after_free",
+					"name": "use_after_free",
+					"description": "Don't touch memory after free."
+				},
+				{
+					"id": "28_undefined_behavior/shift_ub",
+					"name": "shift_ub",
+					"description": "Avoid undefined behavior when shifting."
+				}
+			]
+		}
+	]
+}

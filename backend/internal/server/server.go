@@ -17,10 +17,10 @@ import (
 	"katalab/internal/account"
 	accountpg "katalab/internal/account/pg"
 	accountrpc "katalab/internal/account/rpc"
-	"katalab/internal/notice"
-	noticepg "katalab/internal/notice/pg"
-	noticerpc "katalab/internal/notice/rpc"
-	"katalab/internal/notice/webhook"
+	"katalab/internal/course"
+	coursecatalogue "katalab/internal/course/catalogue"
+	coursepg "katalab/internal/course/pg"
+	courserpc "katalab/internal/course/rpc"
 	"katalab/internal/platform/config"
 	"katalab/internal/platform/password"
 	"katalab/internal/platform/rpcx"
@@ -41,19 +41,16 @@ func Accounts(db *pgxpool.Pool) *account.Service {
 // Handler serves the API, the probes and the web app. app may be nil.
 func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) http.Handler {
 	accounts := accountrpc.Handler{Service: Accounts(db), CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
-	notices := noticerpc.Handler{Service: &notice.Service{
-		Store: noticepg.NewStore(db), Sender: webhook.New(), Hosts: cfg.WebhookHosts, Now: now, NewID: uuid.NewV7,
-	}}
-
+	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
 	var runners []run.Runner
 	for _, url := range cfg.Runners {
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
 	}
-	runs := runrpc.Handler{Service: run.New(catalogue.Embedded(), runners, now)}
+	runs := runrpc.Handler{Service: run.New(catalogue.Embedded(), courses, runners, now)}
 
 	rpc := connect.NewServer(rpcx.MapErrors, accounts.RequireSession)
 	katalabv1connect.RegisterAccountServiceHandler(rpc, accounts)
-	katalabv1connect.RegisterNoticeServiceHandler(rpc, notices)
+	katalabv1connect.RegisterCourseServiceHandler(rpc, courserpc.Handler{Service: courses})
 	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
 
 	mux := http.NewServeMux()

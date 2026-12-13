@@ -1,0 +1,83 @@
+// Package rpc serves CourseService. It translates between protobuf and the
+// core and decides nothing.
+package rpc
+
+import (
+	"context"
+
+	pb "katalab/gen/katalab/v1"
+	"katalab/internal/course"
+	"katalab/internal/platform/rpcx"
+)
+
+// Handler implements katalabv1connect.CourseServiceHandler.
+type Handler struct{ Service *course.Service }
+
+var states = map[course.State]pb.WorkState{
+	course.Untouched: pb.WorkState_WORK_STATE_UNTOUCHED,
+	course.Started:   pb.WorkState_WORK_STATE_STARTED,
+	course.Solved:    pb.WorkState_WORK_STATE_SOLVED,
+}
+
+func toProto(w *course.Work) *pb.Work {
+	d := w.Data()
+	return &pb.Work{Source: d.Source, Version: d.Version, State: states[w.State()], ChangedAt: rpcx.Time(d.ChangedAt)}
+}
+
+// ListCourses implements katalabv1connect.CourseServiceHandler.
+func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb.ListCoursesResponse, error) {
+	o, err := h.Service.Overview(ctx, rpcx.Actor(ctx))
+	if err != nil {
+		return nil, err
+	}
+	res := &pb.ListCoursesResponse{LatestCourseId: o.Latest}
+	for _, c := range o.Courses {
+		pc := &pb.Course{
+			Id: c.ID, Name: c.Name, Description: c.Description, Language: c.Language,
+			Origin: c.Origin, License: c.License, Credits: c.Credits, ContinueExerciseId: o.Continue[c.ID],
+		}
+		for _, l := range c.Lessons {
+			pl := &pb.Lesson{Id: l.ID, Name: l.Name}
+			for _, e := range l.Exercises {
+				pl.Exercises = append(pl.Exercises, &pb.ExerciseSummary{
+					Id: e.ID, Name: e.Name, Description: e.Description, State: states[o.States[e.ID]],
+				})
+			}
+			pc.Lessons = append(pc.Lessons, pl)
+		}
+		res.Courses = append(res.Courses, pc)
+	}
+	return res, nil
+}
+
+// GetExercise implements katalabv1connect.CourseServiceHandler.
+func (h Handler) GetExercise(ctx context.Context, r *pb.GetExerciseRequest) (*pb.GetExerciseResponse, error) {
+	e, w, err := h.Service.Open(ctx, rpcx.Actor(ctx), r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetExerciseResponse{
+		Exercise: &pb.Exercise{
+			Id: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
+		},
+		Work: toProto(w),
+	}, nil
+}
+
+// SaveWork implements katalabv1connect.CourseServiceHandler.
+func (h Handler) SaveWork(ctx context.Context, r *pb.SaveWorkRequest) (*pb.SaveWorkResponse, error) {
+	w, err := h.Service.Save(ctx, rpcx.Actor(ctx), r.ExerciseId, r.Source, r.Version)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.SaveWorkResponse{Work: toProto(w)}, nil
+}
+
+// GetSolution implements katalabv1connect.CourseServiceHandler.
+func (h Handler) GetSolution(ctx context.Context, r *pb.GetSolutionRequest) (*pb.GetSolutionResponse, error) {
+	s, err := h.Service.Solution(ctx, rpcx.Actor(ctx), r.ExerciseId)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetSolutionResponse{Source: s}, nil
+}

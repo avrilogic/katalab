@@ -26,6 +26,11 @@ message CheckRequest {
   bool has_tests = 3;
   // Every warning counts.
   bool strict_lints = 4;
+  // Files the program reads, by plain name; together up to 64 KiB.
+  map<string, string> files = 5;
+  // Warnings that do not count, only for C. The runner knows which ones it
+  // accepts.
+  repeated string relax = 6;
 }
 
 message CheckResponse {

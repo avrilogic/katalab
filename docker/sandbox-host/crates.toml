@@ -1,0 +1,9 @@
+# The crates exercises may use, as in Rustlings (dev/Cargo.toml).
+[package]
+name = "crates"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["fs", "macros", "rt-multi-thread"] }
