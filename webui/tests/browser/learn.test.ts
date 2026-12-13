@@ -162,6 +162,17 @@ describe('a guest', () => {
 		await page.getByRole('link', { name: 'Create account' }).waitFor();
 	});
 
+	it('gets over a new version that comes while the page loads', async () => {
+		const page = await visitor();
+		// The first page belongs to the old version, whose scripts are gone.
+		let pages = 0;
+		page.on('request', (r) => void (r.isNavigationRequest() && pages++));
+		await page.route('**/_app/immutable/**', (r) => (pages < 2 ? r.fulfill({ status: 404, body: '' }) : r.continue()));
+		await page.goto('/').catch(() => {}); // interrupted by the reload
+		await page.getByRole('link', { name: 'Start' }).first().waitFor({ timeout: 8000 });
+		problems.length = 0; // the missing scripts themselves
+	});
+
 	it('finds the pages for members closed', async () => {
 		const page = await visitor('/accounts');
 		await page.waitForURL('**/login?next=%2Faccounts');

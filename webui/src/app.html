@@ -21,6 +21,32 @@
 				// Storage is blocked: the default look.
 			}
 		</script>
+		<script>
+			// A new version can replace the server between this page and its
+			// scripts; then they are gone and the page stays empty. Loading it
+			// once more gets the new ones. At most every ten seconds, so that a
+			// real fault does not end in a loop.
+			(function () {
+				function again() {
+					try {
+						const last = Number(sessionStorage.getItem('katalab-reload'));
+						if (Date.now() - last < 10000) return;
+						sessionStorage.setItem('katalab-reload', String(Date.now()));
+					} catch {
+						return;
+					}
+					location.reload();
+				}
+				addEventListener(
+					'error',
+					(e) => {
+						const from = e.target && (e.target.href || e.target.src);
+						if (typeof from === 'string' && from.includes('/_app/')) again();
+					},
+					true
+				);
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
