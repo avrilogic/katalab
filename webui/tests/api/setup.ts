@@ -1,0 +1,72 @@
+// Starts a backend for the contract tests: the same tests for every backend.
+//
+//   KATALAB_BIN                 command that runs the backend, e.g. ../backend/bin/katalab
+//   KATALAB_TEST_DATABASE_URL   default: katalab_test of compose.yml
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { TestProject } from 'vitest/node';
+
+declare module 'vitest' {
+	export interface ProvidedContext {
+		url: string;
+		admin: { email: string; password: string };
+	}
+}
+
+async function freePort(): Promise<number> {
+	const server = createServer();
+	await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+	const { port } = server.address() as AddressInfo;
+	await new Promise((done) => server.close(done));
+	return port;
+}
+
+async function ready(url: string, backend: ChildProcess) {
+	for (let i = 0; i < 100; i++) {
+		if (backend.exitCode !== null) throw new Error(`the backend stopped with code ${backend.exitCode}`);
+		const up = await fetch(url + '/readyz').then(
+			(r) => r.ok,
+			() => false
+		);
+		if (up) return;
+		await new Promise((done) => setTimeout(done, 100));
+	}
+	throw new Error('the backend did not become ready within 10 seconds');
+}
+
+export default async function setup(project: TestProject) {
+	const [bin, ...args] = (process.env.KATALAB_BIN ?? '').split(' ').filter(Boolean);
+	if (!bin) throw new Error('set KATALAB_BIN to the command that runs the backend');
+	const port = await freePort();
+	const env = {
+		...process.env,
+		KATALAB_DATABASE_URL:
+			process.env.KATALAB_TEST_DATABASE_URL ??
+			'postgres://katalab:katalab@localhost:5436/katalab_test?sslmode=disable',
+		KATALAB_ADDR: `127.0.0.1:${port}`,
+		KATALAB_COOKIE_SECURE: 'false',
+		KATALAB_WEBHOOK_HOSTS: '127.0.0.1'
+	};
+	// A new admin for every run; the tests create everything else through the
+	// API, so runs do not disturb each other in one database.
+	const email = `admin-${crypto.randomUUID()}@example.test`;
+	const said = execFileSync(bin, [...args, 'create-admin', '--email', email, '--name', 'Test admin'], {
+		env,
+		encoding: 'utf8'
+	});
+	const password = said.match(/password \(shown once\): (\S+)/)?.[1];
+	if (!password) throw new Error(`no password in: ${said}`);
+
+	const backend = spawn(bin, [...args, 'serve'], { env, stdio: ['ignore', 'inherit', 'inherit'] });
+	const url = `http://127.0.0.1:${port}`;
+	try {
+		await ready(url, backend);
+	} catch (err) {
+		backend.kill();
+		throw err;
+	}
+	project.provide('url', url);
+	project.provide('admin', { email, password });
+	return () => void backend.kill();
+}

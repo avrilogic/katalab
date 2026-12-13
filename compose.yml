@@ -1,0 +1,21 @@
+# PostgreSQL for development and tests on localhost:5436. The database
+# "katalab" is for development, "katalab_test" for the tests.
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: katalab
+      POSTGRES_PASSWORD: katalab
+      POSTGRES_DB: katalab
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U katalab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

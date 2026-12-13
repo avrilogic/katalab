@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// AccountService signs people in with e-mail and password. The session is an
+// HttpOnly cookie; every other call needs it.
+service AccountService {
+  // SignIn checks e-mail and password and sets the session cookie. It is the
+  // only call that works without a session.
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  // SignOut ends the session of this browser.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+  // GetMe returns the signed-in account.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // ChangePassword sets a new password and ends all other sessions.
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  // ListAccounts returns every account. Admins only.
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  // CreateAccount adds an account and returns its first password, which is
+  // shown once. Admins only.
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+}
+
+message Account {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  bool is_admin = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message SignInRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message SignInResponse {
+  Account account = 1;
+}
+
+message SignOutRequest {}
+
+message SignOutResponse {}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  Account account = 1;
+}
+
+message ChangePasswordRequest {
+  string current_password = 1;
+  // At least 12 characters.
+  string new_password = 2;
+}
+
+message ChangePasswordResponse {}
+
+message ListAccountsRequest {}
+
+message ListAccountsResponse {
+  // Sorted by e-mail.
+  repeated Account accounts = 1;
+}
+
+message CreateAccountRequest {
+  string email = 1;
+  string name = 2;
+  bool is_admin = 3;
+}
+
+message CreateAccountResponse {
+  Account account = 1;
+  string password = 2;
+}
