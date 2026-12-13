@@ -18,7 +18,6 @@ on:
       - 'docker/**'
       - 'deploy/**'
       - 'docu/**'
-      - 'legal/**'
       - '/*.md'
   workflow_dispatch:
 

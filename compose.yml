@@ -85,8 +85,6 @@ services:
       # From the shell; without them there is no Google button.
       KATALAB_GOOGLE_CLIENT_ID: ${KATALAB_GOOGLE_CLIENT_ID:-}
       KATALAB_GOOGLE_CLIENT_SECRET: ${KATALAB_GOOGLE_CLIENT_SECRET:-}
-    volumes:
-      - ./legal:/legal:ro
     ports:
       - "127.0.0.1:8820:8820"
 

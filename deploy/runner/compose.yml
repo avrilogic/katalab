@@ -1,0 +1,40 @@
+# The runner's machine: katalab-runner and the Docker daemon of its
+# sandboxes. Like the two services in the compose.yml of the repo, with the
+# limits of this machine. docu/deployment.md.
+name: katalab-runner
+services:
+  sandbox-host:
+    image: gitea.public.mgmt/jean/katalab-sandbox-host:${TAG:?}
+    pull_policy: never
+    privileged: true
+    network_mode: none
+    # Eight sandboxes of 512 MB and the daemon; the machine has 6 GB, 4 CPUs.
+    mem_limit: 5g
+    memswap_limit: 5g
+    cpus: 3.5
+    restart: unless-stopped
+    volumes:
+      - sandbox-socket:/run/sandbox
+      - sandbox-data:/var/lib/docker
+  runner:
+    image: gitea.public.mgmt/jean/katalab-runner:${TAG:?}
+    pull_policy: never
+    depends_on:
+      sandbox-host:
+        condition: service_healthy
+    env_file: runner.env # KATALAB_RUNNER_TOKEN
+    environment:
+      KATALAB_RUNNER_CAPACITY: "8"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+    ports:
+      - "10.77.0.2:8821:8821"
+    volumes:
+      - sandbox-socket:/run/sandbox
+
+volumes:
+  sandbox-socket:
+  sandbox-data:

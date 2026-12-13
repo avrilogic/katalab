@@ -35,6 +35,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # --- Runtime -----------------------------------------------------------------
 FROM gcr.io/distroless/static-debian13:nonroot AS go
 COPY --from=build-go /out/katalab /katalab
+COPY legal/ /legal/
 USER nonroot:nonroot
 EXPOSE 8820
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD ["/katalab", "healthcheck"]
