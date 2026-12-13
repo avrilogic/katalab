@@ -38,10 +38,10 @@ Linux and later against `public`.
 
 ## Open
 
-- [ ] T017 On `public`: hostile programs and `TestSpeed`. SC-001, SC-003 and
+- [x] T017 On `public`: hostile programs and `TestSpeed`. SC-001, SC-003 and
   SC-005 are only proven on Jean's PC so far.
 - [ ] T018 CI: the runner's tests need a privileged container on the Gitea
-  runner, and `image.yml` has to build the two new images.
+  runner. The images are built by `image-runner.yml`.
 
 ## Not in this list
 

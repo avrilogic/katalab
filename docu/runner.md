@@ -57,8 +57,9 @@ registration strangers run code, so the stack stands on a machine of its own.
   its address to `KATALAB_RUNNERS`. The least busy one gets the next run. One
   that is lost gets none until it answers again; its runs end with "please run
   it again". To try it out: `docker compose --profile two up -d`.
+- Jean's installation: [deployment.md](deployment.md).
 - **Between machines** the connection needs TLS or WireGuard; the token and
-  the source texts would otherwise be readable.
+  the source texts would otherwise be readable. (Not on a bridge that only the two share.)
 - **Updating gVisor, Rust or gcc:** versions and checksum are in
   `docker/sandbox-host/Dockerfile`. Rebuild, then run the hostile programs.
   Look for a new gVisor every month; it is what everything rests on.

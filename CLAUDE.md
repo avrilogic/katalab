@@ -51,5 +51,7 @@ node scripts/deps.mjs audit                   # from the root
 ```
 
 They need `docker compose up -d --build db mail runner` (PostgreSQL on
-localhost:5436, mails on localhost:8025, the runner on localhost:8821). CI has no runner yet and skips
+localhost:5436, mails on localhost:8025, the runner on localhost:8821). Repo
+`jean/katalab` (private); a push to `master` rolls the app out
+(`docu/deployment.md`), so push only when Jean says so. CI has no runner yet and skips
 its tests.
