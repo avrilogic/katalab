@@ -18,6 +18,8 @@
 	import { courses as api, errorText } from '#lib/api.js';
 	import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 	import { RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 	import Compare from '#lib/learn/Compare.svelte';
 	import Editor from '#lib/learn/Editor.svelte';
 	import { learn, nextUnsolved, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
@@ -34,6 +36,10 @@
 	const course = $derived(learn.course(page.params.course));
 	const at = $derived(course?.all.findIndex((e) => e.id === id) ?? -1);
 	const here = $derived(course?.all[at]);
+	const explained = $derived.by(() => {
+		const lesson = course?.lessons.find((l) => l.exercises.some((e) => e.id === id));
+		return course && lesson ? explainersOf(course.id, lesson.id) : [];
+	});
 	const following = $derived(course ? nextUnsolved(course.all, at) : undefined);
 	const solved = $derived(here?.state === WorkState.SOLVED);
 
@@ -262,6 +268,12 @@
 					<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
 				{/if}
 				{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
+				{#each explained as e (e.id)}
+					<a href={hrefOf(e)} class="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm hover:bg-accent">
+						<BookOpen class="size-4 shrink-0" />
+						<span><span class="text-muted-foreground">Explained:</span> <span class="font-semibold">{e.question}</span></span>
+					</a>
+				{/each}
 				<Markdown text={desk.intro} />
 				{#if guest}
 					<p class="border-t pt-4 text-sm text-muted-foreground" data-testid="guest">

@@ -1,0 +1,154 @@
+{
+	"tools": {
+		"clang": "19.1.7",
+		"rustc": "1.100.1"
+	},
+	"machines": {
+		"linux-x86": {
+			"target": "x86_64-linux-gnu",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 4,
+				"long": 8,
+				"long long": 8,
+				"float": 4,
+				"double": 8,
+				"void *": 8,
+				"size_t": 8
+			},
+			"ms": 3000000000,
+			"letter": -28
+		},
+		"linux-arm": {
+			"target": "aarch64-linux-gnu",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 4,
+				"long": 8,
+				"long long": 8,
+				"float": 4,
+				"double": 8,
+				"void *": 8,
+				"size_t": 8
+			},
+			"ms": 3000000000,
+			"letter": 228
+		},
+		"mac": {
+			"target": "arm64-apple-macosx",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 4,
+				"long": 8,
+				"long long": 8,
+				"float": 4,
+				"double": 8,
+				"void *": 8,
+				"size_t": 8
+			},
+			"ms": 3000000000,
+			"letter": -28
+		},
+		"windows": {
+			"target": "x86_64-pc-windows-msvc",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 4,
+				"long": 4,
+				"long long": 8,
+				"float": 4,
+				"double": 8,
+				"void *": 8,
+				"size_t": 8
+			},
+			"ms": -1294967296,
+			"letter": -28
+		},
+		"linux-32": {
+			"target": "i686-linux-gnu",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 4,
+				"long": 4,
+				"long long": 8,
+				"float": 4,
+				"double": 8,
+				"void *": 4,
+				"size_t": 4
+			},
+			"ms": -1294967296,
+			"letter": -28
+		},
+		"arduino": {
+			"target": "avr",
+			"sizes": {
+				"char": 1,
+				"short": 2,
+				"int": 2,
+				"long": 4,
+				"long long": 8,
+				"float": 4,
+				"double": 4,
+				"void *": 2,
+				"size_t": 2
+			},
+			"ms": -1294967296,
+			"letter": -28
+		}
+	},
+	"assembly": {
+		"wait": [
+			"wait_flag:\n    push rbp\n    mov rbp, rsp\n    jmp .LBB0_1\n.LBB0_1:\n    cmp dword ptr [rip + flag], 0\n    setne al\n    xor al, -1\n    test al, 1\n    jne .LBB0_2\n    jmp .LBB0_3\n.LBB0_2:\n    jmp .LBB0_1\n.LBB0_3:\n    pop rbp\n    ret",
+			"wait_flag:\n    cmp dword ptr [rip + flag], 0\n    je .LBB0_1\n    ret\n.LBB0_1:\n    jmp .LBB0_1",
+			"wait_flag:\n    ret"
+		],
+		"wait.volatile": [
+			"wait_flag:\n    push rbp\n    mov rbp, rsp\n    jmp .LBB0_1\n.LBB0_1:\n    mov eax, dword ptr [rip + flag]\n    cmp eax, 0\n    setne al\n    xor al, -1\n    test al, 1\n    jne .LBB0_2\n    jmp .LBB0_3\n.LBB0_2:\n    jmp .LBB0_1\n.LBB0_3:\n    pop rbp\n    ret",
+			"wait_flag:\n.LBB0_1:\n    cmp dword ptr [rip + flag], 0\n    je .LBB0_1\n    ret",
+			"wait_flag:\n.LBB0_1:\n    cmp dword ptr [rip + flag], 0\n    je .LBB0_1\n    ret"
+		],
+		"wait.atomic": [
+			"wait_flag:\n    push rbp\n    mov rbp, rsp\n    jmp .LBB0_1\n.LBB0_1:\n    cmp dword ptr [rip + flag], 0\n    setne al\n    xor al, -1\n    test al, 1\n    jne .LBB0_2\n    jmp .LBB0_3\n.LBB0_2:\n    jmp .LBB0_1\n.LBB0_3:\n    pop rbp\n    ret",
+			"wait_flag:\n.LBB0_1:\n    mov eax, dword ptr [rip + flag]\n    test eax, eax\n    je .LBB0_1\n    ret",
+			"wait_flag:\n.LBB0_1:\n    mov eax, dword ptr [rip + flag]\n    test eax, eax\n    je .LBB0_1\n    ret"
+		],
+		"bigger": [
+			"bigger:\n    push rbp\n    mov rbp, rsp\n    mov dword ptr [rbp - 4], edi\n    mov eax, dword ptr [rbp - 4]\n    add eax, 1\n    cmp eax, dword ptr [rbp - 4]\n    setg al\n    and al, 1\n    movzx eax, al\n    pop rbp\n    ret",
+			"bigger:\n    mov eax, 1\n    ret",
+			"bigger:\n    mov eax, 1\n    ret"
+		],
+		"bigger.unsigned": [
+			"bigger:\n    push rbp\n    mov rbp, rsp\n    mov dword ptr [rbp - 4], edi\n    mov eax, dword ptr [rbp - 4]\n    add eax, 1\n    cmp eax, dword ptr [rbp - 4]\n    seta al\n    and al, 1\n    movzx eax, al\n    pop rbp\n    ret",
+			"bigger:\n    xor eax, eax\n    cmp edi, -1\n    setne al\n    ret",
+			"bigger:\n    xor eax, eax\n    cmp edi, -1\n    setne al\n    ret"
+		],
+		"sum": [
+			"sum:\n    push rbp\n    mov rbp, rsp\n    mov dword ptr [rbp - 4], edi\n    mov dword ptr [rbp - 8], 0\n    mov dword ptr [rbp - 12], 1\n.LBB0_1:\n    mov eax, dword ptr [rbp - 12]\n    cmp eax, dword ptr [rbp - 4]\n    ja .LBB0_4\n    mov eax, dword ptr [rbp - 12]\n    add eax, dword ptr [rbp - 8]\n    mov dword ptr [rbp - 8], eax\n    mov eax, dword ptr [rbp - 12]\n    add eax, 1\n    mov dword ptr [rbp - 12], eax\n    jmp .LBB0_1\n.LBB0_4:\n    mov eax, dword ptr [rbp - 8]\n    pop rbp\n    ret",
+			"sum:\n    test edi, edi\n    je .LBB0_1\n    inc edi\n    cmp edi, 3\n    mov eax, 2\n    cmovae eax, edi\n    lea ecx, [rax - 2]\n    lea edx, [rax - 3]\n    imul rdx, rcx\n    shr rdx\n    lea eax, [rdx + 2*rax]\n    add eax, -3\n    ret\n.LBB0_1:\n    xor eax, eax\n    ret",
+			"sum:\n    test edi, edi\n    je .LBB0_1\n    inc edi\n    cmp edi, 3\n    mov eax, 2\n    cmovae eax, edi\n    lea ecx, [rax - 2]\n    lea edx, [rax - 3]\n    imul rdx, rcx\n    shr rdx\n    lea eax, [rdx + 2*rax]\n    add eax, -3\n    ret\n.LBB0_1:\n    xor eax, eax\n    ret"
+		]
+	},
+	"lifetimes": {
+		"after": {
+			"compiles": false,
+			"says": "error[E0597]: `b` does not live long enough\n  --> lifetimes_after.rs:10:30\n   |\n 9 |         let b = String::from(\"pear\");\n   |             - binding `b` declared here\n10 |         result = earlier(&a, &b);\n   |                              ^^ borrowed value does not live long enough\n11 |     }\n   |     - `b` dropped here while still borrowed\n12 |     println!(\"{result}\");\n   |                ------ borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`."
+		},
+		"inside": {
+			"compiles": true,
+			"says": "apple"
+		},
+		"longer": {
+			"compiles": true,
+			"says": "apple"
+		},
+		"without": {
+			"compiles": false,
+			"says": "error[E0106]: missing lifetime specifier\n --> lifetimes_without.rs:1:33\n  |\n1 | fn earlier(x: &str, y: &str) -> &str {\n  |               ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `x` or `y`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn earlier<'a>(x: &'a str, y: &'a str) -> &'a str {\n  |           ++++     ++          ++          ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`."
+		}
+	}
+}

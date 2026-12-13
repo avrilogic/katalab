@@ -1,4 +1,5 @@
 // What the browser tests share: people, pages, the editor.
+import axe from 'axe-core';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, expect, inject } from 'vitest';
@@ -84,4 +85,20 @@ export async function shot(page: Page, name: string) {
 	if (!dir) return;
 	mkdirSync(dir, { recursive: true });
 	await page.screenshot({ path: `${dir}/${name}.png` });
+}
+
+export const modes = ['light', 'dark'] as const;
+
+/** What the automatic check for contrast, names and keyboard use finds. */
+export async function faults(page: Page) {
+	await page.evaluate(axe.source);
+	return page.evaluate(async () => {
+		const { axe } = window as unknown as { axe: typeof import('axe-core') };
+		// What is inside of Monaco is Monaco's.
+		const { violations } = await axe.run(
+			{ exclude: [['.monaco-editor']] },
+			{ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+		);
+		return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}: ${n.failureSummary}`));
+	});
 }

@@ -1,0 +1,15 @@
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
+
+/** The option that the address names, or the first one if it names none we know. */
+export function chosen<T extends { id: string }>(options: readonly T[], key: string): T {
+	const id = page.url.searchParams.get(key);
+	return options.find((o) => o.id === id) ?? options[0]!;
+}
+
+/** Writes choices into the address, without a new entry in the history. */
+export function choose(choices: Record<string, string>) {
+	const url = new URL(page.url.href);
+	for (const [key, id] of Object.entries(choices)) url.searchParams.set(key, id);
+	void goto(url, { replace: true, reset: false });
+}

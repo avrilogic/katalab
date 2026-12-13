@@ -8,6 +8,7 @@
 	import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 	import { beltOf, nextBelt } from '#lib/learn/belt.js';
 	import { learn, entryOf, solvedOf, type Course, type Lesson } from '#lib/learn/learn.svelte.js';
+	import Cards from '#lib/explain/Cards.svelte';
 	import Ribbon, { type Stop } from '#lib/silk/Ribbon.svelte';
 	import { cn } from '#lib/utils.js';
 
@@ -121,3 +122,8 @@
 		{/if}
 	{/each}
 </div>
+
+<section class="mx-auto mt-12 max-w-7xl px-4 sm:px-8">
+	<h2 class="mb-4 text-2xl font-semibold">Explained</h2>
+	<Cards />
+</section>

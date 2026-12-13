@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import * as Command from '#lib/components/ui/command/index.js';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import { explainers, hrefOf } from '#lib/explain/explainers.js';
 	import { learn } from './learn.svelte.js';
 	import { search } from './search.js';
 	import StateMark from './StateMark.svelte';
@@ -9,9 +11,12 @@
 
 	let text = $state('');
 	let chosen = $state('');
-	const all = $derived(learn.courses.flatMap((c) => c.all));
+	const pages = explainers.map((e) => ({ id: hrefOf(e).slice(1), name: e.question, lesson: 'Explained', description: e.summary }));
+	const all = $derived([
+		...learn.courses.flatMap((c) => c.all.map((e) => ({ ...e, lesson: `${c.name}, ${e.lesson}` }))),
+		...pages.map((p) => ({ ...p, state: undefined }))
+	]);
 	const found = $derived(search(all, text));
-	const courseName = (id: string) => learn.course(id)?.name ?? '';
 
 	$effect(() => {
 		if (!open) text = '';
@@ -36,14 +41,14 @@
 	}
 </script>
 
-<Command.Dialog bind:open bind:value={chosen} shouldFilter={false} title="Search" description="Search an exercise of any course">
-	<Command.Input bind:value={text} onkeydowncapture={enter} placeholder="Name of an exercise or a lesson" />
+<Command.Dialog bind:open bind:value={chosen} shouldFilter={false} title="Search" description="Search an exercise or an explainer">
+	<Command.Input bind:value={text} onkeydowncapture={enter} placeholder="Name of an exercise, a lesson or a topic" />
 	<Command.List>
 		{#each found as e (e.id)}
 			<Command.Item value={e.id} onSelect={() => choose(e.id)}>
-				<StateMark state={e.state} />
+				{#if e.state === undefined}<BookOpen class="text-muted-foreground" />{:else}<StateMark state={e.state} />{/if}
 				<span>{e.name}</span>
-				<span class="ml-auto truncate text-xs text-muted-foreground">{courseName(e.course)}, {e.lesson}</span>
+				<span class="ml-auto truncate text-xs text-muted-foreground">{e.lesson}</span>
 			</Command.Item>
 		{:else}
 			<p class="py-6 text-center text-sm">Nothing found.</p>

@@ -18,6 +18,7 @@ fields stay straight.
 | Button, field, dialog, menu | `lib/components/ui` | from shadcn-svelte, changed here; the button of a page has `size="xl"` |
 | `Ribbon` | `lib/silk/Ribbon.svelte` | the ribbon with links on it, on the start page |
 | `Silk` | `lib/silk/Silk.svelte` | the ribbon as a background; pale behind the exercise page |
+| `Band` | `lib/explain/Band.svelte` | a short ribbon that hangs down: the life of a value |
 | `ModePicker` | `lib/components` | light, dark, like the system |
 
 Rules:

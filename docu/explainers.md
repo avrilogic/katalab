@@ -1,0 +1,48 @@
+# Explainers
+
+Pages that answer one question each by letting people try it (spec 005):
+`/explained`. They need no server and no account.
+
+## Where the outputs come from
+
+Nobody types machine code or a message of a compiler into a page. The examples
+are files in `webui/src/lib/explain/examples/`. `scripts/explainers.mjs` runs
+them through clang and rustc in a container (`docker/explainers`) and writes
+what these say into `recorded.json`:
+
+```sh
+node scripts/explainers.mjs           # writes the record
+node scripts/explainers.mjs --check   # fails if the tools say something else
+```
+
+Both need Docker, so CI does not run them. Run `--check` after a change of an
+example and after an update of Rust in `docker/sandbox-host/Dockerfile`, which
+`docker/explainers/Dockerfile` follows. Sizes on other machines come from
+clang's macros, values from its intermediate code; so nothing runs on Windows
+or an Arduino.
+
+What the texts claim is in `content.ts`, and `content.test.ts` holds it against
+the record: that the loop is gone at O2, that a ribbon ends at the brace of its
+block, that the marked line is the one the compiler names. If a new compiler
+answers differently, the test fails and the text needs a look.
+
+What no tool says (Go, Java, history) has its source on the page.
+
+## Adding one
+
+1. An entry in `explainers.ts`: question, summary, the rule to remember, tools,
+   the lessons that practise it. Start page, overview, search and the exercise
+   pages of these lessons follow from it.
+2. A page `webui/src/routes/explained/<id>/+page.svelte` inside of
+   `<Explainer id="…">`.
+3. A picture in `Art.svelte`.
+4. Examples in the script, claims in the test.
+
+Controls are `Choice` (radio buttons) and at most a handful of them. `chosen`
+and `choose` of `state.ts` keep the state in the address, so every state can be
+shared as a link.
+
+The topics agreed for later are in the [spec](../specs/005-explainers/spec.md).
+
+An example must not be the solution of an exercise that its page leads to: the
+lifetimes use `earlier`, not the `longest` of Rustlings.

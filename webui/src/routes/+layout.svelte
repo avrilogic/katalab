@@ -50,12 +50,13 @@
 
 	const nav = $derived([
 		{ href: '/', label: 'Courses' },
+		{ href: '/explained', label: 'Explained' },
 		...(session.me?.isAdmin ? [{ href: '/accounts', label: 'Accounts' }] : [])
 	]);
 
 	function active(href: string) {
 		const p = page.url.pathname;
-		return href === '/' ? p === '/' || !!page.route.id?.startsWith('/[course]') : p === href;
+		return href === '/' ? p === '/' || !!page.route.id?.startsWith('/[course]') : p === href || p.startsWith(href + '/');
 	}
 
 	async function signOut() {
@@ -82,15 +83,15 @@
 	{@render children()}
 {:else if session.me || texts || (session.site?.guests && !members)}
 	<header>
-		<div class={cn('mx-auto flex items-center gap-3 px-4 sm:gap-6', wide ? 'h-12' : 'h-16 max-w-7xl sm:px-8')}>
+		<div class={cn('mx-auto flex items-center gap-1.5 px-4 sm:gap-6', wide ? 'h-12' : 'h-16 max-w-7xl sm:px-8')}>
 			<a href="/" class="text-lg font-semibold">KataLab</a>
-			<nav class="flex items-center gap-1 text-sm">
+			<nav class="flex items-center text-sm sm:gap-1" aria-label="Pages">
 				{#each nav as n (n.href)}
 					<a
 						href={n.href}
 						aria-current={active(n.href) ? 'page' : undefined}
 						class={cn(
-							'rounded-md px-2 py-1.5 sm:px-3 transition-colors hover:bg-accent hover:text-accent-foreground',
+							'rounded-md px-1.5 py-1.5 sm:px-3 transition-colors hover:bg-accent hover:text-accent-foreground',
 							active(n.href) ? 'font-semibold' : 'text-muted-foreground'
 						)}>{n.label}</a
 					>
@@ -114,7 +115,7 @@
 					</DropdownMenu.Root>
 				{:else}
 					<Button href="/login?next={encodeURIComponent(page.url.pathname)}" variant="ghost" size="sm">Sign in</Button>
-					{#if session.site?.registration}<Button href="/register" size="sm">Create account</Button>{/if}
+					{#if session.site?.registration}<Button href="/register" size="sm" class="max-sm:hidden">Create account</Button>{/if}
 				{/if}
 			</div>
 		</div>

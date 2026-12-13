@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Agreed (Jean, 2026-12-13)
+**Status**: Built, SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 

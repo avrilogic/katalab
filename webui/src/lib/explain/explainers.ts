@@ -1,0 +1,64 @@
+import recorded from './recorded.json' with { type: 'json' };
+
+export interface Explainer {
+	/** Its place in the address: /explained/<id>. */
+	id: string;
+	question: string;
+	summary: string;
+	/** What to remember. */
+	rule: string;
+	/** What produced the outputs on the page. */
+	tools: string;
+	/** The lessons that practise it: course and lesson. */
+	lessons: [course: string, lesson: string][];
+}
+
+const clang = `clang ${recorded.tools.clang}`;
+
+/** Every explainer, in the order of the overview. Another one is an entry here, a page in routes/explained and a picture in Art.svelte. */
+export const explainers: Explainer[] = [
+	{
+		id: 'data-types',
+		question: 'How big is a long?',
+		summary: 'The data types of C on Linux, Windows, a Mac and a microcontroller, and their names in Rust, Go and Java.',
+		rule: 'When the width matters, write it down: int32_t, int64_t, uint8_t. Use size_t for sizes, and never keep a pointer in a long.',
+		tools: `Sizes and values: ${clang} for each machine.`,
+		lessons: [
+			['clings', '02_types'],
+			['clings', '03_fixed_width_ints'],
+			['rustlings', '04_primitive_types'],
+			['clings', '18_memory_layout']
+		]
+	},
+	{
+		id: 'optimizer',
+		question: 'What does the optimizer do to your code?',
+		summary: 'Three small C functions as the machine gets them, and why one of them forgets to wait.',
+		rule: 'The compiler keeps the promises of the C standard, not the text of your program. Undefined behaviour is a promise you broke first.',
+		tools: `Machine code: ${clang} for 64-bit x86 Linux.`,
+		lessons: [
+			['clings', '28_undefined_behavior'],
+			['clings', '02_types'],
+			['rustlings', '20_threads']
+		]
+	},
+	{
+		id: 'lifetimes',
+		question: 'How long does a borrow live?',
+		summary: 'Rust lifetimes as ribbons beside the code: an owner must last at least as long as what is borrowed from it.',
+		rule: "A borrow must not outlive its owner. 'a makes nothing live longer; it only tells the compiler what belongs together.",
+		tools: `Messages and output: rustc ${recorded.tools.rustc}.`,
+		lessons: [
+			['rustlings', '16_lifetimes'],
+			['rustlings', '06_move_semantics'],
+			['clings', '16_malloc_free']
+		]
+	}
+];
+
+export const hrefOf = (e: Explainer) => `/explained/${e.id}`;
+
+/** The explainers that belong to a lesson. */
+export function explainersOf(course: string, lesson: string): Explainer[] {
+	return explainers.filter((e) => e.lessons.some(([c, l]) => c === course && l === lesson));
+}

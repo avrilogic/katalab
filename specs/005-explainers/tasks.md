@@ -1,0 +1,13 @@
+# Tasks: Explainers
+
+**Input**: [plan.md](plan.md), [spec.md](spec.md)
+
+- [x] T001 Examples, image and script; record
+- [x] T002 [US1] Frame, control, state in the address, list
+- [x] T003 [US2] Data types
+- [x] T004 [US3] Optimizer
+- [x] T005 [US4] Lifetimes
+- [x] T006 [US5] Overview, start page, navigation, search, exercise page
+- [x] T007 Tests: texts against the record, pages in both modes, phone, keyboard
+- [x] T008 Documentation
+- [ ] T009 SC-001: three people try the pages

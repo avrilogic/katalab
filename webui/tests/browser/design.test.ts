@@ -1,24 +1,9 @@
-import axe from 'axe-core';
 import type { Page } from 'playwright-core';
 import { describe, expect, inject, it } from 'vitest';
 import { newPerson } from '../api/client.js';
-import { code, device, file, ready, result, shot, type, visitor } from './app.js';
+import { code, device, faults, file, modes, ready, result, shot, type, visitor } from './app.js';
 
-/** What the automatic check for contrast, names and keyboard use finds. */
-async function faults(page: Page) {
-	await page.evaluate(axe.source);
-	return page.evaluate(async () => {
-		const { axe } = window as unknown as { axe: typeof import('axe-core') };
-		// What is inside of Monaco is Monaco's.
-		const { violations } = await axe.run(
-			{ exclude: [['.monaco-editor']] },
-			{ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-		);
-		return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}: ${n.failureSummary}`));
-	});
-}
 const isDark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('dark'));
-const modes = ['light', 'dark'] as const;
 
 describe.each(modes)('by %s', (colorScheme) => {
 	it('every page for guests can be read', async () => {
