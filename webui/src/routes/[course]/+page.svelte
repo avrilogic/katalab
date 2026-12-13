@@ -11,6 +11,9 @@
 	let error = $state('');
 	onMount(() => {
 		learn.load().catch((err) => (error = errorText(err)));
+		// The editor is the large part of the next page; fetch it while reading.
+		const ahead = setTimeout(() => void import('#lib/learn/monaco.js').catch(() => {}), 300);
+		return () => clearTimeout(ahead);
 	});
 	const course = $derived(learn.course(page.params.course));
 </script>
