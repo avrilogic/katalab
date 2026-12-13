@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Built (2026-12-13); not deployed
+**Status**: Deployed (2026-12-13)
 
 **Input**: User description: "Practising without an account is allowed. Two queues for running code: high priority for members, low priority for guests, with an estimate until the run. Accounts with e-mail registration and Google sign-in."
 

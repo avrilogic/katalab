@@ -6,7 +6,7 @@ KataLab runs on Jean's machine `public`, managed by edgegate, since
 
 | Address | Who gets there |
 |---|---|
-| <https://katalab.jeanavril.com> | at the moment the LAN only; everybody once the host is public (below) |
+| <https://katalab.jeanavril.com> | everybody, since 2026-12-13 |
 | <https://katalab.public.mgmt> | LAN and VPN |
 
 ```mermaid
@@ -32,7 +32,8 @@ flowchart LR
 | Service, configuration | `katalab` | `svc_4pwz2g3ussmeiisf`, `cfg_wes6pbapt3i4lgo7` |
 | Deployment, container | `katalab` | `dep_p76wuemo5iha4lcx` |
 | Deployment, compose stack | `katalab-db` | `dep_yz7sg2zgl2h2z723` |
-| Host | `katalab.jeanavril.com` | `host_uv6ymcdpxp2e3brf` |
+| Host, public and LAN | `katalab.jeanavril.com` | `host_uv6ymcdpxp2e3brf` |
+| Backup job | `katalab` | `bkj_yj7i677vrzjspu2m` |
 
 Plain settings are in the deployment (`container.env`). Secrets come from the
 configuration as `/etc/edgegate-config/katalab.env`: database, runner token,
@@ -79,16 +80,26 @@ Run them after every new image. They take places, so learners wait meanwhile.
 `KATALAB_RUNNER_TOKEN`, then `update.sh`. On `public`:
 `deploy/public/setup.sh <MAC of its card on vmbr77>`. The MACs are in the scripts.
 
-## Going public
+## Visitors from outside
 
-After Jean has released the privacy text (`legal/privacy.md`): set `exposure`
-of the host to `EXPOSURE_PUBLIC_AND_LOCAL` (`HostService/UpdateHost`). Then
-check from outside (`curl --resolve katalab.jeanavril.com:443:207.180.222.207`)
-that limits see the visitor's address and not horus's.
+They come over `horus`. Checked on 2026-12-13: the app sees the visitor's own
+address as the last entry of `X-Forwarded-For`, also if the visitor sends such
+a header, so the limits per address hold.
+
+To close it again: `exposure` of the host to `EXPOSURE_LOCAL`. To let nobody run
+code without an account: `KATALAB_GUESTS=false` in the deployment.
+
+## Backup
+
+Every night at 03:25 edgegate dumps the database (`pg_dumpall`), encrypts it
+and keeps the last seven on pve1. The privacy notice names these days; change
+both together. Restoring: edgegate → Backups → `katalab`; it needs the private
+key, which only Jean has. On 2026-12-13 such a dump was restored into an empty
+PostgreSQL 19 with the same number of rows; the way over edgegate itself has
+not been tried.
 
 ## Open
 
-- No backup of the volume `katalab-db_postgres-data` yet.
 - `public` has not been restarted since it got its second card; the settings
   for the start are there (`/etc/netplan/60-katalab.yaml`,
   `katalab-firewall.service`), but not proven.

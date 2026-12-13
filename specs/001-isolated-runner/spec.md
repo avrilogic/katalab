@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Built (2026-12-13); not deployed
+**Status**: Deployed (2026-12-13)
 
 **Input**: User description: "Server-based runners that check Rustlings and Clings exercises. The runner is a separate service, at first on the same system as everything else, so that it can be scaled later. The submitted code itself must be isolated. Keep it simple at the start."
 

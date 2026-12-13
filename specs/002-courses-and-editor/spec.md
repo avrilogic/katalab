@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Built (2026-12-13); not deployed
+**Status**: Deployed (2026-12-13)
 
 **Input**: User description: "Do the Rustlings and Clings exercises in the browser, so that starting costs nothing. Monaco editor with fast switching between exercises (sidebar, shortcuts, autosave), progress display per course."
 

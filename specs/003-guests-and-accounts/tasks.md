@@ -16,5 +16,5 @@
 ## Open
 
 - [ ] T011 With Jean's Google client: once by hand against the real Google.
-- [ ] T012 The privacy text needs Jean's approval before KataLab is public.
+- [x] T012 The privacy text needs Jean's approval before KataLab is public.
 - [x] T013 The runner on a virtual machine of its own (deployment).

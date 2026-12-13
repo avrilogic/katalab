@@ -62,7 +62,10 @@ Ihre Adresse ein neues Passwort anfordert. Sie gehen über meinen eigenen
 Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
 wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht.
 
-**Löschen:** Unter *Account* löschen Sie Ihr Konto mit allen Daten sofort.
+**Löschen:** Unter *Account* löschen Sie Ihr Konto mit allen Daten sofort. In
+den verschlüsselten täglichen Sicherungen der Datenbank, die ebenfalls auf
+meinen eigenen Geräten liegen, sind sie nach spätestens acht Tagen ebenfalls
+gelöscht.
 
 ## 6. Anmelden mit Google (freiwillig)
 
@@ -93,6 +96,7 @@ environment and discarded. A random identifier in a cookie remembers which
 exercises your browser has solved, for 30 days after your last visit. With an
 account, name, e-mail address, a hash of your password, your code and your
 progress are stored on my own server until you delete the account, which you
-can do yourself at any time. Signing in with Google is optional and gives me
+can do yourself at any time; encrypted backups keep it for up to eight days
+more. Signing in with Google is optional and gives me
 your name, address and an identifier. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).
