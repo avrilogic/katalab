@@ -15,7 +15,11 @@ on:
       - '.claude/**'
       - '.specify/**'
       - 'specs/**'
-      - '**/*.md'
+      - 'docker/**'
+      - 'deploy/**'
+      - 'docu/**'
+      - 'legal/**'
+      - '/*.md'
   workflow_dispatch:
 
 env:

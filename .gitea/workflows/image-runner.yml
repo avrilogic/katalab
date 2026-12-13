@@ -1,0 +1,106 @@
+# Builds the two images of the runner's machine and pushes them, like
+# image.yml does with the app:
+#
+#   gitea.public.mgmt/jean/katalab-runner:sha-<commit>, :edge
+#   gitea.public.mgmt/jean/katalab-sandbox-host:sha-<commit>, :edge
+#
+# Nothing rolls them out by itself: deploy/runner/update.sh does, after the
+# hostile programs have passed (docu/deployment.md).
+#
+# Needs the repo secrets REGISTRY_USER and REGISTRY_TOKEN (token with
+# write:package only); the registry refuses the automatic Actions token.
+name: image-runner
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docker/**'
+      - 'backend/go.mod'
+      - 'backend/cmd/katalab-runner/**'
+      - 'backend/internal/check/**'
+      - 'backend/internal/kernel/**'
+      - 'backend/internal/platform/config/**'
+      - 'backend/internal/platform/rpcx/**'
+      - 'proto/katalab/runner/**'
+      - '.gitea/workflows/image-runner.yml'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ${{ vars.REGISTRY || 'gitea.public.mgmt' }}
+  DOCKER_CLI_VERSION: '29.10.2'
+  BUILDX_VERSION: 'v0.39.1'
+  # sha256 of buildx-${BUILDX_VERSION}.linux-amd64 from the release's checksums.txt
+  BUILDX_SHA256: '903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4'
+
+jobs:
+  image:
+    name: Build images of the runner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install docker CLI
+        run: |
+          set -eux
+          curl -fsSL "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_CLI_VERSION}.tgz" \
+            | tar -xz -C /usr/local/bin --strip-components=1 docker/docker
+          plugin=/usr/local/lib/docker/cli-plugins/docker-buildx
+          mkdir -p "$(dirname "$plugin")"
+          curl -fsSL -o "$plugin" \
+            "https://github.com/docker/buildx/releases/download/${BUILDX_VERSION}/buildx-${BUILDX_VERSION}.linux-amd64"
+          echo "${BUILDX_SHA256}  ${plugin}" | sha256sum -c -
+          chmod +x "$plugin"
+          docker info --format 'Daemon: {{.ServerVersion}} on {{.OperatingSystem}}'
+
+      - name: Tags
+        id: tags
+        run: |
+          set -eu
+          owner=$(echo "${{ gitea.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          short=$(echo "${{ gitea.sha }}" | cut -c1-7)
+          echo "version=sha-${short}" >> "$GITHUB_OUTPUT"
+          echo "base=${REGISTRY}/${owner}/katalab" >> "$GITHUB_OUTPUT"
+          tags=""
+          for i in runner sandbox-host; do
+            tags="${tags} ${REGISTRY}/${owner}/katalab-${i}:sha-${short} ${REGISTRY}/${owner}/katalab-${i}:edge"
+          done
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
+      # Before the build, so missing secrets fail within seconds.
+      - name: Log in
+        run: |
+          set -eu
+          if [ -z "${{ secrets.REGISTRY_TOKEN }}" ]; then
+            echo "::error::repo secrets REGISTRY_USER/REGISTRY_TOKEN missing (token with write:package)"
+            exit 1
+          fi
+          echo "${{ secrets.REGISTRY_TOKEN }}" \
+            | docker login "${REGISTRY}" -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+
+      - name: Build
+        run: |
+          set -eux
+          base="${{ steps.tags.outputs.base }}"
+          version="${{ steps.tags.outputs.version }}"
+          label="org.opencontainers.image.source=${{ gitea.server_url }}/${{ gitea.repository }}"
+          docker build -t "${base}-runner:${version}" -t "${base}-runner:edge" \
+            --build-arg "VERSION=${version}" --label "${label}" -f docker/runner/Dockerfile .
+          docker build -t "${base}-sandbox-host:${version}" -t "${base}-sandbox-host:edge" \
+            --label "${label}" docker/sandbox-host
+
+      # sha-<commit> first: a fixed tag can be rolled out again later.
+      - name: Push
+        run: |
+          set -eu
+          for t in ${{ steps.tags.outputs.tags }}; do
+            echo "--> ${t}"
+            docker push "${t}"
+          done
+
+      - name: Clean up
+        if: always()
+        run: |
+          set -eu
+          for t in ${{ steps.tags.outputs.tags }}; do docker rmi "${t}" || true; done
+          docker logout "${REGISTRY}" || true
