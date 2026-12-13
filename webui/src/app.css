@@ -1,28 +1,18 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
-@import '@fontsource-variable/inter';
-@import './themes.css';
+@import '@fontsource-variable/figtree';
+@import './colours.css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Cascadia Code', 'Cascadia Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-info: var(--info);
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
 	--color-chart-1: var(--chart-1);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
@@ -61,6 +51,54 @@
 	html {
 		@apply font-sans;
 	}
+	h1,
+	h2 {
+		font-family: var(--font-display);
+		text-wrap: balance;
+	}
+}
+
+/* What everything lies on: white by day, frosted glass by night. */
+@utility surface {
+	background: var(--card);
+	border: 1px solid var(--edge);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--lift);
+	color: var(--card-foreground);
+	@supports (backdrop-filter: blur(1px)) {
+		@media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more)) {
+			background: var(--glass);
+			.dark & {
+				backdrop-filter: blur(22px);
+			}
+		}
+	}
+}
+
+/* The same without anything shining through, for code and long reading. */
+@utility surface-solid {
+	background: var(--card);
+	border: 1px solid var(--edge);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--lift);
+	color: var(--card-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* In code an arrow is what it is made of. */
+.font-mono,
+code,
+pre {
+	font-variant-ligatures: none;
 }
 
 /* Colours of terminal output (lib/learn/ansi.ts): the theme's own ones, so
@@ -96,4 +134,16 @@
 }
 .kata-line-warning {
 	background: color-mix(in oklch, var(--warning) 12%, transparent);
+}
+
+/* The threads of the ribbon (lib/silk): from its edge over the colour between
+   to its middle. Only the colours change, with the mode and the belt. */
+.silk path {
+	stroke-width: 5.5;
+	stroke: color-mix(
+		in oklab,
+		color-mix(in oklab, var(--silk-edge), var(--silk-mid) clamp(0%, var(--shade) * 200%, 100%)),
+		var(--silk-core) clamp(0%, (var(--shade) - 0.5) * 200%, 100%)
+	);
+	transition: stroke 0.8s;
 }

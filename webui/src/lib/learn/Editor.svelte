@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { mode, theme } from 'mode-watcher';
+	import { mode } from 'mode-watcher';
 	import type { Desk } from './learn.svelte.js';
 	import type { Mark } from './messages.js';
 
@@ -34,9 +34,8 @@
 	});
 
 	$effect(() => {
-		void theme.current;
 		const dark = mode.current === 'dark';
-		// After the attribute on <html> has changed.
+		// After the class on <html> has changed.
 		if (parts) requestAnimationFrame(() => parts!.applyTheme(dark));
 	});
 

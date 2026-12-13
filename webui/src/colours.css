@@ -1,0 +1,166 @@
+/*
+ * The colours: one design, a light side and a dark one (the class `dark` on
+ * <html>). docu/design.md says what they are for. src/lib/colours.test.ts
+ * checks the contrast of every text, also on glass over the ribbon.
+ */
+
+:root {
+	--radius: 0.75rem;
+	--background: oklch(0.957 0.005 248);
+	--foreground: oklch(0.256 0.033 264);
+	--card: oklch(1 0 0);
+	--card-foreground: var(--foreground);
+	--popover: oklch(1 0 0);
+	--popover-foreground: var(--foreground);
+	--primary: oklch(0.418 0.106 263);
+	--primary-foreground: oklch(1 0 0);
+	--secondary: oklch(0.947 0.01 261);
+	--secondary-foreground: oklch(0.3 0.04 264);
+	--muted: oklch(0.957 0.007 261);
+	--muted-foreground: oklch(0.49 0.044 267);
+	--accent: oklch(0.935 0.018 261);
+	--accent-foreground: oklch(0.3 0.06 263);
+	--destructive: oklch(0.483 0.152 27);
+	--border: oklch(0.911 0.012 260);
+	--input: oklch(0.837 0.018 261);
+	--ring: oklch(0.55 0.11 262);
+
+	/* Text and small surfaces that carry a meaning. */
+	--success: oklch(0.478 0.094 160);
+	--warning: oklch(0.497 0.102 69);
+	--info: oklch(0.474 0.105 249);
+	--chart-1: oklch(0.5 0.15 300);
+
+	/* Words of code. */
+	--code-keyword: oklch(0.418 0.106 263);
+	--code-type: oklch(0.47 0.08 180);
+	--code-string: oklch(0.497 0.102 69);
+
+	/* A surface (app.css): what it is made of, its edge, its shadow. */
+	--glass: oklch(1 0 0);
+	--edge: oklch(0.911 0.012 260);
+	--lift: 0 2px 6px oklch(0.3 0.05 262 / 6%), 0 16px 40px oklch(0.3 0.05 262 / 8%);
+}
+
+:root.dark {
+	--background: oklch(0.24 0.032 217);
+	--foreground: oklch(0.967 0.009 180);
+	--card: oklch(0.278 0.038 215);
+	--popover: oklch(0.3 0.04 215);
+	--primary: oklch(0.856 0.075 168);
+	--primary-foreground: oklch(0.244 0.038 175);
+	--secondary: oklch(0.345 0.04 212);
+	--secondary-foreground: oklch(0.967 0.009 180);
+	--muted: oklch(0.335 0.038 212);
+	--muted-foreground: oklch(0.824 0.025 190);
+	--accent: oklch(0.37 0.045 205);
+	--accent-foreground: oklch(0.967 0.009 180);
+	--destructive: oklch(0.838 0.09 29);
+	--border: oklch(0.42 0.035 205);
+	--input: oklch(0.52 0.035 205);
+	--ring: oklch(0.75 0.08 172);
+
+	--success: oklch(0.85 0.094 152);
+	--warning: oklch(0.888 0.077 83);
+	--info: oklch(0.848 0.082 243);
+	--chart-1: oklch(0.83 0.09 310);
+
+	--code-keyword: oklch(0.848 0.082 243);
+	--code-type: oklch(0.856 0.075 168);
+	--code-string: oklch(0.888 0.077 83);
+
+	--glass: oklch(0.278 0.038 215 / 84%);
+	--edge: oklch(1 0 0 / 17%);
+	--lift: 0 18px 50px oklch(0.12 0.03 217 / 45%), inset 0 1px 0 oklch(1 0 0 / 12%);
+}
+
+/*
+ * The ribbon in the colours of the belts: its edge, what lies between, its
+ * middle, and the points on it. By day the middle is deep, by night it shines.
+ */
+:root,
+[data-belt='blue'] {
+	--silk-edge: #dbe7f6;
+	--silk-mid: #5f86c0;
+	--silk-core: #23406f;
+	--silk-dot: #ffffff;
+}
+[data-belt='white'] {
+	--silk-edge: #b4bfcd;
+	--silk-mid: #dde4ec;
+	--silk-core: #fbfcfd;
+	--silk-dot: #34425a;
+}
+[data-belt='yellow'] {
+	--silk-edge: #f5eac2;
+	--silk-mid: #d6b558;
+	--silk-core: #85630f;
+	--silk-dot: #ffffff;
+}
+[data-belt='orange'] {
+	--silk-edge: #f6dfcd;
+	--silk-mid: #d58e59;
+	--silk-core: #974a1c;
+	--silk-dot: #ffffff;
+}
+[data-belt='green'] {
+	--silk-edge: #d5eadd;
+	--silk-mid: #5c9f7a;
+	--silk-core: #205c41;
+	--silk-dot: #ffffff;
+}
+[data-belt='brown'] {
+	--silk-edge: #eadfd5;
+	--silk-mid: #a17c5f;
+	--silk-core: #57392a;
+	--silk-dot: #ffffff;
+}
+[data-belt='black'] {
+	--silk-edge: #ccd3dc;
+	--silk-mid: #69727f;
+	--silk-core: #191e27;
+	--silk-dot: #ffffff;
+}
+:root.dark,
+.dark [data-belt='blue'] {
+	--silk-edge: #16375f;
+	--silk-mid: #4878b0;
+	--silk-core: #bcd6f3;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='white'] {
+	--silk-edge: #46646a;
+	--silk-mid: #a3b8ba;
+	--silk-core: #f1f6f5;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='yellow'] {
+	--silk-edge: #5c4d1d;
+	--silk-mid: #b89a45;
+	--silk-core: #f1dfa4;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='orange'] {
+	--silk-edge: #63351c;
+	--silk-mid: #bf7849;
+	--silk-core: #f3c8a8;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='green'] {
+	--silk-edge: #0f4a4c;
+	--silk-mid: #2c8a7c;
+	--silk-core: #b9ead2;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='brown'] {
+	--silk-edge: #46301f;
+	--silk-mid: #937157;
+	--silk-core: #dfc5ad;
+	--silk-dot: #0b2329;
+}
+.dark [data-belt='black'] {
+	--silk-edge: #8b9da0;
+	--silk-mid: #344245;
+	--silk-core: #050b0d;
+	--silk-dot: #ffffff;
+}

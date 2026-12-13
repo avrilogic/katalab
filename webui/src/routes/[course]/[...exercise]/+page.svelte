@@ -27,6 +27,7 @@
 	import { actionOf, keysFor, shortcuts, type Action } from '#lib/learn/shortcuts.js';
 	import Sidebar from '#lib/learn/Sidebar.svelte';
 	import Legal from '#lib/components/Legal.svelte';
+	import Silk from '#lib/silk/Silk.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	const id = $derived(`${page.params.course}/${page.params.exercise}`);
@@ -145,20 +146,21 @@
 <svelte:head><title>{here?.name ?? 'Exercise'} · KataLab</title></svelte:head>
 <svelte:window onkeydowncapture={key} />
 
-<div class="flex h-full flex-col lg:flex-row">
+<div data-belt={learn.belt(id).id}><Silk class="fixed inset-x-0 bottom-0 -z-10 h-2/3 w-full opacity-40" /></div>
+<div class="flex h-full flex-col gap-2 px-2 pb-2 lg:flex-row">
 	{#if sidebar && course}
-		<aside class="max-h-64 shrink-0 border-b bg-card lg:max-h-none lg:w-64 lg:border-r lg:border-b-0">
+		<aside class="surface-solid max-h-64 shrink-0 overflow-hidden lg:max-h-none lg:w-60">
 			<!-- Lessons of different courses may have the same id. -->
 			{#key course.id}<Sidebar {course} current={id} />{/key}
 		</aside>
 	{/if}
 
-	<section class="flex min-w-0 flex-1 flex-col">
-		<div class="flex flex-wrap items-center gap-1 border-b bg-card px-2 py-1.5">
+	<section class="surface-solid flex min-w-0 flex-1 flex-col overflow-hidden">
+		<div class="flex flex-wrap items-center gap-1 border-b px-2 py-1">
 			<Button variant="ghost" size="icon-sm" onclick={actions.sidebar} title="Sidebar ({keysFor('sidebar')})" aria-label="Sidebar"
 				><PanelLeft /></Button
 			>
-			<h1 class="truncate px-1 text-sm font-medium">{here?.name ?? ''}</h1>
+			<h1 class="truncate px-1 text-base font-semibold">{here?.name ?? ''}</h1>
 			{#if course && at >= 0}
 				<span class="text-xs text-muted-foreground tabular-nums">{here?.lesson}, {at + 1} of {course.all.length}</span>
 			{/if}
@@ -201,14 +203,14 @@
 				><Alert.Description>{error}</Alert.Description></Alert.Root
 			>
 		{/if}
-		<div class="h-[60vh] min-h-0 bg-card lg:h-auto lg:flex-1">
+		<div class="h-[60vh] min-h-0 lg:h-auto lg:flex-1">
 			{#if desk}<Editor bind:this={editor} {desk} marks={desk.result?.marks ?? []} />{/if}
 		</div>
 	</section>
 
-	<section class="flex min-w-0 flex-col overflow-y-auto border-t lg:w-2/5 lg:border-t-0 lg:border-l" aria-label="Task and result">
+	<section class="flex min-w-0 flex-col gap-2 lg:w-2/5 lg:overflow-y-auto lg:rounded-2xl" aria-label="Task and result">
 		{#if desk}
-			<div class="border-b p-4" aria-live="polite" data-testid="result">
+			<div class="surface-solid p-4" aria-live="polite" data-testid="result">
 				{#if status}
 					<p class="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> {status}</p>
 				{:else if desk.problem}
@@ -216,7 +218,7 @@
 				{:else if desk.result}
 					{@const r = desk.result}
 					<div class="flex flex-wrap items-center gap-3">
-						<p class="font-medium {r.verdict === RunVerdict.SOLVED ? 'text-success' : 'text-destructive'}">
+						<p class="text-lg font-semibold {r.verdict === RunVerdict.SOLVED ? 'text-success' : 'text-destructive'}">
 							{verdicts[r.verdict]}{r.limit ? `: the limit is ${r.limit}` : ''}
 						</p>
 						{#if r.verdict === RunVerdict.SOLVED}
@@ -229,6 +231,9 @@
 							{/if}
 						{/if}
 					</div>
+					{#if desk.earned}
+						<p class="mt-2 text-sm" data-testid="belt">{desk.earned.name}! That is your new colour in {course?.name}.</p>
+					{/if}
 				{:else}
 					<p class="text-sm text-muted-foreground">Fix the code and run it with <Kbd>{keysFor('run')}</Kbd>.</p>
 				{/if}
@@ -240,7 +245,7 @@
 					{/each}
 				{/if}
 			</div>
-			<div class="grid gap-4 p-4">
+			<div class="surface-solid grid grow content-start gap-4 p-4">
 				<div class="flex flex-wrap gap-2">
 					{#if desk.hint}
 						<Button size="sm" variant="outline" onclick={actions.hint} aria-expanded={desk.hintOpen}
@@ -254,7 +259,7 @@
 					{/if}
 				</div>
 				{#if desk.hintOpen && desk.hint}
-					<div class="rounded-md border bg-card p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
+					<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
 				{/if}
 				{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
 				<Markdown text={desk.intro} />
@@ -318,7 +323,7 @@
 			<Dialog.Title>Your code and the solution</Dialog.Title>
 			<Dialog.Description>Yours is on the left. There is often more than one good way.</Dialog.Description>
 		</Dialog.Header>
-		<div class="min-h-0 flex-1 overflow-hidden rounded-md border">
+		<div class="min-h-0 flex-1 overflow-hidden rounded-lg border">
 			{#if desk && comparing}<Compare mine={desk.draft.source} theirs={solution} language={desk.language} />{/if}
 		</div>
 	</Dialog.Content>

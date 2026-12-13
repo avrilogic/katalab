@@ -3,6 +3,7 @@ import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
 import { session } from '#lib/session.svelte.js';
 import { plain } from './ansi.js';
+import { beltOf, type Belt } from './belt.js';
 import { Draft } from './draft.svelte.js';
 import { adopt, guestEntry, guestRemote, lastOfGuest, storage } from './guest.js';
 import { marks, type Mark } from './messages.js';
@@ -51,6 +52,8 @@ export class Desk {
 	result = $state.raw<Result>();
 	problem = $state('');
 	hintOpen = $state(false);
+	/** The belt that the last run has earned. */
+	earned = $state.raw<Belt>();
 	/** Cursor and scroll position, for the editor. */
 	view: unknown;
 	private abort: AbortController | undefined;
@@ -84,6 +87,7 @@ export class Desk {
 		const source = this.draft.source;
 		this.run = 'sending';
 		this.problem = '';
+		this.earned = undefined;
 		void this.draft.flush();
 		try {
 			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source }, { signal: mine.signal })) {
@@ -107,7 +111,12 @@ export class Desk {
 						})),
 						marks: marks(plain(steps.at(-1)?.output ?? ''))
 					};
-					if (verdict === RunVerdict.SOLVED) learn.note(this.id, WorkState.SOLVED);
+					if (verdict === RunVerdict.SOLVED) {
+						const before = learn.belt(this.id);
+						learn.note(this.id, WorkState.SOLVED);
+						const after = learn.belt(this.id);
+						if (after !== before) this.earned = after;
+					}
 				}
 			}
 		} catch (err) {
@@ -237,6 +246,12 @@ class Learn {
 		for (const id of ids) if (id) this.open(id).catch(() => {});
 	}
 
+	/** The belt in the course of this exercise. */
+	belt(id: string): Belt {
+		const all = this.course(id.split('/')[0])?.all ?? [];
+		return beltOf(solvedOf(all), all.length);
+	}
+
 	/** The state of an exercise has changed; solved stays solved. */
 	note(id: string, state: WorkState) {
 		const e = this.course(id.split('/')[0])?.all.find((x) => x.id === id);
@@ -248,6 +263,11 @@ export const learn = new Learn();
 
 export function solvedOf(list: Summary[]): number {
 	return list.filter((e) => e.state === WorkState.SOLVED).length;
+}
+
+/** Where a lesson is opened: its first unsolved exercise. */
+export function entryOf(l: Lesson): string {
+	return (l.exercises.find((e) => e.state !== WorkState.SOLVED) ?? l.exercises[0]!).id;
 }
 
 /** The next unsolved exercise after the one at `at`, from the start again if need be. */

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Agreed (Jean, 2026-12-13)
+**Status**: Built, waiting for Jean's look (SC-001)
 
 **Input**: User description: "A more unusual design, not held back by the look of the component library. Elegant, along the lines of Windows Vista and Windows 11; not everything straight, curves where they do not disturb. A page people like to look at and like to spend time on. Design E is the light mode, design D the dark mode."
 

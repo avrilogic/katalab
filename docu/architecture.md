@@ -186,7 +186,7 @@ tests; `src/routes/` holds the pages. The app decides nothing the backend
 does not check again. `src/lib/gen` and `src/lib/components/ui` are not
 written by hand, except for the no-fill attributes of the fields.
 
-Themes: `src/themes.css` (see `docu/development.md`).
+Design: `src/colours.css`, `src/app.css` and `src/lib/silk/` ([design.md](design.md)).
 
 ## A new module
 

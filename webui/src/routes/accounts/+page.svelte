@@ -60,7 +60,7 @@
 <svelte:head><title>Accounts · KataLab</title></svelte:head>
 
 <div class="mb-4 flex items-center">
-	<h1 class="mr-auto text-xl font-semibold tracking-tight">Accounts</h1>
+	<h1 class="mr-auto text-3xl font-semibold">Accounts</h1>
 	<Button onclick={start}><Plus /> New account</Button>
 </div>
 
@@ -68,7 +68,7 @@
 	<Alert.Root variant="destructive" class="mb-4"><Alert.Description>{error}</Alert.Description></Alert.Root>
 {/if}
 
-<div class="overflow-hidden rounded-lg border bg-card">
+<div class="surface overflow-hidden">
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>

@@ -9,7 +9,7 @@ installing a toolchain, run in isolated runners on the server.
 | `backend/` | Go service with the web app built in |
 | `docker/` | images of the runner and of its sandbox host |
 | `webui/` | SvelteKit 3 app |
-| `docu/` | [architecture](docu/architecture.md), [development](docu/development.md), [configuration](docu/configuration.md), [runner](docu/runner.md), [deployment](docu/deployment.md), [updates](docu/updates.md), [versions](docu/versions.md) |
+| `docu/` | [architecture](docu/architecture.md), [development](docu/development.md), [design](docu/design.md), [configuration](docu/configuration.md), [runner](docu/runner.md), [deployment](docu/deployment.md), [updates](docu/updates.md), [versions](docu/versions.md) |
 | `specs/` | features, written with Spec Kit |
 
 ## Try it

@@ -1,89 +1,9 @@
-import { mkdirSync, readFileSync } from 'node:fs';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
-import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 import { mailTo, newAddress, newPerson } from '../api/client.js';
+import { browser, code, device, file, open, problems, ready, result, saved, saving, shot, type, visitor, type Person } from './app.js';
 
-// KATALAB_BROWSER: an installed browser, "msedge" (default) or "chrome".
-// KATALAB_SHOTS: a folder for screenshots.
 const url = inject('url');
-const file = (path: string) => readFileSync(new URL(`../../../backend/exercises/${path}`, import.meta.url), 'utf8');
 const solution = file('rustlings/01_variables/variables1.solution.rs');
-
-let browser: Browser;
-beforeAll(async () => {
-	browser = await chromium.launch({ channel: process.env.KATALAB_BROWSER ?? 'msedge' });
-});
-afterAll(() => browser?.close());
-
-let open: BrowserContext[] = [];
-const problems: string[] = [];
-afterEach(async ({ task }) => {
-	if (task.result?.state === 'fail') {
-		for (const [i, p] of open.flatMap((c) => c.pages()).entries()) await shot(p, `failed-${task.name}-${i}`);
-	}
-	await Promise.all(open.map((c) => c.close()));
-	open = [];
-	expect(problems.splice(0)).toEqual([]);
-});
-
-type Person = Awaited<ReturnType<typeof newPerson>>;
-
-/** A fresh browser. */
-async function visitor(path?: string) {
-	const context = await browser.newContext({
-		viewport: { width: 1440, height: 900 },
-		baseURL: url,
-		extraHTTPHeaders: { 'X-Forwarded-For': `10.9.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}` }
-	});
-	open.push(context);
-	const page = await context.newPage();
-	page.on('pageerror', (e) => problems.push(String(e)));
-	if (path) await page.goto(path);
-	return page;
-}
-
-/** A device of this person, signed in. */
-async function device(who: Person, path = '/') {
-	const page = await visitor();
-	await page.goto('/login?next=' + encodeURIComponent(path));
-	await page.getByLabel('E-mail').fill(who.email);
-	await page.getByLabel('Password').fill(who.password);
-	await page.getByRole('button', { name: 'Sign in' }).click();
-	await page.waitForURL((u) => u.pathname === path);
-	return page;
-}
-
-const saving = (page: Page) => page.getByTestId('saving');
-const result = (page: Page) => page.getByTestId('result');
-const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-/** What the editor shows; Monaco writes spaces as no-break ones. */
-const code = async (page: Page) =>
-	(await page.getByTestId('editor').locator('.view-lines').innerText()).replaceAll('\u00a0', ' ');
-
-async function ready(page: Page, name: string) {
-	await expect.poll(() => heading(page).textContent()).toBe(name);
-	await page.getByTestId('editor').locator('.view-line').first().waitFor();
-	await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.monaco-editor'))).toBe(true);
-}
-
-/** Replaces the code by pasting; typed brackets and lines the editor completes. */
-async function type(page: Page, text: string) {
-	await page.keyboard.press('Control+A');
-	await page.evaluate((text) => {
-		const clipboardData = new DataTransfer();
-		clipboardData.setData('text/plain', text);
-		document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
-	}, text);
-}
-
-const saved = (page: Page) => expect.poll(() => saving(page).textContent(), { timeout: 10_000 }).toBe('Saved');
-
-async function shot(page: Page, name: string) {
-	const dir = process.env.KATALAB_SHOTS;
-	if (!dir) return;
-	mkdirSync(dir, { recursive: true });
-	await page.screenshot({ path: `${dir}/${name}.png` });
-}
 
 describe('a guest', () => {
 	it.runIf(inject('hasRunner'))('starts at once, and an account takes the work along', async () => {

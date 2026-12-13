@@ -43,9 +43,19 @@ export function applyTheme(dark: boolean) {
 	monaco.editor.defineTheme('katalab', {
 		base: dark ? 'vs-dark' : 'vs',
 		inherit: true,
-		rules: [],
+		rules: [
+			{ token: 'keyword', foreground: hex('--code-keyword').slice(1) },
+			{ token: 'type', foreground: hex('--code-type').slice(1) },
+			{ token: 'string', foreground: hex('--code-string').slice(1) },
+			{ token: 'number', foreground: hex('--code-string').slice(1) },
+			{ token: 'comment', foreground: hex('--muted-foreground').slice(1) }
+		],
 		colors: {
 			'editor.background': hex('--card'),
+			'editor.foreground': hex('--foreground'),
+			'editorWidget.background': hex('--popover'),
+			'editorWidget.border': hex('--border'),
+			focusBorder: hex('--ring'),
 			'editorGutter.background': hex('--card'),
 			'editorLineNumber.foreground': hex('--muted-foreground'),
 			'editor.lineHighlightBorder': '#00000000',
@@ -57,6 +67,8 @@ export function applyTheme(dark: boolean) {
 
 export const options = {
 	automaticLayout: true,
+	fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono'),
+	fontLigatures: false,
 	fontSize: 14,
 	lineHeight: 22,
 	tabSize: 4,

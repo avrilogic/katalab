@@ -51,7 +51,7 @@
 
 <svelte:head><title>Account · KataLab</title></svelte:head>
 
-<h1 class="mb-1 text-xl font-semibold tracking-tight">{session.me?.name}</h1>
+<h1 class="mb-1 text-3xl font-semibold">{session.me?.name}</h1>
 <p class="mb-6 text-muted-foreground">
 	{session.me?.email}{session.me?.hasGoogle ? ', connected with Google' : ''}
 </p>
@@ -90,7 +90,7 @@
 			<Card.Description>Name, address, code and progress are gone at once and cannot be brought back.</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<Button variant="destructive" onclick={() => (deleting = true)}>Delete my account…</Button>
+			<Button variant="destructive" class="self-start" onclick={() => (deleting = true)}>Delete my account…</Button>
 		</Card.Content>
 	</Card.Root>
 </div>

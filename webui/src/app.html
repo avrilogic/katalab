@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-theme="petrol">
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<title>KataLab</title>
 		<script>
-			// Before the first paint, so a dark or themed page does not flash.
-			// mode-watcher takes over later and uses the same keys.
+			// Before the first paint, so that a dark page does not flash.
+			// mode-watcher takes over later and uses the same key.
 			try {
 				const root = document.documentElement;
 				const mode = localStorage.getItem('mode-watcher-mode') ?? 'system';
@@ -15,10 +15,8 @@
 					root.classList.add('dark');
 					root.style.colorScheme = 'dark';
 				}
-				const theme = localStorage.getItem('mode-watcher-theme');
-				if (theme) root.dataset.theme = theme;
 			} catch {
-				// Storage is blocked: the default look.
+				// Storage is blocked: the light side.
 			}
 		</script>
 		<script>

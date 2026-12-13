@@ -46,7 +46,7 @@ into the backend; then `go build`. The `Dockerfile` does the same.
 | What | Command | Needs |
 |---|---|---|
 | rules, stores, adapters, architecture | `go test ./...` in `backend/` | the database; without it the store tests are skipped, with `KATALAB_TEST_REQUIRE_DB=1` they fail |
-| web app: view logic, themes, no-fill | `npm test` in `webui/` | nothing |
+| web app: view logic, colours, no-fill | `npm test` in `webui/` | nothing |
 | exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
 | the pages in a real browser | `npm run test:browser` in `webui/` | the same as below, with the web app built in, and an installed Edge or Chrome (`KATALAB_BROWSER=chrome`); `KATALAB_SHOTS=<folder>` keeps screenshots |
 | user stories through the contract | `npm run test:api` in `webui/` | the database, the mail server and `KATALAB_BIN`, the built backend |
@@ -77,19 +77,9 @@ fixed commits of the collections. What has to be handled specially in a
 collection stands in that script with its reason. After a change run the
 exercises in the runner: `go test -run Exercises ./internal/check/rpc/`.
 
-## Themes
+## Design
 
-`webui/src/themes.css` holds six themes, each light and dark: zinc, petrol,
-violet, forest, tabletop, blue. `data-theme` on `<html>` picks one, the class
-`dark` its dark side; the palette button in the header sets both and the
-browser remembers it. `/themes` shows every component and all themes next to
-each other.
-
-- **Another default:** `defaultTheme` in `webui/src/lib/themes.ts` and
-  `data-theme` in `webui/src/app.html`. A test checks that they agree.
-- **A new theme:** two blocks in `themes.css` with what differs from zinc, one
-  line in `themes.ts`. The test demands a contrast of 4.5 for every text.
-- **Only one theme:** remove `ThemePicker` from the layout.
+[design.md](design.md): colours, surfaces, the ribbon and the belts.
 
 ## shadcn-svelte components
 
