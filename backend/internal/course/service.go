@@ -3,6 +3,7 @@ package course
 import (
 	"context"
 	"time"
+	"uuid"
 
 	"katalab/internal/kernel"
 )
@@ -85,6 +86,9 @@ func (s *Service) Open(ctx context.Context, actor kernel.Actor, id string) (Exer
 
 // Save keeps a source text. version is the one it is based on.
 func (s *Service) Save(ctx context.Context, actor kernel.Actor, id, source string, version int64) (*Work, error) {
+	if actor.Guest {
+		return nil, kernel.Fail(kernel.Precondition, "the code of guests stays in their browser")
+	}
 	_, w, err := s.Open(ctx, actor, id)
 	if err != nil {
 		return nil, err
@@ -113,6 +117,25 @@ func (s *Service) Solved(ctx context.Context, actor kernel.Actor, id string) err
 			return err
 		}
 	}
+}
+
+// Adopt moves what a guest has solved into the actor's account and returns
+// how much it was.
+func (s *Service) Adopt(ctx context.Context, actor, guest kernel.Actor) (int, error) {
+	if !guest.Guest || guest.ID == uuid.Nil() {
+		return 0, nil
+	}
+	works, err := s.Store.List(ctx, guest)
+	if err != nil {
+		return 0, err
+	}
+	for id := range works {
+		// An exercise that no longer exists is no loss.
+		if err := s.Solved(ctx, actor, id); err != nil && !kernel.Is(err, kernel.NotFound) {
+			return 0, err
+		}
+	}
+	return len(works), s.Store.ForgetGuest(ctx, guest)
 }
 
 // Solution returns the model solution.

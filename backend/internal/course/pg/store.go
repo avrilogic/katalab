@@ -39,6 +39,14 @@ func optional(t time.Time) *time.Time {
 
 // Get implements course.Store.
 func (s Store) Get(ctx context.Context, actor kernel.Actor, e course.Exercise) (*course.Work, error) {
+	if actor.Guest {
+		works, err := s.List(ctx, actor)
+		if d, ok := works[e.ID]; ok {
+			d.Source = e.Source
+			return course.Restore(e, d), err
+		}
+		return course.NewWork(e), err
+	}
 	r, err := s.q.GetWork(ctx, GetWorkParams{AccountID: actor.ID, ExerciseID: e.ID})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return course.NewWork(e), nil
@@ -51,6 +59,14 @@ func (s Store) Get(ctx context.Context, actor kernel.Actor, e course.Exercise) (
 
 // List implements course.Store.
 func (s Store) List(ctx context.Context, actor kernel.Actor) (map[string]course.Data, error) {
+	if actor.Guest {
+		rows, err := s.q.ListGuestSolved(ctx, actor.ID)
+		works := make(map[string]course.Data, len(rows))
+		for _, r := range rows {
+			works[r.ExerciseID] = course.Data{ExerciseID: r.ExerciseID, ChangedAt: r.SolvedAt, SolvedAt: r.SolvedAt}
+		}
+		return works, err
+	}
 	rows, err := s.q.ListWorks(ctx, actor.ID)
 	works := make(map[string]course.Data, len(rows))
 	for _, r := range rows {
@@ -62,6 +78,12 @@ func (s Store) List(ctx context.Context, actor kernel.Actor) (map[string]course.
 // Save implements course.Store.
 func (s Store) Save(ctx context.Context, actor kernel.Actor, w *course.Work) (*course.Work, error) {
 	d, saved := w.Data(), w.Saved()
+	if actor.Guest {
+		if saved.Data().Version != d.Version || d.SolvedAt.IsZero() {
+			return nil, errors.New("the source of a guest is not stored")
+		}
+		return saved, s.q.InsertGuestSolved(ctx, InsertGuestSolvedParams{GuestID: actor.ID, ExerciseID: d.ExerciseID, SolvedAt: d.SolvedAt})
+	}
 	n, err := s.q.SaveWork(ctx, SaveWorkParams{
 		AccountID: actor.ID, ExerciseID: d.ExerciseID, Source: d.Source, ChangedAt: d.ChangedAt, SolvedAt: optional(d.SolvedAt),
 		Version: d.Version, NextVersion: saved.Data().Version,
@@ -73,4 +95,9 @@ func (s Store) Save(ctx context.Context, actor kernel.Actor, w *course.Work) (*c
 		return nil, kernel.Fail(kernel.Conflict, "there is a newer version of your code")
 	}
 	return saved, nil
+}
+
+// ForgetGuest implements course.Store.
+func (s Store) ForgetGuest(ctx context.Context, guest kernel.Actor) error {
+	return s.q.DeleteGuestSolved(ctx, guest.ID)
 }

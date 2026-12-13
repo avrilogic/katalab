@@ -26,6 +26,17 @@ const (
 const (
 	// AccountServiceSignInProcedure is the procedure name of the AccountService's SignIn RPC.
 	AccountServiceSignInProcedure = "/katalab.v1.AccountService/SignIn"
+	// AccountServiceRegisterProcedure is the procedure name of the AccountService's Register RPC.
+	AccountServiceRegisterProcedure = "/katalab.v1.AccountService/Register"
+	// AccountServiceConfirmRegistrationProcedure is the procedure name of the AccountService's
+	// ConfirmRegistration RPC.
+	AccountServiceConfirmRegistrationProcedure = "/katalab.v1.AccountService/ConfirmRegistration"
+	// AccountServiceRequestPasswordProcedure is the procedure name of the AccountService's
+	// RequestPassword RPC.
+	AccountServiceRequestPasswordProcedure = "/katalab.v1.AccountService/RequestPassword"
+	// AccountServiceResetPasswordProcedure is the procedure name of the AccountService's ResetPassword
+	// RPC.
+	AccountServiceResetPasswordProcedure = "/katalab.v1.AccountService/ResetPassword"
 	// AccountServiceSignOutProcedure is the procedure name of the AccountService's SignOut RPC.
 	AccountServiceSignOutProcedure = "/katalab.v1.AccountService/SignOut"
 	// AccountServiceGetMeProcedure is the procedure name of the AccountService's GetMe RPC.
@@ -33,6 +44,9 @@ const (
 	// AccountServiceChangePasswordProcedure is the procedure name of the AccountService's
 	// ChangePassword RPC.
 	AccountServiceChangePasswordProcedure = "/katalab.v1.AccountService/ChangePassword"
+	// AccountServiceDeleteAccountProcedure is the procedure name of the AccountService's DeleteAccount
+	// RPC.
+	AccountServiceDeleteAccountProcedure = "/katalab.v1.AccountService/DeleteAccount"
 	// AccountServiceListAccountsProcedure is the procedure name of the AccountService's ListAccounts
 	// RPC.
 	AccountServiceListAccountsProcedure = "/katalab.v1.AccountService/ListAccounts"
@@ -47,6 +61,34 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("SignIn"),
 			Procedure:  AccountServiceSignInProcedure,
+		}
+	})
+	accountServiceRegisterSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("Register"),
+			Procedure:  AccountServiceRegisterProcedure,
+		}
+	})
+	accountServiceConfirmRegistrationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ConfirmRegistration"),
+			Procedure:  AccountServiceConfirmRegistrationProcedure,
+		}
+	})
+	accountServiceRequestPasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("RequestPassword"),
+			Procedure:  AccountServiceRequestPasswordProcedure,
+		}
+	})
+	accountServiceResetPasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ResetPassword"),
+			Procedure:  AccountServiceResetPasswordProcedure,
 		}
 	})
 	accountServiceSignOutSpec = sync.OnceValue(func() connect.Spec {
@@ -70,6 +112,13 @@ var (
 			Procedure:  AccountServiceChangePasswordProcedure,
 		}
 	})
+	accountServiceDeleteAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DeleteAccount"),
+			Procedure:  AccountServiceDeleteAccountProcedure,
+		}
+	})
 	accountServiceListAccountsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -88,15 +137,30 @@ var (
 
 // AccountServiceClient is a client for the katalab.v1.AccountService service.
 type AccountServiceClient interface {
-	// SignIn checks e-mail and password and sets the session cookie. It is the
-	// only call that works without a session.
+	// SignIn checks e-mail and password and sets the session cookie. This and
+	// the next four calls work without a session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
+	// Register sends a mail with a link to /confirm. The answer does not tell
+	// whether the address has an account already.
+	Register(context.Context, *v1.RegisterRequest) (*v1.RegisterResponse, error)
+	// ConfirmRegistration makes the account and signs in. The token is what
+	// the link has behind the #. `not_found`: too old or used.
+	ConfirmRegistration(context.Context, *v1.ConfirmRegistrationRequest) (*v1.ConfirmRegistrationResponse, error)
+	// RequestPassword sends a mail with a link to /password. The answer does
+	// not tell whether there is an account.
+	RequestPassword(context.Context, *v1.RequestPasswordRequest) (*v1.RequestPasswordResponse, error)
+	// ResetPassword sets a password with such a link, ends every session and
+	// signs in.
+	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	// SignOut ends the session of this browser.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
 	// ChangePassword sets a new password and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
+	// DeleteAccount removes the account with everything in it, at once and for
+	// good.
+	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// ListAccounts returns every account. Admins only.
 	ListAccounts(context.Context, *v1.ListAccountsRequest) (*v1.ListAccountsResponse, error)
 	// CreateAccount adds an account and returns its first password, which is
@@ -112,15 +176,30 @@ func NewAccountServiceClient(client *connect.Client) AccountServiceClient {
 
 // AccountServiceHandler is an implementation of the katalab.v1.AccountService service.
 type AccountServiceHandler interface {
-	// SignIn checks e-mail and password and sets the session cookie. It is the
-	// only call that works without a session.
+	// SignIn checks e-mail and password and sets the session cookie. This and
+	// the next four calls work without a session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
+	// Register sends a mail with a link to /confirm. The answer does not tell
+	// whether the address has an account already.
+	Register(context.Context, *v1.RegisterRequest) (*v1.RegisterResponse, error)
+	// ConfirmRegistration makes the account and signs in. The token is what
+	// the link has behind the #. `not_found`: too old or used.
+	ConfirmRegistration(context.Context, *v1.ConfirmRegistrationRequest) (*v1.ConfirmRegistrationResponse, error)
+	// RequestPassword sends a mail with a link to /password. The answer does
+	// not tell whether there is an account.
+	RequestPassword(context.Context, *v1.RequestPasswordRequest) (*v1.RequestPasswordResponse, error)
+	// ResetPassword sets a password with such a link, ends every session and
+	// signs in.
+	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
 	// SignOut ends the session of this browser.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
 	// ChangePassword sets a new password and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
+	// DeleteAccount removes the account with everything in it, at once and for
+	// good.
+	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
 	// ListAccounts returns every account. Admins only.
 	ListAccounts(context.Context, *v1.ListAccountsRequest) (*v1.ListAccountsResponse, error)
 	// CreateAccount adds an account and returns its first password, which is
@@ -134,9 +213,14 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 	adapter := accountServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: accountServiceSignInSpec(), Handler: adapter.signIn},
+		connect.Method{Spec: accountServiceRegisterSpec(), Handler: adapter.register},
+		connect.Method{Spec: accountServiceConfirmRegistrationSpec(), Handler: adapter.confirmRegistration},
+		connect.Method{Spec: accountServiceRequestPasswordSpec(), Handler: adapter.requestPassword},
+		connect.Method{Spec: accountServiceResetPasswordSpec(), Handler: adapter.resetPassword},
 		connect.Method{Spec: accountServiceSignOutSpec(), Handler: adapter.signOut},
 		connect.Method{Spec: accountServiceGetMeSpec(), Handler: adapter.getMe},
 		connect.Method{Spec: accountServiceChangePasswordSpec(), Handler: adapter.changePassword},
+		connect.Method{Spec: accountServiceDeleteAccountSpec(), Handler: adapter.deleteAccount},
 		connect.Method{Spec: accountServiceListAccountsSpec(), Handler: adapter.listAccounts},
 		connect.Method{Spec: accountServiceCreateAccountSpec(), Handler: adapter.createAccount},
 	)
@@ -149,6 +233,22 @@ func (UnimplementedAccountServiceHandler) SignIn(context.Context, *v1.SignInRequ
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.SignIn is not implemented")
 }
 
+func (UnimplementedAccountServiceHandler) Register(context.Context, *v1.RegisterRequest) (*v1.RegisterResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.Register is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ConfirmRegistration(context.Context, *v1.ConfirmRegistrationRequest) (*v1.ConfirmRegistrationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ConfirmRegistration is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) RequestPassword(context.Context, *v1.RequestPasswordRequest) (*v1.RequestPasswordResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.RequestPassword is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ResetPassword is not implemented")
+}
+
 func (UnimplementedAccountServiceHandler) SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.SignOut is not implemented")
 }
@@ -159,6 +259,10 @@ func (UnimplementedAccountServiceHandler) GetMe(context.Context, *v1.GetMeReques
 
 func (UnimplementedAccountServiceHandler) ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ChangePassword is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.DeleteAccount is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) ListAccounts(context.Context, *v1.ListAccountsRequest) (*v1.ListAccountsResponse, error) {
@@ -176,6 +280,38 @@ type accountServiceClient struct {
 func (c *accountServiceClient) SignIn(ctx context.Context, req *v1.SignInRequest) (*v1.SignInResponse, error) {
 	var res v1.SignInResponse
 	if err := c.client.CallUnary(ctx, accountServiceSignInSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) Register(ctx context.Context, req *v1.RegisterRequest) (*v1.RegisterResponse, error) {
+	var res v1.RegisterResponse
+	if err := c.client.CallUnary(ctx, accountServiceRegisterSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ConfirmRegistration(ctx context.Context, req *v1.ConfirmRegistrationRequest) (*v1.ConfirmRegistrationResponse, error) {
+	var res v1.ConfirmRegistrationResponse
+	if err := c.client.CallUnary(ctx, accountServiceConfirmRegistrationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) RequestPassword(ctx context.Context, req *v1.RequestPasswordRequest) (*v1.RequestPasswordResponse, error) {
+	var res v1.RequestPasswordResponse
+	if err := c.client.CallUnary(ctx, accountServiceRequestPasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
+	var res v1.ResetPasswordResponse
+	if err := c.client.CallUnary(ctx, accountServiceResetPasswordSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -205,6 +341,14 @@ func (c *accountServiceClient) ChangePassword(ctx context.Context, req *v1.Chang
 	return &res, nil
 }
 
+func (c *accountServiceClient) DeleteAccount(ctx context.Context, req *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error) {
+	var res v1.DeleteAccountResponse
+	if err := c.client.CallUnary(ctx, accountServiceDeleteAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 func (c *accountServiceClient) ListAccounts(ctx context.Context, req *v1.ListAccountsRequest) (*v1.ListAccountsResponse, error) {
 	var res v1.ListAccountsResponse
 	if err := c.client.CallUnary(ctx, accountServiceListAccountsSpec(), req, &res); err != nil {
@@ -229,6 +373,54 @@ func (h accountServiceHandler) signIn(ctx context.Context, _ connect.Spec, strea
 		return err
 	}
 	res, err := h.svc.SignIn(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) register(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RegisterRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Register(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) confirmRegistration(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConfirmRegistrationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConfirmRegistration(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) requestPassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RequestPasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RequestPassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) resetPassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResetPasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResetPassword(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -265,6 +457,18 @@ func (h accountServiceHandler) changePassword(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.ChangePassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) deleteAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAccount(ctx, &req)
 	if err != nil {
 		return err
 	}

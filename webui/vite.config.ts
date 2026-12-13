@@ -31,6 +31,8 @@ export default defineConfig({
 					name: 'api',
 					include: ['tests/api/**/*.test.ts'],
 					globalSetup: ['tests/api/setup.ts'],
+					// They share the places of one runner.
+					fileParallelism: false,
 					testTimeout: 20_000
 				}
 			},

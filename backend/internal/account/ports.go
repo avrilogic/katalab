@@ -20,6 +20,40 @@ type Store interface {
 	EndSession(ctx context.Context, tokenHash []byte) error
 	// SetPassword stores the hash and ends every session except keep.
 	SetPassword(ctx context.Context, id uuid.UUID, hash string, keep []byte) error
+	// ByGoogle returns kernel.NotFound if there is none.
+	ByGoogle(ctx context.Context, sub string) (Account, error)
+	LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error
+	Admins(ctx context.Context) (int, error)
+	// Delete removes the account with sessions, links and everything that
+	// hangs on it.
+	Delete(ctx context.Context, a Account) error
+	// PutLink stores a link and forgets expired ones; TakeLink returns and
+	// removes it, kernel.NotFound if it is expired, used or unknown.
+	PutLink(ctx context.Context, l Link, now time.Time) error
+	TakeLink(ctx context.Context, tokenHash []byte, p Purpose, now time.Time) (Link, error)
+	// PutGuest remembers a browser and forgets those not seen since before.
+	PutGuest(ctx context.Context, id uuid.UUID, tokenHash []byte, now, before time.Time) error
+	Guest(ctx context.Context, tokenHash []byte, now, before time.Time) (uuid.UUID, error)
+}
+
+// Mail is a plain text to one person.
+type Mail struct{ To, Subject, Text string }
+
+// Mailer sends mails. It returns when the mail server has taken it.
+type Mailer interface {
+	Send(ctx context.Context, m Mail) error
+}
+
+// Attempt belongs to one try to sign in with Google. The browser keeps it
+// in a cookie until it comes back.
+type Attempt struct{ State, Nonce, Verifier string }
+
+// Google signs people in at Google.
+type Google interface {
+	// Begin returns the address to send the browser to.
+	Begin(ctx context.Context) (url string, a Attempt, err error)
+	// Finish checks what the browser brought back.
+	Finish(ctx context.Context, a Attempt, state, code string) (Identity, error)
 }
 
 // Secrets makes and checks what must not be guessable. It is a port because

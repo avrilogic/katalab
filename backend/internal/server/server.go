@@ -13,8 +13,11 @@ import (
 	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	pb "katalab/gen/katalab/v1"
 	"katalab/gen/katalab/v1/katalabv1connect"
 	"katalab/internal/account"
+	"katalab/internal/account/google"
+	"katalab/internal/account/mail"
 	accountpg "katalab/internal/account/pg"
 	accountrpc "katalab/internal/account/rpc"
 	"katalab/internal/course"
@@ -24,6 +27,7 @@ import (
 	"katalab/internal/platform/config"
 	"katalab/internal/platform/password"
 	"katalab/internal/platform/rpcx"
+	"katalab/internal/platform/site"
 	"katalab/internal/platform/webui"
 	"katalab/internal/run"
 	"katalab/internal/run/catalogue"
@@ -39,22 +43,50 @@ func Accounts(db *pgxpool.Pool) *account.Service {
 }
 
 // Handler serves the API, the probes and the web app. app may be nil.
-func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) http.Handler {
-	accounts := accountrpc.Handler{Service: Accounts(db), CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
+func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, error) {
+	people := Accounts(db)
+	people.Options = account.Options{Registration: cfg.Registration, Guests: cfg.Guests, URL: cfg.PublicURL}
+	if cfg.SMTPHost != "" {
+		sender, err := mail.New(mail.Settings{
+			Host: cfg.SMTPHost, User: cfg.SMTPUser, Password: cfg.SMTPPassword, From: cfg.MailFrom, Plain: cfg.SMTPPlain,
+		})
+		if err != nil {
+			return nil, err
+		}
+		people.Mailer = sender
+	}
+	if cfg.GoogleID != "" {
+		issuer := cfg.GoogleIssuer
+		if issuer == "" {
+			issuer = google.Issuer
+		}
+		people.Google = google.New(issuer, cfg.GoogleID, cfg.GoogleSecret, cfg.PublicURL+"/auth/google/callback")
+	}
+	imprint, privacy, err := site.Legal(cfg.LegalDir)
+	if err != nil {
+		return nil, err
+	}
+	about := site.Handler{Site: &pb.GetSiteResponse{
+		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
+		Imprint: imprint, Privacy: privacy,
+	}}
+	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
 	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
 	var runners []run.Runner
 	for _, url := range cfg.Runners {
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
 	}
-	runs := runrpc.Handler{Service: run.New(catalogue.Embedded(), courses, runners, now)}
+	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: run.New(catalogue.Embedded(), courses, runners, now)}
 
-	rpc := connect.NewServer(rpcx.MapErrors, accounts.RequireSession)
+	rpc := connect.NewServer(rpcx.MapErrors, accounts.Authorize)
+	katalabv1connect.RegisterSiteServiceHandler(rpc, about)
 	katalabv1connect.RegisterAccountServiceHandler(rpc, accounts)
 	katalabv1connect.RegisterCourseServiceHandler(rpc, courserpc.Handler{Service: courses})
 	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
+	accounts.GoogleRoutes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)
@@ -69,7 +101,7 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) http.Handler {
 		mux.Handle("/", webui.Handler(app))
 	}
 	// A page of another site cannot use the session cookie.
-	return headers(http.NewCrossOriginProtection().Handler(mux))
+	return headers(http.NewCrossOriginProtection().Handler(mux)), nil
 }
 
 // headers every answer carries.

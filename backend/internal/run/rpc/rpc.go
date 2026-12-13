@@ -17,7 +17,11 @@ import (
 )
 
 // Handler implements katalabv1connect.RunServiceHandler.
-type Handler struct{ Service *run.Service }
+type Handler struct {
+	Service *run.Service
+	// TrustProxy: see rpcx.Client.
+	TrustProxy bool
+}
 
 var verdicts = map[string]pb.RunVerdict{
 	"solved":           pb.RunVerdict_RUN_VERDICT_SOLVED,
@@ -44,15 +48,17 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 		info.ResponseHeader().Set("X-Accel-Buffering", "no")
 	}
 	arrived, started := time.Now(), time.Time{}
-	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), r.ExerciseId, r.Source, func(position int) error {
-		if position == 0 {
+	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, func(o run.Outlook) error {
+		if o.Position == 0 {
 			started = time.Now()
 			return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Started{Started: &pb.RunStarted{}}})
 		}
-		return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Waiting{Waiting: &pb.RunWaiting{Position: int32(position)}}})
+		return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Waiting{Waiting: &pb.RunWaiting{
+			Position: int32(o.Position), Estimate: durationpb.New(o.In),
+		}}})
 	})
 	// Never the source or the output.
-	log := slog.With("exercise", r.ExerciseId, "waiting", h.Service.Waiting(), "ms", time.Since(arrived).Milliseconds())
+	log := slog.With("exercise", r.ExerciseId, "guest", rpcx.Actor(ctx).Guest, "waiting", h.Service.Waiting(), "ms", time.Since(arrived).Milliseconds())
 	if err != nil {
 		log.Info("run without verdict", "reason", err)
 		return err

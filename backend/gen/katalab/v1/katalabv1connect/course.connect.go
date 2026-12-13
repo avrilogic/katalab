@@ -30,6 +30,8 @@ const (
 	CourseServiceGetExerciseProcedure = "/katalab.v1.CourseService/GetExercise"
 	// CourseServiceSaveWorkProcedure is the procedure name of the CourseService's SaveWork RPC.
 	CourseServiceSaveWorkProcedure = "/katalab.v1.CourseService/SaveWork"
+	// CourseServiceAdoptGuestProcedure is the procedure name of the CourseService's AdoptGuest RPC.
+	CourseServiceAdoptGuestProcedure = "/katalab.v1.CourseService/AdoptGuest"
 	// CourseServiceGetSolutionProcedure is the procedure name of the CourseService's GetSolution RPC.
 	CourseServiceGetSolutionProcedure = "/katalab.v1.CourseService/GetSolution"
 )
@@ -56,6 +58,13 @@ var (
 			Procedure:  CourseServiceSaveWorkProcedure,
 		}
 	})
+	courseServiceAdoptGuestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_course_proto.Services().ByName("CourseService").Methods().ByName("AdoptGuest"),
+			Procedure:  CourseServiceAdoptGuestProcedure,
+		}
+	})
 	courseServiceGetSolutionSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -75,6 +84,9 @@ type CourseServiceClient interface {
 	// version it is based on, the call fails with `aborted` and changes
 	// nothing. Starting over is saving the original.
 	SaveWork(context.Context, *v1.SaveWorkRequest) (*v1.SaveWorkResponse, error)
+	// AdoptGuest moves what this browser has solved as a guest into the
+	// account. The code is moved by the browser, with SaveWork.
+	AdoptGuest(context.Context, *v1.AdoptGuestRequest) (*v1.AdoptGuestResponse, error)
 	// GetSolution returns the model solution, once the exercise is solved;
 	// before that it fails with `failed_precondition`.
 	GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error)
@@ -96,6 +108,9 @@ type CourseServiceHandler interface {
 	// version it is based on, the call fails with `aborted` and changes
 	// nothing. Starting over is saving the original.
 	SaveWork(context.Context, *v1.SaveWorkRequest) (*v1.SaveWorkResponse, error)
+	// AdoptGuest moves what this browser has solved as a guest into the
+	// account. The code is moved by the browser, with SaveWork.
+	AdoptGuest(context.Context, *v1.AdoptGuestRequest) (*v1.AdoptGuestResponse, error)
 	// GetSolution returns the model solution, once the exercise is solved;
 	// before that it fails with `failed_precondition`.
 	GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error)
@@ -109,6 +124,7 @@ func RegisterCourseServiceHandler(server *connect.Server, svc CourseServiceHandl
 		connect.Method{Spec: courseServiceListCoursesSpec(), Handler: adapter.listCourses},
 		connect.Method{Spec: courseServiceGetExerciseSpec(), Handler: adapter.getExercise},
 		connect.Method{Spec: courseServiceSaveWorkSpec(), Handler: adapter.saveWork},
+		connect.Method{Spec: courseServiceAdoptGuestSpec(), Handler: adapter.adoptGuest},
 		connect.Method{Spec: courseServiceGetSolutionSpec(), Handler: adapter.getSolution},
 	)
 }
@@ -126,6 +142,10 @@ func (UnimplementedCourseServiceHandler) GetExercise(context.Context, *v1.GetExe
 
 func (UnimplementedCourseServiceHandler) SaveWork(context.Context, *v1.SaveWorkRequest) (*v1.SaveWorkResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.SaveWork is not implemented")
+}
+
+func (UnimplementedCourseServiceHandler) AdoptGuest(context.Context, *v1.AdoptGuestRequest) (*v1.AdoptGuestResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.AdoptGuest is not implemented")
 }
 
 func (UnimplementedCourseServiceHandler) GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error) {
@@ -155,6 +175,14 @@ func (c *courseServiceClient) GetExercise(ctx context.Context, req *v1.GetExerci
 func (c *courseServiceClient) SaveWork(ctx context.Context, req *v1.SaveWorkRequest) (*v1.SaveWorkResponse, error) {
 	var res v1.SaveWorkResponse
 	if err := c.client.CallUnary(ctx, courseServiceSaveWorkSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseServiceClient) AdoptGuest(ctx context.Context, req *v1.AdoptGuestRequest) (*v1.AdoptGuestResponse, error) {
+	var res v1.AdoptGuestResponse
+	if err := c.client.CallUnary(ctx, courseServiceAdoptGuestSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -200,6 +228,18 @@ func (h courseServiceHandler) saveWork(ctx context.Context, _ connect.Spec, stre
 		return err
 	}
 	res, err := h.svc.SaveWork(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseServiceHandler) adoptGuest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AdoptGuestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AdoptGuest(ctx, &req)
 	if err != nil {
 		return err
 	}

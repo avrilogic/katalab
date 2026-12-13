@@ -4,10 +4,9 @@ package rpc
 
 import (
 	"context"
-	"net"
 	"net/http"
 	"slices"
-	"strings"
+	"uuid"
 
 	"connectrpc.com/connect/v2"
 
@@ -21,9 +20,28 @@ import (
 // CookieName is the session cookie.
 const CookieName = "katalab_session"
 
-// public are the calls that work without a session. Everything else needs
-// one, also a service somebody adds later.
-var public = []string{katalabv1connect.AccountServiceSignInProcedure}
+// GuestCookie recognises a browser without an account. It comes with the
+// first run.
+const GuestCookie = "katalab_guest"
+
+// Who may call what. A call that is in neither list, also of a service
+// somebody adds later, needs a session.
+var (
+	public = []string{
+		katalabv1connect.SiteServiceGetSiteProcedure,
+		katalabv1connect.AccountServiceSignInProcedure,
+		katalabv1connect.AccountServiceRegisterProcedure,
+		katalabv1connect.AccountServiceConfirmRegistrationProcedure,
+		katalabv1connect.AccountServiceRequestPasswordProcedure,
+		katalabv1connect.AccountServiceResetPasswordProcedure,
+	}
+	forGuests = []string{
+		katalabv1connect.CourseServiceListCoursesProcedure,
+		katalabv1connect.CourseServiceGetExerciseProcedure,
+		katalabv1connect.CourseServiceGetSolutionProcedure,
+		katalabv1connect.RunServiceCheckSolutionProcedure,
+	}
+)
 
 // Handler implements katalabv1connect.AccountServiceHandler.
 type Handler struct {
@@ -44,57 +62,83 @@ type signedInKey struct{}
 
 func me(ctx context.Context) signedIn { return ctx.Value(signedInKey{}).(signedIn) }
 
-// RequireSession lets a call through only for a signed-in account.
-func (h Handler) RequireSession(next connect.ServerFunc) connect.ServerFunc {
+// tokens of a call's cookies.
+func tokens(ctx context.Context) (session, guest string) {
+	info, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return "", ""
+	}
+	r := http.Request{Header: http.Header{"Cookie": info.RequestHeader().Values("Cookie")}}
+	if c, err := r.Cookie(CookieName); err == nil {
+		session = c.Value
+	}
+	if c, err := r.Cookie(GuestCookie); err == nil {
+		guest = c.Value
+	}
+	return session, guest
+}
+
+// Authorize finds out who calls and lets them through if they may.
+func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 	return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
 		if slices.Contains(public, spec.Procedure) {
 			return next(ctx, spec, stream)
 		}
-		var token string
-		if info, ok := connect.CallInfoForServerContext(ctx); ok {
-			r := http.Request{Header: http.Header{"Cookie": info.RequestHeader().Values("Cookie")}}
-			if c, err := r.Cookie(CookieName); err == nil {
-				token = c.Value
+		session, guest := tokens(ctx)
+		a, err := h.Service.Authenticate(ctx, session)
+		if err == nil {
+			ctx = context.WithValue(ctx, signedInKey{}, signedIn{a, session})
+			if spec.Procedure == katalabv1connect.CourseServiceAdoptGuestProcedure {
+				before, err := h.Service.Guest(ctx, guest)
+				if err != nil && !kernel.Is(err, kernel.Unauthenticated) {
+					return err
+				}
+				ctx = rpcx.WithGuest(ctx, before)
 			}
+			return next(rpcx.WithActor(ctx, kernel.Actor{ID: a.ID, Admin: a.Admin}), spec, stream)
 		}
-		a, err := h.Service.Authenticate(ctx, token)
+		if !kernel.Is(err, kernel.Unauthenticated) || !slices.Contains(forGuests, spec.Procedure) {
+			return err
+		}
+		actor, err := h.Service.Guest(ctx, guest)
 		if err != nil {
 			return err
 		}
-		ctx = context.WithValue(ctx, signedInKey{}, signedIn{a, token})
-		return next(rpcx.WithActor(ctx, kernel.Actor{ID: a.ID, Admin: a.Admin}), spec, stream)
-	}
-}
-
-func (h Handler) setCookie(ctx context.Context, token string, maxAge int) {
-	if info, ok := connect.CallInfoForServerContext(ctx); ok {
-		c := http.Cookie{
-			Name: CookieName, Value: token, Path: "/", MaxAge: maxAge,
-			HttpOnly: true, Secure: h.CookieSecure, SameSite: http.SameSiteLaxMode,
+		// Looking around leaves no trace; the first run needs a name.
+		if actor.ID == uuid.Nil() && spec.Procedure == katalabv1connect.RunServiceCheckSolutionProcedure {
+			var token string
+			if actor, token, err = h.Service.Welcome(ctx, h.client(ctx)); err != nil {
+				return err
+			}
+			h.setCookie(ctx, GuestCookie, token, int(account.GuestLength.Seconds()))
 		}
-		info.ResponseHeader().Add("Set-Cookie", c.String())
+		return next(rpcx.WithActor(ctx, actor), spec, stream)
 	}
 }
 
-// client is the caller's network address, for the sign-in throttle.
-func (h Handler) client(ctx context.Context) string {
-	info, ok := connect.CallInfoForServerContext(ctx)
-	if !ok {
-		return ""
+// cookie is one that scripts cannot read.
+func (h Handler) cookie(name, value string, maxAge int) *http.Cookie {
+	return &http.Cookie{
+		Name: name, Value: value, Path: "/", MaxAge: maxAge,
+		HttpOnly: true, Secure: h.CookieSecure, SameSite: http.SameSiteLaxMode,
 	}
-	if xff := info.RequestHeader().Values("X-Forwarded-For"); h.TrustProxy && len(xff) > 0 {
-		// The last entry is the proxy's; earlier ones come from the client.
-		hops := strings.Split(xff[len(xff)-1], ",")
-		return strings.TrimSpace(hops[len(hops)-1])
-	}
-	if host, _, err := net.SplitHostPort(info.PeerAddr); err == nil {
-		return host
-	}
-	return info.PeerAddr
 }
+
+func (h Handler) setCookie(ctx context.Context, name, value string, maxAge int) {
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		info.ResponseHeader().Add("Set-Cookie", h.cookie(name, value, maxAge).String())
+	}
+}
+
+func (h Handler) startSession(ctx context.Context, token string) {
+	h.setCookie(ctx, CookieName, token, int(account.SessionLength.Seconds()))
+}
+
+func (h Handler) client(ctx context.Context) string { return rpcx.Client(ctx, h.TrustProxy) }
 
 func toProto(a account.Account) *pb.Account {
-	return &pb.Account{Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt)}
+	return &pb.Account{Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt),
+		HasPassword: a.PasswordHash != "", HasGoogle: a.GoogleSub != ""}
 }
 
 func (h Handler) SignIn(ctx context.Context, r *pb.SignInRequest) (*pb.SignInResponse, error) {
@@ -102,7 +146,7 @@ func (h Handler) SignIn(ctx context.Context, r *pb.SignInRequest) (*pb.SignInRes
 	if err != nil {
 		return nil, err
 	}
-	h.setCookie(ctx, token, int(account.SessionLength.Seconds()))
+	h.startSession(ctx, token)
 	return &pb.SignInResponse{Account: toProto(a)}, nil
 }
 
@@ -110,7 +154,7 @@ func (h Handler) SignOut(ctx context.Context, _ *pb.SignOutRequest) (*pb.SignOut
 	if err := h.Service.SignOut(ctx, me(ctx).token); err != nil {
 		return nil, err
 	}
-	h.setCookie(ctx, "", -1)
+	h.setCookie(ctx, CookieName, "", -1)
 	return &pb.SignOutResponse{}, nil
 }
 
@@ -144,4 +188,38 @@ func (h Handler) CreateAccount(ctx context.Context, r *pb.CreateAccountRequest) 
 		return nil, err
 	}
 	return &pb.CreateAccountResponse{Account: toProto(a), Password: password}, nil
+}
+
+func (h Handler) Register(ctx context.Context, r *pb.RegisterRequest) (*pb.RegisterResponse, error) {
+	return &pb.RegisterResponse{}, h.Service.Register(ctx, r.Name, r.Email, r.Password, h.client(ctx))
+}
+
+func (h Handler) ConfirmRegistration(ctx context.Context, r *pb.ConfirmRegistrationRequest) (*pb.ConfirmRegistrationResponse, error) {
+	a, token, err := h.Service.Confirm(ctx, r.Token)
+	if err != nil {
+		return nil, err
+	}
+	h.startSession(ctx, token)
+	return &pb.ConfirmRegistrationResponse{Account: toProto(a)}, nil
+}
+
+func (h Handler) RequestPassword(ctx context.Context, r *pb.RequestPasswordRequest) (*pb.RequestPasswordResponse, error) {
+	return &pb.RequestPasswordResponse{}, h.Service.ForgotPassword(ctx, r.Email, h.client(ctx))
+}
+
+func (h Handler) ResetPassword(ctx context.Context, r *pb.ResetPasswordRequest) (*pb.ResetPasswordResponse, error) {
+	a, token, err := h.Service.ResetPassword(ctx, r.Token, r.NewPassword)
+	if err != nil {
+		return nil, err
+	}
+	h.startSession(ctx, token)
+	return &pb.ResetPasswordResponse{Account: toProto(a)}, nil
+}
+
+func (h Handler) DeleteAccount(ctx context.Context, r *pb.DeleteAccountRequest) (*pb.DeleteAccountResponse, error) {
+	if err := h.Service.Delete(ctx, me(ctx).account, r.Email, r.Password); err != nil {
+		return nil, err
+	}
+	h.setCookie(ctx, CookieName, "", -1)
+	return &pb.DeleteAccountResponse{}, nil
 }

@@ -18,6 +18,14 @@ services:
       timeout: 3s
       retries: 30
 
+  # A mail server for development and tests that delivers nothing: every mail
+  # is to be seen on http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.31
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   # The runner and the Docker daemon of its sandboxes (docu/runner.md). The
   # daemon is privileged, so it gets no network at all; the runner reaches it
   # over a socket in a shared volume.
@@ -61,11 +69,21 @@ services:
     depends_on:
       db: { condition: service_healthy }
       runner: { condition: service_healthy }
+      mail: { condition: service_started }
     environment:
       KATALAB_DATABASE_URL: postgres://katalab:katalab@db:5432/katalab?sslmode=disable
       KATALAB_COOKIE_SECURE: "false"
       KATALAB_RUNNERS: http://runner:8821
       KATALAB_RUNNER_TOKEN: development-only-runner-token-0000
+      KATALAB_PUBLIC_URL: http://localhost:8820
+      KATALAB_GUESTS: "true"
+      KATALAB_REGISTRATION: "true"
+      KATALAB_SMTP_HOST: mail:1025
+      KATALAB_SMTP_PLAIN: "true"
+      KATALAB_MAIL_FROM: KataLab <katalab@example.test>
+      KATALAB_LEGAL_DIR: /legal
+    volumes:
+      - ./legal:/legal:ro
     ports:
       - "127.0.0.1:8820:8820"
 

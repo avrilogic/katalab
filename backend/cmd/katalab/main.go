@@ -122,9 +122,13 @@ func serve(ctx context.Context) error {
 	if app == nil {
 		slog.Warn("no web app built in; serving the API only")
 	}
+	handler, err := server.Handler(cfg, pool, app)
+	if err != nil {
+		return err
+	}
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           server.Handler(cfg, pool, app),
+		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}

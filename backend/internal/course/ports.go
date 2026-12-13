@@ -7,7 +7,7 @@ import (
 )
 
 // Store keeps works. Every method is one transaction and sees only the
-// actor's own.
+// actor's own. Of a guest only what is solved is kept, never the source.
 type Store interface {
 	// Get returns an untouched work if there is none.
 	Get(ctx context.Context, actor kernel.Actor, e Exercise) (*Work, error)
@@ -17,6 +17,8 @@ type Store interface {
 	// Save writes w if the stored version is still the one w was read with,
 	// and returns it with its new version; otherwise kernel.Conflict.
 	Save(ctx context.Context, actor kernel.Actor, w *Work) (*Work, error)
+	// ForgetGuest removes what a guest has solved.
+	ForgetGuest(ctx context.Context, guest kernel.Actor) error
 }
 
 // Catalogue knows the courses.

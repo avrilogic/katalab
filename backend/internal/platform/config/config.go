@@ -19,6 +19,22 @@ type Config struct {
 	// Runners are the addresses of the runners; none means that no code runs.
 	Runners     []string
 	RunnerToken string
+
+	// PublicURL is the address people use, for links in mails and Google.
+	PublicURL string
+	// Guests may practise without an account; Registration lets people make
+	// one by themselves.
+	Guests, Registration bool
+	// SMTPHost with port; empty means that no mails are sent.
+	SMTPHost, SMTPUser, SMTPPassword string
+	// SMTPPlain allows a mail server without encryption, for tests.
+	SMTPPlain              bool
+	MailFrom               string
+	GoogleID, GoogleSecret string
+	// GoogleIssuer is another provider than Google, for tests.
+	GoogleIssuer string
+	// LegalDir holds imprint.md and privacy.md.
+	LegalDir string
 }
 
 // Load reads KATALAB_* variables through get, usually os.Getenv.
@@ -46,11 +62,48 @@ func Load(get func(string) string) (Config, error) {
 		}
 		c.Runners = append(c.Runners, r)
 	}
+	if err := c.loadPeople(get); err != nil {
+		return c, err
+	}
 	c.RunnerToken = get("KATALAB_RUNNER_TOKEN")
 	if len(c.Runners) > 0 {
 		return c, checkToken(c.RunnerToken)
 	}
 	return c, nil
+}
+
+// loadPeople reads what is about guests, registration and signing in.
+func (c *Config) loadPeople(get func(string) string) (err error) {
+	c.PublicURL = strings.TrimRight(get("KATALAB_PUBLIC_URL"), "/")
+	c.SMTPHost, c.SMTPUser, c.SMTPPassword = get("KATALAB_SMTP_HOST"), get("KATALAB_SMTP_USER"), get("KATALAB_SMTP_PASSWORD")
+	c.MailFrom = get("KATALAB_MAIL_FROM")
+	c.GoogleID, c.GoogleSecret = get("KATALAB_GOOGLE_CLIENT_ID"), get("KATALAB_GOOGLE_CLIENT_SECRET")
+	c.GoogleIssuer = get("KATALAB_GOOGLE_ISSUER")
+	c.LegalDir = get("KATALAB_LEGAL_DIR")
+	for name, to := range map[string]*bool{
+		"KATALAB_GUESTS": &c.Guests, "KATALAB_REGISTRATION": &c.Registration, "KATALAB_SMTP_PLAIN": &c.SMTPPlain,
+	} {
+		if *to, err = boolean(get, name, false); err != nil {
+			return err
+		}
+	}
+	if c.PublicURL != "" {
+		u, err := url.Parse(c.PublicURL)
+		if err != nil || u.Host == "" || u.Path != "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return fmt.Errorf("KATALAB_PUBLIC_URL: %q is no address like https://katalab.example.org", c.PublicURL)
+		}
+	}
+	switch {
+	case c.SMTPHost != "" && c.MailFrom == "":
+		return errors.New("KATALAB_SMTP_HOST needs KATALAB_MAIL_FROM")
+	case (c.GoogleID == "") != (c.GoogleSecret == ""):
+		return errors.New("KATALAB_GOOGLE_CLIENT_ID and KATALAB_GOOGLE_CLIENT_SECRET belong together")
+	case c.PublicURL == "" && (c.SMTPHost != "" || c.GoogleID != ""):
+		return errors.New("mails and Google need KATALAB_PUBLIC_URL")
+	case c.Registration && c.SMTPHost == "" && c.GoogleID == "":
+		return errors.New("KATALAB_REGISTRATION needs a mail server or Google")
+	}
+	return nil
 }
 
 // FromEnv reads the process environment.

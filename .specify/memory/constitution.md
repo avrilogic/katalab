@@ -53,8 +53,8 @@ faster, the call fails with `aborted` and changes nothing.
 The Connect services under `proto/katalab/v1/` are the only interface of the
 backend. Code for the backend and the web app is generated (`npm run gen`),
 checked in and never edited by hand. A change starts in the proto and stays
-backward compatible within `v1`. Plain HTTP exists for the probes and the web
-app only.
+backward compatible within `v1`. Plain HTTP exists for the probes, the web
+app and the redirects of a sign-in with another provider.
 
 ### IV. Nothing is trusted
 
@@ -131,4 +131,4 @@ says why under *Complexity Tracking*. Amendments change the version (MAJOR: a
 principle removed or redefined; MINOR: one added; PATCH: wording) and the
 date below.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
+**Version**: 1.2.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13

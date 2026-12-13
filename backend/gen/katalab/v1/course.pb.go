@@ -773,6 +773,87 @@ func (x *SaveWorkResponse) GetWork() *Work {
 	return nil
 }
 
+type AdoptGuestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdoptGuestRequest) Reset() {
+	*x = AdoptGuestRequest{}
+	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdoptGuestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdoptGuestRequest) ProtoMessage() {}
+
+func (x *AdoptGuestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdoptGuestRequest.ProtoReflect.Descriptor instead.
+func (*AdoptGuestRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{11}
+}
+
+type AdoptGuestResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// How many exercises were solved as a guest.
+	Solved        int32 `protobuf:"varint,1,opt,name=solved,proto3" json:"solved,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdoptGuestResponse) Reset() {
+	*x = AdoptGuestResponse{}
+	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdoptGuestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdoptGuestResponse) ProtoMessage() {}
+
+func (x *AdoptGuestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdoptGuestResponse.ProtoReflect.Descriptor instead.
+func (*AdoptGuestResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AdoptGuestResponse) GetSolved() int32 {
+	if x != nil {
+		return x.Solved
+	}
+	return 0
+}
+
 type GetSolutionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ExerciseId    string                 `protobuf:"bytes,1,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
@@ -782,7 +863,7 @@ type GetSolutionRequest struct {
 
 func (x *GetSolutionRequest) Reset() {
 	*x = GetSolutionRequest{}
-	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	mi := &file_katalab_v1_course_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +875,7 @@ func (x *GetSolutionRequest) String() string {
 func (*GetSolutionRequest) ProtoMessage() {}
 
 func (x *GetSolutionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	mi := &file_katalab_v1_course_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +888,7 @@ func (x *GetSolutionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolutionRequest.ProtoReflect.Descriptor instead.
 func (*GetSolutionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{11}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetSolutionRequest) GetExerciseId() string {
@@ -826,7 +907,7 @@ type GetSolutionResponse struct {
 
 func (x *GetSolutionResponse) Reset() {
 	*x = GetSolutionResponse{}
-	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	mi := &file_katalab_v1_course_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -838,7 +919,7 @@ func (x *GetSolutionResponse) String() string {
 func (*GetSolutionResponse) ProtoMessage() {}
 
 func (x *GetSolutionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	mi := &file_katalab_v1_course_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -851,7 +932,7 @@ func (x *GetSolutionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolutionResponse.ProtoReflect.Descriptor instead.
 func (*GetSolutionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{12}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetSolutionResponse) GetSource() string {
@@ -915,7 +996,10 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\x03R\aversion\"8\n" +
 	"\x10SaveWorkResponse\x12$\n" +
-	"\x04work\x18\x01 \x01(\v2\x10.katalab.v1.WorkR\x04work\"5\n" +
+	"\x04work\x18\x01 \x01(\v2\x10.katalab.v1.WorkR\x04work\"\x13\n" +
+	"\x11AdoptGuestRequest\",\n" +
+	"\x12AdoptGuestResponse\x12\x16\n" +
+	"\x06solved\x18\x01 \x01(\x05R\x06solved\"5\n" +
 	"\x12GetSolutionRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\"-\n" +
@@ -925,11 +1009,13 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\x16WORK_STATE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14WORK_STATE_UNTOUCHED\x10\x01\x12\x16\n" +
 	"\x12WORK_STATE_STARTED\x10\x02\x12\x15\n" +
-	"\x11WORK_STATE_SOLVED\x10\x032\xc6\x02\n" +
+	"\x11WORK_STATE_SOLVED\x10\x032\x93\x03\n" +
 	"\rCourseService\x12N\n" +
 	"\vListCourses\x12\x1e.katalab.v1.ListCoursesRequest\x1a\x1f.katalab.v1.ListCoursesResponse\x12N\n" +
 	"\vGetExercise\x12\x1e.katalab.v1.GetExerciseRequest\x1a\x1f.katalab.v1.GetExerciseResponse\x12E\n" +
-	"\bSaveWork\x12\x1b.katalab.v1.SaveWorkRequest\x1a\x1c.katalab.v1.SaveWorkResponse\x12N\n" +
+	"\bSaveWork\x12\x1b.katalab.v1.SaveWorkRequest\x1a\x1c.katalab.v1.SaveWorkResponse\x12K\n" +
+	"\n" +
+	"AdoptGuest\x12\x1d.katalab.v1.AdoptGuestRequest\x1a\x1e.katalab.v1.AdoptGuestResponse\x12N\n" +
 	"\vGetSolution\x12\x1e.katalab.v1.GetSolutionRequest\x1a\x1f.katalab.v1.GetSolutionResponseB\x88\x01\n" +
 	"\x0ecom.katalab.v1B\vCourseProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +
 	"Katalab.V1\xca\x02\n" +
@@ -948,7 +1034,7 @@ func file_katalab_v1_course_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_course_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_katalab_v1_course_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_katalab_v1_course_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_katalab_v1_course_proto_goTypes = []any{
 	(WorkState)(0),                // 0: katalab.v1.WorkState
 	(*ListCoursesRequest)(nil),    // 1: katalab.v1.ListCoursesRequest
@@ -962,9 +1048,11 @@ var file_katalab_v1_course_proto_goTypes = []any{
 	(*Work)(nil),                  // 9: katalab.v1.Work
 	(*SaveWorkRequest)(nil),       // 10: katalab.v1.SaveWorkRequest
 	(*SaveWorkResponse)(nil),      // 11: katalab.v1.SaveWorkResponse
-	(*GetSolutionRequest)(nil),    // 12: katalab.v1.GetSolutionRequest
-	(*GetSolutionResponse)(nil),   // 13: katalab.v1.GetSolutionResponse
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(*AdoptGuestRequest)(nil),     // 12: katalab.v1.AdoptGuestRequest
+	(*AdoptGuestResponse)(nil),    // 13: katalab.v1.AdoptGuestResponse
+	(*GetSolutionRequest)(nil),    // 14: katalab.v1.GetSolutionRequest
+	(*GetSolutionResponse)(nil),   // 15: katalab.v1.GetSolutionResponse
+	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
 }
 var file_katalab_v1_course_proto_depIdxs = []int32{
 	3,  // 0: katalab.v1.ListCoursesResponse.courses:type_name -> katalab.v1.Course
@@ -974,18 +1062,20 @@ var file_katalab_v1_course_proto_depIdxs = []int32{
 	8,  // 4: katalab.v1.GetExerciseResponse.exercise:type_name -> katalab.v1.Exercise
 	9,  // 5: katalab.v1.GetExerciseResponse.work:type_name -> katalab.v1.Work
 	0,  // 6: katalab.v1.Work.state:type_name -> katalab.v1.WorkState
-	14, // 7: katalab.v1.Work.changed_at:type_name -> google.protobuf.Timestamp
+	16, // 7: katalab.v1.Work.changed_at:type_name -> google.protobuf.Timestamp
 	9,  // 8: katalab.v1.SaveWorkResponse.work:type_name -> katalab.v1.Work
 	1,  // 9: katalab.v1.CourseService.ListCourses:input_type -> katalab.v1.ListCoursesRequest
 	6,  // 10: katalab.v1.CourseService.GetExercise:input_type -> katalab.v1.GetExerciseRequest
 	10, // 11: katalab.v1.CourseService.SaveWork:input_type -> katalab.v1.SaveWorkRequest
-	12, // 12: katalab.v1.CourseService.GetSolution:input_type -> katalab.v1.GetSolutionRequest
-	2,  // 13: katalab.v1.CourseService.ListCourses:output_type -> katalab.v1.ListCoursesResponse
-	7,  // 14: katalab.v1.CourseService.GetExercise:output_type -> katalab.v1.GetExerciseResponse
-	11, // 15: katalab.v1.CourseService.SaveWork:output_type -> katalab.v1.SaveWorkResponse
-	13, // 16: katalab.v1.CourseService.GetSolution:output_type -> katalab.v1.GetSolutionResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
+	12, // 12: katalab.v1.CourseService.AdoptGuest:input_type -> katalab.v1.AdoptGuestRequest
+	14, // 13: katalab.v1.CourseService.GetSolution:input_type -> katalab.v1.GetSolutionRequest
+	2,  // 14: katalab.v1.CourseService.ListCourses:output_type -> katalab.v1.ListCoursesResponse
+	7,  // 15: katalab.v1.CourseService.GetExercise:output_type -> katalab.v1.GetExerciseResponse
+	11, // 16: katalab.v1.CourseService.SaveWork:output_type -> katalab.v1.SaveWorkResponse
+	13, // 17: katalab.v1.CourseService.AdoptGuest:output_type -> katalab.v1.AdoptGuestResponse
+	15, // 18: katalab.v1.CourseService.GetSolution:output_type -> katalab.v1.GetSolutionResponse
+	14, // [14:19] is the sub-list for method output_type
+	9,  // [9:14] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -1002,7 +1092,7 @@ func file_katalab_v1_course_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_course_proto_rawDesc), len(file_katalab_v1_course_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

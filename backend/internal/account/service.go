@@ -3,6 +3,7 @@ package account
 import (
 	"context"
 	"strings"
+	"time"
 
 	"katalab/internal/kernel"
 )
@@ -14,7 +15,13 @@ type Service struct {
 	Now     kernel.Clock
 	NewID   kernel.IDs
 
-	throttle Throttle
+	Options Options
+	// Mailer and Google may be nil: not set up.
+	Mailer Mailer
+	Google Google
+
+	throttle                       Throttle
+	mailsTo, mailsFrom, guestsFrom Quota
 	// decoy is checked for unknown e-mails, so they take as long as a wrong
 	// password.
 	decoy string
@@ -22,7 +29,11 @@ type Service struct {
 
 // New returns a ready service.
 func New(store Store, secrets Secrets, now kernel.Clock, newID kernel.IDs) *Service {
-	return &Service{Store: store, Secrets: secrets, Now: now, NewID: newID, decoy: secrets.HashPassword("decoy")}
+	return &Service{Store: store, Secrets: secrets, Now: now, NewID: newID, decoy: secrets.HashPassword("decoy"),
+		mailsTo:    Quota{Max: 3, Window: time.Hour},
+		mailsFrom:  Quota{Max: 10, Window: time.Hour},
+		guestsFrom: Quota{Max: 100, Window: time.Hour},
+	}
 }
 
 // Create adds an account and returns its first password. The command line
@@ -76,19 +87,16 @@ func (s *Service) SignIn(ctx context.Context, email, password, client string) (A
 	if err != nil && !kernel.Is(err, kernel.NotFound) {
 		return Account{}, "", err
 	}
-	hash := a.PasswordHash
-	if err != nil {
+	hash, none := a.PasswordHash, err != nil || a.PasswordHash == ""
+	if none {
 		hash = s.decoy
 	}
-	if ok := s.Secrets.VerifyPassword(hash, password); !ok || err != nil {
+	if ok := s.Secrets.VerifyPassword(hash, password); !ok || none {
 		s.throttle.Failed(key, s.Now())
 		return Account{}, "", wrong
 	}
 	s.throttle.Succeeded(key)
-	token, now := s.Secrets.NewToken(), s.Now()
-	return a, token, s.Store.StartSession(ctx, Session{
-		TokenHash: s.Secrets.HashToken(token), AccountID: a.ID, CreatedAt: now, ExpiresAt: now.Add(SessionLength),
-	})
+	return s.start(ctx, a)
 }
 
 // Authenticate returns the account of a session token.
@@ -111,6 +119,9 @@ func (s *Service) SignOut(ctx context.Context, token string) error {
 
 // ChangePassword sets a new password and ends every other session.
 func (s *Service) ChangePassword(ctx context.Context, a Account, token, current, next string) error {
+	if a.PasswordHash == "" {
+		return kernel.Fail(kernel.Precondition, "you have no password yet; get one with \"Forgot password\" on the sign-in page")
+	}
 	if !s.Secrets.VerifyPassword(a.PasswordHash, current) {
 		return kernel.Fail(kernel.Invalid, "the current password is wrong")
 	}

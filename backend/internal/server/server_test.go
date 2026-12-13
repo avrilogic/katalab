@@ -21,7 +21,10 @@ func TestAppAndAPITogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	h := server.Handler(config.Config{}, db, fstest.MapFS{"index.html": {Data: []byte("the app")}})
+	h, err := server.Handler(config.Config{}, db, fstest.MapFS{"index.html": {Data: []byte("the app")}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct {
 		method, path string
 		code         int

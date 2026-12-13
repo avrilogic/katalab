@@ -29,8 +29,13 @@ var _ account.Store = Store{}
 func NewStore(db *pgxpool.Pool) Store { return Store{db: db, q: New(db)} }
 
 func restore(r Account) account.Account {
+	var google string
+	if r.GoogleSub != nil {
+		google = *r.GoogleSub
+	}
 	return account.Account{
-		ID: r.ID, Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, Admin: r.IsAdmin, CreatedAt: r.CreatedAt,
+		GoogleSub: google,
+		ID:        r.ID, Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, Admin: r.IsAdmin, CreatedAt: r.CreatedAt,
 	}
 }
 
@@ -43,8 +48,13 @@ func found(r Account, err error) (account.Account, error) {
 
 // Insert adds an account.
 func (s Store) Insert(ctx context.Context, a account.Account) error {
+	var google *string
+	if a.GoogleSub != "" {
+		google = &a.GoogleSub
+	}
 	err := s.q.InsertAccount(ctx, InsertAccountParams{
-		ID: a.ID, Email: a.Email, Name: a.Name, PasswordHash: a.PasswordHash, IsAdmin: a.Admin, CreatedAt: a.CreatedAt,
+		GoogleSub: google,
+		ID:        a.ID, Email: a.Email, Name: a.Name, PasswordHash: a.PasswordHash, IsAdmin: a.Admin, CreatedAt: a.CreatedAt,
 	})
 	if pe := (*pgconn.PgError)(nil); errors.As(err, &pe) && pe.Code == "23505" { // unique_violation
 		return kernel.Fail(kernel.Exists, "there is already an account for %s", a.Email)
@@ -97,4 +107,75 @@ func (s Store) SetPassword(ctx context.Context, id uuid.UUID, hash string, keep 
 		}
 		return q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: id, Keep: keep})
 	})
+}
+
+// ByGoogle finds the account of a Google identity.
+func (s Store) ByGoogle(ctx context.Context, sub string) (account.Account, error) {
+	return found(s.q.AccountByGoogle(ctx, sub))
+}
+
+// LinkGoogle lets a Google identity sign in to an account.
+func (s Store) LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error {
+	return s.q.LinkGoogle(ctx, LinkGoogleParams{ID: id, GoogleSub: sub})
+}
+
+// Admins is the number of admins.
+func (s Store) Admins(ctx context.Context) (int, error) {
+	n, err := s.q.CountAdmins(ctx)
+	return int(n), err
+}
+
+// Delete removes an account with everything that belongs to it.
+func (s Store) Delete(ctx context.Context, a account.Account) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		if err := q.DeleteLinksOf(ctx, a.Email); err != nil {
+			return err
+		}
+		return q.DeleteAccount(ctx, a.ID) // sessions and works go along
+	})
+}
+
+// PutLink stores what a link stands for and forgets expired ones.
+func (s Store) PutLink(ctx context.Context, l account.Link, now time.Time) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		if err := q.DeleteExpiredLinks(ctx, now); err != nil {
+			return err
+		}
+		return q.InsertLink(ctx, InsertLinkParams{
+			TokenHash: l.TokenHash, Purpose: string(l.Purpose), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash, ExpiresAt: l.ExpiresAt,
+		})
+	})
+}
+
+// TakeLink returns a link and removes it, so it works once.
+func (s Store) TakeLink(ctx context.Context, tokenHash []byte, purpose account.Purpose, now time.Time) (account.Link, error) {
+	r, err := s.q.TakeLink(ctx, TakeLinkParams{TokenHash: tokenHash, Purpose: string(purpose), Now: now})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return account.Link{}, kernel.Fail(kernel.NotFound, "there is no such link")
+	}
+	return account.Link{
+		TokenHash: r.TokenHash, Purpose: account.Purpose(r.Purpose), Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, ExpiresAt: r.ExpiresAt,
+	}, err
+}
+
+// PutGuest remembers a browser and forgets those not seen since before.
+func (s Store) PutGuest(ctx context.Context, id uuid.UUID, tokenHash []byte, now, before time.Time) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		if err := q.DeleteOldGuests(ctx, before); err != nil {
+			return err
+		}
+		return q.InsertGuest(ctx, InsertGuestParams{ID: id, TokenHash: tokenHash, SeenAt: now})
+	})
+}
+
+// Guest finds a browser again.
+func (s Store) Guest(ctx context.Context, tokenHash []byte, now, before time.Time) (uuid.UUID, error) {
+	id, err := s.q.GuestByToken(ctx, GuestByTokenParams{TokenHash: tokenHash, Now: now, Before: before})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil(), kernel.Fail(kernel.NotFound, "there is no such guest")
+	}
+	return id, err
 }

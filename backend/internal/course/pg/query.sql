@@ -14,3 +14,12 @@ ON CONFLICT (account_id, exercise_id) DO UPDATE
 SET source = excluded.source, version = excluded.version, changed_at = excluded.changed_at,
     solved_at = COALESCE(works.solved_at, excluded.solved_at)
 WHERE works.version = @version;
+
+-- name: ListGuestSolved :many
+SELECT exercise_id, solved_at FROM guest_solved WHERE guest_id = @guest_id;
+
+-- name: InsertGuestSolved :exec
+INSERT INTO guest_solved (guest_id, exercise_id, solved_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;
+
+-- name: DeleteGuestSolved :exec
+DELETE FROM guest_solved WHERE guest_id = @guest_id;

@@ -2,6 +2,8 @@
 //
 //   KATALAB_BIN                 command that runs the backend, e.g. ../backend/bin/katalab
 //   KATALAB_TEST_DATABASE_URL   default: katalab_test of compose.yml
+//   KATALAB_TEST_SMTP_HOST      default: the mail server of compose.yml, and
+//   KATALAB_TEST_MAILBOX_URL    its page, where the tests read the mails
 //   KATALAB_TEST_RUNNER_URL     default: the runner of compose.yml. If none
 //                               answers, the tests that need it are skipped;
 //                               with KATALAB_TEST_REQUIRE_RUNNER=1 they fail.
@@ -9,12 +11,15 @@ import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestProject } from 'vitest/node';
+import { startGoogle } from './google.js';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
 		url: string;
 		admin: { email: string; password: string };
 		hasRunner: boolean;
+		google: string;
+		mailbox: string;
 	}
 }
 
@@ -49,6 +54,8 @@ export default async function setup(project: TestProject) {
 		() => false
 	);
 	if (!hasRunner && process.env.KATALAB_TEST_REQUIRE_RUNNER === '1') throw new Error(`no runner at ${runner}`);
+	const url = `http://127.0.0.1:${port}`;
+	const google = await startGoogle();
 	const env = {
 		...process.env,
 		KATALAB_DATABASE_URL:
@@ -56,6 +63,17 @@ export default async function setup(project: TestProject) {
 			'postgres://katalab:katalab@localhost:5436/katalab_test?sslmode=disable',
 		KATALAB_ADDR: `127.0.0.1:${port}`,
 		KATALAB_COOKIE_SECURE: 'false',
+		// Every test comes from an address of its own (client.ts).
+		KATALAB_TRUST_PROXY: 'true',
+		KATALAB_PUBLIC_URL: url,
+		KATALAB_GUESTS: 'true',
+		KATALAB_REGISTRATION: 'true',
+		KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? 'localhost:1025',
+		KATALAB_SMTP_PLAIN: 'true',
+		KATALAB_MAIL_FROM: 'KataLab <katalab@example.test>',
+		KATALAB_GOOGLE_ISSUER: google.url,
+		KATALAB_GOOGLE_CLIENT_ID: 'test-client',
+		KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret',
 		KATALAB_RUNNERS: runner,
 		KATALAB_RUNNER_TOKEN: process.env.KATALAB_TEST_RUNNER_TOKEN ?? 'development-only-runner-token-0000'
 	};
@@ -70,7 +88,6 @@ export default async function setup(project: TestProject) {
 	if (!password) throw new Error(`no password in: ${said}`);
 
 	const backend = spawn(bin, [...args, 'serve'], { env, stdio: ['ignore', 'inherit', 'inherit'] });
-	const url = `http://127.0.0.1:${port}`;
 	try {
 		await ready(url, backend);
 	} catch (err) {
@@ -80,5 +97,10 @@ export default async function setup(project: TestProject) {
 	project.provide('url', url);
 	project.provide('admin', { email, password });
 	project.provide('hasRunner', hasRunner);
-	return () => void backend.kill();
+	project.provide('google', google.url);
+	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://localhost:8025');
+	return () => {
+		backend.kill();
+		google.stop();
+	};
 }

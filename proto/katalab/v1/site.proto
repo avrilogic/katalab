@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+// SiteService says what this installation offers. Everybody may call it.
+service SiteService {
+  rpc GetSite(GetSiteRequest) returns (GetSiteResponse);
+}
+
+message GetSiteRequest {}
+
+message GetSiteResponse {
+  // Practising without an account is allowed.
+  bool guests = 1;
+  // People may make accounts by themselves.
+  bool registration = 2;
+  // Signing in with Google is set up.
+  bool google = 3;
+  // Mails can be sent: registering by e-mail, new passwords.
+  bool mail = 4;
+  // Legal texts of the operator in Markdown; empty if there are none.
+  string imprint = 5;
+  string privacy = 6;
+}

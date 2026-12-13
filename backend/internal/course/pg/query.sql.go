@@ -12,6 +12,15 @@ import (
 	"uuid"
 )
 
+const deleteGuestSolved = `-- name: DeleteGuestSolved :exec
+DELETE FROM guest_solved WHERE guest_id = $1
+`
+
+func (q *Queries) DeleteGuestSolved(ctx context.Context, guestID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteGuestSolved, guestID)
+	return err
+}
+
 const getWork = `-- name: GetWork :one
 SELECT account_id, exercise_id, source, version, changed_at, solved_at FROM works WHERE account_id = $1 AND exercise_id = $2
 `
@@ -33,6 +42,50 @@ func (q *Queries) GetWork(ctx context.Context, arg GetWorkParams) (Work, error) 
 		&i.SolvedAt,
 	)
 	return i, err
+}
+
+const insertGuestSolved = `-- name: InsertGuestSolved :exec
+INSERT INTO guest_solved (guest_id, exercise_id, solved_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING
+`
+
+type InsertGuestSolvedParams struct {
+	GuestID    uuid.UUID
+	ExerciseID string
+	SolvedAt   time.Time
+}
+
+func (q *Queries) InsertGuestSolved(ctx context.Context, arg InsertGuestSolvedParams) error {
+	_, err := q.db.Exec(ctx, insertGuestSolved, arg.GuestID, arg.ExerciseID, arg.SolvedAt)
+	return err
+}
+
+const listGuestSolved = `-- name: ListGuestSolved :many
+SELECT exercise_id, solved_at FROM guest_solved WHERE guest_id = $1
+`
+
+type ListGuestSolvedRow struct {
+	ExerciseID string
+	SolvedAt   time.Time
+}
+
+func (q *Queries) ListGuestSolved(ctx context.Context, guestID uuid.UUID) ([]ListGuestSolvedRow, error) {
+	rows, err := q.db.Query(ctx, listGuestSolved, guestID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListGuestSolvedRow
+	for rows.Next() {
+		var i ListGuestSolvedRow
+		if err := rows.Scan(&i.ExerciseID, &i.SolvedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listWorks = `-- name: ListWorks :many

@@ -60,3 +60,29 @@ func TestLoadRunner(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadPeople(t *testing.T) {
+	base := map[string]string{
+		"KATALAB_DATABASE_URL": "postgres://x", "KATALAB_PUBLIC_URL": "https://kata.test/", "KATALAB_REGISTRATION": "true", "KATALAB_GUESTS": "true",
+		"KATALAB_SMTP_HOST": "mx.test:587", "KATALAB_MAIL_FROM": "KataLab <k@kata.test>",
+	}
+	load := func(change map[string]string) (Config, error) {
+		return Load(func(k string) string {
+			if v, ok := change[k]; ok {
+				return v
+			}
+			return base[k]
+		})
+	}
+	if c, err := load(nil); err != nil || !c.Guests || !c.Registration || c.PublicURL != "https://kata.test" {
+		t.Errorf("%+v %v", c, err)
+	}
+	for _, bad := range []map[string]string{
+		{"KATALAB_PUBLIC_URL": ""}, {"KATALAB_PUBLIC_URL": "kata.test"}, {"KATALAB_PUBLIC_URL": "https://kata.test/sub"},
+		{"KATALAB_MAIL_FROM": ""}, {"KATALAB_SMTP_HOST": ""}, {"KATALAB_GOOGLE_CLIENT_ID": "x"}, {"KATALAB_GUESTS": "maybe"},
+	} {
+		if _, err := load(bad); err == nil {
+			t.Errorf("%v was accepted", bad)
+		}
+	}
+}

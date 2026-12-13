@@ -77,8 +77,8 @@ type Recorder interface {
 	Solved(ctx context.Context, actor kernel.Actor, exercise string) error
 }
 
-// Progress of a run: the place in the line, or 0 once it runs.
-type Progress func(position int) error
+// Progress of a run: the outlook while it waits, the zero one once it runs.
+type Progress func(Outlook) error
 
 // Service checks solutions. Its line lives in memory, as the service is one
 // process; a restart loses who waits.
@@ -91,7 +91,9 @@ type Service struct {
 	mu      sync.Mutex
 	line    *Line
 	entries map[*Ticket]entry
-	asked   time.Time
+	// usual is how long a run of each language takes.
+	usual map[string]time.Duration
+	asked time.Time
 }
 
 type entry struct {
@@ -102,7 +104,7 @@ type entry struct {
 
 // New returns a service in front of the runners.
 func New(c Catalogue, rec Recorder, runners []Runner, now kernel.Clock) *Service {
-	return &Service{catalogue: c, recorder: rec, runners: runners, now: now, line: NewLine(len(runners)), entries: map[*Ticket]entry{}}
+	return &Service{catalogue: c, recorder: rec, runners: runners, now: now, line: NewLine(len(runners)), entries: map[*Ticket]entry{}, usual: map[string]time.Duration{}}
 }
 
 var (
@@ -112,7 +114,8 @@ var (
 
 // Check runs a source text against an exercise and reports on the way where
 // it stands.
-func (s *Service) Check(ctx context.Context, actor kernel.Actor, exercise, source string, progress Progress) (Result, error) {
+// address is the caller's network address, for the limits of guests.
+func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source string, progress Progress) (Result, error) {
 	e, ok := s.catalogue.Exercise(exercise)
 	if !ok {
 		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
@@ -124,24 +127,27 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, exercise, sourc
 
 	ctx, end := context.WithCancelCause(ctx)
 	defer end(nil)
-	t, changed, err := s.enter(actor, end)
+	t, changed, err := s.enter(Who{ID: actor.ID, Guest: actor.Guest, Address: address}, e.Language, end)
 	if err != nil {
 		return Result{}, err
 	}
 	defer s.leave(t)
 
-	last := -1
+	// The estimate changes with time alone, too.
+	again := time.NewTicker(time.Second)
+	defer again.Stop()
+	last := Outlook{Position: -1}
 	for {
-		position, runner, ready := s.look(t)
+		outlook, runner, ready := s.look(t)
 		if ctx.Err() != nil {
 			return Result{}, context.Cause(ctx)
 		}
 		if !ready && runner == nil {
 			return Result{}, unavailable()
 		}
-		if position != last {
-			last = position
-			if err := progress(position); err != nil {
+		if outlook != last {
+			last = outlook
+			if err := progress(outlook); err != nil {
 				return Result{}, err
 			}
 		}
@@ -157,6 +163,7 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, exercise, sourc
 		case <-ctx.Done():
 			return Result{}, context.Cause(ctx)
 		case <-changed:
+		case <-again.C:
 		}
 	}
 }
@@ -174,7 +181,11 @@ func checkSource(source string) error {
 }
 
 func (s *Service) run(ctx context.Context, t *Ticket, r Runner, j Job) (Result, error) {
+	start := s.now()
 	res, err := r.Check(ctx, j)
+	if err == nil {
+		s.learn(j.Exercise.Language, s.now().Sub(start))
+	}
 	if ctx.Err() != nil {
 		return Result{}, context.Cause(ctx)
 	}
@@ -192,10 +203,27 @@ func (s *Service) Waiting() int {
 	return s.line.Waiting()
 }
 
-func (s *Service) enter(actor kernel.Actor, end context.CancelCauseFunc) (*Ticket, chan struct{}, error) {
+// startTime is what a run takes as long as nothing is known about it.
+const startTime = 2 * time.Second
+
+// learn moves the usual time of a language a little towards the latest one.
+func (s *Service) learn(language string, took time.Duration) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	t, replaced, err := s.line.Enter(actor.ID, s.now())
+	if usual, ok := s.usual[language]; ok {
+		took = usual + (took-usual)/10
+	}
+	s.usual[language] = took
+}
+
+func (s *Service) enter(who Who, language string, end context.CancelCauseFunc) (*Ticket, chan struct{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	takes, ok := s.usual[language]
+	if !ok {
+		takes = startTime
+	}
+	t, replaced, err := s.line.Enter(who, takes, s.now())
 	if err != nil {
 		return nil, nil, err
 	}
@@ -228,7 +256,7 @@ func (s *Service) lose(t *Ticket) {
 
 // advance fills free places and wakes everybody to look again.
 func (s *Service) advance() {
-	s.line.Next()
+	s.line.Next(s.now())
 	for _, e := range s.entries {
 		select {
 		case e.changed <- struct{}{}:
@@ -237,13 +265,15 @@ func (s *Service) advance() {
 	}
 }
 
-func (s *Service) look(t *Ticket) (position int, r Runner, ready bool) {
+func (s *Service) look(t *Ticket) (o Outlook, r Runner, ready bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if t.Running() {
-		r = s.runners[t.runner]
+		return Outlook{}, s.runners[t.runner], true
 	}
-	return s.line.Position(t), r, s.line.Ready()
+	o = s.line.Forecast(s.now())[t]
+	o.In = o.In.Round(time.Second)
+	return o, nil, s.line.Ready()
 }
 
 // askRunners asks every runner how it is, unless that was just done.

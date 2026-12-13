@@ -17,4 +17,14 @@ type Account struct {
 	PasswordHash string
 	IsAdmin      bool
 	CreatedAt    time.Time
+	GoogleSub    *string
+}
+
+type MailLink struct {
+	TokenHash    []byte
+	Purpose      string
+	Email        string
+	Name         string
+	PasswordHash string
+	ExpiresAt    time.Time
 }

@@ -4,7 +4,8 @@ package katalab.v1;
 
 import "google/protobuf/duration.proto";
 
-// RunService checks solutions of the signed-in account.
+// RunService checks solutions, of members and of guests if the operator
+// allows them. Members go first, but a guest waits for three members at most.
 service RunService {
   // CheckSolution runs a source text against an exercise and reports where
   // it stands until the result is there. Closing the stream cancels the run;
@@ -37,6 +38,8 @@ message CheckSolutionResponse {
 message RunWaiting {
   // 1 is next.
   int32 position = 1;
+  // How long it will probably take until the run starts, in whole seconds.
+  google.protobuf.Duration estimate = 2;
 }
 
 message RunStarted {}

@@ -6,6 +6,9 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
+	"net/netip"
+	"strings"
 	"time"
 	"uuid"
 
@@ -37,6 +40,9 @@ func MapErrors(next connect.ServerFunc) connect.ServerFunc {
 			return nil
 		}
 		if ke := (*kernel.Error)(nil); errors.As(err, &ke) {
+			if err != error(ke) { // there is a cause the caller does not read
+				slog.Warn("refused", "procedure", spec.Procedure, "err", err)
+			}
 			return connect.NewError(codes[ke.Kind], ke.Msg)
 		}
 		if ce := (*connect.Error)(nil); errors.As(err, &ce) {
@@ -48,6 +54,37 @@ func MapErrors(next connect.ServerFunc) connect.ServerFunc {
 		slog.Error("request failed", "procedure", spec.Procedure, "err", err)
 		return connect.NewError(connect.CodeInternal, "internal error")
 	}
+}
+
+// Client is the caller's network address, for limits. trustProxy takes it
+// from X-Forwarded-For; only behind a proxy that sets it. Of an IPv6 address
+// it is the /64, which is what one household gets.
+func Client(ctx context.Context, trustProxy bool) string {
+	info, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return ""
+	}
+	return address(info.PeerAddr, info.RequestHeader().Values("X-Forwarded-For"), trustProxy)
+}
+
+func address(peer string, forwarded []string, trustProxy bool) string {
+	if trustProxy && len(forwarded) > 0 {
+		// The last entry is the proxy's; earlier ones come from the client.
+		hops := strings.Split(forwarded[len(forwarded)-1], ",")
+		peer = strings.TrimSpace(hops[len(hops)-1])
+	} else if host, _, err := net.SplitHostPort(peer); err == nil {
+		peer = host
+	}
+	ip, err := netip.ParseAddr(peer)
+	if err != nil {
+		return peer
+	}
+	if ip = ip.Unmap().WithZone(""); ip.Is6() {
+		if p, err := ip.Prefix(64); err == nil {
+			return p.String()
+		}
+	}
+	return ip.String()
 }
 
 type actorKey struct{}
@@ -64,6 +101,20 @@ func Actor(ctx context.Context) kernel.Actor {
 	if !ok {
 		panic("rpcx: call without an actor")
 	}
+	return a
+}
+
+type guestKey struct{}
+
+// WithGuest puts the guest into the context whom this browser was before
+// signing in.
+func WithGuest(ctx context.Context, a kernel.Actor) context.Context {
+	return context.WithValue(ctx, guestKey{}, a)
+}
+
+// Guest returns that guest; the zero actor if there was none.
+func Guest(ctx context.Context) kernel.Actor {
+	a, _ := ctx.Value(guestKey{}).(kernel.Actor)
 	return a
 }
 

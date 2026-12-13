@@ -81,3 +81,12 @@ func (h Handler) GetSolution(ctx context.Context, r *pb.GetSolutionRequest) (*pb
 	}
 	return &pb.GetSolutionResponse{Source: s}, nil
 }
+
+// AdoptGuest implements katalabv1connect.CourseServiceHandler.
+func (h Handler) AdoptGuest(ctx context.Context, _ *pb.AdoptGuestRequest) (*pb.AdoptGuestResponse, error) {
+	n, err := h.Service.Adopt(ctx, rpcx.Actor(ctx), rpcx.Guest(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &pb.AdoptGuestResponse{Solved: int32(n)}, nil
+}

@@ -123,6 +123,8 @@ func (s *shelf) Save(_ context.Context, _ kernel.Actor, w *Work) (*Work, error) 
 	return w, nil
 }
 
+func (s *shelf) ForgetGuest(context.Context, kernel.Actor) error { return nil }
+
 func TestService(t *testing.T) {
 	ctx, me := t.Context(), kernel.Actor{ID: uuid.New()}
 	st := &shelf{works: map[string]Data{}}
@@ -161,6 +163,9 @@ func TestService(t *testing.T) {
 	}
 	if _, ok := o.Continue["b"]; ok {
 		t.Error("course b is done")
+	}
+	if _, err := s.Save(ctx, kernel.Actor{Guest: true}, "a/1", "x", 0); !kernel.Is(err, kernel.Precondition) {
+		t.Errorf("a guest saved on the server: %v", err)
 	}
 	if _, _, err := s.Open(ctx, me, "none"); !kernel.Is(err, kernel.NotFound) {
 		t.Error(err)

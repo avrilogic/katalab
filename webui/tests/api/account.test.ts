@@ -1,6 +1,6 @@
 import { Code } from '@connectrpc/connect';
 import { describe, expect, inject, it } from 'vitest';
-import { Browser, check, newPerson, refused, signedIn } from './client.js';
+import { Browser, newPerson, refused, signedIn } from './client.js';
 
 const url = inject('url');
 const admin = inject('admin');
@@ -43,7 +43,7 @@ describe('signing in', () => {
 });
 
 describe('without a session', () => {
-	it('nothing but signing in works', async () => {
+	it('nothing that belongs to an account works', async () => {
 		const b = new Browser();
 		const calls = [
 			() => b.accounts.getMe({}),
@@ -51,11 +51,9 @@ describe('without a session', () => {
 			() => b.accounts.listAccounts({}),
 			() => b.accounts.createAccount({}),
 			() => b.accounts.changePassword({}),
-			() => b.courses.listCourses({}),
-			() => b.courses.getExercise({ id: 'rustlings/if1' }),
+			() => b.accounts.deleteAccount({}),
 			() => b.courses.saveWork({}),
-			() => b.courses.getSolution({}),
-			() => check(b, 'clings/11_pointers/deref', 'int main(void) { return 0; }')
+			() => b.courses.adoptGuest({})
 		];
 		for (const call of calls) await refused(call(), Code.Unauthenticated);
 		b.cookie = 'katalab_session=made-up';

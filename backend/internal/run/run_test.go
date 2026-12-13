@@ -67,7 +67,7 @@ func (b *book) Solved(_ context.Context, _ kernel.Actor, exercise string) error 
 	return nil
 }
 
-func quiet(int) error { return nil }
+func quiet(Outlook) error { return nil }
 
 func someone() kernel.Actor { return kernel.Actor{ID: uuid.New()} }
 
@@ -78,13 +78,13 @@ func TestEverybodyGetsAnAnswer(t *testing.T) {
 		var wg sync.WaitGroup
 		for range 20 {
 			wg.Go(func() {
-				var seen []int
-				res, err := s.Check(t.Context(), someone(), "x", "x", func(p int) error { seen = append(seen, p); return nil })
+				var seen []Outlook
+				res, err := s.Check(t.Context(), someone(), "", "x", "x", func(o Outlook) error { seen = append(seen, o); return nil })
 				if err != nil || res.Verdict != "solved" {
 					t.Error(res, err)
 				}
-				if seen[len(seen)-1] != 0 || !slices.IsSortedFunc(seen, func(x, y int) int { return y - x }) {
-					t.Errorf("positions %v", seen)
+				if seen[len(seen)-1] != (Outlook{}) || !slices.IsSortedFunc(seen, func(x, y Outlook) int { return y.Position - x.Position }) {
+					t.Errorf("outlooks %v", seen)
 				}
 			})
 		}
@@ -105,11 +105,11 @@ func TestNewerRunReplaces(t *testing.T) {
 		s, me := New(all{}, solved, []Runner{r}, time.Now), someone()
 		old := make(chan error, 1)
 		go func() {
-			_, err := s.Check(t.Context(), me, "x", "x", quiet)
+			_, err := s.Check(t.Context(), me, "", "x", "x", quiet)
 			old <- err
 		}()
 		synctest.Wait()
-		if _, err := s.Check(t.Context(), me, "x", "y", quiet); err != nil {
+		if _, err := s.Check(t.Context(), me, "", "x", "y", quiet); err != nil {
 			t.Error(err)
 		}
 		if err := <-old; !kernel.Is(err, kernel.Conflict) || r.stopped != 1 {
@@ -130,7 +130,7 @@ func TestLostRunner(t *testing.T) {
 		lost := 0
 		for range 6 {
 			wg.Go(func() {
-				if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); kernel.Is(err, kernel.Unavailable) {
+				if _, err := s.Check(t.Context(), someone(), "", "x", "x", quiet); kernel.Is(err, kernel.Unavailable) {
 					mu.Lock()
 					lost++
 					mu.Unlock()
@@ -150,7 +150,7 @@ func TestLostRunner(t *testing.T) {
 		time.Sleep(time.Minute)
 		for range 3 {
 			wg.Go(func() {
-				if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
+				if _, err := s.Check(t.Context(), someone(), "", "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
 					t.Error(err)
 				}
 			})
@@ -159,7 +159,7 @@ func TestLostRunner(t *testing.T) {
 		b.down = true
 		wg.Wait()
 		a.down = false
-		if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); err != nil {
+		if _, err := s.Check(t.Context(), someone(), "", "x", "x", quiet); err != nil {
 			t.Errorf("a runner is back: %v", err)
 		}
 	})
@@ -172,7 +172,7 @@ func TestCallerLeaves(t *testing.T) {
 		for _, after := range []time.Duration{100 * time.Millisecond, 200 * time.Millisecond} {
 			ctx, cancel := context.WithTimeout(t.Context(), after)
 			defer cancel()
-			go func() { _, _ = s.Check(ctx, someone(), "x", "x", quiet) }()
+			go func() { _, _ = s.Check(ctx, someone(), "", "x", "x", quiet) }()
 		}
 		time.Sleep(300 * time.Millisecond)
 		synctest.Wait()
@@ -193,11 +193,46 @@ func TestRefusals(t *testing.T) {
 		"large":    {"x", string(make([]byte, MaxSource+1)), kernel.Invalid},
 		"binary":   {"x", "\xff", kernel.Invalid},
 	} {
-		if _, err := s.Check(t.Context(), someone(), c.exercise, c.source, quiet); !kernel.Is(err, c.kind) {
+		if _, err := s.Check(t.Context(), someone(), "", c.exercise, c.source, quiet); !kernel.Is(err, c.kind) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	if _, err := New(all{}, &book{}, nil, time.Now).Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
+	if _, err := New(all{}, &book{}, nil, time.Now).Check(t.Context(), someone(), "", "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
 		t.Errorf("no runner at all: %v", err)
 	}
+}
+
+// With members and guests mixed the estimate has to be right, as every run
+// here takes a second (SC-004).
+func TestEstimate(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := New(all{}, &book{}, []Runner{&timed{capacity: 3}}, time.Now)
+		for range 3 { // learns how long it takes
+			if _, err := s.Check(t.Context(), someone(), "", "x", "x", quiet); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var wg sync.WaitGroup
+		for i := range 30 {
+			time.Sleep(time.Millisecond)
+			who := someone()
+			who.Guest = i%2 == 0
+			synctest.Wait()
+			wg.Go(func() {
+				start, last := time.Now(), Outlook{}
+				_, err := s.Check(t.Context(), who, "", "x", "x", func(o Outlook) error {
+					// The last word before the start, a second ago at most.
+					if o.Position == 0 && last.In > time.Second {
+						t.Errorf("started after %s, but %s were left", time.Since(start), last.In)
+					}
+					last = o
+					return nil
+				})
+				if err != nil {
+					t.Error(err)
+				}
+			})
+		}
+		wg.Wait()
+	})
 }

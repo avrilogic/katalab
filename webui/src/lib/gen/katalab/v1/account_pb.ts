@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/account.proto.
  */
 export const file_katalab_v1_account: GenFile = /*@__PURE__*/
-  fileDesc("ChhrYXRhbGFiL3YxL2FjY291bnQucHJvdG8SCmthdGFsYWIudjEidAoHQWNjb3VudBIKCgJpZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRuYW1lGAMgASgJEhAKCGlzX2FkbWluGAQgASgIEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjAKDVNpZ25JblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiNgoOU2lnbkluUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCIQCg5TaWduT3V0UmVxdWVzdCIRCg9TaWduT3V0UmVzcG9uc2UiDgoMR2V0TWVSZXF1ZXN0IjUKDUdldE1lUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCJHChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSGAoQY3VycmVudF9wYXNzd29yZBgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZSIVChNMaXN0QWNjb3VudHNSZXF1ZXN0Ij0KFExpc3RBY2NvdW50c1Jlc3BvbnNlEiUKCGFjY291bnRzGAEgAygLMhMua2F0YWxhYi52MS5BY2NvdW50IkUKFENyZWF0ZUFjY291bnRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIaXNfYWRtaW4YAyABKAgiTwoVQ3JlYXRlQWNjb3VudFJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQSEAoIcGFzc3dvcmQYAiABKAky1QMKDkFjY291bnRTZXJ2aWNlEj8KBlNpZ25JbhIZLmthdGFsYWIudjEuU2lnbkluUmVxdWVzdBoaLmthdGFsYWIudjEuU2lnbkluUmVzcG9uc2USQgoHU2lnbk91dBIaLmthdGFsYWIudjEuU2lnbk91dFJlcXVlc3QaGy5rYXRhbGFiLnYxLlNpZ25PdXRSZXNwb25zZRI8CgVHZXRNZRIYLmthdGFsYWIudjEuR2V0TWVSZXF1ZXN0Ghkua2F0YWxhYi52MS5HZXRNZVJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEua2F0YWxhYi52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5rYXRhbGFiLnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USUQoMTGlzdEFjY291bnRzEh8ua2F0YWxhYi52MS5MaXN0QWNjb3VudHNSZXF1ZXN0GiAua2F0YWxhYi52MS5MaXN0QWNjb3VudHNSZXNwb25zZRJUCg1DcmVhdGVBY2NvdW50EiAua2F0YWxhYi52MS5DcmVhdGVBY2NvdW50UmVxdWVzdBohLmthdGFsYWIudjEuQ3JlYXRlQWNjb3VudFJlc3BvbnNlQokBCg5jb20ua2F0YWxhYi52MUIMQWNjb3VudFByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChhrYXRhbGFiL3YxL2FjY291bnQucHJvdG8SCmthdGFsYWIudjEingEKB0FjY291bnQSCgoCaWQYASABKAkSDQoFZW1haWwYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghpc19hZG1pbhgEIAEoCBIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxoYXNfcGFzc3dvcmQYBiABKAgSEgoKaGFzX2dvb2dsZRgHIAEoCCJACg9SZWdpc3RlclJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVlbWFpbBgCIAEoCRIQCghwYXNzd29yZBgDIAEoCSISChBSZWdpc3RlclJlc3BvbnNlIisKGkNvbmZpcm1SZWdpc3RyYXRpb25SZXF1ZXN0Eg0KBXRva2VuGAEgASgJIkMKG0NvbmZpcm1SZWdpc3RyYXRpb25SZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IicKFlJlcXVlc3RQYXNzd29yZFJlcXVlc3QSDQoFZW1haWwYASABKAkiGQoXUmVxdWVzdFBhc3N3b3JkUmVzcG9uc2UiOwoUUmVzZXRQYXNzd29yZFJlcXVlc3QSDQoFdG9rZW4YASABKAkSFAoMbmV3X3Bhc3N3b3JkGAIgASgJIj0KFVJlc2V0UGFzc3dvcmRSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IjcKFERlbGV0ZUFjY291bnRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhcKFURlbGV0ZUFjY291bnRSZXNwb25zZSIwCg1TaWduSW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIjYKDlNpZ25JblJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiEAoOU2lnbk91dFJlcXVlc3QiEQoPU2lnbk91dFJlc3BvbnNlIg4KDEdldE1lUmVxdWVzdCI1Cg1HZXRNZVJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiRwoVQ2hhbmdlUGFzc3dvcmRSZXF1ZXN0EhgKEGN1cnJlbnRfcGFzc3dvcmQYASABKAkSFAoMbmV3X3Bhc3N3b3JkGAIgASgJIhgKFkNoYW5nZVBhc3N3b3JkUmVzcG9uc2UiFQoTTGlzdEFjY291bnRzUmVxdWVzdCI9ChRMaXN0QWNjb3VudHNSZXNwb25zZRIlCghhY2NvdW50cxgBIAMoCzITLmthdGFsYWIudjEuQWNjb3VudCJFChRDcmVhdGVBY2NvdW50UmVxdWVzdBINCgVlbWFpbBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGlzX2FkbWluGAMgASgIIk8KFUNyZWF0ZUFjY291bnRSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50EhAKCHBhc3N3b3JkGAIgASgJMowHCg5BY2NvdW50U2VydmljZRI/CgZTaWduSW4SGS5rYXRhbGFiLnYxLlNpZ25JblJlcXVlc3QaGi5rYXRhbGFiLnYxLlNpZ25JblJlc3BvbnNlEkUKCFJlZ2lzdGVyEhsua2F0YWxhYi52MS5SZWdpc3RlclJlcXVlc3QaHC5rYXRhbGFiLnYxLlJlZ2lzdGVyUmVzcG9uc2USZgoTQ29uZmlybVJlZ2lzdHJhdGlvbhImLmthdGFsYWIudjEuQ29uZmlybVJlZ2lzdHJhdGlvblJlcXVlc3QaJy5rYXRhbGFiLnYxLkNvbmZpcm1SZWdpc3RyYXRpb25SZXNwb25zZRJaCg9SZXF1ZXN0UGFzc3dvcmQSIi5rYXRhbGFiLnYxLlJlcXVlc3RQYXNzd29yZFJlcXVlc3QaIy5rYXRhbGFiLnYxLlJlcXVlc3RQYXNzd29yZFJlc3BvbnNlElQKDVJlc2V0UGFzc3dvcmQSIC5rYXRhbGFiLnYxLlJlc2V0UGFzc3dvcmRSZXF1ZXN0GiEua2F0YWxhYi52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2USQgoHU2lnbk91dBIaLmthdGFsYWIudjEuU2lnbk91dFJlcXVlc3QaGy5rYXRhbGFiLnYxLlNpZ25PdXRSZXNwb25zZRI8CgVHZXRNZRIYLmthdGFsYWIudjEuR2V0TWVSZXF1ZXN0Ghkua2F0YWxhYi52MS5HZXRNZVJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEua2F0YWxhYi52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5rYXRhbGFiLnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USVAoNRGVsZXRlQWNjb3VudBIgLmthdGFsYWIudjEuRGVsZXRlQWNjb3VudFJlcXVlc3QaIS5rYXRhbGFiLnYxLkRlbGV0ZUFjY291bnRSZXNwb25zZRJRCgxMaXN0QWNjb3VudHMSHy5rYXRhbGFiLnYxLkxpc3RBY2NvdW50c1JlcXVlc3QaIC5rYXRhbGFiLnYxLkxpc3RBY2NvdW50c1Jlc3BvbnNlElQKDUNyZWF0ZUFjY291bnQSIC5rYXRhbGFiLnYxLkNyZWF0ZUFjY291bnRSZXF1ZXN0GiEua2F0YWxhYi52MS5DcmVhdGVBY2NvdW50UmVzcG9uc2VCiQEKDmNvbS5rYXRhbGFiLnYxQgxBY2NvdW50UHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.Account
@@ -42,6 +42,18 @@ export type Account = Message<"katalab.v1.Account"> & {
    * @generated from field: google.protobuf.Timestamp created_at = 5;
    */
   createdAt?: Timestamp | undefined;
+
+  /**
+   * False for who signs in with Google only.
+   *
+   * @generated from field: bool has_password = 6;
+   */
+  hasPassword: boolean;
+
+  /**
+   * @generated from field: bool has_google = 7;
+   */
+  hasGoogle: boolean;
 };
 
 /**
@@ -50,6 +62,192 @@ export type Account = Message<"katalab.v1.Account"> & {
  */
 export const AccountSchema: GenMessage<Account> = /*@__PURE__*/
   messageDesc(file_katalab_v1_account, 0);
+
+/**
+ * @generated from message katalab.v1.RegisterRequest
+ */
+export type RegisterRequest = Message<"katalab.v1.RegisterRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string email = 2;
+   */
+  email: string;
+
+  /**
+   * At least 12 characters.
+   *
+   * @generated from field: string password = 3;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.RegisterRequest.
+ * Use `create(RegisterRequestSchema)` to create a new message.
+ */
+export const RegisterRequestSchema: GenMessage<RegisterRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 1);
+
+/**
+ * @generated from message katalab.v1.RegisterResponse
+ */
+export type RegisterResponse = Message<"katalab.v1.RegisterResponse"> & {
+};
+
+/**
+ * Describes the message katalab.v1.RegisterResponse.
+ * Use `create(RegisterResponseSchema)` to create a new message.
+ */
+export const RegisterResponseSchema: GenMessage<RegisterResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 2);
+
+/**
+ * @generated from message katalab.v1.ConfirmRegistrationRequest
+ */
+export type ConfirmRegistrationRequest = Message<"katalab.v1.ConfirmRegistrationRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * Describes the message katalab.v1.ConfirmRegistrationRequest.
+ * Use `create(ConfirmRegistrationRequestSchema)` to create a new message.
+ */
+export const ConfirmRegistrationRequestSchema: GenMessage<ConfirmRegistrationRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 3);
+
+/**
+ * @generated from message katalab.v1.ConfirmRegistrationResponse
+ */
+export type ConfirmRegistrationResponse = Message<"katalab.v1.ConfirmRegistrationResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.ConfirmRegistrationResponse.
+ * Use `create(ConfirmRegistrationResponseSchema)` to create a new message.
+ */
+export const ConfirmRegistrationResponseSchema: GenMessage<ConfirmRegistrationResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 4);
+
+/**
+ * @generated from message katalab.v1.RequestPasswordRequest
+ */
+export type RequestPasswordRequest = Message<"katalab.v1.RequestPasswordRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message katalab.v1.RequestPasswordRequest.
+ * Use `create(RequestPasswordRequestSchema)` to create a new message.
+ */
+export const RequestPasswordRequestSchema: GenMessage<RequestPasswordRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 5);
+
+/**
+ * @generated from message katalab.v1.RequestPasswordResponse
+ */
+export type RequestPasswordResponse = Message<"katalab.v1.RequestPasswordResponse"> & {
+};
+
+/**
+ * Describes the message katalab.v1.RequestPasswordResponse.
+ * Use `create(RequestPasswordResponseSchema)` to create a new message.
+ */
+export const RequestPasswordResponseSchema: GenMessage<RequestPasswordResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 6);
+
+/**
+ * @generated from message katalab.v1.ResetPasswordRequest
+ */
+export type ResetPasswordRequest = Message<"katalab.v1.ResetPasswordRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * At least 12 characters.
+   *
+   * @generated from field: string new_password = 2;
+   */
+  newPassword: string;
+};
+
+/**
+ * Describes the message katalab.v1.ResetPasswordRequest.
+ * Use `create(ResetPasswordRequestSchema)` to create a new message.
+ */
+export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 7);
+
+/**
+ * @generated from message katalab.v1.ResetPasswordResponse
+ */
+export type ResetPasswordResponse = Message<"katalab.v1.ResetPasswordResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.ResetPasswordResponse.
+ * Use `create(ResetPasswordResponseSchema)` to create a new message.
+ */
+export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 8);
+
+/**
+ * @generated from message katalab.v1.DeleteAccountRequest
+ */
+export type DeleteAccountRequest = Message<"katalab.v1.DeleteAccountRequest"> & {
+  /**
+   * The address of the account, typed as a confirmation.
+   *
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * Needed if the account has one.
+   *
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.DeleteAccountRequest.
+ * Use `create(DeleteAccountRequestSchema)` to create a new message.
+ */
+export const DeleteAccountRequestSchema: GenMessage<DeleteAccountRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 9);
+
+/**
+ * @generated from message katalab.v1.DeleteAccountResponse
+ */
+export type DeleteAccountResponse = Message<"katalab.v1.DeleteAccountResponse"> & {
+};
+
+/**
+ * Describes the message katalab.v1.DeleteAccountResponse.
+ * Use `create(DeleteAccountResponseSchema)` to create a new message.
+ */
+export const DeleteAccountResponseSchema: GenMessage<DeleteAccountResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 10);
 
 /**
  * @generated from message katalab.v1.SignInRequest
@@ -71,7 +269,7 @@ export type SignInRequest = Message<"katalab.v1.SignInRequest"> & {
  * Use `create(SignInRequestSchema)` to create a new message.
  */
 export const SignInRequestSchema: GenMessage<SignInRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 1);
+  messageDesc(file_katalab_v1_account, 11);
 
 /**
  * @generated from message katalab.v1.SignInResponse
@@ -88,7 +286,7 @@ export type SignInResponse = Message<"katalab.v1.SignInResponse"> & {
  * Use `create(SignInResponseSchema)` to create a new message.
  */
 export const SignInResponseSchema: GenMessage<SignInResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 2);
+  messageDesc(file_katalab_v1_account, 12);
 
 /**
  * @generated from message katalab.v1.SignOutRequest
@@ -101,7 +299,7 @@ export type SignOutRequest = Message<"katalab.v1.SignOutRequest"> & {
  * Use `create(SignOutRequestSchema)` to create a new message.
  */
 export const SignOutRequestSchema: GenMessage<SignOutRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 3);
+  messageDesc(file_katalab_v1_account, 13);
 
 /**
  * @generated from message katalab.v1.SignOutResponse
@@ -114,7 +312,7 @@ export type SignOutResponse = Message<"katalab.v1.SignOutResponse"> & {
  * Use `create(SignOutResponseSchema)` to create a new message.
  */
 export const SignOutResponseSchema: GenMessage<SignOutResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 4);
+  messageDesc(file_katalab_v1_account, 14);
 
 /**
  * @generated from message katalab.v1.GetMeRequest
@@ -127,7 +325,7 @@ export type GetMeRequest = Message<"katalab.v1.GetMeRequest"> & {
  * Use `create(GetMeRequestSchema)` to create a new message.
  */
 export const GetMeRequestSchema: GenMessage<GetMeRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 5);
+  messageDesc(file_katalab_v1_account, 15);
 
 /**
  * @generated from message katalab.v1.GetMeResponse
@@ -144,7 +342,7 @@ export type GetMeResponse = Message<"katalab.v1.GetMeResponse"> & {
  * Use `create(GetMeResponseSchema)` to create a new message.
  */
 export const GetMeResponseSchema: GenMessage<GetMeResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 6);
+  messageDesc(file_katalab_v1_account, 16);
 
 /**
  * @generated from message katalab.v1.ChangePasswordRequest
@@ -168,7 +366,7 @@ export type ChangePasswordRequest = Message<"katalab.v1.ChangePasswordRequest"> 
  * Use `create(ChangePasswordRequestSchema)` to create a new message.
  */
 export const ChangePasswordRequestSchema: GenMessage<ChangePasswordRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 7);
+  messageDesc(file_katalab_v1_account, 17);
 
 /**
  * @generated from message katalab.v1.ChangePasswordResponse
@@ -181,7 +379,7 @@ export type ChangePasswordResponse = Message<"katalab.v1.ChangePasswordResponse"
  * Use `create(ChangePasswordResponseSchema)` to create a new message.
  */
 export const ChangePasswordResponseSchema: GenMessage<ChangePasswordResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 8);
+  messageDesc(file_katalab_v1_account, 18);
 
 /**
  * @generated from message katalab.v1.ListAccountsRequest
@@ -194,7 +392,7 @@ export type ListAccountsRequest = Message<"katalab.v1.ListAccountsRequest"> & {
  * Use `create(ListAccountsRequestSchema)` to create a new message.
  */
 export const ListAccountsRequestSchema: GenMessage<ListAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 9);
+  messageDesc(file_katalab_v1_account, 19);
 
 /**
  * @generated from message katalab.v1.ListAccountsResponse
@@ -213,7 +411,7 @@ export type ListAccountsResponse = Message<"katalab.v1.ListAccountsResponse"> & 
  * Use `create(ListAccountsResponseSchema)` to create a new message.
  */
 export const ListAccountsResponseSchema: GenMessage<ListAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 10);
+  messageDesc(file_katalab_v1_account, 20);
 
 /**
  * @generated from message katalab.v1.CreateAccountRequest
@@ -240,7 +438,7 @@ export type CreateAccountRequest = Message<"katalab.v1.CreateAccountRequest"> & 
  * Use `create(CreateAccountRequestSchema)` to create a new message.
  */
 export const CreateAccountRequestSchema: GenMessage<CreateAccountRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 11);
+  messageDesc(file_katalab_v1_account, 21);
 
 /**
  * @generated from message katalab.v1.CreateAccountResponse
@@ -262,18 +460,19 @@ export type CreateAccountResponse = Message<"katalab.v1.CreateAccountResponse"> 
  * Use `create(CreateAccountResponseSchema)` to create a new message.
  */
 export const CreateAccountResponseSchema: GenMessage<CreateAccountResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_account, 12);
+  messageDesc(file_katalab_v1_account, 22);
 
 /**
  * AccountService signs people in with e-mail and password. The session is an
- * HttpOnly cookie; every other call needs it.
+ * HttpOnly cookie. Signing in with Google goes over /auth/google/start, which
+ * is a link and no call.
  *
  * @generated from service katalab.v1.AccountService
  */
 export const AccountService: GenService<{
   /**
-   * SignIn checks e-mail and password and sets the session cookie. It is the
-   * only call that works without a session.
+   * SignIn checks e-mail and password and sets the session cookie. This and
+   * the next four calls work without a session.
    *
    * @generated from rpc katalab.v1.AccountService.SignIn
    */
@@ -281,6 +480,50 @@ export const AccountService: GenService<{
     methodKind: "unary";
     input: typeof SignInRequestSchema;
     output: typeof SignInResponseSchema;
+  },
+  /**
+   * Register sends a mail with a link to /confirm. The answer does not tell
+   * whether the address has an account already.
+   *
+   * @generated from rpc katalab.v1.AccountService.Register
+   */
+  register: {
+    methodKind: "unary";
+    input: typeof RegisterRequestSchema;
+    output: typeof RegisterResponseSchema;
+  },
+  /**
+   * ConfirmRegistration makes the account and signs in. The token is what
+   * the link has behind the #. `not_found`: too old or used.
+   *
+   * @generated from rpc katalab.v1.AccountService.ConfirmRegistration
+   */
+  confirmRegistration: {
+    methodKind: "unary";
+    input: typeof ConfirmRegistrationRequestSchema;
+    output: typeof ConfirmRegistrationResponseSchema;
+  },
+  /**
+   * RequestPassword sends a mail with a link to /password. The answer does
+   * not tell whether there is an account.
+   *
+   * @generated from rpc katalab.v1.AccountService.RequestPassword
+   */
+  requestPassword: {
+    methodKind: "unary";
+    input: typeof RequestPasswordRequestSchema;
+    output: typeof RequestPasswordResponseSchema;
+  },
+  /**
+   * ResetPassword sets a password with such a link, ends every session and
+   * signs in.
+   *
+   * @generated from rpc katalab.v1.AccountService.ResetPassword
+   */
+  resetPassword: {
+    methodKind: "unary";
+    input: typeof ResetPasswordRequestSchema;
+    output: typeof ResetPasswordResponseSchema;
   },
   /**
    * SignOut ends the session of this browser.
@@ -311,6 +554,17 @@ export const AccountService: GenService<{
     methodKind: "unary";
     input: typeof ChangePasswordRequestSchema;
     output: typeof ChangePasswordResponseSchema;
+  },
+  /**
+   * DeleteAccount removes the account with everything in it, at once and for
+   * good.
+   *
+   * @generated from rpc katalab.v1.AccountService.DeleteAccount
+   */
+  deleteAccount: {
+    methodKind: "unary";
+    input: typeof DeleteAccountRequestSchema;
+    output: typeof DeleteAccountResponseSchema;
   },
   /**
    * ListAccounts returns every account. Admins only.

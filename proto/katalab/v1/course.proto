@@ -6,6 +6,10 @@ import "google/protobuf/timestamp.proto";
 
 // CourseService serves the courses and keeps what the signed-in account has
 // typed and solved. Nobody sees the work of another account.
+//
+// Guests may call everything but SaveWork and AdoptGuest, if the operator
+// allows guests. Their code stays in their browser; the server only knows
+// what they have solved.
 service CourseService {
   // ListCourses returns every course with lessons, exercises and progress.
   rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse);
@@ -15,6 +19,9 @@ service CourseService {
   // version it is based on, the call fails with `aborted` and changes
   // nothing. Starting over is saving the original.
   rpc SaveWork(SaveWorkRequest) returns (SaveWorkResponse);
+  // AdoptGuest moves what this browser has solved as a guest into the
+  // account. The code is moved by the browser, with SaveWork.
+  rpc AdoptGuest(AdoptGuestRequest) returns (AdoptGuestResponse);
   // GetSolution returns the model solution, once the exercise is solved;
   // before that it fails with `failed_precondition`.
   rpc GetSolution(GetSolutionRequest) returns (GetSolutionResponse);
@@ -108,6 +115,13 @@ message SaveWorkRequest {
 
 message SaveWorkResponse {
   Work work = 1;
+}
+
+message AdoptGuestRequest {}
+
+message AdoptGuestResponse {
+  // How many exercises were solved as a guest.
+  int32 solved = 1;
 }
 
 message GetSolutionRequest {

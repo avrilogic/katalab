@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Agreed (Jean, 2026-12-13)
 
 **Input**: User description: "Practising without an account is allowed. Two queues for running code: high priority for members, low priority for guests, with an estimate until the run. Accounts with e-mail registration and Google sign-in."
 
@@ -165,8 +165,8 @@ A member deletes their account with everything in it, by themselves.
 Jean accepted the runner's privileged container next to Gitea because only
 Jean and friends use KataLab. Guests mean that **anybody** can run code there.
 So the deployment has to choose: guests switched off, KataLab reachable only
-for friends, or the runner on a virtual machine of its own (recommended;
-spec 001 made it a matter of configuration).
+for friends, or the runner on a virtual machine of its own. Jean chose the
+virtual machine on 2026-12-13; spec 001 made it a matter of configuration.
 
 ### Later, not here
 

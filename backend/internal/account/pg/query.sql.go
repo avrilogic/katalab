@@ -13,7 +13,7 @@ import (
 )
 
 const accountByEmail = `-- name: AccountByEmail :one
-SELECT id, email, name, password_hash, is_admin, created_at FROM accounts WHERE email = $1
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts WHERE email = $1
 `
 
 func (q *Queries) AccountByEmail(ctx context.Context, email string) (Account, error) {
@@ -26,12 +26,32 @@ func (q *Queries) AccountByEmail(ctx context.Context, email string) (Account, er
 		&i.PasswordHash,
 		&i.IsAdmin,
 		&i.CreatedAt,
+		&i.GoogleSub,
+	)
+	return i, err
+}
+
+const accountByGoogle = `-- name: AccountByGoogle :one
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts WHERE google_sub = $1::text
+`
+
+func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Account, error) {
+	row := q.db.QueryRow(ctx, accountByGoogle, googleSub)
+	var i Account
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
+		&i.PasswordHash,
+		&i.IsAdmin,
+		&i.CreatedAt,
+		&i.GoogleSub,
 	)
 	return i, err
 }
 
 const accountBySession = `-- name: AccountBySession :one
-SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at FROM accounts a JOIN sessions s ON s.account_id = a.id
+SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at, a.google_sub FROM accounts a JOIN sessions s ON s.account_id = a.id
 WHERE s.token_hash = $1 AND s.expires_at > $2
 `
 
@@ -50,8 +70,38 @@ func (q *Queries) AccountBySession(ctx context.Context, arg AccountBySessionPara
 		&i.PasswordHash,
 		&i.IsAdmin,
 		&i.CreatedAt,
+		&i.GoogleSub,
 	)
 	return i, err
+}
+
+const countAdmins = `-- name: CountAdmins :one
+SELECT count(*) FROM accounts WHERE is_admin
+`
+
+func (q *Queries) CountAdmins(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countAdmins)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const deleteAccount = `-- name: DeleteAccount :exec
+DELETE FROM accounts WHERE id = $1
+`
+
+func (q *Queries) DeleteAccount(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteAccount, id)
+	return err
+}
+
+const deleteExpiredLinks = `-- name: DeleteExpiredLinks :exec
+DELETE FROM mail_links WHERE expires_at <= $1
+`
+
+func (q *Queries) DeleteExpiredLinks(ctx context.Context, now time.Time) error {
+	_, err := q.db.Exec(ctx, deleteExpiredLinks, now)
+	return err
 }
 
 const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
@@ -60,6 +110,24 @@ DELETE FROM sessions WHERE expires_at <= $1
 
 func (q *Queries) DeleteExpiredSessions(ctx context.Context, now time.Time) error {
 	_, err := q.db.Exec(ctx, deleteExpiredSessions, now)
+	return err
+}
+
+const deleteLinksOf = `-- name: DeleteLinksOf :exec
+DELETE FROM mail_links WHERE email = $1
+`
+
+func (q *Queries) DeleteLinksOf(ctx context.Context, email string) error {
+	_, err := q.db.Exec(ctx, deleteLinksOf, email)
+	return err
+}
+
+const deleteOldGuests = `-- name: DeleteOldGuests :exec
+DELETE FROM guests WHERE seen_at <= $1
+`
+
+func (q *Queries) DeleteOldGuests(ctx context.Context, before time.Time) error {
+	_, err := q.db.Exec(ctx, deleteOldGuests, before)
 	return err
 }
 
@@ -86,9 +154,26 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 	return err
 }
 
+const guestByToken = `-- name: GuestByToken :one
+UPDATE guests SET seen_at = $1 WHERE token_hash = $2 AND seen_at > $3 RETURNING id
+`
+
+type GuestByTokenParams struct {
+	Now       time.Time
+	TokenHash []byte
+	Before    time.Time
+}
+
+func (q *Queries) GuestByToken(ctx context.Context, arg GuestByTokenParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, guestByToken, arg.Now, arg.TokenHash, arg.Before)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
 const insertAccount = `-- name: InsertAccount :exec
-INSERT INTO accounts (id, email, name, password_hash, is_admin, created_at)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO accounts (id, email, name, password_hash, is_admin, created_at, google_sub)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 `
 
 type InsertAccountParams struct {
@@ -98,6 +183,7 @@ type InsertAccountParams struct {
 	PasswordHash string
 	IsAdmin      bool
 	CreatedAt    time.Time
+	GoogleSub    *string
 }
 
 func (q *Queries) InsertAccount(ctx context.Context, arg InsertAccountParams) error {
@@ -108,6 +194,47 @@ func (q *Queries) InsertAccount(ctx context.Context, arg InsertAccountParams) er
 		arg.PasswordHash,
 		arg.IsAdmin,
 		arg.CreatedAt,
+		arg.GoogleSub,
+	)
+	return err
+}
+
+const insertGuest = `-- name: InsertGuest :exec
+INSERT INTO guests (id, token_hash, seen_at) VALUES ($1, $2, $3)
+`
+
+type InsertGuestParams struct {
+	ID        uuid.UUID
+	TokenHash []byte
+	SeenAt    time.Time
+}
+
+func (q *Queries) InsertGuest(ctx context.Context, arg InsertGuestParams) error {
+	_, err := q.db.Exec(ctx, insertGuest, arg.ID, arg.TokenHash, arg.SeenAt)
+	return err
+}
+
+const insertLink = `-- name: InsertLink :exec
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, expires_at) VALUES ($1, $2, $3, $4, $5, $6)
+`
+
+type InsertLinkParams struct {
+	TokenHash    []byte
+	Purpose      string
+	Email        string
+	Name         string
+	PasswordHash string
+	ExpiresAt    time.Time
+}
+
+func (q *Queries) InsertLink(ctx context.Context, arg InsertLinkParams) error {
+	_, err := q.db.Exec(ctx, insertLink,
+		arg.TokenHash,
+		arg.Purpose,
+		arg.Email,
+		arg.Name,
+		arg.PasswordHash,
+		arg.ExpiresAt,
 	)
 	return err
 }
@@ -133,8 +260,22 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) er
 	return err
 }
 
+const linkGoogle = `-- name: LinkGoogle :exec
+UPDATE accounts SET google_sub = $1::text WHERE id = $2
+`
+
+type LinkGoogleParams struct {
+	GoogleSub string
+	ID        uuid.UUID
+}
+
+func (q *Queries) LinkGoogle(ctx context.Context, arg LinkGoogleParams) error {
+	_, err := q.db.Exec(ctx, linkGoogle, arg.GoogleSub, arg.ID)
+	return err
+}
+
 const listAccounts = `-- name: ListAccounts :many
-SELECT id, email, name, password_hash, is_admin, created_at FROM accounts ORDER BY email
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts ORDER BY email
 `
 
 func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
@@ -153,6 +294,7 @@ func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
 			&i.PasswordHash,
 			&i.IsAdmin,
 			&i.CreatedAt,
+			&i.GoogleSub,
 		); err != nil {
 			return nil, err
 		}
@@ -176,4 +318,28 @@ type SetPasswordHashParams struct {
 func (q *Queries) SetPasswordHash(ctx context.Context, arg SetPasswordHashParams) error {
 	_, err := q.db.Exec(ctx, setPasswordHash, arg.ID, arg.PasswordHash)
 	return err
+}
+
+const takeLink = `-- name: TakeLink :one
+DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at
+`
+
+type TakeLinkParams struct {
+	TokenHash []byte
+	Purpose   string
+	Now       time.Time
+}
+
+func (q *Queries) TakeLink(ctx context.Context, arg TakeLinkParams) (MailLink, error) {
+	row := q.db.QueryRow(ctx, takeLink, arg.TokenHash, arg.Purpose, arg.Now)
+	var i MailLink
+	err := row.Scan(
+		&i.TokenHash,
+		&i.Purpose,
+		&i.Email,
+		&i.Name,
+		&i.PasswordHash,
+		&i.ExpiresAt,
+	)
+	return i, err
 }

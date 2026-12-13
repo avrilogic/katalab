@@ -300,7 +300,9 @@ func (*CheckSolutionResponse_Result) isCheckSolutionResponse_Event() {}
 type RunWaiting struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 1 is next.
-	Position      int32 `protobuf:"varint,1,opt,name=position,proto3" json:"position,omitempty"`
+	Position int32 `protobuf:"varint,1,opt,name=position,proto3" json:"position,omitempty"`
+	// How long it will probably take until the run starts, in whole seconds.
+	Estimate      *durationpb.Duration `protobuf:"bytes,2,opt,name=estimate,proto3" json:"estimate,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -340,6 +342,13 @@ func (x *RunWaiting) GetPosition() int32 {
 		return x.Position
 	}
 	return 0
+}
+
+func (x *RunWaiting) GetEstimate() *durationpb.Duration {
+	if x != nil {
+		return x.Estimate
+	}
+	return nil
 }
 
 type RunStarted struct {
@@ -524,10 +533,11 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\awaiting\x18\x01 \x01(\v2\x16.katalab.v1.RunWaitingH\x00R\awaiting\x122\n" +
 	"\astarted\x18\x02 \x01(\v2\x16.katalab.v1.RunStartedH\x00R\astarted\x12/\n" +
 	"\x06result\x18\x03 \x01(\v2\x15.katalab.v1.RunResultH\x00R\x06resultB\a\n" +
-	"\x05event\"(\n" +
+	"\x05event\"_\n" +
 	"\n" +
 	"RunWaiting\x12\x1a\n" +
-	"\bposition\x18\x01 \x01(\x05R\bposition\"\f\n" +
+	"\bposition\x18\x01 \x01(\x05R\bposition\x125\n" +
+	"\bestimate\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\bestimate\"\f\n" +
 	"\n" +
 	"RunStarted\"~\n" +
 	"\tRunResult\x120\n" +
@@ -592,17 +602,18 @@ var file_katalab_v1_run_proto_depIdxs = []int32{
 	4, // 0: katalab.v1.CheckSolutionResponse.waiting:type_name -> katalab.v1.RunWaiting
 	5, // 1: katalab.v1.CheckSolutionResponse.started:type_name -> katalab.v1.RunStarted
 	6, // 2: katalab.v1.CheckSolutionResponse.result:type_name -> katalab.v1.RunResult
-	0, // 3: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
-	7, // 4: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
-	1, // 5: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
-	8, // 6: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
-	2, // 7: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
-	3, // 8: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
-	8, // [8:9] is the sub-list for method output_type
-	7, // [7:8] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	8, // 3: katalab.v1.RunWaiting.estimate:type_name -> google.protobuf.Duration
+	0, // 4: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
+	7, // 5: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
+	1, // 6: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
+	8, // 7: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
+	2, // 8: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
+	3, // 9: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
+	9, // [9:10] is the sub-list for method output_type
+	8, // [8:9] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_run_proto_init() }

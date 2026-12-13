@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/course.proto.
  */
 export const file_katalab_v1_course: GenFile = /*@__PURE__*/
-  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QiVAoTTGlzdENvdXJzZXNSZXNwb25zZRIjCgdjb3Vyc2VzGAEgAygLMhIua2F0YWxhYi52MS5Db3Vyc2USGAoQbGF0ZXN0X2NvdXJzZV9pZBgCIAEoCSK+AQoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIbGFuZ3VhZ2UYBCABKAkSDgoGb3JpZ2luGAUgASgJEg8KB2xpY2Vuc2UYBiABKAkSDwoHY3JlZGl0cxgHIAEoCRIjCgdsZXNzb25zGAggAygLMhIua2F0YWxhYi52MS5MZXNzb24SHAoUY29udGludWVfZXhlcmNpc2VfaWQYCSABKAkiUgoGTGVzc29uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSLgoJZXhlcmNpc2VzGAMgAygLMhsua2F0YWxhYi52MS5FeGVyY2lzZVN1bW1hcnkiZgoPRXhlcmNpc2VTdW1tYXJ5EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSJAoFc3RhdGUYBCABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZSIgChJHZXRFeGVyY2lzZVJlcXVlc3QSCgoCaWQYASABKAkiXQoTR2V0RXhlcmNpc2VSZXNwb25zZRImCghleGVyY2lzZRgBIAEoCzIULmthdGFsYWIudjEuRXhlcmNpc2USHgoEd29yaxgCIAEoCzIQLmthdGFsYWIudjEuV29yayJ4CghFeGVyY2lzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGxhbmd1YWdlGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEgwKBGhpbnQYBSABKAkSDQoFaW50cm8YBiABKAkSDgoGc291cmNlGAcgASgJIn0KBFdvcmsSDgoGc291cmNlGAEgASgJEg8KB3ZlcnNpb24YAiABKAMSJAoFc3RhdGUYAyABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZRIuCgpjaGFuZ2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJHCg9TYXZlV29ya1JlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSDgoGc291cmNlGAIgASgJEg8KB3ZlcnNpb24YAyABKAMiMgoQU2F2ZVdvcmtSZXNwb25zZRIeCgR3b3JrGAEgASgLMhAua2F0YWxhYi52MS5Xb3JrIikKEkdldFNvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSIlChNHZXRTb2x1dGlvblJlc3BvbnNlEg4KBnNvdXJjZRgBIAEoCSpwCglXb3JrU3RhdGUSGgoWV09SS19TVEFURV9VTlNQRUNJRklFRBAAEhgKFFdPUktfU1RBVEVfVU5UT1VDSEVEEAESFgoSV09SS19TVEFURV9TVEFSVEVEEAISFQoRV09SS19TVEFURV9TT0xWRUQQAzLGAgoNQ291cnNlU2VydmljZRJOCgtMaXN0Q291cnNlcxIeLmthdGFsYWIudjEuTGlzdENvdXJzZXNSZXF1ZXN0Gh8ua2F0YWxhYi52MS5MaXN0Q291cnNlc1Jlc3BvbnNlEk4KC0dldEV4ZXJjaXNlEh4ua2F0YWxhYi52MS5HZXRFeGVyY2lzZVJlcXVlc3QaHy5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVzcG9uc2USRQoIU2F2ZVdvcmsSGy5rYXRhbGFiLnYxLlNhdmVXb3JrUmVxdWVzdBocLmthdGFsYWIudjEuU2F2ZVdvcmtSZXNwb25zZRJOCgtHZXRTb2x1dGlvbhIeLmthdGFsYWIudjEuR2V0U29sdXRpb25SZXF1ZXN0Gh8ua2F0YWxhYi52MS5HZXRTb2x1dGlvblJlc3BvbnNlQogBCg5jb20ua2F0YWxhYi52MUILQ291cnNlUHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QiVAoTTGlzdENvdXJzZXNSZXNwb25zZRIjCgdjb3Vyc2VzGAEgAygLMhIua2F0YWxhYi52MS5Db3Vyc2USGAoQbGF0ZXN0X2NvdXJzZV9pZBgCIAEoCSK+AQoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIbGFuZ3VhZ2UYBCABKAkSDgoGb3JpZ2luGAUgASgJEg8KB2xpY2Vuc2UYBiABKAkSDwoHY3JlZGl0cxgHIAEoCRIjCgdsZXNzb25zGAggAygLMhIua2F0YWxhYi52MS5MZXNzb24SHAoUY29udGludWVfZXhlcmNpc2VfaWQYCSABKAkiUgoGTGVzc29uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSLgoJZXhlcmNpc2VzGAMgAygLMhsua2F0YWxhYi52MS5FeGVyY2lzZVN1bW1hcnkiZgoPRXhlcmNpc2VTdW1tYXJ5EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSJAoFc3RhdGUYBCABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZSIgChJHZXRFeGVyY2lzZVJlcXVlc3QSCgoCaWQYASABKAkiXQoTR2V0RXhlcmNpc2VSZXNwb25zZRImCghleGVyY2lzZRgBIAEoCzIULmthdGFsYWIudjEuRXhlcmNpc2USHgoEd29yaxgCIAEoCzIQLmthdGFsYWIudjEuV29yayJ4CghFeGVyY2lzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGxhbmd1YWdlGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEgwKBGhpbnQYBSABKAkSDQoFaW50cm8YBiABKAkSDgoGc291cmNlGAcgASgJIn0KBFdvcmsSDgoGc291cmNlGAEgASgJEg8KB3ZlcnNpb24YAiABKAMSJAoFc3RhdGUYAyABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZRIuCgpjaGFuZ2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJHCg9TYXZlV29ya1JlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSDgoGc291cmNlGAIgASgJEg8KB3ZlcnNpb24YAyABKAMiMgoQU2F2ZVdvcmtSZXNwb25zZRIeCgR3b3JrGAEgASgLMhAua2F0YWxhYi52MS5Xb3JrIhMKEUFkb3B0R3Vlc3RSZXF1ZXN0IiQKEkFkb3B0R3Vlc3RSZXNwb25zZRIOCgZzb2x2ZWQYASABKAUiKQoSR2V0U29sdXRpb25SZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJIiUKE0dldFNvbHV0aW9uUmVzcG9uc2USDgoGc291cmNlGAEgASgJKnAKCVdvcmtTdGF0ZRIaChZXT1JLX1NUQVRFX1VOU1BFQ0lGSUVEEAASGAoUV09SS19TVEFURV9VTlRPVUNIRUQQARIWChJXT1JLX1NUQVRFX1NUQVJURUQQAhIVChFXT1JLX1NUQVRFX1NPTFZFRBADMpMDCg1Db3Vyc2VTZXJ2aWNlEk4KC0xpc3RDb3Vyc2VzEh4ua2F0YWxhYi52MS5MaXN0Q291cnNlc1JlcXVlc3QaHy5rYXRhbGFiLnYxLkxpc3RDb3Vyc2VzUmVzcG9uc2USTgoLR2V0RXhlcmNpc2USHi5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVxdWVzdBofLmthdGFsYWIudjEuR2V0RXhlcmNpc2VSZXNwb25zZRJFCghTYXZlV29yaxIbLmthdGFsYWIudjEuU2F2ZVdvcmtSZXF1ZXN0Ghwua2F0YWxhYi52MS5TYXZlV29ya1Jlc3BvbnNlEksKCkFkb3B0R3Vlc3QSHS5rYXRhbGFiLnYxLkFkb3B0R3Vlc3RSZXF1ZXN0Gh4ua2F0YWxhYi52MS5BZG9wdEd1ZXN0UmVzcG9uc2USTgoLR2V0U29sdXRpb24SHi5rYXRhbGFiLnYxLkdldFNvbHV0aW9uUmVxdWVzdBofLmthdGFsYWIudjEuR2V0U29sdXRpb25SZXNwb25zZUKIAQoOY29tLmthdGFsYWIudjFCC0NvdXJzZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.ListCoursesRequest
@@ -354,6 +354,38 @@ export const SaveWorkResponseSchema: GenMessage<SaveWorkResponse> = /*@__PURE__*
   messageDesc(file_katalab_v1_course, 10);
 
 /**
+ * @generated from message katalab.v1.AdoptGuestRequest
+ */
+export type AdoptGuestRequest = Message<"katalab.v1.AdoptGuestRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.AdoptGuestRequest.
+ * Use `create(AdoptGuestRequestSchema)` to create a new message.
+ */
+export const AdoptGuestRequestSchema: GenMessage<AdoptGuestRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 11);
+
+/**
+ * @generated from message katalab.v1.AdoptGuestResponse
+ */
+export type AdoptGuestResponse = Message<"katalab.v1.AdoptGuestResponse"> & {
+  /**
+   * How many exercises were solved as a guest.
+   *
+   * @generated from field: int32 solved = 1;
+   */
+  solved: number;
+};
+
+/**
+ * Describes the message katalab.v1.AdoptGuestResponse.
+ * Use `create(AdoptGuestResponseSchema)` to create a new message.
+ */
+export const AdoptGuestResponseSchema: GenMessage<AdoptGuestResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 12);
+
+/**
  * @generated from message katalab.v1.GetSolutionRequest
  */
 export type GetSolutionRequest = Message<"katalab.v1.GetSolutionRequest"> & {
@@ -368,7 +400,7 @@ export type GetSolutionRequest = Message<"katalab.v1.GetSolutionRequest"> & {
  * Use `create(GetSolutionRequestSchema)` to create a new message.
  */
 export const GetSolutionRequestSchema: GenMessage<GetSolutionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 11);
+  messageDesc(file_katalab_v1_course, 13);
 
 /**
  * @generated from message katalab.v1.GetSolutionResponse
@@ -385,7 +417,7 @@ export type GetSolutionResponse = Message<"katalab.v1.GetSolutionResponse"> & {
  * Use `create(GetSolutionResponseSchema)` to create a new message.
  */
 export const GetSolutionResponseSchema: GenMessage<GetSolutionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 12);
+  messageDesc(file_katalab_v1_course, 14);
 
 /**
  * @generated from enum katalab.v1.WorkState
@@ -426,6 +458,10 @@ export const WorkStateSchema: GenEnum<WorkState> = /*@__PURE__*/
  * CourseService serves the courses and keeps what the signed-in account has
  * typed and solved. Nobody sees the work of another account.
  *
+ * Guests may call everything but SaveWork and AdoptGuest, if the operator
+ * allows guests. Their code stays in their browser; the server only knows
+ * what they have solved.
+ *
  * @generated from service katalab.v1.CourseService
  */
 export const CourseService: GenService<{
@@ -460,6 +496,17 @@ export const CourseService: GenService<{
     methodKind: "unary";
     input: typeof SaveWorkRequestSchema;
     output: typeof SaveWorkResponseSchema;
+  },
+  /**
+   * AdoptGuest moves what this browser has solved as a guest into the
+   * account. The code is moved by the browser, with SaveWork.
+   *
+   * @generated from rpc katalab.v1.CourseService.AdoptGuest
+   */
+  adoptGuest: {
+    methodKind: "unary";
+    input: typeof AdoptGuestRequestSchema;
+    output: typeof AdoptGuestResponseSchema;
   },
   /**
    * GetSolution returns the model solution, once the exercise is solved;

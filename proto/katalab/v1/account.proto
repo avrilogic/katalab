@@ -5,17 +5,33 @@ package katalab.v1;
 import "google/protobuf/timestamp.proto";
 
 // AccountService signs people in with e-mail and password. The session is an
-// HttpOnly cookie; every other call needs it.
+// HttpOnly cookie. Signing in with Google goes over /auth/google/start, which
+// is a link and no call.
 service AccountService {
-  // SignIn checks e-mail and password and sets the session cookie. It is the
-  // only call that works without a session.
+  // SignIn checks e-mail and password and sets the session cookie. This and
+  // the next four calls work without a session.
   rpc SignIn(SignInRequest) returns (SignInResponse);
+  // Register sends a mail with a link to /confirm. The answer does not tell
+  // whether the address has an account already.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  // ConfirmRegistration makes the account and signs in. The token is what
+  // the link has behind the #. `not_found`: too old or used.
+  rpc ConfirmRegistration(ConfirmRegistrationRequest) returns (ConfirmRegistrationResponse);
+  // RequestPassword sends a mail with a link to /password. The answer does
+  // not tell whether there is an account.
+  rpc RequestPassword(RequestPasswordRequest) returns (RequestPasswordResponse);
+  // ResetPassword sets a password with such a link, ends every session and
+  // signs in.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
   // SignOut ends the session of this browser.
   rpc SignOut(SignOutRequest) returns (SignOutResponse);
   // GetMe returns the signed-in account.
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
   // ChangePassword sets a new password and ends all other sessions.
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  // DeleteAccount removes the account with everything in it, at once and for
+  // good.
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
   // ListAccounts returns every account. Admins only.
   rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
   // CreateAccount adds an account and returns its first password, which is
@@ -29,7 +45,52 @@ message Account {
   string name = 3;
   bool is_admin = 4;
   google.protobuf.Timestamp created_at = 5;
+  // False for who signs in with Google only.
+  bool has_password = 6;
+  bool has_google = 7;
 }
+
+message RegisterRequest {
+  string name = 1;
+  string email = 2;
+  // At least 12 characters.
+  string password = 3;
+}
+
+message RegisterResponse {}
+
+message ConfirmRegistrationRequest {
+  string token = 1;
+}
+
+message ConfirmRegistrationResponse {
+  Account account = 1;
+}
+
+message RequestPasswordRequest {
+  string email = 1;
+}
+
+message RequestPasswordResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  // At least 12 characters.
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {
+  Account account = 1;
+}
+
+message DeleteAccountRequest {
+  // The address of the account, typed as a confirmation.
+  string email = 1;
+  // Needed if the account has one.
+  string password = 2;
+}
+
+message DeleteAccountResponse {}
 
 message SignInRequest {
   string email = 1;

@@ -10,6 +10,46 @@ const (
 	failureWindow = 15 * time.Minute
 )
 
+// Quota allows something so many times in a while. Like Throttle it lives in
+// memory.
+type Quota struct {
+	Max    int
+	Window time.Duration
+
+	mu      sync.Mutex
+	taken   map[string][]time.Time
+	cleaned time.Time
+}
+
+// Take reports whether key may once more, and counts it if so.
+func (q *Quota) Take(key string, now time.Time) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	fresh := func(list []time.Time) []time.Time {
+		for len(list) > 0 && now.Sub(list[0]) >= q.Window {
+			list = list[1:]
+		}
+		return list
+	}
+	if q.taken == nil {
+		q.taken = map[string][]time.Time{}
+	}
+	if now.Sub(q.cleaned) >= time.Minute {
+		q.cleaned = now
+		for k, list := range q.taken {
+			if len(fresh(list)) == 0 {
+				delete(q.taken, k)
+			}
+		}
+	}
+	list := fresh(q.taken[key])
+	if len(list) >= q.Max {
+		return false
+	}
+	q.taken[key] = append(list, now)
+	return true
+}
+
 // Throttle stops guessing: after ten failed sign-ins for the same e-mail from
 // the same address, further ones wait until the window has passed. It lives
 // in memory because the service is one process; a restart forgets it.

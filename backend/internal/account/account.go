@@ -28,12 +28,41 @@ const (
 
 // Account is a person who can sign in.
 type Account struct {
-	ID           uuid.UUID
-	Email        string
-	Name         string
+	ID    uuid.UUID
+	Email string
+	Name  string
+	// PasswordHash is empty for who signs in with Google only.
 	PasswordHash string
-	Admin        bool
-	CreatedAt    time.Time
+	// GoogleSub is Google's name for the person, empty if not connected.
+	GoogleSub string
+	Admin     bool
+	CreatedAt time.Time
+}
+
+// Purpose of a link in a mail.
+type Purpose string
+
+// The purposes.
+const (
+	Registering Purpose = "register"
+	NewPassword Purpose = "password"
+)
+
+// Link is what a link in a mail stands for. It works once.
+type Link struct {
+	TokenHash []byte
+	Purpose   Purpose
+	Email     string
+	// Name and PasswordHash are those of a registration.
+	Name, PasswordHash string
+	ExpiresAt          time.Time
+}
+
+// Identity is what Google says about a person.
+type Identity struct {
+	Sub, Email, Name string
+	// Verified: Google has checked that the address is theirs.
+	Verified bool
 }
 
 // Session is a signed-in browser. Only the hash of its token is stored.

@@ -59,6 +59,9 @@ func Is(err error, kind Kind) bool {
 type Actor struct {
 	ID    uuid.UUID
 	Admin bool
+	// Guest is a browser without an account. Its ID is zero as long as it has
+	// done nothing that has to be remembered.
+	Guest bool
 }
 
 // Clock returns the current time. The core never calls time.Now itself.
