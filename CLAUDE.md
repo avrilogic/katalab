@@ -14,6 +14,9 @@ technology). How the parts fit: `docu/architecture.md`.
 - Features go through Spec Kit: `/speckit-specify`, `/speckit-plan`,
   `/speckit-tasks`, `/speckit-implement`.
 - No secrets in the repo.
+- Submitted code runs in the runner's sandboxes only (`docu/runner.md`). A
+  change there needs the hostile programs of `backend/internal/check/rpc`,
+  run with `KATALAB_TEST_REQUIRE_RUNNER=1`.
 - Every input field gets the no-fill attributes (`webui/src/lib/no-fill.ts`).
 - SvelteKit 3 or newer, never 2. Look up the newest major version before
   adding a dependency; exceptions go into `docu/versions.md`.
@@ -33,10 +36,12 @@ technology). How the parts fit: `docu/architecture.md`.
 ```sh
 cd webui && npm run gen                       # changes nothing that is checked in
 npm run check && npm test && npm run build
-cd ../backend && gofmt -l . && go vet ./... && KATALAB_TEST_REQUIRE_DB=1 go test ./...
+cd ../backend && gofmt -l . && go vet ./... && KATALAB_TEST_REQUIRE_DB=1 KATALAB_TEST_REQUIRE_RUNNER=1 go test ./...
 go build -o bin/katalab ./cmd/katalab
-cd ../webui && KATALAB_BIN=../backend/bin/katalab npm run test:api
+cd ../webui && KATALAB_TEST_REQUIRE_RUNNER=1 KATALAB_BIN=../backend/bin/katalab npm run test:api   # Windows: bin/katalab.exe
 node scripts/deps.mjs audit                   # from the root
 ```
 
-They need `docker compose up -d db` (PostgreSQL on localhost:5436).
+They need `docker compose up -d --build db runner` (PostgreSQL on
+localhost:5436, the runner on localhost:8821). CI has no runner yet and skips
+its tests.

@@ -89,18 +89,17 @@ proto/katalab/v1/run.proto
 proto/katalab/runner/v1/runner.proto
 backend/
 ├── cmd/katalab/                 # unchanged
-├── cmd/katalab-runner/          # serve, healthcheck, bench; wiring of the runner
+├── cmd/katalab-runner/          # serve, healthcheck; wiring of the runner
 ├── exercises/                   # the small set, with solutions and licences
 └── internal/
     ├── run/                     # core: Run, waiting line, limits; ports Runner, Catalogue
     │   ├── rpc/                 # handler for the browser, client for the runner
     │   └── catalogue/           # reads the embedded exercises
     └── check/                   # core of the runner: steps, verdict; port Sandbox
-        ├── docker/              # gVisor sandboxes; hostile_test.go
-        └── rpc/                 # handler, token
+        ├── docker/              # gVisor sandboxes
+        └── rpc/                 # handler, token; hostile_test.go
 docker/
-├── sandbox-host/Dockerfile      # docker:29-dind + gVisor, fixed version and checksum
-├── sandbox/Dockerfile           # what is in the sandbox: rustc, clippy, gcc
+├── sandbox-host/Dockerfile      # docker:29-dind + gVisor, and what is in the sandbox: rustc, clippy, gcc
 └── runner/Dockerfile
 compose.yml                      # + sandbox-host, runner
 webui/tests/api/run.test.ts
@@ -108,7 +107,7 @@ docu/runner.md                   # how it works, how to operate it
 ```
 
 **Structure Decision**: Both programs share one Go module, so contract and
-limits exist once. The example module `notice` is removed when `run` works.
+limits exist once. The example module `notice` goes with spec 002.
 There is no page yet: the editor is spec 002, and this one is proven through
 the contract.
 
@@ -118,7 +117,7 @@ the contract.
 2. `check` with its Docker adapter and the hostile programs. **Nothing else
    goes on before they pass.**
 3. Runner service with token, then `run` with waiting line and limits.
-4. API tests, second runner (User Story 4), `bench`, documentation.
+4. API tests, second runner (User Story 4), measuring, documentation.
 5. Deployment on `public`. Each step there needs Jean's word: raising the
    memory of the VM (restart), repo on Gitea, secrets, edgegate.
 

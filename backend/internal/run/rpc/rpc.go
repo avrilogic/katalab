@@ -1,0 +1,68 @@
+// Package rpc is both edges of a run: RunService for the browser and the
+// client for the runners. Protobuf ends here.
+package rpc
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/types/known/durationpb"
+
+	pb "katalab/gen/katalab/v1"
+	"katalab/gen/katalab/v1/katalabv1connect"
+	"katalab/internal/platform/rpcx"
+	"katalab/internal/run"
+)
+
+// Handler implements katalabv1connect.RunServiceHandler.
+type Handler struct{ Service *run.Service }
+
+var verdicts = map[string]pb.RunVerdict{
+	"solved":           pb.RunVerdict_RUN_VERDICT_SOLVED,
+	"does_not_compile": pb.RunVerdict_RUN_VERDICT_DOES_NOT_COMPILE,
+	"tests_failed":     pb.RunVerdict_RUN_VERDICT_TESTS_FAILED,
+	"lint_failed":      pb.RunVerdict_RUN_VERDICT_LINT_FAILED,
+	"program_failed":   pb.RunVerdict_RUN_VERDICT_PROGRAM_FAILED,
+	"time_limit":       pb.RunVerdict_RUN_VERDICT_TIME_LIMIT,
+	"memory_limit":     pb.RunVerdict_RUN_VERDICT_MEMORY_LIMIT,
+	"output_limit":     pb.RunVerdict_RUN_VERDICT_OUTPUT_LIMIT,
+}
+
+var kinds = map[string]pb.RunStepKind{
+	"build": pb.RunStepKind_RUN_STEP_KIND_BUILD,
+	"test":  pb.RunStepKind_RUN_STEP_KIND_TEST,
+	"lint":  pb.RunStepKind_RUN_STEP_KIND_LINT,
+	"run":   pb.RunStepKind_RUN_STEP_KIND_RUN,
+}
+
+// CheckSolution implements katalabv1connect.RunServiceHandler.
+func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, stream katalabv1connect.RunServiceCheckSolutionServerStream) error {
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		// nginx (edgegate) would hold the progress back.
+		info.ResponseHeader().Set("X-Accel-Buffering", "no")
+	}
+	arrived, started := time.Now(), time.Time{}
+	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), r.ExerciseId, r.Source, func(position int) error {
+		if position == 0 {
+			started = time.Now()
+			return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Started{Started: &pb.RunStarted{}}})
+		}
+		return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Waiting{Waiting: &pb.RunWaiting{Position: int32(position)}}})
+	})
+	// Never the source or the output.
+	log := slog.With("exercise", r.ExerciseId, "waiting", h.Service.Waiting(), "ms", time.Since(arrived).Milliseconds())
+	if err != nil {
+		log.Info("run without verdict", "reason", err)
+		return err
+	}
+	log.Info("run", "verdict", res.Verdict, "waited_ms", started.Sub(arrived).Milliseconds())
+	out := &pb.RunResult{Verdict: verdicts[res.Verdict], Limit: res.Limit}
+	for _, s := range res.Steps {
+		out.Steps = append(out.Steps, &pb.RunStep{
+			Kind: kinds[s.Kind], Output: s.Output, Truncated: s.Truncated, Duration: durationpb.New(s.Duration),
+		})
+	}
+	return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Result{Result: out}})
+}

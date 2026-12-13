@@ -1,0 +1,256 @@
+// Package run is the backend's side of checking a solution: which exercise,
+// who waits, which runner. Executing code is the runner's work (module
+// check); nothing here ever does.
+package run
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+
+	"katalab/internal/kernel"
+)
+
+// MaxSource is the largest source text in bytes; the runner has the same.
+const MaxSource = 64 << 10
+
+// statusAge is how long a runner's word about itself counts.
+const statusAge = 2 * time.Second
+
+// Exercise says how a solution is checked.
+type Exercise struct {
+	ID, Language          string
+	HasTests, StrictLints bool
+}
+
+// Job is what a runner gets.
+type Job struct {
+	Exercise Exercise
+	Source   string
+}
+
+// Result is what a runner answers. Verdict and Kind are its words; rpc
+// translates them.
+type Result struct {
+	Verdict, Limit string
+	Steps          []Step
+}
+
+// Step is one command the runner ran.
+type Step struct {
+	Kind, Output string
+	Truncated    bool
+	Duration     time.Duration
+}
+
+// Status is a runner's word about itself.
+type Status struct {
+	Ready    bool
+	Capacity int
+}
+
+// Runner checks jobs on some machine.
+type Runner interface {
+	// Check returns a refusal only for a job that is wrong in itself. Any
+	// other error means that the runner is lost. If ctx ends, so does the job.
+	Check(ctx context.Context, j Job) (Result, error)
+	// Status answers within a second, or not at all.
+	Status(ctx context.Context) (Status, error)
+}
+
+// Catalogue knows the exercises.
+type Catalogue interface {
+	Exercise(id string) (Exercise, bool)
+}
+
+// Progress of a run: the place in the line, or 0 once it runs.
+type Progress func(position int) error
+
+// Service checks solutions. Its line lives in memory, as the service is one
+// process; a restart loses who waits.
+type Service struct {
+	catalogue Catalogue
+	runners   []Runner
+	now       kernel.Clock
+
+	mu      sync.Mutex
+	line    *Line
+	entries map[*Ticket]entry
+	asked   time.Time
+}
+
+type entry struct {
+	// changed gets a value when the place in the line may be another one.
+	changed chan struct{}
+	end     context.CancelCauseFunc
+}
+
+// New returns a service in front of the runners.
+func New(c Catalogue, runners []Runner, now kernel.Clock) *Service {
+	return &Service{catalogue: c, runners: runners, now: now, line: NewLine(len(runners)), entries: map[*Ticket]entry{}}
+}
+
+var (
+	errReplaced = kernel.Fail(kernel.Conflict, "a newer run has replaced this one")
+	errLost     = kernel.Fail(kernel.Unavailable, "the run was interrupted; please run it again")
+)
+
+// Check runs a source text against an exercise and reports on the way where
+// it stands.
+func (s *Service) Check(ctx context.Context, actor kernel.Actor, exercise, source string, progress Progress) (Result, error) {
+	e, ok := s.catalogue.Exercise(exercise)
+	if !ok {
+		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
+	}
+	if err := checkSource(source); err != nil {
+		return Result{}, err
+	}
+	s.askRunners(ctx)
+
+	ctx, end := context.WithCancelCause(ctx)
+	defer end(nil)
+	t, changed, err := s.enter(actor, end)
+	if err != nil {
+		return Result{}, err
+	}
+	defer s.leave(t)
+
+	last := -1
+	for {
+		position, runner, ready := s.look(t)
+		if ctx.Err() != nil {
+			return Result{}, context.Cause(ctx)
+		}
+		if !ready && runner == nil {
+			return Result{}, unavailable()
+		}
+		if position != last {
+			last = position
+			if err := progress(position); err != nil {
+				return Result{}, err
+			}
+		}
+		if runner != nil {
+			return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+		}
+		select {
+		case <-ctx.Done():
+			return Result{}, context.Cause(ctx)
+		case <-changed:
+		}
+	}
+}
+
+func checkSource(source string) error {
+	switch {
+	case strings.TrimSpace(source) == "":
+		return kernel.Fail(kernel.Invalid, "the source text is empty")
+	case len(source) > MaxSource:
+		return kernel.Fail(kernel.Invalid, "the source text is larger than %d KiB", MaxSource>>10)
+	case !utf8.ValidString(source) || strings.ContainsRune(source, 0):
+		return kernel.Fail(kernel.Invalid, "the source is not a text in UTF-8")
+	}
+	return nil
+}
+
+func (s *Service) run(ctx context.Context, t *Ticket, r Runner, j Job) (Result, error) {
+	res, err := r.Check(ctx, j)
+	if ctx.Err() != nil {
+		return Result{}, context.Cause(ctx)
+	}
+	if refusal := (*kernel.Error)(nil); err != nil && !errors.As(err, &refusal) {
+		s.lose(t)
+		return Result{}, errLost
+	}
+	return res, err
+}
+
+// Waiting is the length of the line, for the log.
+func (s *Service) Waiting() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.line.Waiting()
+}
+
+func (s *Service) enter(actor kernel.Actor, end context.CancelCauseFunc) (*Ticket, chan struct{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, replaced, err := s.line.Enter(actor.ID, s.now())
+	if err != nil {
+		return nil, nil, err
+	}
+	if replaced != nil {
+		s.entries[replaced].end(errReplaced)
+	}
+	changed := make(chan struct{}, 1)
+	s.entries[t] = entry{changed, end}
+	s.advance()
+	return t, changed, nil
+}
+
+func (s *Service) leave(t *Ticket) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.line.Leave(t)
+	delete(s.entries, t)
+	s.advance()
+}
+
+// lose takes the runner of t out of service until it answers again.
+func (s *Service) lose(t *Ticket) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if t.Running() {
+		s.line.SetRunner(t.runner, false, 0)
+	}
+	s.advance()
+}
+
+// advance fills free places and wakes everybody to look again.
+func (s *Service) advance() {
+	s.line.Next()
+	for _, e := range s.entries {
+		select {
+		case e.changed <- struct{}{}:
+		default:
+		}
+	}
+}
+
+func (s *Service) look(t *Ticket) (position int, r Runner, ready bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if t.Running() {
+		r = s.runners[t.runner]
+	}
+	return s.line.Position(t), r, s.line.Ready()
+}
+
+// askRunners asks every runner how it is, unless that was just done.
+func (s *Service) askRunners(ctx context.Context) {
+	s.mu.Lock()
+	fresh := s.line.Ready() && s.now().Sub(s.asked) < statusAge
+	s.mu.Unlock()
+	if fresh {
+		return
+	}
+	// The answer is for everybody, also if this caller leaves.
+	ctx = context.WithoutCancel(ctx)
+	var wg sync.WaitGroup
+	for i, r := range s.runners {
+		wg.Go(func() {
+			st, err := r.Status(ctx)
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			s.line.SetRunner(i, err == nil && st.Ready, st.Capacity)
+			s.advance()
+		})
+	}
+	wg.Wait()
+	s.mu.Lock()
+	s.asked = s.now()
+	s.mu.Unlock()
+}

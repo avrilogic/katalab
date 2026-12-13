@@ -17,5 +17,53 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # The runner and the Docker daemon of its sandboxes (docu/runner.md). The
+  # daemon is privileged, so it gets no network at all; the runner reaches it
+  # over a socket in a shared volume.
+  sandbox-host:
+    build: docker/sandbox-host
+    image: katalab-sandbox-host
+    privileged: true
+    network_mode: none
+    # Eight sandboxes of 512 MB and the daemon.
+    mem_limit: 5g
+    memswap_limit: 5g
+    cpus: 6
+    volumes:
+      - sandbox-socket:/run/sandbox
+      - sandbox-data:/var/lib/docker
+  runner:
+    build:
+      context: .
+      dockerfile: docker/runner/Dockerfile
+    image: katalab-runner
+    depends_on:
+      sandbox-host:
+        condition: service_healthy
+    environment:
+      # For development only; the same in .env for the backend.
+      KATALAB_RUNNER_TOKEN: development-only-runner-token-0000
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8821:8821"
+    volumes:
+      - sandbox-socket:/run/sandbox
+
+  # A second runner, to try out several: docker compose --profile two up -d
+  # and KATALAB_RUNNERS=http://localhost:8821,http://localhost:8822.
+  runner-two:
+    extends: runner
+    profiles: [two]
+    environment:
+      KATALAB_RUNNER_NAME: runner-two
+      KATALAB_RUNNER_CAPACITY: "2"
+    ports: !override
+      - "127.0.0.1:8822:8821"
+
 volumes:
   pgdata:
+  sandbox-socket:
+  sandbox-data:

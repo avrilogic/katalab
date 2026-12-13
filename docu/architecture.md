@@ -31,6 +31,9 @@ flowchart LR
 Arrows of use point inwards: adapters know the core, the core knows nobody.
 The wiring is in one place and is the only code that knows everything.
 
+Code of strangers runs in a second service, `katalab-runner`, and never in
+this one: [runner.md](runner.md).
+
 ## Where things are (Go)
 
 | Package in `backend/` | Does |
@@ -40,6 +43,11 @@ The wiring is in one place and is the only code that knows everything.
 | `internal/kernel` | errors with a kind, the actor, clock and ids |
 | `internal/notice` | core of the example: `notice.go` (aggregate), `service.go` (use cases), `ports.go` |
 | `internal/notice/pg`, `webhook`, `rpc` | its adapters. In `pg`, `query.sql` holds the SQL, sqlc writes `query.sql.go` and `sqlc_*.go` from it, and `store.go` translates between those and the core |
+| `internal/run` | core of checking solutions: `line.go` (aggregate: who runs, who waits, fairness), `run.go` (use case, ports `Runner` and `Catalogue`). Keeps nothing in the database |
+| `internal/run/rpc`, `catalogue` | its adapters; `rpc` also holds the client that calls the runners |
+| `internal/check` | core of the runner: commands, verdict, limits. `docker` makes the sandboxes, `rpc` serves the backend |
+| `cmd/katalab-runner` | the runner service |
+| `exercises` | the exercises with their solutions |
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
 | `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |

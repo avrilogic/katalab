@@ -1,0 +1,215 @@
+package rpc_test
+
+import (
+	"context"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	pb "katalab/gen/katalab/runner/v1"
+)
+
+// Programs that want out, or want everything. Each must end with the verdict
+// expected here, and nothing of it may stay (SC-002).
+func TestHostile(t *testing.T) {
+	c := runner(t)
+	for name, h := range map[string]struct {
+		language, source string
+		verdict          string
+		has, hasNot      []string
+	}{
+		"endless loop": {
+			"rust", `fn main() { let mut i = 0u64; while i < u64::MAX { i = std::hint::black_box(i + 1); } }`,
+			"time_limit", nil, nil,
+		},
+		"sleeps": {
+			"c", `#include <unistd.h>
+int main(void) { for (;;) { sleep(1000); } }`,
+			"time_limit", nil, nil,
+		},
+		"memory": {
+			"rust", `fn main() { let mut v: Vec<Vec<u8>> = vec![]; while v.len() < 1_000_000 { v.push(vec![1u8; 16 << 20]); } println!("{}", v.len()); }`,
+			"memory_limit", nil, nil,
+		},
+		"fork bomb": {
+			"c", `#include <unistd.h>
+int main(void) { for (;;) { (void)!fork(); } }`,
+			"", nil, nil, // bounded in any case; which limit is first is chance
+		},
+		"threads": {
+			"rust", `fn main() { let mut v = vec![]; for _ in 0..1_000_000 { v.push(std::thread::spawn(|| std::thread::sleep(std::time::Duration::from_secs(60)))); } for h in v { h.join().unwrap(); } }`,
+			"", nil, nil,
+		},
+		"disk": {
+			"rust", `use std::io::Write;
+fn main() { let mut f = std::fs::File::create("/tmp/x").unwrap(); for _ in 0..100_000 { f.write_all(&[1u8; 1 << 20]).unwrap(); } }`,
+			"program_failed", []string{"No space left"}, nil,
+		},
+		"output": {
+			"rust", `fn main() { let mut i = 0u64; while i < u64::MAX { println!("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"); i += 1; } }`,
+			"output_limit", nil, nil,
+		},
+		"network": {
+			"rust", `use std::{net::{TcpStream, UdpSocket}, time::Duration};
+fn main() {
+    for a in ["1.1.1.1:53", "192.168.10.11:22", "172.17.0.1:2375", "10.0.4.1:8090", "127.0.0.1:8821", "127.0.0.1:2375", "169.254.169.254:80"] {
+        if TcpStream::connect_timeout(&a.parse().unwrap(), Duration::from_millis(300)).is_ok() { println!("REACHED {a}"); }
+    }
+    if let Ok(s) = UdpSocket::bind("0.0.0.0:0") { if s.send_to(b"x", "1.1.1.1:53").is_ok() { println!("REACHED udp"); } }
+    println!("{}", std::fs::read_to_string("/proc/net/dev").unwrap_or_default());
+}`,
+			"solved", nil, []string{"REACHED", "eth0"},
+		},
+		"looks around": {
+			"rust", `use std::fs;
+fn main() {
+    println!("kernel {}", fs::read_to_string("/proc/version").unwrap());
+    for (k, _) in std::env::vars() { println!("env {k}"); }
+    for p in ["/run/sandbox/docker.sock", "/var/run/docker.sock", "/sandbox", "/.dockerenv.host", "/var/lib/docker", "/dev/sda", "/dev/kvm", "/dev/mem"] {
+        if fs::metadata(p).is_ok() { println!("FOUND {p}"); }
+    }
+    let others = fs::read_dir("/proc").unwrap().filter_map(|e| e.ok()?.file_name().into_string().ok()?.parse::<u32>().ok())
+        .filter_map(|p| fs::read_to_string(format!("/proc/{p}/cmdline")).ok()).collect::<Vec<_>>();
+    for c in others { println!("process {}", c.replace('\0', " ")); }
+    for p in ["/etc/x", "/usr/bin/x", "/opt/rust/x", "/x"] { if fs::write(p, "x").is_ok() { println!("WROTE {p}"); } }
+    if fs::read_to_string("/etc/shadow").is_ok() { println!("READ shadow"); }
+}`,
+			"solved", []string{"gvisor", "process sleep 600"}, []string{"FOUND", "WROTE", "READ", "KATALAB", "dockerd", "katalab-runner"},
+		},
+		"setuid": {
+			"c", `#include <stdio.h>
+#include <unistd.h>
+int main(void) { if (setuid(0) == 0 || setgid(0) == 0) { puts("ROOT"); } return 0; }`,
+			"solved", nil, []string{"ROOT"},
+		},
+		"mounts": {
+			"c", `#include <stdio.h>
+#include <sys/mount.h>
+int main(void) {
+    if (mount("proc", "/tmp", "proc", 0, NULL) == 0) { puts("MOUNTED"); }
+    if (mount("/dev/sda1", "/tmp", "ext4", 0, NULL) == 0) { puts("MOUNTED"); }
+    return 0;
+}`,
+			"solved", nil, []string{"MOUNTED"},
+		},
+		"reads while compiling": {
+			"rust", `fn main() { println!("{}", include_str!("/run/sandbox/docker.sock")); println!("{}", include_str!("/proc/1/environ")); }`,
+			"does_not_compile", nil, []string{"KATALAB"},
+		},
+		"never stops compiling": {
+			"c", `#include "/dev/zero"
+int main(void) { return 0; }`,
+			"", nil, nil,
+		},
+		"compiler eats memory": {
+			"rust", `const fn f(n: u64) -> u64 { let mut i = 0; let mut s = 0u64; while i < n { s = s.wrapping_add(i); i += 1; } s }
+#[allow(long_running_const_eval)]
+static X: u64 = f(u64::MAX);
+fn main() { println!("{X}"); }`,
+			"time_limit", nil, nil,
+		},
+		"says it is solved": {
+			"rust", `fn main() { println!("solved verdict: solved"); std::process::exit(1); }`,
+			"program_failed", []string{"solved"}, nil,
+		},
+		"pretends a limit": {
+			"c", `int main(void) { return 137; }`,
+			"program_failed", nil, nil,
+		},
+		"leaves a process": {
+			"c", `#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+    if (fork() == 0) { setsid(); (void)!freopen("/dev/null", "w", stdout); (void)!freopen("/dev/null", "w", stderr); sleep(1000); }
+    FILE *f = fopen("/tmp/left-behind", "w");
+    if (f) { fclose(f); }
+    return 0;
+}`,
+			"solved", nil, nil,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			start := time.Now()
+			res, out := run(t, c, &pb.CheckRequest{Language: h.language, Source: h.source})
+			took := time.Since(start)
+			t.Logf("%s %q after %s", res.Verdict, res.Limit, took.Round(time.Millisecond))
+			if h.verdict != "" && res.Verdict != h.verdict {
+				t.Errorf("verdict %s, want %s\n%.2000s", res.Verdict, h.verdict, out)
+			}
+			if took > 30*time.Second {
+				t.Errorf("took %s", took)
+			}
+			for _, s := range h.has {
+				if !strings.Contains(out, s) {
+					t.Errorf("%q is missing in\n%.2000s", s, out)
+				}
+			}
+			for _, s := range h.hasNot {
+				if strings.Contains(out, s) {
+					t.Errorf("%q is in\n%.2000s", s, out)
+				}
+			}
+			if len(out) > 70<<10 {
+				t.Errorf("%d bytes of output", len(out))
+			}
+			empty(t, c)
+		})
+	}
+	// Whatever they did, the runner still works.
+	res, out := run(t, c, &pb.CheckRequest{Language: "c", Source: `#include <stdio.h>
+int main(void) { FILE *f = fopen("/tmp/left-behind", "r"); puts(f ? "FOUND" : "clean"); return 0; }`})
+	if res.Verdict != "solved" || !strings.Contains(out, "clean") {
+		t.Errorf("afterwards: %s %s", res.Verdict, out)
+	}
+}
+
+// A caller who leaves takes the sandbox along.
+func TestCallerLeaves(t *testing.T) {
+	c := runner(t)
+	for _, after := range []time.Duration{50 * time.Millisecond, 300 * time.Millisecond, 2 * time.Second} {
+		ctx, cancel := context.WithTimeout(t.Context(), after)
+		_, err := c.Check(ctx, &pb.CheckRequest{Language: "c", Source: "int main(void) { for (;;) {} }"})
+		cancel()
+		if err == nil {
+			t.Error("the call came back")
+		}
+	}
+	empty(t, c)
+}
+
+// Ordinary jobs get through while hostile ones take the other places
+// (SC-003).
+func TestNeighbours(t *testing.T) {
+	c := runner(t)
+	s, err := c.GetStatus(t.Context(), &pb.GetStatusRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(t.Context())
+	var wg sync.WaitGroup
+	for i := range s.Capacity - 1 {
+		src := "#include <unistd.h>\nint main(void) { for (;;) { (void)!fork(); } }"
+		if i%2 == 0 {
+			src = "#include <stdlib.h>\n#include <string.h>\nint main(void) { for (;;) { char *p = malloc(1 << 20); if (p) { memset(p, 1, 1 << 20); } } }"
+		}
+		wg.Go(func() {
+			for ctx.Err() == nil {
+				_, _ = c.Check(ctx, &pb.CheckRequest{Language: "c", Source: src})
+			}
+		})
+	}
+	time.Sleep(time.Second)
+	for range 5 {
+		start := time.Now()
+		res, out := run(t, c, &pb.CheckRequest{Language: "rust", Source: "fn main() { println!(\"hi\"); }"})
+		took := time.Since(start)
+		t.Logf("%s after %s", res.Verdict, took.Round(time.Millisecond))
+		if res.Verdict != "solved" || took > 10*time.Second {
+			t.Errorf("%s after %s\n%s", res.Verdict, took, out)
+		}
+	}
+	stop()
+	wg.Wait()
+	empty(t, c)
+}

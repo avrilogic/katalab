@@ -1,6 +1,6 @@
 import { Code } from '@connectrpc/connect';
 import { describe, expect, inject, it } from 'vitest';
-import { Browser, newPerson, refused, signedIn } from './client.js';
+import { Browser, check, newPerson, refused, signedIn } from './client.js';
 
 const url = inject('url');
 const admin = inject('admin');
@@ -53,7 +53,8 @@ describe('without a session', () => {
 			() => b.accounts.changePassword({}),
 			() => b.notices.listNotices({}),
 			() => b.notices.createNotice({}),
-			() => b.notices.sendNotice({})
+			() => b.notices.sendNotice({}),
+			() => check(b, 'clings/deref', 'int main(void) { return 0; }')
 		];
 		for (const call of calls) await refused(call(), Code.Unauthenticated);
 		b.cookie = 'katalab_session=made-up';

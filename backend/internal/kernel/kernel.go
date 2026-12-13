@@ -31,6 +31,8 @@ const (
 	Conflict
 	// Exhausted: a limit is reached for now.
 	Exhausted
+	// Unavailable: something this needs does not work at the moment.
+	Unavailable
 )
 
 // Error is a refusal with a text for the caller. Any other error is a fault:

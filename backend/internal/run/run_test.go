@@ -1,0 +1,186 @@
+package run
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"sync"
+	"testing"
+	"testing/synctest"
+	"time"
+	"uuid"
+
+	"katalab/internal/kernel"
+)
+
+type all struct{}
+
+func (all) Exercise(id string) (Exercise, bool) { return Exercise{ID: id}, id != "none" }
+
+// timed is a runner whose jobs take a second. The real one is tested through
+// the contract.
+type timed struct {
+	capacity int
+	down     bool
+
+	mu            sync.Mutex
+	active, most  int
+	done, stopped int
+}
+
+func (r *timed) Status(context.Context) (Status, error) {
+	if r.down {
+		return Status{}, errors.New("down")
+	}
+	return Status{Ready: true, Capacity: r.capacity}, nil
+}
+
+func (r *timed) Check(ctx context.Context, _ Job) (Result, error) {
+	r.mu.Lock()
+	r.active++
+	r.most = max(r.most, r.active)
+	r.mu.Unlock()
+	defer func() { r.mu.Lock(); r.active--; r.mu.Unlock() }()
+	select {
+	case <-ctx.Done():
+		r.stopped++
+		return Result{}, ctx.Err()
+	case <-time.After(time.Second):
+	}
+	if r.down {
+		return Result{}, errors.New("connection reset")
+	}
+	r.done++
+	return Result{Verdict: "solved"}, nil
+}
+
+func quiet(int) error { return nil }
+
+func someone() kernel.Actor { return kernel.Actor{ID: uuid.New()} }
+
+func TestEverybodyGetsAnAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a, b := &timed{capacity: 2}, &timed{capacity: 1}
+		s := New(all{}, []Runner{a, b}, time.Now)
+		var wg sync.WaitGroup
+		for range 20 {
+			wg.Go(func() {
+				var seen []int
+				res, err := s.Check(t.Context(), someone(), "x", "x", func(p int) error { seen = append(seen, p); return nil })
+				if err != nil || res.Verdict != "solved" {
+					t.Error(res, err)
+				}
+				if seen[len(seen)-1] != 0 || !slices.IsSortedFunc(seen, func(x, y int) int { return y - x }) {
+					t.Errorf("positions %v", seen)
+				}
+			})
+		}
+		wg.Wait()
+		if a.most != 2 || b.most != 1 || a.done+b.done != 20 {
+			t.Errorf("a %d at once, b %d, %d done", a.most, b.most, a.done+b.done)
+		}
+		if len(s.entries) != 0 || len(s.line.active) != 0 || s.Waiting() != 0 {
+			t.Error("something is left in the line")
+		}
+	})
+}
+
+func TestNewerRunReplaces(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := &timed{capacity: 1}
+		s, me := New(all{}, []Runner{r}, time.Now), someone()
+		old := make(chan error, 1)
+		go func() {
+			_, err := s.Check(t.Context(), me, "x", "x", quiet)
+			old <- err
+		}()
+		synctest.Wait()
+		if _, err := s.Check(t.Context(), me, "x", "y", quiet); err != nil {
+			t.Error(err)
+		}
+		if err := <-old; !kernel.Is(err, kernel.Conflict) || r.stopped != 1 {
+			t.Errorf("the older run: %v, %d stopped", err, r.stopped)
+		}
+	})
+}
+
+func TestLostRunner(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a, b := &timed{capacity: 1}, &timed{capacity: 1}
+		s := New(all{}, []Runner{a, b}, time.Now)
+		var wg sync.WaitGroup
+		var mu sync.Mutex
+		lost := 0
+		for range 6 {
+			wg.Go(func() {
+				if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); kernel.Is(err, kernel.Unavailable) {
+					mu.Lock()
+					lost++
+					mu.Unlock()
+				} else if err != nil {
+					t.Error(err)
+				}
+			})
+		}
+		synctest.Wait()
+		a.down = true
+		wg.Wait()
+		if lost != 1 || b.done != 5 {
+			t.Errorf("%d lost, the other runner did %d", lost, b.done)
+		}
+
+		// Both down: who waits is told, and who comes is refused.
+		time.Sleep(time.Minute)
+		for range 3 {
+			wg.Go(func() {
+				if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
+					t.Error(err)
+				}
+			})
+		}
+		synctest.Wait()
+		b.down = true
+		wg.Wait()
+		a.down = false
+		if _, err := s.Check(t.Context(), someone(), "x", "x", quiet); err != nil {
+			t.Errorf("a runner is back: %v", err)
+		}
+	})
+}
+
+func TestCallerLeaves(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := &timed{capacity: 1}
+		s := New(all{}, []Runner{r}, time.Now)
+		for _, after := range []time.Duration{100 * time.Millisecond, 200 * time.Millisecond} {
+			ctx, cancel := context.WithTimeout(t.Context(), after)
+			defer cancel()
+			go func() { _, _ = s.Check(ctx, someone(), "x", "x", quiet) }()
+		}
+		time.Sleep(300 * time.Millisecond)
+		synctest.Wait()
+		if len(s.entries) != 0 || r.active != 0 {
+			t.Errorf("%d entries, %d active", len(s.entries), r.active)
+		}
+	})
+}
+
+func TestRefusals(t *testing.T) {
+	s := New(all{}, []Runner{&timed{capacity: 1}}, time.Now)
+	for name, c := range map[string]struct {
+		exercise, source string
+		kind             kernel.Kind
+	}{
+		"exercise": {"none", "x", kernel.NotFound},
+		"empty":    {"x", " ", kernel.Invalid},
+		"large":    {"x", string(make([]byte, MaxSource+1)), kernel.Invalid},
+		"binary":   {"x", "\xff", kernel.Invalid},
+	} {
+		if _, err := s.Check(t.Context(), someone(), c.exercise, c.source, quiet); !kernel.Is(err, c.kind) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := New(all{}, nil, time.Now).Check(t.Context(), someone(), "x", "x", quiet); !kernel.Is(err, kernel.Unavailable) {
+		t.Errorf("no runner at all: %v", err)
+	}
+}

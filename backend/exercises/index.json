@@ -1,0 +1,64 @@
+[
+	{
+		"id": "rustlings/variables1",
+		"language": "rust",
+		"file": "rustlings/variables1.rs",
+		"has_tests": false,
+		"strict_lints": false
+	},
+	{
+		"id": "rustlings/if1",
+		"language": "rust",
+		"file": "rustlings/if1.rs",
+		"has_tests": true,
+		"strict_lints": false
+	},
+	{
+		"id": "rustlings/vecs1",
+		"language": "rust",
+		"file": "rustlings/vecs1.rs",
+		"has_tests": true,
+		"strict_lints": false
+	},
+	{
+		"id": "rustlings/move_semantics2",
+		"language": "rust",
+		"file": "rustlings/move_semantics2.rs",
+		"has_tests": true,
+		"strict_lints": false
+	},
+	{
+		"id": "rustlings/threads1",
+		"language": "rust",
+		"file": "rustlings/threads1.rs",
+		"has_tests": false,
+		"strict_lints": false
+	},
+	{
+		"id": "rustlings/clippy1",
+		"language": "rust",
+		"file": "rustlings/clippy1.rs",
+		"has_tests": false,
+		"strict_lints": true
+	},
+	{
+		"id": "clings/declaration",
+		"language": "c",
+		"file": "clings/declaration.c"
+	},
+	{
+		"id": "clings/deref",
+		"language": "c",
+		"file": "clings/deref.c"
+	},
+	{
+		"id": "clings/out_of_bounds",
+		"language": "c",
+		"file": "clings/out_of_bounds.c"
+	},
+	{
+		"id": "clings/memory_leak",
+		"language": "c",
+		"file": "clings/memory_leak.c"
+	}
+]

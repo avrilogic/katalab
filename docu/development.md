@@ -8,6 +8,7 @@ Go: `go.mod` names the version; an older installed Go fetches it by itself
 
 ```sh
 docker compose up -d db          # PostgreSQL on localhost:5436
+docker compose up -d --build runner   # runs code, on localhost:8821; the first build takes minutes
 cd webui && npm ci && cd ..
 ```
 
@@ -17,6 +18,8 @@ Settings for development, as a file `.env` (ignored by git) or in the shell:
 KATALAB_DATABASE_URL=postgres://katalab:katalab@localhost:5436/katalab?sslmode=disable
 KATALAB_COOKIE_SECURE=false
 KATALAB_WEBHOOK_HOSTS=localhost
+KATALAB_RUNNERS=http://localhost:8821
+KATALAB_RUNNER_TOKEN=development-only-runner-token-0000
 ```
 
 ```sh
@@ -41,6 +44,7 @@ The `Dockerfile` does the same.
 |---|---|---|
 | rules, stores, adapters, architecture | `go test ./...` in `backend/` | the database; without it the store tests are skipped, with `KATALAB_TEST_REQUIRE_DB=1` they fail |
 | web app: view logic, themes, no-fill | `npm test` in `webui/` | nothing |
+| exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
 | user stories through the contract | `npm run test:api` in `webui/` | the database and `KATALAB_BIN`, the built backend |
 
 Tests use the database `katalab_test`. Each store test gets a schema of its

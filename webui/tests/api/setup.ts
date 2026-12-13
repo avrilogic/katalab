@@ -2,6 +2,9 @@
 //
 //   KATALAB_BIN                 command that runs the backend, e.g. ../backend/bin/katalab
 //   KATALAB_TEST_DATABASE_URL   default: katalab_test of compose.yml
+//   KATALAB_TEST_RUNNER_URL     default: the runner of compose.yml. If none
+//                               answers, the tests that need it are skipped;
+//                               with KATALAB_TEST_REQUIRE_RUNNER=1 they fail.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -11,6 +14,7 @@ declare module 'vitest' {
 	export interface ProvidedContext {
 		url: string;
 		admin: { email: string; password: string };
+		hasRunner: boolean;
 	}
 }
 
@@ -39,6 +43,12 @@ export default async function setup(project: TestProject) {
 	const [bin, ...args] = (process.env.KATALAB_BIN ?? '').split(' ').filter(Boolean);
 	if (!bin) throw new Error('set KATALAB_BIN to the command that runs the backend');
 	const port = await freePort();
+	const runner = process.env.KATALAB_TEST_RUNNER_URL ?? 'http://localhost:8821';
+	const hasRunner = await fetch(runner + '/readyz').then(
+		(r) => r.ok,
+		() => false
+	);
+	if (!hasRunner && process.env.KATALAB_TEST_REQUIRE_RUNNER === '1') throw new Error(`no runner at ${runner}`);
 	const env = {
 		...process.env,
 		KATALAB_DATABASE_URL:
@@ -46,7 +56,9 @@ export default async function setup(project: TestProject) {
 			'postgres://katalab:katalab@localhost:5436/katalab_test?sslmode=disable',
 		KATALAB_ADDR: `127.0.0.1:${port}`,
 		KATALAB_COOKIE_SECURE: 'false',
-		KATALAB_WEBHOOK_HOSTS: '127.0.0.1'
+		KATALAB_WEBHOOK_HOSTS: '127.0.0.1',
+		KATALAB_RUNNERS: runner,
+		KATALAB_RUNNER_TOKEN: process.env.KATALAB_TEST_RUNNER_TOKEN ?? 'development-only-runner-token-0000'
 	};
 	// A new admin for every run; the tests create everything else through the
 	// API, so runs do not disturb each other in one database.
@@ -68,5 +80,6 @@ export default async function setup(project: TestProject) {
 	}
 	project.provide('url', url);
 	project.provide('admin', { email, password });
+	project.provide('hasRunner', hasRunner);
 	return () => void backend.kill();
 }

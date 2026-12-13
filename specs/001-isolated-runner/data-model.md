@@ -3,7 +3,10 @@
 Nothing is stored in PostgreSQL. Runs live in memory until their result is
 delivered.
 
-## Run (backend, module `run`, aggregate)
+## Run (backend, module `run`)
+
+The aggregate is the waiting line (`line.go`), because every rule below is
+about the order of runs and not about a single one. A run is a ticket in it.
 
 | Field | Meaning |
 |---|---|

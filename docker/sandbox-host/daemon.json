@@ -1,0 +1,12 @@
+{
+	"hosts": ["unix:///run/sandbox/docker.sock"],
+	"group": "runner",
+	"bridge": "none",
+	"iptables": false,
+	"ip6tables": false,
+	"log-driver": "none",
+	"default-runtime": "runsc",
+	"runtimes": {
+		"runsc": { "path": "/usr/local/bin/runsc" }
+	}
+}

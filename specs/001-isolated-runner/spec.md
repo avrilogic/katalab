@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Agreed (Jean, 2026-12-13)
+**Status**: Built (2026-12-13); not deployed
 
 **Input**: User description: "Server-based runners that check Rustlings and Clings exercises. The runner is a separate service, at first on the same system as everything else, so that it can be scaled later. The submitted code itself must be isolated. Keep it simple at the start."
 
@@ -111,7 +111,7 @@ load spreads, without a change to the backend's code.
 - **FR-008**: Each run, including compiling, MUST happen in its own fresh sandbox that is removed afterwards.
 - **FR-009**: A sandbox MUST have no network and no access to files, processes, environment or secrets outside itself.
 - **FR-010**: Submitted code MUST NOT run directly on the operating system core it shares with other services; a separate isolation layer is required.
-- **FR-011**: The system MUST enforce limits for time, memory, processor, processes, disk, output and source size. The operator can configure them.
+- **FR-011**: The system MUST enforce limits for time, memory, processor, processes, disk, output and source size. The operator can configure them, except the source size.
 - **FR-012**: If the isolation is not available, the system MUST refuse runs.
 - **FR-013**: The system MUST limit runs at the same time, waiting runs, and runs per account and minute, and MUST allow each account one active run.
 - **FR-014**: The runner MUST be a service of its own that accepts calls only from the backend, holds no learner data after a run and knows no accounts.

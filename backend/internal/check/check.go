@@ -1,0 +1,278 @@
+// Package check is the core of the runner: which commands check a source
+// text, in which order, and what their outcome means. It decides nothing
+// about accounts or waiting; that is the backend's work.
+package check
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"katalab/internal/kernel"
+)
+
+// MaxSource is the largest source text in bytes.
+const MaxSource = 64 << 10
+
+// Language of a source text.
+type Language string
+
+// The languages the sandbox has a compiler for.
+const (
+	Rust Language = "rust"
+	C    Language = "c"
+)
+
+// Job is one source text and how strictly to check it.
+type Job struct {
+	Language Language
+	Source   string
+	// HasTests runs the tests in the source too.
+	HasTests bool
+	// StrictLints makes every warning count.
+	StrictLints bool
+}
+
+// Verdict is the outcome of a job.
+type Verdict string
+
+// Every verdict there is.
+const (
+	Solved         Verdict = "solved"
+	DoesNotCompile Verdict = "does_not_compile"
+	TestsFailed    Verdict = "tests_failed"
+	LintFailed     Verdict = "lint_failed"
+	ProgramFailed  Verdict = "program_failed"
+	TimeLimit      Verdict = "time_limit"
+	MemoryLimit    Verdict = "memory_limit"
+	OutputLimit    Verdict = "output_limit"
+)
+
+// Kind of a step.
+type Kind string
+
+// The steps, in the order they run.
+const (
+	Build Kind = "build"
+	Test  Kind = "test"
+	Lint  Kind = "lint"
+	Run   Kind = "run"
+)
+
+// Step is one command that ran.
+type Step struct {
+	Kind      Kind
+	ExitCode  int
+	Output    string
+	Truncated bool
+	Duration  time.Duration
+}
+
+// Result of a job.
+type Result struct {
+	Verdict Verdict
+	// Limit says in words which limit was hit; empty otherwise.
+	Limit string
+	Steps []Step
+}
+
+// Limits the core watches itself. The others belong to the sandbox.
+type Limits struct {
+	// BuildTime is for compiling, tests and lints together, RunTime for
+	// running the program.
+	BuildTime, RunTime time.Duration
+	// Output in bytes, of all steps together.
+	Output int
+	// Memory in bytes; only named in the verdict, the sandbox enforces it.
+	Memory int64
+}
+
+// Command to run in a sandbox.
+type Command struct {
+	Args  []string
+	Stdin string
+	// MaxOutput in bytes. One more, and the command is given up.
+	MaxOutput int
+}
+
+// Outcome of a command.
+type Outcome struct {
+	// ExitCode is -1 if the sandbox ended together with the command.
+	ExitCode int
+	Output   []byte
+	// Overflow: there was more output than allowed.
+	Overflow bool
+	Duration time.Duration
+}
+
+// Sandbox is the isolated place of one job.
+type Sandbox interface {
+	// Run returns when the command has ended, has written too much, or ctx
+	// is done; then the error is the context's.
+	Run(ctx context.Context, c Command) (Outcome, error)
+	// OutOfMemory reports whether the memory limit was hit.
+	OutOfMemory(ctx context.Context) (bool, error)
+	// Remove ends everything in the sandbox and leaves nothing. It works
+	// after ctx of Run is done.
+	Remove() error
+}
+
+// Sandboxes makes them.
+type Sandboxes interface {
+	Start(ctx context.Context) (Sandbox, error)
+	// Count is how many exist at the moment.
+	Count(ctx context.Context) (int, error)
+}
+
+// Service checks jobs.
+type Service struct {
+	Sandboxes Sandboxes
+	Limits    Limits
+	// Places bounds the jobs at the same time; its capacity is the number.
+	Places chan struct{}
+}
+
+// step is a command and what its failure means.
+type step struct {
+	kind    Kind
+	args    []string
+	failure Verdict
+}
+
+// File is the name compilers show in their messages.
+var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c"}
+
+// Rustlings' own lint settings (dev/Cargo.toml of version 6.5).
+var (
+	rustLints   = []string{"-Funsafe_code", "-Funstable_features", "-Adead_code"}
+	clippyLints = []string{"-Fclippy::todo", "-Fclippy::empty_loop", "-Dclippy::infinite_loop", "-Dclippy::mem_forget"}
+)
+
+// Flags of the Makefile of a-hariti/clings for gcc.
+var cFlags = strings.Fields(`-Wall -Wextra -Werror -Wpedantic -Wshadow -Wformat=2 -Wundef -std=c2x -g
+	-fsanitize=address,undefined -I /opt/clings/include
+	-Wconversion -Wlogical-op -Wduplicated-cond -Wduplicated-branches -fdiagnostics-color=always`)
+
+// steps are the fixed commands of a language. Nothing of them comes from the
+// caller.
+func steps(j Job) []step {
+	src := file[j.Language]
+	if j.Language == C {
+		return []step{
+			{Build, append(append([]string{"gcc"}, cFlags...), src, "-o", "program"), DoesNotCompile},
+			{Run, []string{"./program"}, ProgramFailed},
+		}
+	}
+	rustc := append([]string{"rustc", "--edition=2024", "--color=always"}, rustLints...)
+	clippy := append([]string{"clippy-driver", "--edition=2024", "--color=always", "--test", "--emit=metadata"}, rustLints...)
+	clippy = append(clippy, clippyLints...)
+	if j.StrictLints {
+		clippy = append(clippy, "-Dwarnings")
+	}
+	list := []step{{Build, append(rustc[:len(rustc):len(rustc)], "-Cpanic=abort", src, "-o", "program"), DoesNotCompile}}
+	if j.HasTests {
+		list = append(list,
+			step{Build, append(rustc[:len(rustc):len(rustc)], "--test", src, "-o", "tests"), DoesNotCompile},
+			step{Test, []string{"./tests", "--color=always", "--format=pretty"}, TestsFailed})
+	}
+	return append(list,
+		step{Lint, append(clippy, src, "-o", "lint.rmeta"), LintFailed},
+		step{Run, []string{"./program"}, ProgramFailed})
+}
+
+func (j Job) validate() error {
+	switch {
+	case file[j.Language] == "":
+		return kernel.Fail(kernel.Invalid, "there is no compiler for %q", j.Language)
+	case strings.TrimSpace(j.Source) == "":
+		return kernel.Fail(kernel.Invalid, "the source text is empty")
+	case len(j.Source) > MaxSource:
+		return kernel.Fail(kernel.Invalid, "the source text is larger than %d KiB", MaxSource>>10)
+	case !utf8.ValidString(j.Source) || strings.ContainsRune(j.Source, 0):
+		return kernel.Fail(kernel.Invalid, "the source is not a text in UTF-8")
+	}
+	return nil
+}
+
+// Check runs a job in a fresh sandbox. It returns an error only if it could
+// not find out the verdict.
+func (s *Service) Check(ctx context.Context, j Job) (Result, error) {
+	if err := j.validate(); err != nil {
+		return Result{}, err
+	}
+	select {
+	case s.Places <- struct{}{}:
+		defer func() { <-s.Places }()
+	case <-ctx.Done():
+		return Result{}, kernel.Fail(kernel.Exhausted, "every place of this runner is taken")
+	}
+	box, err := s.Sandboxes.Start(ctx)
+	if err != nil {
+		return Result{}, err
+	}
+	res, err := s.run(ctx, box, j)
+	if removed := box.Remove(); removed != nil {
+		// A sandbox that stays is worse than a lost verdict.
+		return Result{}, errors.Join(err, fmt.Errorf("remove sandbox: %w", removed))
+	}
+	return res, err
+}
+
+func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
+	res := Result{Verdict: Solved}
+	// The first command also puts the source into the sandbox.
+	write := []string{"sh", "-c", `cat > "$0" && exec "$@"`, file[j.Language]}
+	stdin := j.Source
+	left := s.Limits.Output
+
+	building, cancelBuilding := context.WithTimeout(ctx, s.Limits.BuildTime)
+	defer cancelBuilding()
+	for _, st := range steps(j) {
+		phase, limit, what := building, s.Limits.BuildTime, "compiling and testing"
+		if st.kind == Run {
+			running, cancel := context.WithTimeout(ctx, s.Limits.RunTime)
+			defer cancel()
+			phase, limit, what = running, s.Limits.RunTime, "running"
+		}
+		out, err := box.Run(phase, Command{Args: append(write, st.args...), Stdin: stdin, MaxOutput: left})
+		write, stdin = nil, ""
+		if ctx.Err() != nil {
+			return Result{}, context.Cause(ctx)
+		}
+		timeout := errors.Is(phase.Err(), context.DeadlineExceeded)
+		if err != nil && !timeout {
+			return Result{}, err
+		}
+		done := Step{
+			Kind: st.kind, ExitCode: out.ExitCode, Truncated: out.Overflow, Duration: out.Duration,
+			Output: strings.ToValidUTF8(string(out.Output), "�"),
+		}
+		failed := timeout || out.Overflow || out.ExitCode != 0
+		if st.kind == Build && !failed {
+			done.Output = "" // the lints repeat the warnings
+		}
+		left -= len(done.Output)
+		res.Steps = append(res.Steps, done)
+		if !failed {
+			continue
+		}
+		res.Verdict = st.failure
+		oom, err := box.OutOfMemory(ctx)
+		if err != nil {
+			return Result{}, err
+		}
+		switch {
+		case oom:
+			res.Verdict, res.Limit = MemoryLimit, fmt.Sprintf("%d MB of memory", s.Limits.Memory>>20)
+		case out.Overflow:
+			res.Verdict, res.Limit = OutputLimit, fmt.Sprintf("%d KiB of output", s.Limits.Output>>10)
+		case timeout:
+			res.Verdict, res.Limit = TimeLimit, fmt.Sprintf("%g seconds for %s", limit.Seconds(), what)
+		}
+		return res, nil
+	}
+	return res, nil
+}

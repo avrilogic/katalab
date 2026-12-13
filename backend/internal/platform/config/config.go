@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -16,6 +17,9 @@ type Config struct {
 	CookieSecure bool
 	TrustProxy   bool
 	WebhookHosts []string
+	// Runners are the addresses of the runners; none means that no code runs.
+	Runners     []string
+	RunnerToken string
 }
 
 // Load reads KATALAB_* variables through get, usually os.Getenv.
@@ -38,6 +42,19 @@ func Load(get func(string) string) (Config, error) {
 		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
 			c.WebhookHosts = append(c.WebhookHosts, h)
 		}
+	}
+	for r := range strings.SplitSeq(get("KATALAB_RUNNERS"), ",") {
+		if r = strings.TrimRight(strings.TrimSpace(r), "/"); r == "" {
+			continue
+		}
+		if u, err := url.Parse(r); err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return c, fmt.Errorf("KATALAB_RUNNERS: %q is no address like http://runner:8821", r)
+		}
+		c.Runners = append(c.Runners, r)
+	}
+	c.RunnerToken = get("KATALAB_RUNNER_TOKEN")
+	if len(c.Runners) > 0 {
+		return c, checkToken(c.RunnerToken)
 	}
 	return c, nil
 }

@@ -24,6 +24,7 @@ var codes = map[kernel.Kind]connect.Code{
 	kernel.Precondition:    connect.CodeFailedPrecondition,
 	kernel.Conflict:        connect.CodeAborted,
 	kernel.Exhausted:       connect.CodeResourceExhausted,
+	kernel.Unavailable:     connect.CodeUnavailable,
 }
 
 // MapErrors is the outermost interceptor: handlers return the core's errors

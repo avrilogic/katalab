@@ -11,7 +11,7 @@ curl http://localhost:8821/readyz        # "ok" once a sandbox with gVisor has s
 ## 1. The exercises
 
 ```sh
-cd backend && KATALAB_TEST_REQUIRE_RUNNER=1 go test ./internal/check/...
+cd backend && KATALAB_TEST_REQUIRE_RUNNER=1 go test ./internal/check/rpc/
 ```
 
 Every solution in `backend/exercises/` is `solved`, every unsolved original is
@@ -19,7 +19,7 @@ not (SC-004).
 
 ## 2. The hostile programs
 
-The same command runs `internal/check/docker/hostile_test.go`: endless loop,
+The same command runs `internal/check/rpc/hostile_test.go`: endless loop,
 memory, fork bomb, full disk, endless output, network, files of the host,
 attack while compiling, process left behind. Each has the expected verdict,
 and afterwards no container is left (SC-002).
@@ -30,11 +30,13 @@ and afterwards no container is left (SC-002).
 cd webui && KATALAB_BIN=../backend/bin/katalab.exe npm run test:api
 ```
 
-Covers the acceptance scenarios: waiting, cancelling, limits per account,
-refusal without a session, runner switched off during a run.
+Covers the acceptance scenarios: waiting, cancelling, limits per account and
+refusal without a session. A lost runner is tested in
+`backend/internal/run/run_test.go`.
 
 ## 4. On the target machine
 
-`katalab-runner bench` checks every solution ten times, alone and with all
-places taken, and prints the times. SC-001 and SC-003 count on `public`, not
+The same tests with `KATALAB_TEST_RUNNER_URL` and `KATALAB_TEST_RUNNER_TOKEN`.
+`go test -run Speed -v ./internal/check/rpc/` prints the times, alone and with
+all places taken. SC-001 and SC-003 count on `public`, not
 on a PC.

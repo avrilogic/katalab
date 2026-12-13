@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/duration.proto";
+
+// RunService checks solutions of the signed-in account.
+service RunService {
+  // CheckSolution runs a source text against an exercise and reports where
+  // it stands until the result is there. Closing the stream cancels the run;
+  // so does a newer run of the same account, which ends this one with
+  // `aborted`.
+  //
+  // invalid_argument: source empty, too large or not UTF-8.
+  // not_found: no such exercise.
+  // resource_exhausted: the line is full, or too many runs per minute.
+  // unavailable: no runner with working isolation, or the runner was lost.
+  rpc CheckSolution(CheckSolutionRequest) returns (stream CheckSolutionResponse);
+}
+
+message CheckSolutionRequest {
+  // For example "rustlings/variables1".
+  string exercise_id = 1;
+  // Up to 64 KiB.
+  string source = 2;
+}
+
+// Any number of `waiting`, then `running`, then one `result`.
+message CheckSolutionResponse {
+  oneof event {
+    RunWaiting waiting = 1;
+    RunStarted started = 2;
+    RunResult result = 3;
+  }
+}
+
+message RunWaiting {
+  // 1 is next.
+  int32 position = 1;
+}
+
+message RunStarted {}
+
+message RunResult {
+  RunVerdict verdict = 1;
+  // Which limit was hit, in words; empty otherwise.
+  string limit = 2;
+  repeated RunStep steps = 3;
+}
+
+enum RunVerdict {
+  RUN_VERDICT_UNSPECIFIED = 0;
+  RUN_VERDICT_SOLVED = 1;
+  RUN_VERDICT_DOES_NOT_COMPILE = 2;
+  RUN_VERDICT_TESTS_FAILED = 3;
+  RUN_VERDICT_LINT_FAILED = 4;
+  RUN_VERDICT_PROGRAM_FAILED = 5;
+  RUN_VERDICT_TIME_LIMIT = 6;
+  RUN_VERDICT_MEMORY_LIMIT = 7;
+  RUN_VERDICT_OUTPUT_LIMIT = 8;
+}
+
+message RunStep {
+  RunStepKind kind = 1;
+  // What a stranger's program wrote: show it as text, never as markup. It may
+  // hold ANSI colours. Empty for a build that worked.
+  string output = 2;
+  // The output was longer than allowed.
+  bool truncated = 3;
+  google.protobuf.Duration duration = 4;
+}
+
+enum RunStepKind {
+  RUN_STEP_KIND_UNSPECIFIED = 0;
+  RUN_STEP_KIND_BUILD = 1;
+  RUN_STEP_KIND_TEST = 2;
+  RUN_STEP_KIND_LINT = 3;
+  RUN_STEP_KIND_RUN = 4;
+}

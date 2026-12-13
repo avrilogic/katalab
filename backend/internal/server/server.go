@@ -25,6 +25,9 @@ import (
 	"katalab/internal/platform/password"
 	"katalab/internal/platform/rpcx"
 	"katalab/internal/platform/webui"
+	"katalab/internal/run"
+	"katalab/internal/run/catalogue"
+	runrpc "katalab/internal/run/rpc"
 )
 
 // now cuts to microseconds, the precision PostgreSQL stores.
@@ -42,9 +45,16 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) http.Handler {
 		Store: noticepg.NewStore(db), Sender: webhook.New(), Hosts: cfg.WebhookHosts, Now: now, NewID: uuid.NewV7,
 	}}
 
+	var runners []run.Runner
+	for _, url := range cfg.Runners {
+		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
+	}
+	runs := runrpc.Handler{Service: run.New(catalogue.Embedded(), runners, now)}
+
 	rpc := connect.NewServer(rpcx.MapErrors, accounts.RequireSession)
 	katalabv1connect.RegisterAccountServiceHandler(rpc, accounts)
 	katalabv1connect.RegisterNoticeServiceHandler(rpc, notices)
+	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))

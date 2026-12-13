@@ -3,8 +3,9 @@ import { createConnectTransport } from '@connectrpc/connect-web';
 import { expect, inject } from 'vitest';
 import { AccountService } from '../../src/lib/gen/katalab/v1/account_pb.js';
 import { NoticeService } from '../../src/lib/gen/katalab/v1/notice_pb.js';
+import { RunService } from '../../src/lib/gen/katalab/v1/run_pb.js';
 
-/** A browser of its own: the two services sharing one cookie jar. */
+/** A browser of its own: the services sharing one cookie jar. */
 export class Browser {
 	cookie = '';
 	/** The Set-Cookie header of the last answer that had one. */
@@ -29,6 +30,7 @@ export class Browser {
 	});
 	accounts = createClient(AccountService, this.transport);
 	notices = createClient(NoticeService, this.transport);
+	runs = createClient(RunService, this.transport);
 }
 
 export async function signedIn(who = inject('admin')): Promise<Browser> {
@@ -53,4 +55,16 @@ export async function refused(call: Promise<unknown>, code: Code): Promise<strin
 	);
 	expect(err && Code[err.code], err?.message ?? 'the call went through').toBe(Code[code]);
 	return err!.rawMessage;
+}
+
+/** Runs a source text and returns the result, with every place in the line. */
+export async function check(b: Browser, exerciseId: string, source: string, signal?: AbortSignal) {
+	const positions: number[] = [];
+	let started = false;
+	for await (const { event } of b.runs.checkSolution({ exerciseId, source }, { signal })) {
+		if (event.case === 'waiting') positions.push(event.value.position);
+		if (event.case === 'started') started = true;
+		if (event.case === 'result') return { ...event.value, positions, started };
+	}
+	throw new Error('the stream ended without a result');
 }
