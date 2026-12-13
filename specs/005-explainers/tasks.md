@@ -11,3 +11,5 @@
 - [x] T007 Tests: texts against the record, pages in both modes, phone, keyboard
 - [x] T008 Documentation
 - [ ] T009 SC-001: three people try the pages
+- [x] T010 [US6] Padding
+- [x] T011 [US7] Numbers

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Built, SC-001 open
+**Status**: User stories 1 to 5 deployed (2026-12-13), 6 and 7 built; SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -95,6 +95,30 @@ Explainers and exercises lead to each other.
 2. **Given** an explainer, **When** the learner has read it, **Then** it offers the lessons of both courses that practise it.
 3. **Given** the start page or the navigation, **When** somebody looks for explainers, **Then** they find all of them with question and small picture, and the search finds them too.
 
+---
+
+### User Story 6 - Why is this struct so big? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Say how big a struct of `char`, `double`, `char`, `int` is, and make it smaller.
+
+**Acceptance Scenarios**:
+
+1. **Given** a struct of four fields, **When** the learner changes the order of the fields, packs it or changes the machine, **Then** every byte is drawn with its field or as empty, and the page says why.
+2. **Given** the same struct in Rust, **When** the learner reads on, **Then** they see that Rust orders the fields by itself, and how to stop it.
+
+---
+
+### User Story 7 - What do the bytes of a number mean? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Explain with the page why a counter jumps from 127 to -128, and why 0.1 + 0.2 is not 0.3.
+
+**Acceptance Scenarios**:
+
+1. **Given** a byte, **When** the learner flips its bits or counts up and down, **Then** they see it as a number with and without a sign, and what happens at the ends.
+2. **Given** a number of four bytes, **When** the learner changes the byte order, **Then** they see the bytes as they lie in memory.
+3. **Given** 0.1 + 0.2, **When** the learner switches between `double` and `float`, **Then** they see the bits and the exact values behind them.
+4. **Given** three small programs, **When** the learner reads what they print, **Then** the page explains promotion, mixing signed and unsigned, and `EOF` in a `char`.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -143,12 +167,10 @@ Explainers and exercises lead to each other.
 
 Agreed topics, in this order, each a small addition of its own:
 
-1. Alignment and padding in structs
-2. Numbers in memory: byte order, overflow, integer promotion, `0.1 + 0.2`
-3. Stack, heap and ownership: `malloc` and `free` next to Rust
-4. Race condition, mutex and atomics
-5. Deadlock and priority inversion, with the Mars Pathfinder
-6. Interrupts: what a service routine may do
-7. From source to program: compiler, linker, libraries
+1. Stack, heap and ownership: `malloc` and `free` next to Rust
+2. Race condition, mutex and atomics
+3. Deadlock and priority inversion, with the Mars Pathfinder
+4. Interrupts: what a service routine may do
+5. From source to program: compiler, linker, libraries
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.

@@ -19,5 +19,23 @@
 			<path d="M70 68C130 50 180 84 238 66" style:stroke={tone(45)} />
 			<path d="M112 104C150 92 176 116 214 102" style:stroke="var(--silk-core)" />
 		</g>
+	{:else if id === 'padding'}
+		<rect x="24" y="18" width="30" height="26" rx="8" style:fill="var(--silk-core)" />
+		<rect x="62" y="19" width="233" height="24" rx="8" stroke-width="2" stroke-dasharray="5 6" style:stroke={tone(10)} />
+		<rect x="24" y="53" width="272" height="26" rx="8" style:fill="var(--silk-mid)" />
+		<rect x="24" y="88" width="30" height="26" rx="8" style:fill="var(--silk-core)" />
+		<rect x="62" y="89" width="94" height="24" rx="8" stroke-width="2" stroke-dasharray="5 6" style:stroke={tone(10)} />
+		<rect x="164" y="88" width="132" height="26" rx="8" style:fill={tone(30)} />
+	{:else if id === 'numbers'}
+		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
+			<circle
+				cx={34 + i * 36}
+				cy={66 - Math.sin((i / 7) * Math.PI * 2) * 22}
+				r="13"
+				stroke-width="4"
+				style:stroke="var(--silk-mid)"
+				style:fill={bit ? 'var(--silk-core)' : 'none'}
+			/>
+		{/each}
 	{/if}
 </svg>

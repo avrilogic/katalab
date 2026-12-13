@@ -1,7 +1,7 @@
 export type Word = { text: string; kind: '' | 'keyword' | 'type' | 'string' | 'comment' };
 
 const parts =
-	/(?<comment>\/\/.*)|(?<string>"[^"]*"|\b\d+\b)|(?<keyword>\b(?:fn|let|if|else|while|for|return|main|volatile|_Atomic)\b)|(?<type>\b(?:int|unsigned|void|long|char|str|String)\b|'a\b)/g;
+	/(?<comment>\/\/.*|\/\*.*\*\/)|(?<string>"[^"]*"|\b0x[0-9a-fA-F]+\b|\b\d+\b)|(?<keyword>\b(?:fn|let|if|else|while|for|return|main|struct|volatile|_Atomic)\b)|(?<type>\b(?:int|uint8_t|double|unsigned|void|long|char|str|String)\b|'a\b)/g;
 
 /** Colours for the few lines of an example; the editor has its own. */
 export function words(line: string): Word[] {

@@ -7,6 +7,12 @@ export function chosen<T extends { id: string }>(options: readonly T[], key: str
 	return options.find((o) => o.id === id) ?? options[0]!;
 }
 
+/** The whole number in the address, or `otherwise`. */
+export function chosenNumber(key: string, most: number, otherwise: number): number {
+	const text = page.url.searchParams.get(key) ?? '';
+	return /^\d{1,4}$/.test(text) && Number(text) <= most ? Number(text) : otherwise;
+}
+
 /** Writes choices into the address, without a new entry in the history. */
 export function choose(choices: Record<string, string>) {
 	const url = new URL(page.url.href);

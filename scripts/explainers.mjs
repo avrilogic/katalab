@@ -27,8 +27,8 @@ const id = docker(['run', '-d', '--rm', '--network', 'none', '-v', `${examples}:
 if (!id) throw new Error('no container');
 
 /** Runs a tool; `fails` says whether it has to. */
-function run(args, fails = false) {
-	const r = docker(['exec', id, ...args]);
+function run(args, fails = false, input = undefined) {
+	const r = docker(['exec', '-i', id, ...args], input);
 	if ((r.status !== 0) !== fails) throw new Error(`${args.join(' ')}: exit ${r.status}\n${r.stderr}`);
 	return fails ? r.stderr : r.stdout;
 }
@@ -64,19 +64,60 @@ const types = {
 	size_t: 'SIZE_T'
 };
 
+const flagsOf = (target) => [`--target=${target}`, ...(target === 'avr' ? ['-mmcu=atmega328p'] : [])];
+/** The value of a global variable, read from clang's intermediate code. */
+const valueIn = (ir, name) => Number(ir.match(new RegExp(`@${name} = .*global i\\d+ (-?\\d+)`))[1]);
+
 function sizes(target) {
-	const flags = [`--target=${target}`, ...(target === 'avr' ? ['-mmcu=atmega328p'] : [])];
+	const flags = flagsOf(target);
 	const macros = run(['clang', ...flags, '-dM', '-E', '-x', 'c', '/dev/null']);
 	const size = (name) => (name === 'CHAR' ? 1 : Number(macros.match(new RegExp(`__SIZEOF_${name}__ (\\d+)`))[1]));
 	// What the compiler puts into the program for the two lines of sizes.c.
 	const ir = run(['clang', ...flags, '-w', '-S', '-emit-llvm', '-o', '-', 'sizes.c']);
-	const value = (name) => Number(ir.match(new RegExp(`@${name} = .*global i\\d+ (-?\\d+)`))[1]);
+	const value = (name) => valueIn(ir, name);
 	return {
 		target,
 		sizes: Object.fromEntries(Object.entries(types).map(([t, name]) => [t, size(name)])),
 		ms: value('ms'),
 		letter: value('letter')
 	};
+}
+
+/** Where the fields of struct reading lie, and what their types ask for. */
+function layout(order, target) {
+	const fields = { kind: 'char', value: 'double', flag: 'char', count: 'int' };
+	const source = [
+		readFileSync(`${examples}padding.${order}.c`, 'utf8'),
+		'int size = sizeof(struct reading);',
+		...Object.entries(fields).flatMap(([name, type]) => [
+			`int at_${name} = __builtin_offsetof(struct reading, ${name});`,
+			`int size_${name} = sizeof(${type});`,
+			`int align_${name} = _Alignof(${type});`
+		])
+	].join('\n');
+	const ir = run(['clang', ...flagsOf(target), '-x', 'c', '-S', '-emit-llvm', '-o', '-', '-'], false, source);
+	return {
+		size: valueIn(ir, 'size'),
+		fields: Object.keys(fields)
+			.map((name) => ({ name, at: valueIn(ir, `at_${name}`), size: valueIn(ir, `size_${name}`), align: valueIn(ir, `align_${name}`) }))
+			.sort((a, b) => a.at - b.at)
+	};
+}
+
+/** The four bytes of order.c as they lie in the object file. */
+function bytes(target) {
+	run(['clang', `--target=${target}`, '-c', '-o', '/tmp/order.o', 'order.c']);
+	return run(['readelf', '-x', '.data', '/tmp/order.o']).match(/0x0+ ([0-9a-f]{8}) /)[1].match(/../g);
+}
+
+/** What a C program prints on 64-bit x86 Linux. */
+function program(file) {
+	run(['clang', '-w', '-o', '/tmp/c', file]);
+	return run(['/tmp/c']).trimEnd();
+}
+function rust(file) {
+	run(['rustc', '--edition', '2024', '-o', '/tmp/a', file]);
+	return run(['/tmp/a']).trimEnd();
 }
 
 try {
@@ -105,10 +146,24 @@ try {
 			].map(([name, fails]) => {
 				const compile = ['rustc', '--edition', '2024', '-o', '/tmp/a', `lifetimes_${name}.rs`];
 				if (fails) return [name, { compiles: false, says: run(compile, true).trimEnd() }];
-				run(compile);
-				return [name, { compiles: true, says: run(['/tmp/a']).trimEnd() }];
+				return [name, { compiles: true, says: rust(`lifetimes_${name}.rs`) }];
 			})
-		)
+		),
+		padding: {
+			layouts: Object.fromEntries(
+				['declared', 'sorted', 'packed'].map((order) => [
+					order,
+					Object.fromEntries(['linux-x86', 'linux-32', 'arduino'].map((m) => [m, layout(order, machines[m])]))
+				])
+			),
+			rust: rust('padding.rs')
+		},
+		numbers: {
+			order: { little: bytes('x86_64-linux-gnu'), big: bytes('s390x-linux-gnu') },
+			signed: program('byte.c'),
+			tenths: program('tenths.c').split('\n'),
+			traps: Object.fromEntries(['small', 'minus', 'end'].map((t) => [t, program(`trap_${t}.c`)]))
+		}
 	};
 	const text = JSON.stringify(recorded, null, '\t') + '\n';
 	if (!process.argv.includes('--check')) {

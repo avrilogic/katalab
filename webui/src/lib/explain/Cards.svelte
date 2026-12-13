@@ -2,11 +2,11 @@
 	import Art from './Art.svelte';
 	import { explainers, hrefOf } from './explainers.js';
 
-	let { heading = 'h3' }: { heading?: 'h2' | 'h3' } = $props();
+	let { heading = 'h3', most = explainers.length }: { heading?: 'h2' | 'h3'; most?: number } = $props();
 </script>
 
 <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-	{#each explainers as e (e.id)}
+	{#each explainers.slice(0, most) as e (e.id)}
 		<li>
 			<a href={hrefOf(e)} class="surface group block h-full overflow-hidden transition-colors hover:border-ring">
 				<Art id={e.id} />

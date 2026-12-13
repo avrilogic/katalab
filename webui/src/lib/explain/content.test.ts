@@ -96,7 +96,7 @@ describe('the list', () => {
 });
 
 it('highlighting changes no character', () => {
-	for (const line of [...example('lifetimes_after.rs'), ...example('wait.atomic.c')]) {
+	for (const line of [...example('lifetimes_after.rs'), ...example('wait.atomic.c'), ...example('trap_end.c'), ...example('order.c')]) {
 		expect(words(line).map((w) => w.text).join('')).toBe(line);
 	}
 });

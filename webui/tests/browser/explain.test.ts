@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['/explained', '/explained/data-types', '/explained/optimizer', '/explained/lifetimes'];
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps'].map(
+	(p) => '/explained' + p
+);
 
 describe('the explainers', () => {
 	it.each(modes)('can be read by %s', async (colorScheme) => {
@@ -11,7 +13,7 @@ describe('the explainers', () => {
 			await page.getByRole('heading', { level: 1 }).waitFor();
 			await page.waitForTimeout(400);
 			expect(await faults(page), path).toEqual([]);
-			await shot(page, `explain-${path.split('/').at(-1)}-${colorScheme}`);
+			await shot(page, `explain-${path.split('/').at(-1)!.replace(/\W/g, '-')}-${colorScheme}`);
 		}
 	});
 
@@ -66,6 +68,37 @@ describe('the explainers', () => {
 		await page.getByText('Adding up').click();
 		await expect.poll(() => page.getByRole('radio', { name: 'With _Atomic' }).count()).toBe(0);
 		await page.getByTestId('says').getByText('The same as before').waitFor();
+	});
+
+	it('draw a struct for each machine', async () => {
+		const page = await visitor('/explained/padding');
+		const size = () => page.getByTestId('size').textContent();
+		await expect.poll(size).toBe('24 bytes, 10 of them empty');
+		await page.getByText('Biggest first').click();
+		await expect.poll(size).toBe('16 bytes, 2 of them empty');
+		await page.getByText('Arduino Uno').click();
+		await expect.poll(size).toBe('8 bytes');
+	});
+
+	it('flip bits, and start again at the end', async () => {
+		const page = await visitor('/explained/numbers?byte=127');
+		const [unsigned, signed] = [page.getByTestId('unsigned'), page.getByTestId('signed')];
+		await expect.poll(() => signed.textContent()).toBe('127');
+		await page.getByRole('button', { name: 'One more' }).click();
+		await expect.poll(() => signed.textContent()).toBe('-128');
+		expect(await unsigned.textContent()).toBe('128');
+		let sum = 128;
+		for (const w of [64, 32, 16, 8, 4, 2, 1]) {
+			await page.getByRole('button', { name: `Bit for ${w}`, exact: true }).focus();
+			await page.keyboard.press('Space');
+			await expect.poll(() => unsigned.textContent()).toBe(String((sum += w)));
+		}
+		await page.getByRole('button', { name: 'One more' }).click();
+		await expect.poll(() => unsigned.textContent()).toBe('0');
+		await page.goto('/explained/numbers?byte=999&view=tenths');
+		await page.getByTestId('equal').getByText('false').waitFor();
+		await page.getByText('float', { exact: true }).click();
+		await page.getByTestId('equal').getByText('true').waitFor();
 	});
 
 	it('are reached from an exercise, and the exercise is as it was', async () => {

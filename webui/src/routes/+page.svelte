@@ -9,6 +9,7 @@
 	import { beltOf, nextBelt } from '#lib/learn/belt.js';
 	import { learn, entryOf, solvedOf, type Course, type Lesson } from '#lib/learn/learn.svelte.js';
 	import Cards from '#lib/explain/Cards.svelte';
+	import { explainers } from '#lib/explain/explainers.js';
 	import Ribbon, { type Stop } from '#lib/silk/Ribbon.svelte';
 	import { cn } from '#lib/utils.js';
 
@@ -124,6 +125,9 @@
 </div>
 
 <section class="mx-auto mt-12 max-w-7xl px-4 sm:px-8">
-	<h2 class="mb-4 text-2xl font-semibold">Explained</h2>
-	<Cards />
+	<div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+		<h2 class="text-2xl font-semibold">Explained</h2>
+		<a href="/explained" class="font-semibold underline-offset-4 hover:underline">All {explainers.length} pages</a>
+	</div>
+	<Cards most={3} />
 </section>

@@ -53,6 +53,31 @@ export const explainers: Explainer[] = [
 			['rustlings', '06_move_semantics'],
 			['clings', '16_malloc_free']
 		]
+	},
+	{
+		id: 'padding',
+		question: 'Why is this struct so big?',
+		summary: 'Fourteen bytes of fields take up 24. Where the others are, and how the order of the fields gets rid of most of them.',
+		rule: 'Put the biggest fields first. And never write a struct to a file or a network just as it lies in memory.',
+		tools: `Sizes and places: ${clang} for each machine; rustc ${recorded.tools.rustc} for Rust.`,
+		lessons: [
+			['clings', '18_memory_layout'],
+			['clings', '06_simple_structs'],
+			['rustlings', '07_structs']
+		]
+	},
+	{
+		id: 'numbers',
+		question: 'What do the bytes of a number mean?',
+		summary: 'Flip the bits of a byte, turn four bytes around, and see why 0.1 + 0.2 is not 0.3.',
+		rule: 'Bits have no meaning of their own; the type gives it to them. Where two types meet, look twice.',
+		tools: `Values and output: ${clang} for 64-bit x86 Linux; big endian: the same for an IBM mainframe (s390x).`,
+		lessons: [
+			['clings', '02_types'],
+			['clings', '03_fixed_width_ints'],
+			['clings', '24_unions_bitfields'],
+			['rustlings', '23_conversions']
+		]
 	}
 ];
 

@@ -1,7 +1,7 @@
 import type { Page } from 'playwright-core';
 import { describe, expect, inject, it } from 'vitest';
 import { newPerson } from '../api/client.js';
-import { code, device, faults, file, modes, ready, result, shot, type, visitor } from './app.js';
+import { code, device, faults, file, modes, problems, ready, result, shot, type, visitor } from './app.js';
 
 const isDark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('dark'));
 
@@ -53,6 +53,9 @@ describe('the mode', () => {
 		await page.route('**/_app/**', (r) => r.abort());
 		await page.goto('/', { waitUntil: 'commit' }).catch(() => {});
 		await expect.poll(() => isDark(page)).toBe(true);
+		// The scripts were held back on purpose; the page may say so now or later.
+		await page.close();
+		expect(problems.splice(0).filter((p) => !p.includes('dynamically imported module'))).toEqual([]);
 	});
 	it('ignores a theme of former times', async () => {
 		const page = await visitor('/', { colorScheme: 'light' });
