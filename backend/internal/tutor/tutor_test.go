@@ -166,7 +166,7 @@ func TestPrompt(t *testing.T) {
 		}
 	}
 	// The prompt says what the model must not have, so nobody adds it here.
-	if s := system("INSTRUCTION", Exercise{Name: "if1", Source: "SOURCE"}); !strings.Contains(s, "INSTRUCTION") || !strings.Contains(s, "SOURCE") || strings.Contains(s, "<hint>") {
+	if s := system(Function{Instructions: "INSTRUCTION"}, Exercise{Name: "if1", Source: "SOURCE"}); !strings.Contains(s, "INSTRUCTION") || !strings.Contains(s, "SOURCE") || strings.Contains(s, "<hint>") {
 		t.Error(s)
 	}
 }

@@ -73,7 +73,12 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 		return nil, err
 	}
 	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
-	ask, err := tutors(cfg, db, people, courses.Catalogue)
+	var runners []run.Runner
+	for _, url := range cfg.Runners {
+		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
+	}
+	checks := run.New(catalogue.Embedded(), courses, runners, now)
+	ask, err := tutors(cfg, db, people, courses.Catalogue, checks)
 	if err != nil {
 		return nil, err
 	}
@@ -82,11 +87,7 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 		Imprint: imprint, Privacy: privacy,
 	}}
 	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
-	var runners []run.Runner
-	for _, url := range cfg.Runners {
-		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
-	}
-	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: run.New(catalogue.Embedded(), courses, runners, now)}
+	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: checks}
 
 	rpc := connect.NewServer(rpcx.MapErrors, accounts.Authorize)
 	katalabv1connect.RegisterSiteServiceHandler(rpc, about)
@@ -128,9 +129,9 @@ func (c exercises) Exercise(id string) (tutor.Exercise, bool) {
 }
 
 // tutors wires the tutor. Without a secret key it offers nothing.
-func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, courses course.Catalogue) (*tutor.Service, error) {
+func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, courses course.Catalogue, checks tutor.Checker) (*tutor.Service, error) {
 	s := &tutor.Service{
-		Store: tutorpg.NewStore(db), Catalogue: exercises{courses}, Models: provider.New(), Allowed: cfg.TutorURLs, Now: now, NewID: uuid.NewV7,
+		Store: tutorpg.NewStore(db), Catalogue: exercises{courses}, Models: provider.New(), Checker: checks, Allowed: cfg.TutorURLs, Now: now, NewID: uuid.NewV7,
 	}
 	if cfg.SecretKey != "" {
 		sealer, err := box.New(cfg.SecretKey)

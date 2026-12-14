@@ -160,8 +160,8 @@ func (q *Queries) GetSettings(ctx context.Context) (TutorSetting, error) {
 }
 
 const insertMessage = `-- name: InsertMessage :exec
-INSERT INTO tutor_messages (id, account_id, exercise_id, text, answer, incomplete, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO tutor_messages (id, account_id, exercise_id, text, answer, incomplete, created_at, parts)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 `
 
 type InsertMessageParams struct {
@@ -172,6 +172,7 @@ type InsertMessageParams struct {
 	Answer     bool
 	Incomplete bool
 	CreatedAt  time.Time
+	Parts      []byte
 }
 
 func (q *Queries) InsertMessage(ctx context.Context, arg InsertMessageParams) error {
@@ -183,6 +184,7 @@ func (q *Queries) InsertMessage(ctx context.Context, arg InsertMessageParams) er
 		arg.Answer,
 		arg.Incomplete,
 		arg.CreatedAt,
+		arg.Parts,
 	)
 	return err
 }
@@ -250,7 +252,7 @@ func (q *Queries) ListAgreed(ctx context.Context, accountID uuid.UUID) ([]uuid.U
 }
 
 const listFunctions = `-- name: ListFunctions :many
-SELECT id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled FROM tutor_functions ORDER BY id
+SELECT id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled, may_change, may_draw FROM tutor_functions ORDER BY id
 `
 
 func (q *Queries) ListFunctions(ctx context.Context) ([]TutorFunction, error) {
@@ -273,6 +275,8 @@ func (q *Queries) ListFunctions(ctx context.Context) ([]TutorFunction, error) {
 			&i.MaxOutput,
 			&i.AdminsOnly,
 			&i.Enabled,
+			&i.MayChange,
+			&i.MayDraw,
 		); err != nil {
 			return nil, err
 		}
@@ -285,7 +289,7 @@ func (q *Queries) ListFunctions(ctx context.Context) ([]TutorFunction, error) {
 }
 
 const listMessages = `-- name: ListMessages :many
-SELECT id, account_id, exercise_id, text, answer, incomplete, reported, created_at FROM tutor_messages WHERE account_id = $1 AND exercise_id = $2 ORDER BY id
+SELECT id, account_id, exercise_id, text, answer, incomplete, reported, created_at, parts FROM tutor_messages WHERE account_id = $1 AND exercise_id = $2 ORDER BY id
 `
 
 type ListMessagesParams struct {
@@ -311,6 +315,7 @@ func (q *Queries) ListMessages(ctx context.Context, arg ListMessagesParams) ([]T
 			&i.Incomplete,
 			&i.Reported,
 			&i.CreatedAt,
+			&i.Parts,
 		); err != nil {
 			return nil, err
 		}
@@ -387,7 +392,7 @@ func (q *Queries) ListProviders(ctx context.Context) ([]TutorProvider, error) {
 }
 
 const listReports = `-- name: ListReports :many
-SELECT a.id, a.exercise_id, a.text, a.incomplete, a.created_at,
+SELECT a.id, a.exercise_id, a.text, a.incomplete, a.created_at, a.parts,
     COALESCE((SELECT q.text FROM tutor_messages q
         WHERE q.account_id = a.account_id AND q.exercise_id = a.exercise_id AND NOT q.answer AND q.id < a.id
         ORDER BY q.id DESC LIMIT 1), '')::text AS question
@@ -400,6 +405,7 @@ type ListReportsRow struct {
 	Text       string
 	Incomplete bool
 	CreatedAt  time.Time
+	Parts      []byte
 	Question   string
 }
 
@@ -419,6 +425,7 @@ func (q *Queries) ListReports(ctx context.Context) ([]ListReportsRow, error) {
 			&i.Text,
 			&i.Incomplete,
 			&i.CreatedAt,
+			&i.Parts,
 			&i.Question,
 		); err != nil {
 			return nil, err
@@ -469,11 +476,12 @@ func (q *Queries) ReportMessage(ctx context.Context, arg ReportMessageParams) (i
 }
 
 const saveFunction = `-- name: SaveFunction :exec
-INSERT INTO tutor_functions (id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+INSERT INTO tutor_functions (id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled, may_change, may_draw)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 ON CONFLICT (id) DO UPDATE SET name = excluded.name, place = excluded.place, instructions = excluded.instructions,
     former = excluded.former, model_id = excluded.model_id, second_model_id = excluded.second_model_id,
-    max_output = excluded.max_output, admins_only = excluded.admins_only, enabled = excluded.enabled
+    max_output = excluded.max_output, admins_only = excluded.admins_only, enabled = excluded.enabled,
+    may_change = excluded.may_change, may_draw = excluded.may_draw
 `
 
 type SaveFunctionParams struct {
@@ -487,6 +495,8 @@ type SaveFunctionParams struct {
 	MaxOutput     int32
 	AdminsOnly    bool
 	Enabled       bool
+	MayChange     bool
+	MayDraw       bool
 }
 
 func (q *Queries) SaveFunction(ctx context.Context, arg SaveFunctionParams) error {
@@ -501,6 +511,8 @@ func (q *Queries) SaveFunction(ctx context.Context, arg SaveFunctionParams) erro
 		arg.MaxOutput,
 		arg.AdminsOnly,
 		arg.Enabled,
+		arg.MayChange,
+		arg.MayDraw,
 	)
 	return err
 }

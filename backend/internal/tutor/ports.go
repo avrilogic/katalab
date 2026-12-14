@@ -117,6 +117,13 @@ type Answerer interface {
 	Answer(ctx context.Context, c Call, words func(string) error) (used Tokens, known bool, err error)
 }
 
+// Checker runs code in the sandboxes.
+type Checker interface {
+	// Passes reports whether the exercise passes with this source. It solves
+	// nothing, and it takes no run of the actor away.
+	Passes(ctx context.Context, actor kernel.Actor, address, exercise, source string) (bool, error)
+}
+
 // Sealer keeps keys unreadable in the database. The name binds a sealed key
 // to its provider.
 type Sealer interface {

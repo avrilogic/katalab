@@ -43,11 +43,12 @@ DELETE FROM tutor_models WHERE id = @id;
 SELECT * FROM tutor_functions ORDER BY id;
 
 -- name: SaveFunction :exec
-INSERT INTO tutor_functions (id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+INSERT INTO tutor_functions (id, name, place, instructions, former, model_id, second_model_id, max_output, admins_only, enabled, may_change, may_draw)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 ON CONFLICT (id) DO UPDATE SET name = excluded.name, place = excluded.place, instructions = excluded.instructions,
     former = excluded.former, model_id = excluded.model_id, second_model_id = excluded.second_model_id,
-    max_output = excluded.max_output, admins_only = excluded.admins_only, enabled = excluded.enabled;
+    max_output = excluded.max_output, admins_only = excluded.admins_only, enabled = excluded.enabled,
+    may_change = excluded.may_change, may_draw = excluded.may_draw;
 
 -- name: DeleteFunction :exec
 DELETE FROM tutor_functions WHERE id = @id;
@@ -64,8 +65,8 @@ ON CONFLICT DO NOTHING;
 SELECT * FROM tutor_messages WHERE account_id = @account_id AND exercise_id = @exercise_id ORDER BY id;
 
 -- name: InsertMessage :exec
-INSERT INTO tutor_messages (id, account_id, exercise_id, text, answer, incomplete, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO tutor_messages (id, account_id, exercise_id, text, answer, incomplete, created_at, parts)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 
 -- name: DeleteMessages :exec
 DELETE FROM tutor_messages WHERE account_id = @account_id AND (exercise_id = @exercise_id OR @exercise_id = '');
@@ -78,7 +79,7 @@ UPDATE tutor_messages SET reported = false WHERE id = @id;
 
 -- The question of a reported answer is the newest one before it.
 -- name: ListReports :many
-SELECT a.id, a.exercise_id, a.text, a.incomplete, a.created_at,
+SELECT a.id, a.exercise_id, a.text, a.incomplete, a.created_at, a.parts,
     COALESCE((SELECT q.text FROM tutor_messages q
         WHERE q.account_id = a.account_id AND q.exercise_id = a.exercise_id AND NOT q.answer AND q.id < a.id
         ORDER BY q.id DESC LIMIT 1), '')::text AS question

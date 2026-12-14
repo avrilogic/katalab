@@ -13,8 +13,15 @@
 - [X] T009 Hostile answers in unit and browser tests
 - [X] T010 Documentation, constitution 1.3.0, draft for the privacy notice (section 7, Jean has to approve it)
 - [X] T011 Quality with a real model: 35 unsolved exercises as they come (see plan.md)
-- [ ] T012 Jean tries it on localhost and agrees to going live
+- [X] T012 Jean agreed to the privacy notice and to going live (2026-12-14)
 
 ## Step 2: changes, first pictures (stories 2, 3)
+
+- [X] T013 Blocks for changes and pictures: rules for the model, checks, tests with hostile data
+- [X] T014 Run of a change beside the learner's own runs, without solving
+- [X] T015 Comparison, taking over as one step to undo, refusing other code
+- [X] T016 Stack and heap in steps, lives of values, links to the explainers
+- [X] T017 Administration: what a function may
+- [X] T018 With a real model: SC-003 and the pictures (see plan.md)
 
 ## Step 3: catalogue, encouragement (stories 6, 7)

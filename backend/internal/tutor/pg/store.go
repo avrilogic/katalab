@@ -5,6 +5,7 @@ package pg
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 	"uuid"
@@ -94,6 +95,7 @@ func (s Store) Set(ctx context.Context) (set tutor.Set, err error) {
 			set.Functions = append(set.Functions, tutor.Function{
 				ID: f.ID, Name: f.Name, Place: tutor.Place(f.Place), Instructions: f.Instructions, Former: f.Former,
 				Model: idOf(f.ModelID), Second: idOf(f.SecondModelID), MaxOutput: int(f.MaxOutput), AdminsOnly: f.AdminsOnly, Enabled: f.Enabled,
+				MayChange: f.MayChange, MayDraw: f.MayDraw,
 			})
 		}
 		return err
@@ -119,14 +121,22 @@ func (s Store) Messages(ctx context.Context, actor kernel.Actor, exercise string
 		list[i] = tutor.Message{
 			ID: r.ID, ExerciseID: r.ExerciseID, Text: r.Text, Answer: r.Answer, Incomplete: r.Incomplete, Reported: r.Reported, CreatedAt: r.CreatedAt,
 		}
+		if perr := json.Unmarshal(r.Parts, &list[i].Parts); perr != nil {
+			return nil, perr
+		}
 	}
 	return list, err
 }
 
 // AddMessage implements tutor.Store.
 func (s Store) AddMessage(ctx context.Context, actor kernel.Actor, m tutor.Message) error {
+	parts, err := json.Marshal(m.Parts)
+	if err != nil {
+		return err
+	}
 	return s.q.InsertMessage(ctx, InsertMessageParams{
-		ID: m.ID, AccountID: actor.ID, ExerciseID: m.ExerciseID, Text: m.Text, Answer: m.Answer, Incomplete: m.Incomplete, CreatedAt: m.CreatedAt,
+		Parts: parts,
+		ID:    m.ID, AccountID: actor.ID, ExerciseID: m.ExerciseID, Text: m.Text, Answer: m.Answer, Incomplete: m.Incomplete, CreatedAt: m.CreatedAt,
 	})
 }
 
@@ -260,6 +270,7 @@ func (s Store) SaveFunction(ctx context.Context, f tutor.Function) error {
 	return s.q.SaveFunction(ctx, SaveFunctionParams{
 		ID: f.ID, Name: f.Name, Place: string(f.Place), Instructions: f.Instructions, Former: f.Former,
 		ModelID: optional(f.Model), SecondModelID: optional(f.Second), MaxOutput: int32(f.MaxOutput), AdminsOnly: f.AdminsOnly, Enabled: f.Enabled,
+		MayChange: f.MayChange, MayDraw: f.MayDraw,
 	})
 }
 
@@ -318,8 +329,13 @@ func (s Store) Books(ctx context.Context, from time.Time, at tutor.Since) (b tut
 	}
 	reports, err := s.q.ListReports(ctx)
 	for _, r := range reports {
+		var parts tutor.Parts
+		if perr := json.Unmarshal(r.Parts, &parts); perr != nil {
+			return b, perr
+		}
 		b.Reports = append(b.Reports, tutor.Report{Question: r.Question, Message: tutor.Message{
-			ID: r.ID, ExerciseID: r.ExerciseID, Text: r.Text, Answer: true, Incomplete: r.Incomplete, Reported: true, CreatedAt: r.CreatedAt,
+			Parts: parts,
+			ID:    r.ID, ExerciseID: r.ExerciseID, Text: r.Text, Answer: true, Incomplete: r.Incomplete, Reported: true, CreatedAt: r.CreatedAt,
 		}})
 	}
 	return b, err

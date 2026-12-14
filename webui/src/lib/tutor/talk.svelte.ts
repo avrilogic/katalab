@@ -6,7 +6,11 @@ import { verdicts, type Desk } from '#lib/learn/learn.svelte.js';
 import { session } from '#lib/session.svelte.js';
 import { linesOf, piecesOf, type Lines } from './text.js';
 
-export type Said = Pick<TutorMessage, 'id' | 'text' | 'answer' | 'incomplete' | 'reported'>;
+export type Said = Pick<TutorMessage, 'id' | 'text' | 'answer' | 'incomplete' | 'reported'> &
+	Partial<Pick<TutorMessage, 'change' | 'changeLost' | 'pictures'>> & {
+		/** What was asked, as long as the page is open. */
+		offer?: TutorOffer;
+	};
 
 interface Question {
 	offer: TutorOffer;
@@ -25,6 +29,8 @@ export class Talk {
 	messages = $state.raw<Said[]>([]);
 	/** The answer that is being written; undefined if there is none. */
 	writing = $state<string>();
+	/** The change is being run. */
+	checking = $state(false);
 	problem = $state('');
 	/** The question that waits for the agreement. */
 	waiting = $state.raw<Question>();
@@ -112,9 +118,11 @@ export class Talk {
 					keep(event.value);
 				} else if (event.case === 'text') {
 					this.writing += event.value;
+				} else if (event.case === 'checking') {
+					this.checking = true;
 				} else if (event.case === 'answer') {
 					this.writing = undefined;
-					keep(event.value);
+					keep({ ...event.value, offer });
 					this.about = { source, lines: linesOf(piecesOf(event.value.text), source.split('\n').length) };
 				}
 			}
@@ -124,6 +132,7 @@ export class Talk {
 			if (!mine.signal.aborted) this.problem = errorText(err);
 		} finally {
 			this.writing = undefined;
+			this.checking = false;
 		}
 		return taken;
 	}

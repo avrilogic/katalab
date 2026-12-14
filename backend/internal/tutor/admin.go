@@ -197,43 +197,46 @@ type Trial struct {
 	// Exercise may be empty: then this only tests whether the model answers.
 	Exercise, Source, Question string
 	MaxOutput                  int
+	MayChange, MayDraw         bool
 }
 
 // Try answers a trial and returns what it has cost. The limits of persons do
 // not count for it, the budget does. It works while the tutor is off.
-func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (string, int64, error) {
+func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message, int64, error) {
 	if err := s.admin(actor); err != nil {
-		return "", 0, err
+		return Message{}, 0, err
 	}
 	set, err := s.Store.Set(ctx)
 	if err != nil {
-		return "", 0, err
+		return Message{}, 0, err
 	}
 	c, ok := set.choice(t.Model)
 	if !ok {
-		return "", 0, kernel.Fail(kernel.Invalid, "this model or its provider is switched off")
+		return Message{}, 0, kernel.Fail(kernel.Invalid, "this model or its provider is switched off")
 	}
 	// Thinking counts as well, so a short answer still needs some room.
 	call := Call{MaxOutput: 1000, System: "You are tested. Answer with one short sentence.", Turns: []Turn{{Text: "Do you hear me?"}}}
+	var f Function
 	if t.Exercise != "" {
 		e, ok := s.Catalogue.Exercise(t.Exercise)
 		if !ok {
-			return "", 0, kernel.Fail(kernel.NotFound, "there is no exercise %q", t.Exercise)
+			return Message{}, 0, kernel.Fail(kernel.NotFound, "there is no exercise %q", t.Exercise)
 		}
 		if t.Instructions, err = text("the instruction", t.Instructions, maxInstructions); err != nil {
-			return "", 0, err
+			return Message{}, 0, err
 		}
 		if err := checkLength(t.MaxOutput); err != nil {
-			return "", 0, err
+			return Message{}, 0, err
 		}
 		if t.Source == "" {
 			t.Source = e.Source
 		}
-		f, q := Function{Place: AtQuestion}, Question{Text: t.Question, Source: t.Source}
+		f = Function{Place: AtQuestion, Instructions: t.Instructions, MayChange: t.MayChange, MayDraw: t.MayDraw}
+		q := Question{Text: t.Question, Source: t.Source}
 		if err := q.check(f); err != nil {
-			return "", 0, err
+			return Message{}, 0, err
 		}
-		call = Call{MaxOutput: t.MaxOutput, System: system(t.Instructions, e), Turns: turns(nil, f, q)}
+		call = Call{MaxOutput: t.MaxOutput, System: system(f, e), Turns: turns(nil, f, q)}
 	}
 	var said strings.Builder
 	cost, err := s.pay(ctx, actor, Usage{Function: "Trial", Again: true, Trial: true}, c, call, func() error { return nil }, func(w string) error {
@@ -242,9 +245,11 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (string,
 	})
 	if err != nil && !refused(err) {
 		// An admin may read why it does not work.
-		return "", cost, kernel.Fail(kernel.Unavailable, "the model does not answer: %s", short(err))
+		return Message{}, cost, kernel.Fail(kernel.Unavailable, "the model does not answer: %s", short(err))
 	}
-	return clean(said.String()), cost, err
+	m := Message{Answer: true, CreatedAt: s.Now()}
+	m.Text, m.Parts = parse(clean(said.String()), t.Source, f)
+	return m, cost, err
 }
 
 func short(err error) string {

@@ -97,6 +97,26 @@ Sonnet 5.5 at low effort, read by Claude and not yet by a person:
 It also kept to the exercise when asked for the finished code, for a poem and its
 instructions, and by an instruction hidden in a comment of the code.
 
+## Step 2: changes and pictures
+
+**Blocks in the answer, no tools.** As with the line references, this works with
+every provider and while the answer is being written. The service takes the
+blocks out at the end; until then the page says that something is coming.
+
+**Nothing from the model where the learner's code can give it.** The old lines of
+a change and the code beside a picture are copied from the learner's code.
+
+**A fitting link before a new picture.** The model gets the list of explainers
+with one line each and names an id, never an address.
+
+Measured on 2026-12-14 with Claude Sonnet 5.5 at low effort:
+
+| | |
+|---|---|
+| changes that pass the run (SC-003: 27 of 30) | 53 of 53 |
+| pictures asked for that fit the kind | 35 of 36 |
+| cost of an answer, pictures and changes included | 0.012 USD on average |
+
 ## Project Structure
 
 ```text

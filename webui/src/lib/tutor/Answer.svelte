@@ -31,6 +31,8 @@
 {#snippet block(b: Block)}
 	{#if b.kind === 'paragraph'}
 		<p class="whitespace-pre-line wrap-break-word">{@render inline(b.parts)}</p>
+	{:else if b.kind === 'coming'}
+		<p class="text-muted-foreground">{b.what === 'picture' ? 'Drawing a picture…' : 'Writing the change…'}</p>
 	{:else if b.kind === 'code'}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (it scrolls) -->
 		<pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[0.9em]" tabindex="0">{b.text}</pre>

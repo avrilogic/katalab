@@ -1,6 +1,7 @@
 import { Code } from '@connectrpc/connect';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
-import { TutorPlace } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
+import { WorkState } from '../../src/lib/gen/katalab/v1/course_pb.js';
+import { TutorCheck, TutorPlace } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
 import { agree, ask, Browser, mailTo, newPerson, refused, withTutor } from './client.js';
 import type { Asked } from './model.js';
 
@@ -24,7 +25,13 @@ describe('asking', () => {
 	it('needs an agreement first, and then answers word by word', async () => {
 		const me = (await newPerson()).browser;
 		const before = await me.tutor.getTutor({ exerciseId });
-		expect(before.offers.map((o) => o.place)).toEqual([TutorPlace.ERROR, TutorPlace.SELECTION, TutorPlace.EXERCISE, TutorPlace.QUESTION]);
+		expect(before.offers.map((o) => o.place)).toEqual([
+			TutorPlace.ERROR,
+			TutorPlace.SELECTION,
+			TutorPlace.EXERCISE,
+			TutorPlace.EXERCISE,
+			TutorPlace.QUESTION
+		]);
 		expect(before.askFor.map((p) => p.name)).toEqual(['Test AI']);
 		const sent = (await asked()).length;
 		expect(await refused(ask(me, 'why?'), Code.FailedPrecondition)).toContain('agree');
@@ -103,7 +110,7 @@ describe('asking', () => {
 	it('keeps what there is when the provider breaks off', async () => {
 		const me = (await member()).browser;
 		const { answer } = await ask(me, 'please break off');
-		expect(answer).toMatchObject({ text: 'Look ', incomplete: true });
+		expect(answer).toMatchObject({ text: 'Look', incomplete: true });
 	});
 
 	it('answers one question at a time', async () => {
@@ -124,6 +131,63 @@ describe('asking', () => {
 		await refused(ask(me, '', { functionId: 'explain-selection' }), Code.InvalidArgument);
 		const { answer } = await ask(me, '', { functionId: 'explain-selection', firstLine: 1, lastLine: 2 });
 		expect(answer.text).toContain('Explain: lines 1 to 2');
+	});
+});
+
+const broken = 'fn bigger(a: i32, b: i32) -> i32 {\n    a > b\n}\n\nfn main() {}\n';
+
+describe('a change', () => {
+	it.runIf(inject('hasRunner'))('comes when it is asked for, is run, and solves nothing', async () => {
+		const me = (await member()).browser;
+		const { answer } = await ask(me, '', { functionId: 'change', source: broken });
+		expect(answer.text).not.toContain('```');
+		expect(answer.change).toMatchObject({
+			check: TutorCheck.PASSED,
+			edits: [{ firstLine: 2, old: ['    a > b'], new: ['    if a > b { a } else { b }'], after: '}' }]
+		});
+		const { courses } = await me.courses.listCourses({});
+		const state = courses.flatMap((c) => c.lessons.flatMap((l) => l.exercises)).find((e) => e.id === exerciseId)!.state;
+		expect(state).toBe(WorkState.UNTOUCHED);
+		// It is still there later.
+		expect((await me.tutor.getTutor({ exerciseId })).messages[1]!.change).toEqual(answer.change);
+	});
+
+	it('is never offered by a function that may not', async () => {
+		const me = (await member()).browser;
+		const { answer } = await ask(me, 'Show me the change', { source: broken });
+		expect(answer.change).toBeUndefined();
+		expect(answer.changeLost).toBe(false);
+		expect(answer.text).toBe('Look at [[2]] again. You asked: Show me the change');
+	});
+
+	it('says when it does not pass or does not fit', async () => {
+		const a = t.admin.tutorAdmin;
+		const mine = { name: 'Change', place: TutorPlace.QUESTION, instructions: 'x', modelId: t.models[0]!, maxOutput: 500, enabled: true, mayChange: true };
+		const { id } = await a.saveTutorFunction({ function: mine });
+		const me = (await member()).browser;
+		const wrong = await ask(me, 'a wrong change', { functionId: id, source: broken });
+		expect(wrong.answer.change?.check).toBe(inject('hasRunner') ? TutorCheck.FAILED : TutorCheck.UNSPECIFIED);
+		const lost = await ask(me, 'a lost change', { functionId: id, source: broken });
+		expect([lost.answer.change, lost.answer.changeLost]).toEqual([undefined, true]);
+		await a.deleteTutorFunction({ id });
+	});
+});
+
+describe('a picture', () => {
+	it('is data of a known kind', async () => {
+		const me = (await member()).browser;
+		const draw = async (what: string) => (await ask(me, 'draw ' + what, { source: broken })).answer;
+		const memory = await draw('memory');
+		expect(memory.text).not.toContain('kind');
+		expect(memory.pictures[0]).toMatchObject({ title: 'Who owns the list?', kind: { case: 'memory' } });
+		const lives = await draw('lives');
+		expect(lives.pictures[0]!.kind).toMatchObject({ case: 'lives', value: { firstLine: 1, troubleLine: 5 } });
+		const page = await draw('page');
+		expect(page.pictures[0]).toMatchObject({
+			title: 'Who cleans up this memory?',
+			kind: { case: 'page', value: { href: '/explained/ownership?language=rust&program=moved' } }
+		});
+		expect((await me.tutor.getTutor({ exerciseId })).messages.filter((m) => m.pictures.length)).toHaveLength(3);
 	});
 });
 
@@ -177,7 +241,7 @@ describe('the administration', () => {
 
 	it('keeps what is in use and names it', async () => {
 		const a = t.admin.tutorAdmin;
-		expect(await refused(a.deleteTutorModel({ id: t.models[0]! }), Code.FailedPrecondition)).toContain('Explain this error');
+		expect(await refused(a.deleteTutorModel({ id: t.models[0]! }), Code.FailedPrecondition)).toMatch(/Explain this error|Show me the change/);
 		await refused(a.deleteTutorProvider({ id: t.provider.id }), Code.FailedPrecondition);
 		await refused(a.deleteTutorFunction({ id: 'question' }), Code.FailedPrecondition);
 	});

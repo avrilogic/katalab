@@ -18,6 +18,8 @@ type Service struct {
 	Store     Store
 	Catalogue Catalogue
 	Models    Answerer
+	// Checker may be nil: changes are shown without a run.
+	Checker Checker
 	// Sealer is nil without KATALAB_SECRET_KEY; then there is no tutor.
 	Sealer Sealer
 	// Allowed are the addresses providers may have.
@@ -127,6 +129,8 @@ type Events struct {
 	// Asked gets the question as it was kept.
 	Asked func(Message) error
 	Words func(string) error
+	// Checking comes before the run of a change.
+	Checking func() error
 }
 
 // Ask answers a question. address is the caller's network address. If ctx
@@ -170,12 +174,12 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 	if err != nil {
 		return Message{}, err
 	}
-	call := Call{MaxOutput: f.MaxOutput, System: system(f.Instructions, e), Turns: turns(before, f, q)}
-	return s.answer(ctx, actor, exercise, f, set.choices(f), call, q.shown(f), ev)
+	call := Call{MaxOutput: f.MaxOutput, System: system(f, e), Turns: turns(before, f, q)}
+	return s.answer(ctx, actor, address, exercise, f, set.choices(f), call, q, ev)
 }
 
 // answer asks one model after the other until one speaks.
-func (s *Service) answer(ctx context.Context, actor kernel.Actor, exercise string, f Function, models []Choice, call Call, shown string, ev Events) (Message, error) {
+func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exercise string, f Function, models []Choice, call Call, q Question, ev Events) (Message, error) {
 	var said strings.Builder
 	asked := false
 	// The question is kept only once it is paid for: a refused one leaves no
@@ -185,7 +189,7 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, exercise strin
 			return nil
 		}
 		asked = true
-		m := Message{ID: s.NewID(), ExerciseID: exercise, Text: shown, CreatedAt: s.Now()}
+		m := Message{ID: s.NewID(), ExerciseID: exercise, Text: q.shown(f), CreatedAt: s.Now()}
 		if err := s.Store.AddMessage(ctx, actor, m); err != nil {
 			return err
 		}
@@ -212,10 +216,31 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, exercise strin
 		}
 		return Message{}, errors.Join(errNoModel, err)
 	}
-	m := Message{ID: s.NewID(), ExerciseID: exercise, Text: clean(said.String()), Answer: true, Incomplete: err != nil, CreatedAt: s.Now()}
+	m := Message{ID: s.NewID(), ExerciseID: exercise, Answer: true, Incomplete: err != nil, CreatedAt: s.Now()}
+	m.Text, m.Parts = parse(clean(said.String()), q.Source, f)
+	if c := m.Parts.Change; c != nil && s.Checker != nil && ctx.Err() == nil && ev.Checking() == nil {
+		c.Check = s.check(ctx, actor, address, exercise, c.apply(strings.Split(q.Source, "\n")))
+	}
 	// Also if the page was closed in the meantime.
 	return m, s.Store.AddMessage(context.WithoutCancel(ctx), actor, m)
 }
+
+// check runs the code with a change. Without a result, for example because
+// every place is taken, the page says that it was not run.
+func (s *Service) check(ctx context.Context, actor kernel.Actor, address, exercise, source string) Check {
+	ctx, cancel := context.WithTimeout(ctx, checkTime)
+	defer cancel()
+	switch ok, err := s.Checker.Passes(ctx, actor, address, exercise, source); {
+	case err != nil:
+		return ""
+	case ok:
+		return Passed
+	}
+	return Failed
+}
+
+// checkTime is how long the learner waits for the run of a change.
+const checkTime = 30 * time.Second
 
 // clean makes text of a model fit for the database.
 func clean(s string) string {

@@ -1,3 +1,4 @@
+import type { Locator } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { agree, newPerson, withTutor } from '../api/client.js';
 import { code, device, faults, modes, ready, result, shot, type, visitor } from './app.js';
@@ -92,6 +93,92 @@ describe('the tutor', () => {
 		expect(elsewhere).toEqual([]);
 	});
 
+	it.runIf(inject('hasRunner'))('shows a change, and the learner decides', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		const page = await device(who, '/rustlings/if1');
+		await ready(page, 'if1');
+		await type(page, broken);
+		await page.keyboard.press('Alt+T');
+		await page.getByRole('button', { name: 'Show me the change' }).click();
+		const change = page.getByTestId('change');
+		await change.getByText('with this the exercise passes').waitFor();
+		await shot(page, 'tutor-6-change');
+		// All of it is in sight, not behind the field.
+		const bottom = async (what: Locator) => (await what.boundingBox())!;
+		const [buttons, field] = [await bottom(change.getByRole('button', { name: 'Take over' })), await bottom(page.getByRole('button', { name: 'Show me the next step' }))];
+		expect(buttons.y + buttons.height).toBeLessThan(field.y);
+		expect(await code(page)).toContain('    a > b');
+		await change.getByRole('button', { name: 'Take over' }).click();
+		await expect.poll(() => code(page)).toContain('if a > b { a } else { b }');
+		await change.getByText('Taken over').waitFor();
+		// One keystroke takes it back.
+		await page.getByTestId('editor').locator('.view-line').first().click();
+		await page.keyboard.press('Control+Z');
+		await expect.poll(() => code(page)).not.toContain('else');
+		expect(await code(page)).toContain('    a > b');
+
+		// Other code at this place: nothing is put into it.
+		await page.reload();
+		await ready(page, 'if1');
+		await type(page, broken.replace('a > b', 'b > a'));
+		await page.keyboard.press('Alt+T');
+		await change.getByText('another one by now').waitFor();
+		expect(await change.getByRole('button', { name: 'Take over' }).count()).toBe(0);
+	});
+
+	it('draws pictures step by step', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		const page = await device(who, '/rustlings/if1');
+		await ready(page, 'if1');
+		await page.keyboard.press('Alt+T');
+		const ask = async (text: string) => {
+			await page.getByLabel('Your question').fill(text);
+			await page.keyboard.press('Enter');
+			await page.getByTestId('tutor').getByText(`You asked: ${text}`).waitFor();
+		};
+		await ask('draw memory');
+		const picture = page.getByTestId('picture').first();
+		const says = picture.getByTestId('picture-says');
+		await says.getByText('a owns the list').waitFor();
+		expect(await picture.locator('path.stroke-primary, path.stroke-destructive').count()).toBe(1);
+		await shot(page, 'tutor-7-memory');
+		await picture.getByRole('button', { name: 'Next' }).click();
+		await says.getByText('b is the owner now.').waitFor();
+		expect(await picture.locator('path.stroke-primary, path.stroke-destructive').count()).toBe(3);
+		await shot(page, 'tutor-7-memory-2');
+		await picture.getByRole('button', { name: 'Play' }).click();
+		await says.getByText('The list is given back.').waitFor();
+		await picture.getByRole('button', { name: 'Show it large' }).click();
+		await page.getByRole('dialog').getByText('a owns the list').first().waitFor();
+		await page.keyboard.press('Escape');
+
+		await ask('draw lives');
+		await page.getByText('Line 5: x is gone here').waitFor();
+		await shot(page, 'tutor-8-lives');
+		expect(await faults(page)).toEqual([]);
+
+		await ask('draw page');
+		await page.getByTestId('picture-page').click();
+		await page.waitForURL('**/explained/ownership?language=rust&program=moved');
+	});
+
+	it('draws hostile data as text', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		const page = await device(who, '/rustlings/if1');
+		await ready(page, 'if1');
+		await page.keyboard.press('Alt+T');
+		await page.getByLabel('Your question').fill('draw hostile');
+		await page.keyboard.press('Enter');
+		const tutor = page.getByTestId('tutor');
+		await expect.poll(() => tutor.getByTestId('picture').count()).toBe(2);
+		await tutor.getByText('<img src=x').first().waitFor();
+		expect(await tutor.locator('script, img, iframe, a[href*="evil"]').count()).toBe(0);
+		expect(await page.evaluate(() => (window as { hacked?: number }).hacked)).toBeUndefined();
+	});
+
 	it('can be stopped', async () => {
 		const who = await newPerson();
 		await agree(who.browser, exerciseId);
@@ -123,7 +210,7 @@ describe('the tutor', () => {
 				const page = await device(who, '/rustlings/if1', { colorScheme, viewport });
 				await ready(page, 'if1');
 				await page.getByRole('tab', { name: 'Tutor' }).click();
-				await page.getByLabel('Your question').fill('Why?');
+				await page.getByLabel('Your question').fill('draw memory');
 				await page.keyboard.press('Enter');
 				await page.getByRole('button', { name: 'Wrong or unhelpful' }).first().waitFor();
 				await expect.poll(() => page.getByRole('button', { name: 'Stop' }).count()).toBe(0);

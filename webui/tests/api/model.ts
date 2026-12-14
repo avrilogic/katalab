@@ -20,6 +20,65 @@ export const hostile = [
 	'| a |\n|---|\n| <img src=x onerror="window.hacked = 1"> |'
 ].join('\n\n');
 
+const picture = (data: object) => '\n\n```picture\n' + JSON.stringify(data) + '\n```';
+const evil = '<img src=x onerror="window.hacked = 1"><script>window.hacked = 1</script>';
+
+/** What the model adds when the question asks for it. */
+const extras: Record<string, string> = {
+	// For the code in the tests: line 2 is "    a > b".
+	'Show me the change': '\n\n```change 2\n    if a > b { a } else { b }\n```',
+	'wrong change': '\n\n```change 2\n    a + b + 1.5\n```',
+	'lost change': '\n\n```change 99\nx\n```',
+	'draw memory': picture({
+		kind: 'memory',
+		title: 'Who owns the list?',
+		steps: [
+			{
+				line: 1,
+				text: 'a owns the list on the heap.',
+				stack: [{ name: 'main', variables: [{ name: 'a', to: 'list' }, { name: 'n', value: '3' }] }],
+				heap: [{ id: 'list', cells: ['1', '2', '3', '4', '5'], state: 'live' }]
+			},
+			{
+				line: 2,
+				text: 'b is the owner now.',
+				stack: [
+					{ name: 'main', variables: [{ name: 'a', value: 'moved', moved: true }, { name: 'b', to: 'list' }] },
+					{ name: 'show', variables: [{ name: 'p', to: 'gone' }, { name: 'q', to: 'main.b' }] }
+				],
+				heap: [{ id: 'list', cells: ['1', '2', '3', '4', '5'], state: 'live' }]
+			},
+			{ line: 3, text: 'The list is given back.', stack: [], heap: [{ id: 'list', cells: ['?'], state: 'freed' }] }
+		]
+	}),
+	'draw lives': picture({
+		kind: 'lives',
+		title: 'r outlives x',
+		values: [
+			{ name: 'x', first: 2, last: 3 },
+			{ name: 'r', first: 1, last: 5, borrows: 'x' }
+		],
+		troubleLine: 5,
+		trouble: 'x is gone here'
+	}),
+	'draw page': picture({ kind: 'page', page: 'ownership-moved' }),
+	'draw hostile':
+		picture({
+			kind: 'memory',
+			title: evil,
+			steps: [
+				{
+					line: 1,
+					text: evil,
+					stack: [{ name: evil, variables: [{ name: evil, value: evil }] }],
+					heap: [{ id: evil, cells: [evil], state: 'live' }]
+				}
+			]
+		}) +
+		picture({ kind: 'lives', title: evil, values: [{ name: evil, first: 1, last: 2 }], troubleLine: 1, trouble: evil }) +
+		picture({ kind: 'page', page: 'https://evil.example/' })
+};
+
 /**
  * A language model that the tests play, behind the interface of OpenAI. What
  * the learner asks decides how it behaves: "hostile", "slow", "break off".
@@ -38,7 +97,8 @@ export async function startModel() {
 		res.writeHead(200, { 'Content-Type': 'text/event-stream' });
 		const send = (v: object) => res.write(`data: ${JSON.stringify(v)}\n\n`);
 		const say = (content: string) => send({ choices: [{ delta: { content }, finish_reason: null }] });
-		const answer = question.includes('hostile') ? hostile : `Look at [[2]] again. You asked: ${question}`;
+		const extra = Object.entries(extras).find(([wish]) => question.includes(wish))?.[1] ?? '';
+		const answer = extra || !question.includes('hostile') ? `Look at [[2]] again. You asked: ${question}${extra}` : hostile;
 		for (const word of answer.match(/\S+\s*/g)!) {
 			if (res.destroyed) return;
 			say(word);

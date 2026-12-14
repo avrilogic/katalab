@@ -14,6 +14,8 @@ export type Inline =
 export type Block =
 	| { kind: 'paragraph'; parts: Inline[] }
 	| { kind: 'code'; text: string }
+	/** A change or a picture that is still being written. */
+	| { kind: 'coming'; what: 'change' | 'picture' }
 	| { kind: 'list'; ordered: boolean; start: number; items: Block[][] };
 
 const marked = new Marked();
@@ -22,7 +24,7 @@ const marked = new Marked();
 const hosts = new Set(['doc.rust-lang.org', 'en.cppreference.com']);
 
 export function safeLink(href: string): string | undefined {
-	if (/^\/(explained(\/[a-z0-9-]+)?)$/.test(href)) return href;
+	if (/^\/explained(\/[a-z0-9-]+)?(\?[a-z0-9=&-]+)?$/.test(href)) return href;
 	try {
 		const url = new URL(href);
 		if (url.protocol === 'https:' && hosts.has(url.host) && !url.username && !url.password) return url.href;
@@ -94,8 +96,12 @@ function blocks(tokens: Token[]): Block[] {
 			case 'hr':
 			case 'checkbox':
 				return [];
-			case 'code':
+			case 'code': {
+				// The server takes these blocks out of an answer that is complete.
+				const what = /^(change|insert|picture)\b/.exec(t.lang ?? '')?.[1];
+				if (what) return [{ kind: 'coming', what: what === 'picture' ? what : 'change' }];
 				return [{ kind: 'code', text: t.text }];
+			}
 			case 'list':
 				return [{ kind: 'list', ordered: t.ordered, start: Number(t.start) || 1, items: (t as Tokens.List).items.map((i) => blocks(i.tokens)) }];
 			case 'blockquote':
@@ -113,7 +119,8 @@ function blocks(tokens: Token[]): Block[] {
 
 /** The pieces of an answer. While it is being written its end may be half a place, which is left out. */
 export function piecesOf(answer: string, writing = false): Block[] {
-	return blocks(marked.lexer(writing ? answer.replace(/\[\[?[\d\s–-]*\]?$/, '') : answer));
+	const list = blocks(marked.lexer(writing ? answer.replace(/\[\[?[\d\s–-]*\]?$/, '') : answer));
+	return list.filter((b, i) => b.kind !== 'coming' || (writing && i === list.length - 1));
 }
 
 export interface Lines {

@@ -73,6 +73,9 @@ type Function struct {
 	MaxOutput  int
 	AdminsOnly bool
 	Enabled    bool
+	// MayChange: it may offer a change of the code. MayDraw: it may add
+	// pictures.
+	MayChange, MayDraw bool
 }
 
 // Message of a conversation.
@@ -84,6 +87,7 @@ type Message struct {
 	Incomplete bool
 	Reported   bool
 	CreatedAt  time.Time
+	Parts      Parts
 }
 
 // Report is an answer a learner has shown to the admins.
@@ -105,10 +109,11 @@ type Set struct {
 // instructions.
 func BuiltIn() []Function {
 	return []Function{
-		{ID: "explain-error", Name: "Explain this error", Place: AtError, MaxOutput: 3000, Enabled: true, Instructions: `The learner's last run failed. Explain the first error that matters: what the compiler, the test or the program complains about, and why this code causes it. Point at the lines. Say in general terms what kind of change is needed and end with one question or one hint that lets the learner find the change. Do not write the corrected code.`},
-		{ID: "explain-selection", Name: "Explain", Place: AtSelection, MaxOutput: 2500, Enabled: true, Instructions: `Explain the selected lines: what they do, and the one idea of the language that is needed to read them. If they contain the mistake of this exercise, say that it is worth a second look, not what it is.`},
-		{ID: "next-step", Name: "Show me the next step", Place: AtExercise, MaxOutput: 2000, Enabled: true, Instructions: `The learner does not know how to go on. Give the smallest next step that moves them forward, in two or three sentences, and the line where it belongs. If something already works, say so first, in a few words and only if it is true. Do not write the solution.`},
-		{ID: "question", Name: "Ask", Place: AtQuestion, MaxOutput: 3000, Enabled: true, Instructions: `Answer the learner's question about this exercise or its language. Examples may be short pieces of code that show the idea with other names than the exercise. If they ask for the solution, offer the next step instead.`},
+		{ID: "explain-error", Name: "Explain this error", Place: AtError, MaxOutput: 3000, Enabled: true, MayDraw: true, Instructions: `The learner's last run failed. Explain the first error that matters: what the compiler, the test or the program complains about, and why this code causes it. Point at the lines. Say in general terms what kind of change is needed and end with one question or one hint that lets the learner find the change. Do not write the corrected code.`},
+		{ID: "explain-selection", Name: "Explain", Place: AtSelection, MaxOutput: 2500, Enabled: true, MayDraw: true, Instructions: `Explain the selected lines: what they do, and the one idea of the language that is needed to read them. If they contain the mistake of this exercise, say that it is worth a second look, not what it is.`},
+		{ID: "next-step", Name: "Show me the next step", Place: AtExercise, MaxOutput: 2000, Enabled: true, MayDraw: true, Instructions: `The learner does not know how to go on. Give the smallest next step that moves them forward, in two or three sentences, and the line where it belongs. If something already works, say so first, in a few words and only if it is true. Do not write the solution.`},
+		{ID: "change", Name: "Show me the change", Place: AtExercise, MaxOutput: 4000, Enabled: true, MayChange: true, Instructions: `The learner has tried and now wants to see how it is done. Show the change that makes this exercise work, and name the one idea of the language behind it, so that they can do the next one alone.`},
+		{ID: "question", Name: "Ask", Place: AtQuestion, MaxOutput: 3000, Enabled: true, MayDraw: true, Instructions: `Answer the learner's question about this exercise or its language. Examples may be short pieces of code that show the idea with other names than the exercise. If they ask for the solution, offer the next step instead.`},
 	}
 }
 

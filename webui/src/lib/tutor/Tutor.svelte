@@ -11,6 +11,8 @@
 	import { TutorPlace } from '#lib/gen/katalab/v1/tutor_pb.js';
 	import { session } from '#lib/session.svelte.js';
 	import Answer from './Answer.svelte';
+	import Change from './Change.svelte';
+	import Picture from './Picture.svelte';
 	import type { Talk } from './talk.svelte.js';
 	import { piecesOf } from './text.js';
 
@@ -72,6 +74,18 @@
 				<Message.Root>
 					<Message.Content>
 						<Answer pieces={piecesOf(m.text)} {onlines} />
+						{#if m.change}
+							{@const offer = m.offer}
+							<Change
+								change={m.change}
+								source={talk.desk.draft.source}
+								ontake={(source) => talk.desk.draft.write(source)}
+								onagain={offer && !talk.busy ? () => void talk.ask(offer) : undefined}
+							/>
+						{:else if m.changeLost}
+							<p class="text-sm text-muted-foreground">There was a change, but it did not fit your code. Please ask again.</p>
+						{/if}
+						{#each m.pictures ?? [] as p, j (j)}<Picture picture={p} {onlines} />{/each}
 						<Message.Footer class="px-0">
 							{#if m.incomplete}<span>This answer is not complete.</span>{/if}
 							{#if m.reported}
@@ -96,6 +110,9 @@
 			<div aria-live="polite" aria-busy="true">
 				{#if talk.writing}
 					<Answer pieces={piecesOf(talk.writing, true)} {onlines} />
+					{#if talk.checking}
+						<p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Running the change…</p>
+					{/if}
 				{:else}
 					<p class="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Thinking…</p>
 				{/if}
@@ -120,11 +137,13 @@
 			</div>
 		{/if}
 		{#if talk.problem}<p class="text-sm text-destructive" role="alert">{talk.problem}</p>{/if}
-		<div bind:this={end}></div>
+		<!-- The margin is the height of the field below, which covers what lies behind it. -->
+		<div bind:this={end} class="scroll-mb-44"></div>
 
 		{#if talk.offers.length}
 			<div class="sticky bottom-0 -mx-4 mt-auto -mb-4 grid gap-2 border-t bg-card p-4">
-				<div class="flex flex-wrap items-center gap-2">
+				<!-- One row also on a phone; it can be pushed sideways. -->
+				<div class="-mx-1 flex items-center gap-2 overflow-x-auto p-1">
 					{#if talk.busy}
 						<Button size="sm" variant="outline" onclick={() => talk.stop()}><Square /> Stop</Button>
 					{:else}

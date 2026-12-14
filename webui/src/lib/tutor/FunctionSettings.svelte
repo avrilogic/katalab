@@ -12,9 +12,11 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { TutorPlace, type GetTutorAdminResponse, type TutorFunction } from '#lib/gen/katalab/v1/tutor_pb.js';
+	import { TutorPlace, type GetTutorAdminResponse, type TryTutorResponse, type TutorFunction } from '#lib/gen/katalab/v1/tutor_pb.js';
 	import { dollars, placeNames } from './admin.js';
 	import Answer from './Answer.svelte';
+	import Change from './Change.svelte';
+	import Picture from './Picture.svelte';
 	import { piecesOf } from './text.js';
 
 	let { data, reload }: { data: GetTutorAdminResponse; reload: () => Promise<void> } = $props();
@@ -26,7 +28,7 @@
 
 	let open = $state(false);
 	let before = $state.raw<TutorFunction>();
-	let form = $state({ name: '', place: '', instructions: '', modelId: '', secondModelId: '', maxOutput: 3000, adminsOnly: false, enabled: true });
+	let form = $state({ name: '', place: '', instructions: '', modelId: '', secondModelId: '', maxOutput: 3000, adminsOnly: false, enabled: true, mayChange: false, mayDraw: true });
 	let busy = $state(false);
 
 	function edit(f?: TutorFunction) {
@@ -41,7 +43,9 @@
 					secondModelId: '',
 					maxOutput: 3000,
 					adminsOnly: true,
-					enabled: true
+					enabled: true,
+					mayChange: false,
+					mayDraw: true
 				};
 		answer = undefined;
 		open = true;
@@ -61,7 +65,7 @@
 	}
 	function save(e: SubmitEvent) {
 		e.preventDefault();
-		const { name, instructions, modelId, secondModelId, adminsOnly, enabled } = form;
+		const { name, instructions, modelId, secondModelId, adminsOnly, enabled, mayChange, mayDraw } = form;
 		void act(() =>
 			tutorAdmin.saveTutorFunction({
 				function: {
@@ -73,7 +77,9 @@
 					secondModelId,
 					maxOutput: Number(form.maxOutput),
 					adminsOnly,
-					enabled
+					enabled,
+					mayChange,
+					mayDraw
 				}
 			})
 		);
@@ -81,7 +87,7 @@
 
 	let exercise = $state('rustlings/move_semantics1');
 	let question = $state('Explain the error.');
-	let answer = $state.raw<{ text: string; cost: bigint }>();
+	let answer = $state.raw<TryTutorResponse>();
 	let trying = $state(false);
 	async function attempt() {
 		trying = true;
@@ -92,7 +98,9 @@
 				instructions: form.instructions,
 				exerciseId: exercise,
 				question,
-				maxOutput: Number(form.maxOutput)
+				maxOutput: Number(form.maxOutput),
+				mayChange: form.mayChange,
+				mayDraw: form.mayDraw
 			});
 		} catch (err) {
 			toast.error(errorText(err));
@@ -190,6 +198,12 @@
 				<div class="flex items-center gap-2">
 					<Switch id="f-admins" bind:checked={form.adminsOnly} /><Label for="f-admins">Admins only</Label>
 				</div>
+				<div class="flex items-center gap-2">
+					<Switch id="f-change" bind:checked={form.mayChange} /><Label for="f-change">May change code</Label>
+				</div>
+				<div class="flex items-center gap-2">
+					<Switch id="f-draw" bind:checked={form.mayDraw} /><Label for="f-draw">May draw pictures</Label>
+				</div>
 				<div class="flex items-center gap-2"><Switch id="f-on" bind:checked={form.enabled} /><Label for="f-on">On</Label></div>
 			</div>
 
@@ -211,6 +225,8 @@
 				{#if answer}
 					<div class="rounded-md bg-muted/50 p-3" data-testid="trial">
 						<Answer pieces={piecesOf(answer.text)} />
+						{#if answer.message?.change}<div class="mt-3"><Change change={answer.message.change} source="" /></div>{/if}
+						{#each answer.message?.pictures ?? [] as p, j (j)}<div class="mt-3"><Picture picture={p} /></div>{/each}
 						<p class="mt-3 text-xs text-muted-foreground">This answer has cost {dollars(answer.cost)}.</p>
 					</div>
 				{/if}

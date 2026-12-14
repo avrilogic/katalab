@@ -82,8 +82,10 @@
 		const source = desk.draft.source;
 		const model = editor?.getModel();
 		if (!model || model.getValue() === source) return;
-		// As an edit, so that it can be undone.
+		// As an edit of its own, so that one keystroke takes it back.
+		model.pushStackElement();
 		model.pushEditOperations([], [{ range: model.getFullModelRange(), text: source }], () => null);
+		model.pushStackElement();
 	});
 
 	$effect(() => {

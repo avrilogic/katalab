@@ -33,7 +33,7 @@ includes credit for the API, which has to be
 
 ## Functions
 
-Four come with KataLab; `tutor.BuiltIn()` has their original instructions. An
+Five come with KataLab; `tutor.BuiltIn()` has their original instructions. An
 admin can change them, go back, and add others. A new one can be for admins only
 until it is good enough. The rules in `prompt.go` hold for all of them and
 cannot be changed in the administration.
@@ -41,12 +41,38 @@ cannot be changed in the administration.
 ## What a model says is text
 
 - It has no tools. It can do nothing but write.
+- A change or a picture is a fenced block in its answer. `parts.go` takes these
+  out when the answer is complete and keeps only what fits; everything else is
+  dropped, and the words stay.
 - `lib/tutor/text.ts` cuts the answer into paragraphs, lists, code and places
   like `[[12]]`; `Answer.svelte` writes them without `{@html}`. Everything else
   stays the text it was. Links lead to KataLab and the documentation of the
   languages only.
 - Hostile answers: `text.test.ts` and `tests/browser/tutor.test.ts`. A new kind of
   content gets its hostile examples there.
+
+### Changes
+
+`change 5-7` and `insert 5` with the new lines. Only a function that *may change
+code* can offer one. The old lines come from the learner's code, not from the
+model. The service puts the change into the code and runs it, beside the runs of
+the learner and without solving the exercise. The page takes it over only if its
+place still looks as it did (`lib/tutor/change.ts`), as one step to undo.
+
+### Pictures
+
+Data of three kinds; a function has to be allowed to draw.
+
+| Kind | Drawn by | Data |
+|---|---|---|
+| `memory` | `MemoryPicture.svelte` | stack and heap in up to 8 steps |
+| `lives` | `LivesPicture.svelte` | from which line to which line values live; the code beside it comes from the learner |
+| `page` | a link | the id of an entry in `pages.json` |
+
+`pages.json` is the beginning of the catalogue: the explainers, in states worth
+showing. A new explainer gets an entry there; `pages.test.ts` says so. A new
+kind of picture: the rules for the model in `drawRules` with an example, a check
+in `readPicture`, the contract, a component, and hostile data in the tests.
 
 ## Money
 

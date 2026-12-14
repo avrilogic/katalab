@@ -21,6 +21,8 @@ type TutorFunction struct {
 	MaxOutput     int32
 	AdminsOnly    bool
 	Enabled       bool
+	MayChange     bool
+	MayDraw       bool
 }
 
 type TutorMessage struct {
@@ -32,6 +34,7 @@ type TutorMessage struct {
 	Incomplete bool
 	Reported   bool
 	CreatedAt  time.Time
+	Parts      []byte
 }
 
 type TutorModel struct {

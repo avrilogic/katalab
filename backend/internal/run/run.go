@@ -116,6 +116,25 @@ var (
 // it stands.
 // address is the caller's network address, for the limits of guests.
 func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source string, progress Progress) (Result, error) {
+	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, progress)
+	if err == nil && res.Verdict == Solved {
+		// Also if the page was closed in the last moment.
+		err = s.recorder.Solved(context.WithoutCancel(ctx), actor, exercise)
+	}
+	return res, err
+}
+
+// Passes reports whether the exercise passes with this source, without
+// solving it. It stands in the line beside the actor's own run, not in its
+// place.
+func (s *Service) Passes(ctx context.Context, actor kernel.Actor, address, exercise, source string) (bool, error) {
+	beside := actor.ID
+	beside[0] ^= 0xff
+	res, err := s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, func(Outlook) error { return nil })
+	return res.Verdict == Solved, err
+}
+
+func (s *Service) check(ctx context.Context, who Who, exercise, source string, progress Progress) (Result, error) {
 	e, ok := s.catalogue.Exercise(exercise)
 	if !ok {
 		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
@@ -127,7 +146,7 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exerci
 
 	ctx, end := context.WithCancelCause(ctx)
 	defer end(nil)
-	t, changed, err := s.enter(Who{ID: actor.ID, Guest: actor.Guest, Address: address}, e.Language, end)
+	t, changed, err := s.enter(who, e.Language, end)
 	if err != nil {
 		return Result{}, err
 	}
@@ -152,12 +171,7 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exerci
 			}
 		}
 		if runner != nil {
-			res, err := s.run(ctx, t, runner, Job{Exercise: e, Source: source})
-			if err == nil && res.Verdict == Solved {
-				// Also if the page was closed in the last moment.
-				err = s.recorder.Solved(context.WithoutCancel(ctx), actor, exercise)
-			}
-			return res, err
+			return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
 		}
 		select {
 		case <-ctx.Done():

@@ -31,9 +31,70 @@ var places = map[tutor.Place]pb.TutorPlace{
 }
 
 func message(m tutor.Message) *pb.TutorMessage {
-	return &pb.TutorMessage{
+	out := &pb.TutorMessage{
 		Id: m.ID.String(), Text: m.Text, Answer: m.Answer, Incomplete: m.Incomplete, Reported: m.Reported, CreatedAt: rpcx.Time(m.CreatedAt),
+		ChangeLost: m.Parts.ChangeLost,
 	}
+	if c := m.Parts.Change; c != nil {
+		out.Change = &pb.TutorChange{Check: checks[c.Check]}
+		for _, e := range c.Edits {
+			out.Change.Edits = append(out.Change.Edits, &pb.TutorEdit{
+				FirstLine: int32(e.First), Old: e.Old, New: e.New, Before: e.Before, After: e.After,
+			})
+		}
+	}
+	for _, p := range m.Parts.Pictures {
+		out.Pictures = append(out.Pictures, picture(p))
+	}
+	return out
+}
+
+var checks = map[tutor.Check]pb.TutorCheck{
+	"":           pb.TutorCheck_TUTOR_CHECK_UNSPECIFIED,
+	tutor.Passed: pb.TutorCheck_TUTOR_CHECK_PASSED,
+	tutor.Failed: pb.TutorCheck_TUTOR_CHECK_FAILED,
+}
+
+var blockStates = map[string]pb.TutorBlockState{
+	"live":  pb.TutorBlockState_TUTOR_BLOCK_STATE_LIVE,
+	"freed": pb.TutorBlockState_TUTOR_BLOCK_STATE_FREED,
+	"lost":  pb.TutorBlockState_TUTOR_BLOCK_STATE_LOST,
+}
+
+func picture(p tutor.Picture) *pb.TutorPicture {
+	out := &pb.TutorPicture{Title: p.Title}
+	switch {
+	case p.Page != nil:
+		out.Kind = &pb.TutorPicture_Page{Page: &pb.TutorPage{Href: p.Page.Href}}
+	case p.Lives != nil:
+		l := &pb.TutorLives{FirstLine: int32(p.Lives.FirstLine), Code: p.Lives.Code, TroubleLine: int32(p.Lives.TroubleLine), Trouble: p.Lives.Trouble}
+		for _, v := range p.Lives.Values {
+			l.Lives = append(l.Lives, &pb.TutorLife{Name: v.Name, FirstLine: int32(v.First), LastLine: int32(v.Last), Borrows: v.Borrows})
+		}
+		out.Kind = &pb.TutorPicture_Lives{Lives: l}
+	case p.Memory != nil:
+		m := &pb.TutorMemory{}
+		for _, s := range p.Memory.Steps {
+			step := &pb.TutorMemoryStep{Line: int32(s.Line), Text: s.Text}
+			for _, f := range s.Stack {
+				frame := &pb.TutorFrame{Name: f.Name}
+				for _, v := range f.Variables {
+					to := v.To
+					if to == tutor.Gone || v.Frame > 0 {
+						to = ""
+					}
+					frame.Variables = append(frame.Variables, &pb.TutorVariable{Name: v.Name, Value: v.Value, To: to, Dangling: v.To == tutor.Gone, Moved: v.Moved, ToFrame: int32(v.Frame), ToVariable: int32(v.Row)})
+				}
+				step.Stack = append(step.Stack, frame)
+			}
+			for _, b := range s.Heap {
+				step.Heap = append(step.Heap, &pb.TutorBlock{Id: b.ID, Cells: b.Cells, State: blockStates[b.State]})
+			}
+			m.Steps = append(m.Steps, step)
+		}
+		out.Kind = &pb.TutorPicture_Memory{Memory: m}
+	}
+	return out
 }
 
 // GetTutor implements katalabv1connect.TutorServiceHandler.
@@ -87,6 +148,9 @@ func (h Handler) AskTutor(ctx context.Context, r *pb.AskTutorRequest, stream kat
 			}
 			return stream.Send(&pb.AskTutorResponse{Event: &pb.AskTutorResponse_Text{Text: w}})
 		},
+		Checking: func() error {
+			return stream.Send(&pb.AskTutorResponse{Event: &pb.AskTutorResponse_Checking{Checking: &pb.TutorChecking{}}})
+		},
 	})
 	// Never the question, the code or the answer.
 	log := slog.With("exercise", r.ExerciseId, "function", r.FunctionId, "ms", time.Since(arrived).Milliseconds())
@@ -94,8 +158,22 @@ func (h Handler) AskTutor(ctx context.Context, r *pb.AskTutorRequest, stream kat
 		log.Info("tutor without answer", "reason", err)
 		return err
 	}
-	log.Info("tutor", "first_word_ms", first.Sub(arrived).Milliseconds(), "incomplete", m.Incomplete)
+	log.Info("tutor", "first_word_ms", first.Sub(arrived).Milliseconds(), "incomplete", m.Incomplete,
+		"change", changeWord(m.Parts), "pictures", len(m.Parts.Pictures))
 	return stream.Send(&pb.AskTutorResponse{Event: &pb.AskTutorResponse_Answer{Answer: message(m)}})
+}
+
+// changeWord says for the log how a change went.
+func changeWord(p tutor.Parts) string {
+	switch {
+	case p.ChangeLost:
+		return "lost"
+	case p.Change == nil:
+		return "none"
+	case p.Change.Check == "":
+		return "not run"
+	}
+	return string(p.Change.Check)
 }
 
 // ClearTutor implements katalabv1connect.TutorServiceHandler.

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/tutor.proto.
  */
 export const file_katalab_v1_tutor: GenFile = /*@__PURE__*/
-  fileDesc("ChZrYXRhbGFiL3YxL3R1dG9yLnByb3RvEgprYXRhbGFiLnYxIlYKClR1dG9yT2ZmZXISEwoLZnVuY3Rpb25faWQYASABKAkSDAoEbmFtZRgCIAEoCRIlCgVwbGFjZRgDIAEoDjIWLmthdGFsYWIudjEuVHV0b3JQbGFjZSKOAQoMVHV0b3JNZXNzYWdlEgoKAmlkGAEgASgJEgwKBHRleHQYAiABKAkSDgoGYW5zd2VyGAMgASgIEhIKCmluY29tcGxldGUYBCABKAgSEAoIcmVwb3J0ZWQYBSABKAgSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMwoOVHV0b3JSZWNpcGllbnQSEwoLcHJvdmlkZXJfaWQYASABKAkSDAoEbmFtZRgCIAEoCSImCg9HZXRUdXRvclJlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkikwEKEEdldFR1dG9yUmVzcG9uc2USJgoGb2ZmZXJzGAEgAygLMhYua2F0YWxhYi52MS5UdXRvck9mZmVyEisKB2Fza19mb3IYAiADKAsyGi5rYXRhbGFiLnYxLlR1dG9yUmVjaXBpZW50EioKCG1lc3NhZ2VzGAMgAygLMhgua2F0YWxhYi52MS5UdXRvck1lc3NhZ2UiKwoTQWdyZWVUb1R1dG9yUmVxdWVzdBIUCgxwcm92aWRlcl9pZHMYASADKAkiFgoUQWdyZWVUb1R1dG9yUmVzcG9uc2UipQEKD0Fza1R1dG9yUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRITCgtmdW5jdGlvbl9pZBgCIAEoCRIQCghxdWVzdGlvbhgDIAEoCRIOCgZzb3VyY2UYBCABKAkSDwoHdmVyZGljdBgFIAEoCRIOCgZvdXRwdXQYBiABKAkSEgoKZmlyc3RfbGluZRgHIAEoBRIRCglsYXN0X2xpbmUYCCABKAUihQEKEEFza1R1dG9yUmVzcG9uc2USLAoIcXVlc3Rpb24YASABKAsyGC5rYXRhbGFiLnYxLlR1dG9yTWVzc2FnZUgAEg4KBHRleHQYAiABKAlIABIqCgZhbnN3ZXIYAyABKAsyGC5rYXRhbGFiLnYxLlR1dG9yTWVzc2FnZUgAQgcKBWV2ZW50IigKEUNsZWFyVHV0b3JSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJIhQKEkNsZWFyVHV0b3JSZXNwb25zZSIoChJSZXBvcnRUdXRvclJlcXVlc3QSEgoKbWVzc2FnZV9pZBgBIAEoCSIVChNSZXBvcnRUdXRvclJlc3BvbnNlIogBCg1UdXRvclNldHRpbmdzEg8KB2VuYWJsZWQYASABKAgSEgoKcGVyX21pbnV0ZRgCIAEoBRIPCgdwZXJfZGF5GAMgASgFEhcKD3Blcl9hZGRyZXNzX2RheRgEIAEoBRISCgpkYXlfYnVkZ2V0GAUgASgDEhQKDG1vbnRoX2J1ZGdldBgGIAEoAyKFAQoNVHV0b3JQcm92aWRlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEisKBGtpbmQYAyABKA4yHS5rYXRhbGFiLnYxLlR1dG9yUHJvdmlkZXJLaW5kEgsKA3VybBgEIAEoCRIPCgdoYXNfa2V5GAUgASgIEg8KB2VuYWJsZWQYBiABKAginQEKClR1dG9yTW9kZWwSCgoCaWQYASABKAkSEwoLcHJvdmlkZXJfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtpbnB1dF9wcmljZRgEIAEoAxIUCgxjYWNoZWRfcHJpY2UYBSABKAMSFAoMb3V0cHV0X3ByaWNlGAYgASgDEg4KBmVmZm9ydBgHIAEoCRIPCgdlbmFibGVkGAggASgIIv8BCg1UdXRvckZ1bmN0aW9uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSJQoFcGxhY2UYAyABKA4yFi5rYXRhbGFiLnYxLlR1dG9yUGxhY2USFAoMaW5zdHJ1Y3Rpb25zGAQgASgJEhAKCG9yaWdpbmFsGAUgASgJEg4KBmZvcm1lchgGIAMoCRIQCghtb2RlbF9pZBgHIAEoCRIXCg9zZWNvbmRfbW9kZWxfaWQYCCABKAkSEgoKbWF4X291dHB1dBgJIAEoBRITCgthZG1pbnNfb25seRgKIAEoCBIPCgdlbmFibGVkGAsgASgIEhAKCGJ1aWx0X2luGAwgASgIIjcKCFR1dG9yU3VtEgwKBG5hbWUYASABKAkSDAoEY29zdBgCIAEoAxIPCgdhbnN3ZXJzGAMgASgFImQKD1R1dG9yQWNjb3VudFN1bRISCgphY2NvdW50X2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEgwKBGNvc3QYAyABKAMSDwoHYW5zd2VycxgEIAEoBRIPCgdibG9ja2VkGAUgASgIIogBCgtUdXRvclJlcG9ydBISCgptZXNzYWdlX2lkGAEgASgJEhMKC2V4ZXJjaXNlX2lkGAIgASgJEhAKCHF1ZXN0aW9uGAMgASgJEg4KBmFuc3dlchgEIAEoCRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIWChRHZXRUdXRvckFkbWluUmVxdWVzdCLWAwoVR2V0VHV0b3JBZG1pblJlc3BvbnNlEisKCHNldHRpbmdzGAEgASgLMhkua2F0YWxhYi52MS5UdXRvclNldHRpbmdzEiwKCXByb3ZpZGVycxgCIAMoCzIZLmthdGFsYWIudjEuVHV0b3JQcm92aWRlchImCgZtb2RlbHMYAyADKAsyFi5rYXRhbGFiLnYxLlR1dG9yTW9kZWwSLAoJZnVuY3Rpb25zGAQgAygLMhkua2F0YWxhYi52MS5UdXRvckZ1bmN0aW9uEhIKCmNvc3RfdG9kYXkYBSABKAMSEgoKY29zdF9tb250aBgGIAEoAxIiCgRkYXlzGAcgAygLMhQua2F0YWxhYi52MS5UdXRvclN1bRIpCgtieV9mdW5jdGlvbhgIIAMoCzIULmthdGFsYWIudjEuVHV0b3JTdW0SJgoIYnlfbW9kZWwYCSADKAsyFC5rYXRhbGFiLnYxLlR1dG9yU3VtEi0KCGFjY291bnRzGAogAygLMhsua2F0YWxhYi52MS5UdXRvckFjY291bnRTdW0SKAoHcmVwb3J0cxgLIAMoCzIXLmthdGFsYWIudjEuVHV0b3JSZXBvcnQSFAoMYWxsb3dlZF91cmxzGAwgAygJIkcKGFNhdmVUdXRvclNldHRpbmdzUmVxdWVzdBIrCghzZXR0aW5ncxgBIAEoCzIZLmthdGFsYWIudjEuVHV0b3JTZXR0aW5ncyIbChlTYXZlVHV0b3JTZXR0aW5nc1Jlc3BvbnNlIlQKGFNhdmVUdXRvclByb3ZpZGVyUmVxdWVzdBIrCghwcm92aWRlchgBIAEoCzIZLmthdGFsYWIudjEuVHV0b3JQcm92aWRlchILCgNrZXkYAiABKAkiJwoZU2F2ZVR1dG9yUHJvdmlkZXJSZXNwb25zZRIKCgJpZBgBIAEoCSIoChpEZWxldGVUdXRvclByb3ZpZGVyUmVxdWVzdBIKCgJpZBgBIAEoCSIdChtEZWxldGVUdXRvclByb3ZpZGVyUmVzcG9uc2UiPgoVU2F2ZVR1dG9yTW9kZWxSZXF1ZXN0EiUKBW1vZGVsGAEgASgLMhYua2F0YWxhYi52MS5UdXRvck1vZGVsIiQKFlNhdmVUdXRvck1vZGVsUmVzcG9uc2USCgoCaWQYASABKAkiJQoXRGVsZXRlVHV0b3JNb2RlbFJlcXVlc3QSCgoCaWQYASABKAkiGgoYRGVsZXRlVHV0b3JNb2RlbFJlc3BvbnNlIkcKGFNhdmVUdXRvckZ1bmN0aW9uUmVxdWVzdBIrCghmdW5jdGlvbhgBIAEoCzIZLmthdGFsYWIudjEuVHV0b3JGdW5jdGlvbiInChlTYXZlVHV0b3JGdW5jdGlvblJlc3BvbnNlEgoKAmlkGAEgASgJIigKGkRlbGV0ZVR1dG9yRnVuY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJIh0KG0RlbGV0ZVR1dG9yRnVuY3Rpb25SZXNwb25zZSKEAQoPVHJ5VHV0b3JSZXF1ZXN0EhAKCG1vZGVsX2lkGAEgASgJEhQKDGluc3RydWN0aW9ucxgCIAEoCRITCgtleGVyY2lzZV9pZBgDIAEoCRIOCgZzb3VyY2UYBCABKAkSEAoIcXVlc3Rpb24YBSABKAkSEgoKbWF4X291dHB1dBgGIAEoBSIuChBUcnlUdXRvclJlc3BvbnNlEgwKBHRleHQYASABKAkSDAoEY29zdBgCIAEoAyI8ChVCbG9ja0Zyb21UdXRvclJlcXVlc3QSEgoKYWNjb3VudF9pZBgBIAEoCRIPCgdibG9ja2VkGAIgASgIIhgKFkJsb2NrRnJvbVR1dG9yUmVzcG9uc2UiLwoZRGlzbWlzc1R1dG9yUmVwb3J0UmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgJIhwKGkRpc21pc3NUdXRvclJlcG9ydFJlc3BvbnNlKo8BCgpUdXRvclBsYWNlEhsKF1RVVE9SX1BMQUNFX1VOU1BFQ0lGSUVEEAASFQoRVFVUT1JfUExBQ0VfRVJST1IQARIZChVUVVRPUl9QTEFDRV9TRUxFQ1RJT04QAhIYChRUVVRPUl9QTEFDRV9FWEVSQ0lTRRADEhgKFFRVVE9SX1BMQUNFX1FVRVNUSU9OEAQqewoRVHV0b3JQcm92aWRlcktpbmQSIwofVFVUT1JfUFJPVklERVJfS0lORF9VTlNQRUNJRklFRBAAEiEKHVRVVE9SX1BST1ZJREVSX0tJTkRfQU5USFJPUElDEAESHgoaVFVUT1JfUFJPVklERVJfS0lORF9PUEVOQUkQAjKOAwoMVHV0b3JTZXJ2aWNlEkUKCEdldFR1dG9yEhsua2F0YWxhYi52MS5HZXRUdXRvclJlcXVlc3QaHC5rYXRhbGFiLnYxLkdldFR1dG9yUmVzcG9uc2USUQoMQWdyZWVUb1R1dG9yEh8ua2F0YWxhYi52MS5BZ3JlZVRvVHV0b3JSZXF1ZXN0GiAua2F0YWxhYi52MS5BZ3JlZVRvVHV0b3JSZXNwb25zZRJHCghBc2tUdXRvchIbLmthdGFsYWIudjEuQXNrVHV0b3JSZXF1ZXN0Ghwua2F0YWxhYi52MS5Bc2tUdXRvclJlc3BvbnNlMAESSwoKQ2xlYXJUdXRvchIdLmthdGFsYWIudjEuQ2xlYXJUdXRvclJlcXVlc3QaHi5rYXRhbGFiLnYxLkNsZWFyVHV0b3JSZXNwb25zZRJOCgtSZXBvcnRUdXRvchIeLmthdGFsYWIudjEuUmVwb3J0VHV0b3JSZXF1ZXN0Gh8ua2F0YWxhYi52MS5SZXBvcnRUdXRvclJlc3BvbnNlMpwIChFUdXRvckFkbWluU2VydmljZRJUCg1HZXRUdXRvckFkbWluEiAua2F0YWxhYi52MS5HZXRUdXRvckFkbWluUmVxdWVzdBohLmthdGFsYWIudjEuR2V0VHV0b3JBZG1pblJlc3BvbnNlEmAKEVNhdmVUdXRvclNldHRpbmdzEiQua2F0YWxhYi52MS5TYXZlVHV0b3JTZXR0aW5nc1JlcXVlc3QaJS5rYXRhbGFiLnYxLlNhdmVUdXRvclNldHRpbmdzUmVzcG9uc2USYAoRU2F2ZVR1dG9yUHJvdmlkZXISJC5rYXRhbGFiLnYxLlNhdmVUdXRvclByb3ZpZGVyUmVxdWVzdBolLmthdGFsYWIudjEuU2F2ZVR1dG9yUHJvdmlkZXJSZXNwb25zZRJmChNEZWxldGVUdXRvclByb3ZpZGVyEiYua2F0YWxhYi52MS5EZWxldGVUdXRvclByb3ZpZGVyUmVxdWVzdBonLmthdGFsYWIudjEuRGVsZXRlVHV0b3JQcm92aWRlclJlc3BvbnNlElcKDlNhdmVUdXRvck1vZGVsEiEua2F0YWxhYi52MS5TYXZlVHV0b3JNb2RlbFJlcXVlc3QaIi5rYXRhbGFiLnYxLlNhdmVUdXRvck1vZGVsUmVzcG9uc2USXQoQRGVsZXRlVHV0b3JNb2RlbBIjLmthdGFsYWIudjEuRGVsZXRlVHV0b3JNb2RlbFJlcXVlc3QaJC5rYXRhbGFiLnYxLkRlbGV0ZVR1dG9yTW9kZWxSZXNwb25zZRJgChFTYXZlVHV0b3JGdW5jdGlvbhIkLmthdGFsYWIudjEuU2F2ZVR1dG9yRnVuY3Rpb25SZXF1ZXN0GiUua2F0YWxhYi52MS5TYXZlVHV0b3JGdW5jdGlvblJlc3BvbnNlEmYKE0RlbGV0ZVR1dG9yRnVuY3Rpb24SJi5rYXRhbGFiLnYxLkRlbGV0ZVR1dG9yRnVuY3Rpb25SZXF1ZXN0Gicua2F0YWxhYi52MS5EZWxldGVUdXRvckZ1bmN0aW9uUmVzcG9uc2USRQoIVHJ5VHV0b3ISGy5rYXRhbGFiLnYxLlRyeVR1dG9yUmVxdWVzdBocLmthdGFsYWIudjEuVHJ5VHV0b3JSZXNwb25zZRJXCg5CbG9ja0Zyb21UdXRvchIhLmthdGFsYWIudjEuQmxvY2tGcm9tVHV0b3JSZXF1ZXN0GiIua2F0YWxhYi52MS5CbG9ja0Zyb21UdXRvclJlc3BvbnNlEmMKEkRpc21pc3NUdXRvclJlcG9ydBIlLmthdGFsYWIudjEuRGlzbWlzc1R1dG9yUmVwb3J0UmVxdWVzdBomLmthdGFsYWIudjEuRGlzbWlzc1R1dG9yUmVwb3J0UmVzcG9uc2VChwEKDmNvbS5rYXRhbGFiLnYxQgpUdXRvclByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChZrYXRhbGFiL3YxL3R1dG9yLnByb3RvEgprYXRhbGFiLnYxIlYKClR1dG9yT2ZmZXISEwoLZnVuY3Rpb25faWQYASABKAkSDAoEbmFtZRgCIAEoCRIlCgVwbGFjZRgDIAEoDjIWLmthdGFsYWIudjEuVHV0b3JQbGFjZSL4AQoMVHV0b3JNZXNzYWdlEgoKAmlkGAEgASgJEgwKBHRleHQYAiABKAkSDgoGYW5zd2VyGAMgASgIEhIKCmluY29tcGxldGUYBCABKAgSEAoIcmVwb3J0ZWQYBSABKAgSLgoKY3JlYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoGY2hhbmdlGAcgASgLMhcua2F0YWxhYi52MS5UdXRvckNoYW5nZRIqCghwaWN0dXJlcxgIIAMoCzIYLmthdGFsYWIudjEuVHV0b3JQaWN0dXJlEhMKC2NoYW5nZV9sb3N0GAkgASgIIloKC1R1dG9yQ2hhbmdlEiQKBWVkaXRzGAEgAygLMhUua2F0YWxhYi52MS5UdXRvckVkaXQSJQoFY2hlY2sYAiABKA4yFi5rYXRhbGFiLnYxLlR1dG9yQ2hlY2siWAoJVHV0b3JFZGl0EhIKCmZpcnN0X2xpbmUYASABKAUSCwoDb2xkGAIgAygJEgsKA25ldxgDIAMoCRIOCgZiZWZvcmUYBCABKAkSDQoFYWZ0ZXIYBSABKAkioAEKDFR1dG9yUGljdHVyZRINCgV0aXRsZRgBIAEoCRIpCgZtZW1vcnkYAiABKAsyFy5rYXRhbGFiLnYxLlR1dG9yTWVtb3J5SAASJwoFbGl2ZXMYAyABKAsyFi5rYXRhbGFiLnYxLlR1dG9yTGl2ZXNIABIlCgRwYWdlGAQgASgLMhUua2F0YWxhYi52MS5UdXRvclBhZ2VIAEIGCgRraW5kIjkKC1R1dG9yTWVtb3J5EioKBXN0ZXBzGAEgAygLMhsua2F0YWxhYi52MS5UdXRvck1lbW9yeVN0ZXAiegoPVHV0b3JNZW1vcnlTdGVwEgwKBGxpbmUYASABKAUSDAoEdGV4dBgCIAEoCRIlCgVzdGFjaxgDIAMoCzIWLmthdGFsYWIudjEuVHV0b3JGcmFtZRIkCgRoZWFwGAQgAygLMhYua2F0YWxhYi52MS5UdXRvckJsb2NrIkgKClR1dG9yRnJhbWUSDAoEbmFtZRgBIAEoCRIsCgl2YXJpYWJsZXMYAiADKAsyGS5rYXRhbGFiLnYxLlR1dG9yVmFyaWFibGUigAEKDVR1dG9yVmFyaWFibGUSDAoEbmFtZRgBIAEoCRINCgV2YWx1ZRgCIAEoCRIKCgJ0bxgDIAEoCRIQCghkYW5nbGluZxgEIAEoCBINCgVtb3ZlZBgFIAEoCBIQCgh0b19mcmFtZRgGIAEoBRITCgt0b192YXJpYWJsZRgHIAEoBSJTCgpUdXRvckJsb2NrEgoKAmlkGAEgASgJEg0KBWNlbGxzGAIgAygJEioKBXN0YXRlGAMgASgOMhsua2F0YWxhYi52MS5UdXRvckJsb2NrU3RhdGUiewoKVHV0b3JMaXZlcxISCgpmaXJzdF9saW5lGAEgASgFEgwKBGNvZGUYAiADKAkSJAoFbGl2ZXMYAyADKAsyFS5rYXRhbGFiLnYxLlR1dG9yTGlmZRIUCgx0cm91YmxlX2xpbmUYBCABKAUSDwoHdHJvdWJsZRgFIAEoCSJRCglUdXRvckxpZmUSDAoEbmFtZRgBIAEoCRISCgpmaXJzdF9saW5lGAIgASgFEhEKCWxhc3RfbGluZRgDIAEoBRIPCgdib3Jyb3dzGAQgASgJIhkKCVR1dG9yUGFnZRIMCgRocmVmGAEgASgJIjMKDlR1dG9yUmVjaXBpZW50EhMKC3Byb3ZpZGVyX2lkGAEgASgJEgwKBG5hbWUYAiABKAkiJgoPR2V0VHV0b3JSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJIpMBChBHZXRUdXRvclJlc3BvbnNlEiYKBm9mZmVycxgBIAMoCzIWLmthdGFsYWIudjEuVHV0b3JPZmZlchIrCgdhc2tfZm9yGAIgAygLMhoua2F0YWxhYi52MS5UdXRvclJlY2lwaWVudBIqCghtZXNzYWdlcxgDIAMoCzIYLmthdGFsYWIudjEuVHV0b3JNZXNzYWdlIisKE0FncmVlVG9UdXRvclJlcXVlc3QSFAoMcHJvdmlkZXJfaWRzGAEgAygJIhYKFEFncmVlVG9UdXRvclJlc3BvbnNlIqUBCg9Bc2tUdXRvclJlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSEwoLZnVuY3Rpb25faWQYAiABKAkSEAoIcXVlc3Rpb24YAyABKAkSDgoGc291cmNlGAQgASgJEg8KB3ZlcmRpY3QYBSABKAkSDgoGb3V0cHV0GAYgASgJEhIKCmZpcnN0X2xpbmUYByABKAUSEQoJbGFzdF9saW5lGAggASgFIrQBChBBc2tUdXRvclJlc3BvbnNlEiwKCHF1ZXN0aW9uGAEgASgLMhgua2F0YWxhYi52MS5UdXRvck1lc3NhZ2VIABIOCgR0ZXh0GAIgASgJSAASKgoGYW5zd2VyGAMgASgLMhgua2F0YWxhYi52MS5UdXRvck1lc3NhZ2VIABItCghjaGVja2luZxgEIAEoCzIZLmthdGFsYWIudjEuVHV0b3JDaGVja2luZ0gAQgcKBWV2ZW50Ig8KDVR1dG9yQ2hlY2tpbmciKAoRQ2xlYXJUdXRvclJlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkiFAoSQ2xlYXJUdXRvclJlc3BvbnNlIigKElJlcG9ydFR1dG9yUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgJIhUKE1JlcG9ydFR1dG9yUmVzcG9uc2UiiAEKDVR1dG9yU2V0dGluZ3MSDwoHZW5hYmxlZBgBIAEoCBISCgpwZXJfbWludXRlGAIgASgFEg8KB3Blcl9kYXkYAyABKAUSFwoPcGVyX2FkZHJlc3NfZGF5GAQgASgFEhIKCmRheV9idWRnZXQYBSABKAMSFAoMbW9udGhfYnVkZ2V0GAYgASgDIoUBCg1UdXRvclByb3ZpZGVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKwoEa2luZBgDIAEoDjIdLmthdGFsYWIudjEuVHV0b3JQcm92aWRlcktpbmQSCwoDdXJsGAQgASgJEg8KB2hhc19rZXkYBSABKAgSDwoHZW5hYmxlZBgGIAEoCCKdAQoKVHV0b3JNb2RlbBIKCgJpZBgBIAEoCRITCgtwcm92aWRlcl9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2lucHV0X3ByaWNlGAQgASgDEhQKDGNhY2hlZF9wcmljZRgFIAEoAxIUCgxvdXRwdXRfcHJpY2UYBiABKAMSDgoGZWZmb3J0GAcgASgJEg8KB2VuYWJsZWQYCCABKAgipQIKDVR1dG9yRnVuY3Rpb24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIlCgVwbGFjZRgDIAEoDjIWLmthdGFsYWIudjEuVHV0b3JQbGFjZRIUCgxpbnN0cnVjdGlvbnMYBCABKAkSEAoIb3JpZ2luYWwYBSABKAkSDgoGZm9ybWVyGAYgAygJEhAKCG1vZGVsX2lkGAcgASgJEhcKD3NlY29uZF9tb2RlbF9pZBgIIAEoCRISCgptYXhfb3V0cHV0GAkgASgFEhMKC2FkbWluc19vbmx5GAogASgIEg8KB2VuYWJsZWQYCyABKAgSEAoIYnVpbHRfaW4YDCABKAgSEgoKbWF5X2NoYW5nZRgNIAEoCBIQCghtYXlfZHJhdxgOIAEoCCI3CghUdXRvclN1bRIMCgRuYW1lGAEgASgJEgwKBGNvc3QYAiABKAMSDwoHYW5zd2VycxgDIAEoBSJkCg9UdXRvckFjY291bnRTdW0SEgoKYWNjb3VudF9pZBgBIAEoCRINCgVlbWFpbBgCIAEoCRIMCgRjb3N0GAMgASgDEg8KB2Fuc3dlcnMYBCABKAUSDwoHYmxvY2tlZBgFIAEoCCKIAQoLVHV0b3JSZXBvcnQSEgoKbWVzc2FnZV9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIQCghxdWVzdGlvbhgDIAEoCRIOCgZhbnN3ZXIYBCABKAkSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiFgoUR2V0VHV0b3JBZG1pblJlcXVlc3Qi1gMKFUdldFR1dG9yQWRtaW5SZXNwb25zZRIrCghzZXR0aW5ncxgBIAEoCzIZLmthdGFsYWIudjEuVHV0b3JTZXR0aW5ncxIsCglwcm92aWRlcnMYAiADKAsyGS5rYXRhbGFiLnYxLlR1dG9yUHJvdmlkZXISJgoGbW9kZWxzGAMgAygLMhYua2F0YWxhYi52MS5UdXRvck1vZGVsEiwKCWZ1bmN0aW9ucxgEIAMoCzIZLmthdGFsYWIudjEuVHV0b3JGdW5jdGlvbhISCgpjb3N0X3RvZGF5GAUgASgDEhIKCmNvc3RfbW9udGgYBiABKAMSIgoEZGF5cxgHIAMoCzIULmthdGFsYWIudjEuVHV0b3JTdW0SKQoLYnlfZnVuY3Rpb24YCCADKAsyFC5rYXRhbGFiLnYxLlR1dG9yU3VtEiYKCGJ5X21vZGVsGAkgAygLMhQua2F0YWxhYi52MS5UdXRvclN1bRItCghhY2NvdW50cxgKIAMoCzIbLmthdGFsYWIudjEuVHV0b3JBY2NvdW50U3VtEigKB3JlcG9ydHMYCyADKAsyFy5rYXRhbGFiLnYxLlR1dG9yUmVwb3J0EhQKDGFsbG93ZWRfdXJscxgMIAMoCSJHChhTYXZlVHV0b3JTZXR0aW5nc1JlcXVlc3QSKwoIc2V0dGluZ3MYASABKAsyGS5rYXRhbGFiLnYxLlR1dG9yU2V0dGluZ3MiGwoZU2F2ZVR1dG9yU2V0dGluZ3NSZXNwb25zZSJUChhTYXZlVHV0b3JQcm92aWRlclJlcXVlc3QSKwoIcHJvdmlkZXIYASABKAsyGS5rYXRhbGFiLnYxLlR1dG9yUHJvdmlkZXISCwoDa2V5GAIgASgJIicKGVNhdmVUdXRvclByb3ZpZGVyUmVzcG9uc2USCgoCaWQYASABKAkiKAoaRGVsZXRlVHV0b3JQcm92aWRlclJlcXVlc3QSCgoCaWQYASABKAkiHQobRGVsZXRlVHV0b3JQcm92aWRlclJlc3BvbnNlIj4KFVNhdmVUdXRvck1vZGVsUmVxdWVzdBIlCgVtb2RlbBgBIAEoCzIWLmthdGFsYWIudjEuVHV0b3JNb2RlbCIkChZTYXZlVHV0b3JNb2RlbFJlc3BvbnNlEgoKAmlkGAEgASgJIiUKF0RlbGV0ZVR1dG9yTW9kZWxSZXF1ZXN0EgoKAmlkGAEgASgJIhoKGERlbGV0ZVR1dG9yTW9kZWxSZXNwb25zZSJHChhTYXZlVHV0b3JGdW5jdGlvblJlcXVlc3QSKwoIZnVuY3Rpb24YASABKAsyGS5rYXRhbGFiLnYxLlR1dG9yRnVuY3Rpb24iJwoZU2F2ZVR1dG9yRnVuY3Rpb25SZXNwb25zZRIKCgJpZBgBIAEoCSIoChpEZWxldGVUdXRvckZ1bmN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSIdChtEZWxldGVUdXRvckZ1bmN0aW9uUmVzcG9uc2UiqgEKD1RyeVR1dG9yUmVxdWVzdBIQCghtb2RlbF9pZBgBIAEoCRIUCgxpbnN0cnVjdGlvbnMYAiABKAkSEwoLZXhlcmNpc2VfaWQYAyABKAkSDgoGc291cmNlGAQgASgJEhAKCHF1ZXN0aW9uGAUgASgJEhIKCm1heF9vdXRwdXQYBiABKAUSEgoKbWF5X2NoYW5nZRgHIAEoCBIQCghtYXlfZHJhdxgIIAEoCCJZChBUcnlUdXRvclJlc3BvbnNlEgwKBHRleHQYASABKAkSDAoEY29zdBgCIAEoAxIpCgdtZXNzYWdlGAMgASgLMhgua2F0YWxhYi52MS5UdXRvck1lc3NhZ2UiPAoVQmxvY2tGcm9tVHV0b3JSZXF1ZXN0EhIKCmFjY291bnRfaWQYASABKAkSDwoHYmxvY2tlZBgCIAEoCCIYChZCbG9ja0Zyb21UdXRvclJlc3BvbnNlIi8KGURpc21pc3NUdXRvclJlcG9ydFJlcXVlc3QSEgoKbWVzc2FnZV9pZBgBIAEoCSIcChpEaXNtaXNzVHV0b3JSZXBvcnRSZXNwb25zZSqPAQoKVHV0b3JQbGFjZRIbChdUVVRPUl9QTEFDRV9VTlNQRUNJRklFRBAAEhUKEVRVVE9SX1BMQUNFX0VSUk9SEAESGQoVVFVUT1JfUExBQ0VfU0VMRUNUSU9OEAISGAoUVFVUT1JfUExBQ0VfRVhFUkNJU0UQAxIYChRUVVRPUl9QTEFDRV9RVUVTVElPThAEKlkKClR1dG9yQ2hlY2sSGwoXVFVUT1JfQ0hFQ0tfVU5TUEVDSUZJRUQQABIWChJUVVRPUl9DSEVDS19QQVNTRUQQARIWChJUVVRPUl9DSEVDS19GQUlMRUQQAiqJAQoPVHV0b3JCbG9ja1N0YXRlEiEKHVRVVE9SX0JMT0NLX1NUQVRFX1VOU1BFQ0lGSUVEEAASGgoWVFVUT1JfQkxPQ0tfU1RBVEVfTElWRRABEhsKF1RVVE9SX0JMT0NLX1NUQVRFX0ZSRUVEEAISGgoWVFVUT1JfQkxPQ0tfU1RBVEVfTE9TVBADKnsKEVR1dG9yUHJvdmlkZXJLaW5kEiMKH1RVVE9SX1BST1ZJREVSX0tJTkRfVU5TUEVDSUZJRUQQABIhCh1UVVRPUl9QUk9WSURFUl9LSU5EX0FOVEhST1BJQxABEh4KGlRVVE9SX1BST1ZJREVSX0tJTkRfT1BFTkFJEAIyjgMKDFR1dG9yU2VydmljZRJFCghHZXRUdXRvchIbLmthdGFsYWIudjEuR2V0VHV0b3JSZXF1ZXN0Ghwua2F0YWxhYi52MS5HZXRUdXRvclJlc3BvbnNlElEKDEFncmVlVG9UdXRvchIfLmthdGFsYWIudjEuQWdyZWVUb1R1dG9yUmVxdWVzdBogLmthdGFsYWIudjEuQWdyZWVUb1R1dG9yUmVzcG9uc2USRwoIQXNrVHV0b3ISGy5rYXRhbGFiLnYxLkFza1R1dG9yUmVxdWVzdBocLmthdGFsYWIudjEuQXNrVHV0b3JSZXNwb25zZTABEksKCkNsZWFyVHV0b3ISHS5rYXRhbGFiLnYxLkNsZWFyVHV0b3JSZXF1ZXN0Gh4ua2F0YWxhYi52MS5DbGVhclR1dG9yUmVzcG9uc2USTgoLUmVwb3J0VHV0b3ISHi5rYXRhbGFiLnYxLlJlcG9ydFR1dG9yUmVxdWVzdBofLmthdGFsYWIudjEuUmVwb3J0VHV0b3JSZXNwb25zZTKcCAoRVHV0b3JBZG1pblNlcnZpY2USVAoNR2V0VHV0b3JBZG1pbhIgLmthdGFsYWIudjEuR2V0VHV0b3JBZG1pblJlcXVlc3QaIS5rYXRhbGFiLnYxLkdldFR1dG9yQWRtaW5SZXNwb25zZRJgChFTYXZlVHV0b3JTZXR0aW5ncxIkLmthdGFsYWIudjEuU2F2ZVR1dG9yU2V0dGluZ3NSZXF1ZXN0GiUua2F0YWxhYi52MS5TYXZlVHV0b3JTZXR0aW5nc1Jlc3BvbnNlEmAKEVNhdmVUdXRvclByb3ZpZGVyEiQua2F0YWxhYi52MS5TYXZlVHV0b3JQcm92aWRlclJlcXVlc3QaJS5rYXRhbGFiLnYxLlNhdmVUdXRvclByb3ZpZGVyUmVzcG9uc2USZgoTRGVsZXRlVHV0b3JQcm92aWRlchImLmthdGFsYWIudjEuRGVsZXRlVHV0b3JQcm92aWRlclJlcXVlc3QaJy5rYXRhbGFiLnYxLkRlbGV0ZVR1dG9yUHJvdmlkZXJSZXNwb25zZRJXCg5TYXZlVHV0b3JNb2RlbBIhLmthdGFsYWIudjEuU2F2ZVR1dG9yTW9kZWxSZXF1ZXN0GiIua2F0YWxhYi52MS5TYXZlVHV0b3JNb2RlbFJlc3BvbnNlEl0KEERlbGV0ZVR1dG9yTW9kZWwSIy5rYXRhbGFiLnYxLkRlbGV0ZVR1dG9yTW9kZWxSZXF1ZXN0GiQua2F0YWxhYi52MS5EZWxldGVUdXRvck1vZGVsUmVzcG9uc2USYAoRU2F2ZVR1dG9yRnVuY3Rpb24SJC5rYXRhbGFiLnYxLlNhdmVUdXRvckZ1bmN0aW9uUmVxdWVzdBolLmthdGFsYWIudjEuU2F2ZVR1dG9yRnVuY3Rpb25SZXNwb25zZRJmChNEZWxldGVUdXRvckZ1bmN0aW9uEiYua2F0YWxhYi52MS5EZWxldGVUdXRvckZ1bmN0aW9uUmVxdWVzdBonLmthdGFsYWIudjEuRGVsZXRlVHV0b3JGdW5jdGlvblJlc3BvbnNlEkUKCFRyeVR1dG9yEhsua2F0YWxhYi52MS5UcnlUdXRvclJlcXVlc3QaHC5rYXRhbGFiLnYxLlRyeVR1dG9yUmVzcG9uc2USVwoOQmxvY2tGcm9tVHV0b3ISIS5rYXRhbGFiLnYxLkJsb2NrRnJvbVR1dG9yUmVxdWVzdBoiLmthdGFsYWIudjEuQmxvY2tGcm9tVHV0b3JSZXNwb25zZRJjChJEaXNtaXNzVHV0b3JSZXBvcnQSJS5rYXRhbGFiLnYxLkRpc21pc3NUdXRvclJlcG9ydFJlcXVlc3QaJi5rYXRhbGFiLnYxLkRpc21pc3NUdXRvclJlcG9ydFJlc3BvbnNlQocBCg5jb20ua2F0YWxhYi52MUIKVHV0b3JQcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.TutorOffer
@@ -78,6 +78,25 @@ export type TutorMessage = Message<"katalab.v1.TutorMessage"> & {
    * @generated from field: google.protobuf.Timestamp created_at = 6;
    */
   createdAt?: Timestamp | undefined;
+
+  /**
+   * A change of the code; the learner decides whether to take it over.
+   *
+   * @generated from field: katalab.v1.TutorChange change = 7;
+   */
+  change?: TutorChange | undefined;
+
+  /**
+   * @generated from field: repeated katalab.v1.TutorPicture pictures = 8;
+   */
+  pictures: TutorPicture[];
+
+  /**
+   * There was a change, but it did not fit the code.
+   *
+   * @generated from field: bool change_lost = 9;
+   */
+  changeLost: boolean;
 };
 
 /**
@@ -86,6 +105,374 @@ export type TutorMessage = Message<"katalab.v1.TutorMessage"> & {
  */
 export const TutorMessageSchema: GenMessage<TutorMessage> = /*@__PURE__*/
   messageDesc(file_katalab_v1_tutor, 1);
+
+/**
+ * @generated from message katalab.v1.TutorChange
+ */
+export type TutorChange = Message<"katalab.v1.TutorChange"> & {
+  /**
+   * From top to bottom; they do not overlap.
+   *
+   * @generated from field: repeated katalab.v1.TutorEdit edits = 1;
+   */
+  edits: TutorEdit[];
+
+  /**
+   * @generated from field: katalab.v1.TutorCheck check = 2;
+   */
+  check: TutorCheck;
+};
+
+/**
+ * Describes the message katalab.v1.TutorChange.
+ * Use `create(TutorChangeSchema)` to create a new message.
+ */
+export const TutorChangeSchema: GenMessage<TutorChange> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 2);
+
+/**
+ * Replaces the lines from first_line on that are `old` by `new`.
+ *
+ * @generated from message katalab.v1.TutorEdit
+ */
+export type TutorEdit = Message<"katalab.v1.TutorEdit"> & {
+  /**
+   * As it was when the question was asked, from 1.
+   *
+   * @generated from field: int32 first_line = 1;
+   */
+  firstLine: number;
+
+  /**
+   * Empty: only new lines, in front of first_line.
+   *
+   * @generated from field: repeated string old = 2;
+   */
+  old: string[];
+
+  /**
+   * @generated from field: repeated string new = 3;
+   */
+  new: string[];
+
+  /**
+   * The lines around it, to see whether the code is still the same there;
+   * empty at the beginning and the end.
+   *
+   * @generated from field: string before = 4;
+   */
+  before: string;
+
+  /**
+   * @generated from field: string after = 5;
+   */
+  after: string;
+};
+
+/**
+ * Describes the message katalab.v1.TutorEdit.
+ * Use `create(TutorEditSchema)` to create a new message.
+ */
+export const TutorEditSchema: GenMessage<TutorEdit> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 3);
+
+/**
+ * Data for a picture that the page draws. Every text in it is plain text.
+ *
+ * @generated from message katalab.v1.TutorPicture
+ */
+export type TutorPicture = Message<"katalab.v1.TutorPicture"> & {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title: string;
+
+  /**
+   * @generated from oneof katalab.v1.TutorPicture.kind
+   */
+  kind: {
+    /**
+     * @generated from field: katalab.v1.TutorMemory memory = 2;
+     */
+    value: TutorMemory;
+    case: "memory";
+  } | {
+    /**
+     * @generated from field: katalab.v1.TutorLives lives = 3;
+     */
+    value: TutorLives;
+    case: "lives";
+  } | {
+    /**
+     * @generated from field: katalab.v1.TutorPage page = 4;
+     */
+    value: TutorPage;
+    case: "page";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message katalab.v1.TutorPicture.
+ * Use `create(TutorPictureSchema)` to create a new message.
+ */
+export const TutorPictureSchema: GenMessage<TutorPicture> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 4);
+
+/**
+ * Stack and heap, step by step.
+ *
+ * @generated from message katalab.v1.TutorMemory
+ */
+export type TutorMemory = Message<"katalab.v1.TutorMemory"> & {
+  /**
+   * @generated from field: repeated katalab.v1.TutorMemoryStep steps = 1;
+   */
+  steps: TutorMemoryStep[];
+};
+
+/**
+ * Describes the message katalab.v1.TutorMemory.
+ * Use `create(TutorMemorySchema)` to create a new message.
+ */
+export const TutorMemorySchema: GenMessage<TutorMemory> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 5);
+
+/**
+ * @generated from message katalab.v1.TutorMemoryStep
+ */
+export type TutorMemoryStep = Message<"katalab.v1.TutorMemoryStep"> & {
+  /**
+   * The line that has just run; 0 if none.
+   *
+   * @generated from field: int32 line = 1;
+   */
+  line: number;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.TutorFrame stack = 3;
+   */
+  stack: TutorFrame[];
+
+  /**
+   * @generated from field: repeated katalab.v1.TutorBlock heap = 4;
+   */
+  heap: TutorBlock[];
+};
+
+/**
+ * Describes the message katalab.v1.TutorMemoryStep.
+ * Use `create(TutorMemoryStepSchema)` to create a new message.
+ */
+export const TutorMemoryStepSchema: GenMessage<TutorMemoryStep> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 6);
+
+/**
+ * @generated from message katalab.v1.TutorFrame
+ */
+export type TutorFrame = Message<"katalab.v1.TutorFrame"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.TutorVariable variables = 2;
+   */
+  variables: TutorVariable[];
+};
+
+/**
+ * Describes the message katalab.v1.TutorFrame.
+ * Use `create(TutorFrameSchema)` to create a new message.
+ */
+export const TutorFrameSchema: GenMessage<TutorFrame> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 7);
+
+/**
+ * @generated from message katalab.v1.TutorVariable
+ */
+export type TutorVariable = Message<"katalab.v1.TutorVariable"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string value = 2;
+   */
+  value: string;
+
+  /**
+   * The id of the block its address leads to.
+   *
+   * @generated from field: string to = 3;
+   */
+  to: string;
+
+  /**
+   * Its address leads to something that is no longer there.
+   *
+   * @generated from field: bool dangling = 4;
+   */
+  dangling: boolean;
+
+  /**
+   * It has given its value away.
+   *
+   * @generated from field: bool moved = 5;
+   */
+  moved: boolean;
+
+  /**
+   * Its address leads to another variable: the number of its function in the
+   * stack and of the variable in there, from 1; 0 if not.
+   *
+   * @generated from field: int32 to_frame = 6;
+   */
+  toFrame: number;
+
+  /**
+   * @generated from field: int32 to_variable = 7;
+   */
+  toVariable: number;
+};
+
+/**
+ * Describes the message katalab.v1.TutorVariable.
+ * Use `create(TutorVariableSchema)` to create a new message.
+ */
+export const TutorVariableSchema: GenMessage<TutorVariable> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 8);
+
+/**
+ * @generated from message katalab.v1.TutorBlock
+ */
+export type TutorBlock = Message<"katalab.v1.TutorBlock"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: repeated string cells = 2;
+   */
+  cells: string[];
+
+  /**
+   * @generated from field: katalab.v1.TutorBlockState state = 3;
+   */
+  state: TutorBlockState;
+};
+
+/**
+ * Describes the message katalab.v1.TutorBlock.
+ * Use `create(TutorBlockSchema)` to create a new message.
+ */
+export const TutorBlockSchema: GenMessage<TutorBlock> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 9);
+
+/**
+ * From which line to which line values live, beside the code.
+ *
+ * @generated from message katalab.v1.TutorLives
+ */
+export type TutorLives = Message<"katalab.v1.TutorLives"> & {
+  /**
+   * The number of the first line in `code`.
+   *
+   * @generated from field: int32 first_line = 1;
+   */
+  firstLine: number;
+
+  /**
+   * @generated from field: repeated string code = 2;
+   */
+  code: string[];
+
+  /**
+   * @generated from field: repeated katalab.v1.TutorLife lives = 3;
+   */
+  lives: TutorLife[];
+
+  /**
+   * The line where it goes wrong, and why; 0 if nothing does.
+   *
+   * @generated from field: int32 trouble_line = 4;
+   */
+  troubleLine: number;
+
+  /**
+   * @generated from field: string trouble = 5;
+   */
+  trouble: string;
+};
+
+/**
+ * Describes the message katalab.v1.TutorLives.
+ * Use `create(TutorLivesSchema)` to create a new message.
+ */
+export const TutorLivesSchema: GenMessage<TutorLives> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 10);
+
+/**
+ * @generated from message katalab.v1.TutorLife
+ */
+export type TutorLife = Message<"katalab.v1.TutorLife"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int32 first_line = 2;
+   */
+  firstLine: number;
+
+  /**
+   * @generated from field: int32 last_line = 3;
+   */
+  lastLine: number;
+
+  /**
+   * The name of the value it borrows from; empty if it owns its own.
+   *
+   * @generated from field: string borrows = 4;
+   */
+  borrows: string;
+};
+
+/**
+ * Describes the message katalab.v1.TutorLife.
+ * Use `create(TutorLifeSchema)` to create a new message.
+ */
+export const TutorLifeSchema: GenMessage<TutorLife> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 11);
+
+/**
+ * A page of KataLab that explains this already.
+ *
+ * @generated from message katalab.v1.TutorPage
+ */
+export type TutorPage = Message<"katalab.v1.TutorPage"> & {
+  /**
+   * An address within KataLab, e.g. "/explained/ownership?program=moved".
+   *
+   * @generated from field: string href = 1;
+   */
+  href: string;
+};
+
+/**
+ * Describes the message katalab.v1.TutorPage.
+ * Use `create(TutorPageSchema)` to create a new message.
+ */
+export const TutorPageSchema: GenMessage<TutorPage> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 12);
 
 /**
  * @generated from message katalab.v1.TutorRecipient
@@ -107,7 +494,7 @@ export type TutorRecipient = Message<"katalab.v1.TutorRecipient"> & {
  * Use `create(TutorRecipientSchema)` to create a new message.
  */
 export const TutorRecipientSchema: GenMessage<TutorRecipient> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 2);
+  messageDesc(file_katalab_v1_tutor, 13);
 
 /**
  * @generated from message katalab.v1.GetTutorRequest
@@ -124,7 +511,7 @@ export type GetTutorRequest = Message<"katalab.v1.GetTutorRequest"> & {
  * Use `create(GetTutorRequestSchema)` to create a new message.
  */
 export const GetTutorRequestSchema: GenMessage<GetTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 3);
+  messageDesc(file_katalab_v1_tutor, 14);
 
 /**
  * @generated from message katalab.v1.GetTutorResponse
@@ -155,7 +542,7 @@ export type GetTutorResponse = Message<"katalab.v1.GetTutorResponse"> & {
  * Use `create(GetTutorResponseSchema)` to create a new message.
  */
 export const GetTutorResponseSchema: GenMessage<GetTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 4);
+  messageDesc(file_katalab_v1_tutor, 15);
 
 /**
  * @generated from message katalab.v1.AgreeToTutorRequest
@@ -172,7 +559,7 @@ export type AgreeToTutorRequest = Message<"katalab.v1.AgreeToTutorRequest"> & {
  * Use `create(AgreeToTutorRequestSchema)` to create a new message.
  */
 export const AgreeToTutorRequestSchema: GenMessage<AgreeToTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 5);
+  messageDesc(file_katalab_v1_tutor, 16);
 
 /**
  * @generated from message katalab.v1.AgreeToTutorResponse
@@ -185,7 +572,7 @@ export type AgreeToTutorResponse = Message<"katalab.v1.AgreeToTutorResponse"> & 
  * Use `create(AgreeToTutorResponseSchema)` to create a new message.
  */
 export const AgreeToTutorResponseSchema: GenMessage<AgreeToTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 6);
+  messageDesc(file_katalab_v1_tutor, 17);
 
 /**
  * @generated from message katalab.v1.AskTutorRequest
@@ -245,10 +632,12 @@ export type AskTutorRequest = Message<"katalab.v1.AskTutorRequest"> & {
  * Use `create(AskTutorRequestSchema)` to create a new message.
  */
 export const AskTutorRequestSchema: GenMessage<AskTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 7);
+  messageDesc(file_katalab_v1_tutor, 18);
 
 /**
- * `question`, then any number of `text`, then `answer`.
+ * `question`, then any number of `text`, then perhaps `checking`, then
+ * `answer`. While the words come, changes and pictures are still blocks of
+ * text in them, fenced as "change", "insert" or "picture".
  *
  * @generated from message katalab.v1.AskTutorResponse
  */
@@ -280,6 +669,14 @@ export type AskTutorResponse = Message<"katalab.v1.AskTutorResponse"> & {
      */
     value: TutorMessage;
     case: "answer";
+  } | {
+    /**
+     * The change is being run.
+     *
+     * @generated from field: katalab.v1.TutorChecking checking = 4;
+     */
+    value: TutorChecking;
+    case: "checking";
   } | { case: undefined; value?: undefined };
 };
 
@@ -288,7 +685,20 @@ export type AskTutorResponse = Message<"katalab.v1.AskTutorResponse"> & {
  * Use `create(AskTutorResponseSchema)` to create a new message.
  */
 export const AskTutorResponseSchema: GenMessage<AskTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 8);
+  messageDesc(file_katalab_v1_tutor, 19);
+
+/**
+ * @generated from message katalab.v1.TutorChecking
+ */
+export type TutorChecking = Message<"katalab.v1.TutorChecking"> & {
+};
+
+/**
+ * Describes the message katalab.v1.TutorChecking.
+ * Use `create(TutorCheckingSchema)` to create a new message.
+ */
+export const TutorCheckingSchema: GenMessage<TutorChecking> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_tutor, 20);
 
 /**
  * @generated from message katalab.v1.ClearTutorRequest
@@ -307,7 +717,7 @@ export type ClearTutorRequest = Message<"katalab.v1.ClearTutorRequest"> & {
  * Use `create(ClearTutorRequestSchema)` to create a new message.
  */
 export const ClearTutorRequestSchema: GenMessage<ClearTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 9);
+  messageDesc(file_katalab_v1_tutor, 21);
 
 /**
  * @generated from message katalab.v1.ClearTutorResponse
@@ -320,7 +730,7 @@ export type ClearTutorResponse = Message<"katalab.v1.ClearTutorResponse"> & {
  * Use `create(ClearTutorResponseSchema)` to create a new message.
  */
 export const ClearTutorResponseSchema: GenMessage<ClearTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 10);
+  messageDesc(file_katalab_v1_tutor, 22);
 
 /**
  * @generated from message katalab.v1.ReportTutorRequest
@@ -337,7 +747,7 @@ export type ReportTutorRequest = Message<"katalab.v1.ReportTutorRequest"> & {
  * Use `create(ReportTutorRequestSchema)` to create a new message.
  */
 export const ReportTutorRequestSchema: GenMessage<ReportTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 11);
+  messageDesc(file_katalab_v1_tutor, 23);
 
 /**
  * @generated from message katalab.v1.ReportTutorResponse
@@ -350,7 +760,7 @@ export type ReportTutorResponse = Message<"katalab.v1.ReportTutorResponse"> & {
  * Use `create(ReportTutorResponseSchema)` to create a new message.
  */
 export const ReportTutorResponseSchema: GenMessage<ReportTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 12);
+  messageDesc(file_katalab_v1_tutor, 24);
 
 /**
  * @generated from message katalab.v1.TutorSettings
@@ -392,7 +802,7 @@ export type TutorSettings = Message<"katalab.v1.TutorSettings"> & {
  * Use `create(TutorSettingsSchema)` to create a new message.
  */
 export const TutorSettingsSchema: GenMessage<TutorSettings> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 13);
+  messageDesc(file_katalab_v1_tutor, 25);
 
 /**
  * @generated from message katalab.v1.TutorProvider
@@ -436,7 +846,7 @@ export type TutorProvider = Message<"katalab.v1.TutorProvider"> & {
  * Use `create(TutorProviderSchema)` to create a new message.
  */
 export const TutorProviderSchema: GenMessage<TutorProvider> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 14);
+  messageDesc(file_katalab_v1_tutor, 26);
 
 /**
  * @generated from message katalab.v1.TutorModel
@@ -495,7 +905,7 @@ export type TutorModel = Message<"katalab.v1.TutorModel"> & {
  * Use `create(TutorModelSchema)` to create a new message.
  */
 export const TutorModelSchema: GenMessage<TutorModel> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 15);
+  messageDesc(file_katalab_v1_tutor, 27);
 
 /**
  * @generated from message katalab.v1.TutorFunction
@@ -570,6 +980,20 @@ export type TutorFunction = Message<"katalab.v1.TutorFunction"> & {
    * @generated from field: bool built_in = 12;
    */
   builtIn: boolean;
+
+  /**
+   * It may offer a change of the code.
+   *
+   * @generated from field: bool may_change = 13;
+   */
+  mayChange: boolean;
+
+  /**
+   * It may add pictures.
+   *
+   * @generated from field: bool may_draw = 14;
+   */
+  mayDraw: boolean;
 };
 
 /**
@@ -577,7 +1001,7 @@ export type TutorFunction = Message<"katalab.v1.TutorFunction"> & {
  * Use `create(TutorFunctionSchema)` to create a new message.
  */
 export const TutorFunctionSchema: GenMessage<TutorFunction> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 16);
+  messageDesc(file_katalab_v1_tutor, 28);
 
 /**
  * @generated from message katalab.v1.TutorSum
@@ -606,7 +1030,7 @@ export type TutorSum = Message<"katalab.v1.TutorSum"> & {
  * Use `create(TutorSumSchema)` to create a new message.
  */
 export const TutorSumSchema: GenMessage<TutorSum> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 17);
+  messageDesc(file_katalab_v1_tutor, 29);
 
 /**
  * @generated from message katalab.v1.TutorAccountSum
@@ -643,7 +1067,7 @@ export type TutorAccountSum = Message<"katalab.v1.TutorAccountSum"> & {
  * Use `create(TutorAccountSumSchema)` to create a new message.
  */
 export const TutorAccountSumSchema: GenMessage<TutorAccountSum> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 18);
+  messageDesc(file_katalab_v1_tutor, 30);
 
 /**
  * @generated from message katalab.v1.TutorReport
@@ -680,7 +1104,7 @@ export type TutorReport = Message<"katalab.v1.TutorReport"> & {
  * Use `create(TutorReportSchema)` to create a new message.
  */
 export const TutorReportSchema: GenMessage<TutorReport> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 19);
+  messageDesc(file_katalab_v1_tutor, 31);
 
 /**
  * @generated from message katalab.v1.GetTutorAdminRequest
@@ -693,7 +1117,7 @@ export type GetTutorAdminRequest = Message<"katalab.v1.GetTutorAdminRequest"> & 
  * Use `create(GetTutorAdminRequestSchema)` to create a new message.
  */
 export const GetTutorAdminRequestSchema: GenMessage<GetTutorAdminRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 20);
+  messageDesc(file_katalab_v1_tutor, 32);
 
 /**
  * @generated from message katalab.v1.GetTutorAdminResponse
@@ -769,7 +1193,7 @@ export type GetTutorAdminResponse = Message<"katalab.v1.GetTutorAdminResponse"> 
  * Use `create(GetTutorAdminResponseSchema)` to create a new message.
  */
 export const GetTutorAdminResponseSchema: GenMessage<GetTutorAdminResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 21);
+  messageDesc(file_katalab_v1_tutor, 33);
 
 /**
  * @generated from message katalab.v1.SaveTutorSettingsRequest
@@ -786,7 +1210,7 @@ export type SaveTutorSettingsRequest = Message<"katalab.v1.SaveTutorSettingsRequ
  * Use `create(SaveTutorSettingsRequestSchema)` to create a new message.
  */
 export const SaveTutorSettingsRequestSchema: GenMessage<SaveTutorSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 22);
+  messageDesc(file_katalab_v1_tutor, 34);
 
 /**
  * @generated from message katalab.v1.SaveTutorSettingsResponse
@@ -799,7 +1223,7 @@ export type SaveTutorSettingsResponse = Message<"katalab.v1.SaveTutorSettingsRes
  * Use `create(SaveTutorSettingsResponseSchema)` to create a new message.
  */
 export const SaveTutorSettingsResponseSchema: GenMessage<SaveTutorSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 23);
+  messageDesc(file_katalab_v1_tutor, 35);
 
 /**
  * @generated from message katalab.v1.SaveTutorProviderRequest
@@ -825,7 +1249,7 @@ export type SaveTutorProviderRequest = Message<"katalab.v1.SaveTutorProviderRequ
  * Use `create(SaveTutorProviderRequestSchema)` to create a new message.
  */
 export const SaveTutorProviderRequestSchema: GenMessage<SaveTutorProviderRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 24);
+  messageDesc(file_katalab_v1_tutor, 36);
 
 /**
  * @generated from message katalab.v1.SaveTutorProviderResponse
@@ -842,7 +1266,7 @@ export type SaveTutorProviderResponse = Message<"katalab.v1.SaveTutorProviderRes
  * Use `create(SaveTutorProviderResponseSchema)` to create a new message.
  */
 export const SaveTutorProviderResponseSchema: GenMessage<SaveTutorProviderResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 25);
+  messageDesc(file_katalab_v1_tutor, 37);
 
 /**
  * @generated from message katalab.v1.DeleteTutorProviderRequest
@@ -859,7 +1283,7 @@ export type DeleteTutorProviderRequest = Message<"katalab.v1.DeleteTutorProvider
  * Use `create(DeleteTutorProviderRequestSchema)` to create a new message.
  */
 export const DeleteTutorProviderRequestSchema: GenMessage<DeleteTutorProviderRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 26);
+  messageDesc(file_katalab_v1_tutor, 38);
 
 /**
  * @generated from message katalab.v1.DeleteTutorProviderResponse
@@ -872,7 +1296,7 @@ export type DeleteTutorProviderResponse = Message<"katalab.v1.DeleteTutorProvide
  * Use `create(DeleteTutorProviderResponseSchema)` to create a new message.
  */
 export const DeleteTutorProviderResponseSchema: GenMessage<DeleteTutorProviderResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 27);
+  messageDesc(file_katalab_v1_tutor, 39);
 
 /**
  * @generated from message katalab.v1.SaveTutorModelRequest
@@ -889,7 +1313,7 @@ export type SaveTutorModelRequest = Message<"katalab.v1.SaveTutorModelRequest"> 
  * Use `create(SaveTutorModelRequestSchema)` to create a new message.
  */
 export const SaveTutorModelRequestSchema: GenMessage<SaveTutorModelRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 28);
+  messageDesc(file_katalab_v1_tutor, 40);
 
 /**
  * @generated from message katalab.v1.SaveTutorModelResponse
@@ -906,7 +1330,7 @@ export type SaveTutorModelResponse = Message<"katalab.v1.SaveTutorModelResponse"
  * Use `create(SaveTutorModelResponseSchema)` to create a new message.
  */
 export const SaveTutorModelResponseSchema: GenMessage<SaveTutorModelResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 29);
+  messageDesc(file_katalab_v1_tutor, 41);
 
 /**
  * @generated from message katalab.v1.DeleteTutorModelRequest
@@ -923,7 +1347,7 @@ export type DeleteTutorModelRequest = Message<"katalab.v1.DeleteTutorModelReques
  * Use `create(DeleteTutorModelRequestSchema)` to create a new message.
  */
 export const DeleteTutorModelRequestSchema: GenMessage<DeleteTutorModelRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 30);
+  messageDesc(file_katalab_v1_tutor, 42);
 
 /**
  * @generated from message katalab.v1.DeleteTutorModelResponse
@@ -936,7 +1360,7 @@ export type DeleteTutorModelResponse = Message<"katalab.v1.DeleteTutorModelRespo
  * Use `create(DeleteTutorModelResponseSchema)` to create a new message.
  */
 export const DeleteTutorModelResponseSchema: GenMessage<DeleteTutorModelResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 31);
+  messageDesc(file_katalab_v1_tutor, 43);
 
 /**
  * @generated from message katalab.v1.SaveTutorFunctionRequest
@@ -955,7 +1379,7 @@ export type SaveTutorFunctionRequest = Message<"katalab.v1.SaveTutorFunctionRequ
  * Use `create(SaveTutorFunctionRequestSchema)` to create a new message.
  */
 export const SaveTutorFunctionRequestSchema: GenMessage<SaveTutorFunctionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 32);
+  messageDesc(file_katalab_v1_tutor, 44);
 
 /**
  * @generated from message katalab.v1.SaveTutorFunctionResponse
@@ -972,7 +1396,7 @@ export type SaveTutorFunctionResponse = Message<"katalab.v1.SaveTutorFunctionRes
  * Use `create(SaveTutorFunctionResponseSchema)` to create a new message.
  */
 export const SaveTutorFunctionResponseSchema: GenMessage<SaveTutorFunctionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 33);
+  messageDesc(file_katalab_v1_tutor, 45);
 
 /**
  * @generated from message katalab.v1.DeleteTutorFunctionRequest
@@ -989,7 +1413,7 @@ export type DeleteTutorFunctionRequest = Message<"katalab.v1.DeleteTutorFunction
  * Use `create(DeleteTutorFunctionRequestSchema)` to create a new message.
  */
 export const DeleteTutorFunctionRequestSchema: GenMessage<DeleteTutorFunctionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 34);
+  messageDesc(file_katalab_v1_tutor, 46);
 
 /**
  * @generated from message katalab.v1.DeleteTutorFunctionResponse
@@ -1002,7 +1426,7 @@ export type DeleteTutorFunctionResponse = Message<"katalab.v1.DeleteTutorFunctio
  * Use `create(DeleteTutorFunctionResponseSchema)` to create a new message.
  */
 export const DeleteTutorFunctionResponseSchema: GenMessage<DeleteTutorFunctionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 35);
+  messageDesc(file_katalab_v1_tutor, 47);
 
 /**
  * @generated from message katalab.v1.TryTutorRequest
@@ -1039,6 +1463,16 @@ export type TryTutorRequest = Message<"katalab.v1.TryTutorRequest"> & {
    * @generated from field: int32 max_output = 6;
    */
   maxOutput: number;
+
+  /**
+   * @generated from field: bool may_change = 7;
+   */
+  mayChange: boolean;
+
+  /**
+   * @generated from field: bool may_draw = 8;
+   */
+  mayDraw: boolean;
 };
 
 /**
@@ -1046,7 +1480,7 @@ export type TryTutorRequest = Message<"katalab.v1.TryTutorRequest"> & {
  * Use `create(TryTutorRequestSchema)` to create a new message.
  */
 export const TryTutorRequestSchema: GenMessage<TryTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 36);
+  messageDesc(file_katalab_v1_tutor, 48);
 
 /**
  * @generated from message katalab.v1.TryTutorResponse
@@ -1061,6 +1495,13 @@ export type TryTutorResponse = Message<"katalab.v1.TryTutorResponse"> & {
    * @generated from field: int64 cost = 2;
    */
   cost: bigint;
+
+  /**
+   * The same as the page would show it; a change is not run.
+   *
+   * @generated from field: katalab.v1.TutorMessage message = 3;
+   */
+  message?: TutorMessage | undefined;
 };
 
 /**
@@ -1068,7 +1509,7 @@ export type TryTutorResponse = Message<"katalab.v1.TryTutorResponse"> & {
  * Use `create(TryTutorResponseSchema)` to create a new message.
  */
 export const TryTutorResponseSchema: GenMessage<TryTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 37);
+  messageDesc(file_katalab_v1_tutor, 49);
 
 /**
  * @generated from message katalab.v1.BlockFromTutorRequest
@@ -1090,7 +1531,7 @@ export type BlockFromTutorRequest = Message<"katalab.v1.BlockFromTutorRequest"> 
  * Use `create(BlockFromTutorRequestSchema)` to create a new message.
  */
 export const BlockFromTutorRequestSchema: GenMessage<BlockFromTutorRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 38);
+  messageDesc(file_katalab_v1_tutor, 50);
 
 /**
  * @generated from message katalab.v1.BlockFromTutorResponse
@@ -1103,7 +1544,7 @@ export type BlockFromTutorResponse = Message<"katalab.v1.BlockFromTutorResponse"
  * Use `create(BlockFromTutorResponseSchema)` to create a new message.
  */
 export const BlockFromTutorResponseSchema: GenMessage<BlockFromTutorResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 39);
+  messageDesc(file_katalab_v1_tutor, 51);
 
 /**
  * @generated from message katalab.v1.DismissTutorReportRequest
@@ -1120,7 +1561,7 @@ export type DismissTutorReportRequest = Message<"katalab.v1.DismissTutorReportRe
  * Use `create(DismissTutorReportRequestSchema)` to create a new message.
  */
 export const DismissTutorReportRequestSchema: GenMessage<DismissTutorReportRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 40);
+  messageDesc(file_katalab_v1_tutor, 52);
 
 /**
  * @generated from message katalab.v1.DismissTutorReportResponse
@@ -1133,7 +1574,7 @@ export type DismissTutorReportResponse = Message<"katalab.v1.DismissTutorReportR
  * Use `create(DismissTutorReportResponseSchema)` to create a new message.
  */
 export const DismissTutorReportResponseSchema: GenMessage<DismissTutorReportResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_tutor, 41);
+  messageDesc(file_katalab_v1_tutor, 53);
 
 /**
  * Where a function shows up.
@@ -1182,6 +1623,69 @@ export const TutorPlaceSchema: GenEnum<TutorPlace> = /*@__PURE__*/
   enumDesc(file_katalab_v1_tutor, 0);
 
 /**
+ * @generated from enum katalab.v1.TutorCheck
+ */
+export enum TutorCheck {
+  /**
+   * It could not be run.
+   *
+   * @generated from enum value: TUTOR_CHECK_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * With it the exercise passes.
+   *
+   * @generated from enum value: TUTOR_CHECK_PASSED = 1;
+   */
+  PASSED = 1,
+
+  /**
+   * @generated from enum value: TUTOR_CHECK_FAILED = 2;
+   */
+  FAILED = 2,
+}
+
+/**
+ * Describes the enum katalab.v1.TutorCheck.
+ */
+export const TutorCheckSchema: GenEnum<TutorCheck> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_tutor, 1);
+
+/**
+ * @generated from enum katalab.v1.TutorBlockState
+ */
+export enum TutorBlockState {
+  /**
+   * @generated from enum value: TUTOR_BLOCK_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TUTOR_BLOCK_STATE_LIVE = 1;
+   */
+  LIVE = 1,
+
+  /**
+   * @generated from enum value: TUTOR_BLOCK_STATE_FREED = 2;
+   */
+  FREED = 2,
+
+  /**
+   * Nobody knows its address any more.
+   *
+   * @generated from enum value: TUTOR_BLOCK_STATE_LOST = 3;
+   */
+  LOST = 3,
+}
+
+/**
+ * Describes the enum katalab.v1.TutorBlockState.
+ */
+export const TutorBlockStateSchema: GenEnum<TutorBlockState> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_tutor, 2);
+
+/**
  * @generated from enum katalab.v1.TutorProviderKind
  */
 export enum TutorProviderKind {
@@ -1207,7 +1711,7 @@ export enum TutorProviderKind {
  * Describes the enum katalab.v1.TutorProviderKind.
  */
 export const TutorProviderKindSchema: GenEnum<TutorProviderKind> = /*@__PURE__*/
-  enumDesc(file_katalab_v1_tutor, 1);
+  enumDesc(file_katalab_v1_tutor, 3);
 
 /**
  * TutorService answers questions about an exercise with a language model.

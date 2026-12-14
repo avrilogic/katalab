@@ -81,7 +81,7 @@ func (h Admin) GetTutorAdmin(ctx context.Context, _ *pb.GetTutorAdminRequest) (*
 		res.Functions = append(res.Functions, &pb.TutorFunction{
 			Id: f.ID, Name: f.Name, Place: places[f.Place], Instructions: f.Instructions, Original: original, Former: f.Former,
 			ModelId: idText(f.Model), SecondModelId: idText(f.Second), MaxOutput: int32(f.MaxOutput), AdminsOnly: f.AdminsOnly,
-			Enabled: f.Enabled, BuiltIn: original != "",
+			Enabled: f.Enabled, BuiltIn: original != "", MayChange: f.MayChange, MayDraw: f.MayDraw,
 		})
 	}
 	for _, a := range books.Accounts {
@@ -169,6 +169,7 @@ func (h Admin) SaveTutorFunction(ctx context.Context, r *pb.SaveTutorFunctionReq
 	id, err := h.Service.SaveFunction(ctx, rpcx.Actor(ctx), tutor.Function{
 		ID: f.GetId(), Name: f.GetName(), Place: back(places, f.GetPlace()), Instructions: f.GetInstructions(), Model: model, Second: second,
 		MaxOutput: int(f.GetMaxOutput()), AdminsOnly: f.GetAdminsOnly(), Enabled: f.GetEnabled(),
+		MayChange: f.GetMayChange(), MayDraw: f.GetMayDraw(),
 	})
 	return &pb.SaveTutorFunctionResponse{Id: id}, err
 }
@@ -184,10 +185,11 @@ func (h Admin) TryTutor(ctx context.Context, r *pb.TryTutorRequest) (*pb.TryTuto
 	if err != nil {
 		return nil, err
 	}
-	text, cost, err := h.Service.Try(ctx, rpcx.Actor(ctx), tutor.Trial{
+	m, cost, err := h.Service.Try(ctx, rpcx.Actor(ctx), tutor.Trial{
 		Model: model, Instructions: r.Instructions, Exercise: r.ExerciseId, Source: r.Source, Question: r.Question, MaxOutput: int(r.MaxOutput),
+		MayChange: r.MayChange, MayDraw: r.MayDraw,
 	})
-	return &pb.TryTutorResponse{Text: text, Cost: cost}, err
+	return &pb.TryTutorResponse{Text: m.Text, Cost: cost, Message: message(m)}, err
 }
 
 // BlockFromTutor implements katalabv1connect.TutorAdminServiceHandler.

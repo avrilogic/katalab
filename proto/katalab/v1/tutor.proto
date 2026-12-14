@@ -82,6 +82,120 @@ message TutorMessage {
   bool incomplete = 4;
   bool reported = 5;
   google.protobuf.Timestamp created_at = 6;
+  // A change of the code; the learner decides whether to take it over.
+  TutorChange change = 7;
+  repeated TutorPicture pictures = 8;
+  // There was a change, but it did not fit the code.
+  bool change_lost = 9;
+}
+
+message TutorChange {
+  // From top to bottom; they do not overlap.
+  repeated TutorEdit edits = 1;
+  TutorCheck check = 2;
+}
+
+// Replaces the lines from first_line on that are `old` by `new`.
+message TutorEdit {
+  // As it was when the question was asked, from 1.
+  int32 first_line = 1;
+  // Empty: only new lines, in front of first_line.
+  repeated string old = 2;
+  repeated string new = 3;
+  // The lines around it, to see whether the code is still the same there;
+  // empty at the beginning and the end.
+  string before = 4;
+  string after = 5;
+}
+
+enum TutorCheck {
+  // It could not be run.
+  TUTOR_CHECK_UNSPECIFIED = 0;
+  // With it the exercise passes.
+  TUTOR_CHECK_PASSED = 1;
+  TUTOR_CHECK_FAILED = 2;
+}
+
+// Data for a picture that the page draws. Every text in it is plain text.
+message TutorPicture {
+  string title = 1;
+  oneof kind {
+    TutorMemory memory = 2;
+    TutorLives lives = 3;
+    TutorPage page = 4;
+  }
+}
+
+// Stack and heap, step by step.
+message TutorMemory {
+  repeated TutorMemoryStep steps = 1;
+}
+
+message TutorMemoryStep {
+  // The line that has just run; 0 if none.
+  int32 line = 1;
+  string text = 2;
+  repeated TutorFrame stack = 3;
+  repeated TutorBlock heap = 4;
+}
+
+message TutorFrame {
+  string name = 1;
+  repeated TutorVariable variables = 2;
+}
+
+message TutorVariable {
+  string name = 1;
+  string value = 2;
+  // The id of the block its address leads to.
+  string to = 3;
+  // Its address leads to something that is no longer there.
+  bool dangling = 4;
+  // It has given its value away.
+  bool moved = 5;
+  // Its address leads to another variable: the number of its function in the
+  // stack and of the variable in there, from 1; 0 if not.
+  int32 to_frame = 6;
+  int32 to_variable = 7;
+}
+
+enum TutorBlockState {
+  TUTOR_BLOCK_STATE_UNSPECIFIED = 0;
+  TUTOR_BLOCK_STATE_LIVE = 1;
+  TUTOR_BLOCK_STATE_FREED = 2;
+  // Nobody knows its address any more.
+  TUTOR_BLOCK_STATE_LOST = 3;
+}
+
+message TutorBlock {
+  string id = 1;
+  repeated string cells = 2;
+  TutorBlockState state = 3;
+}
+
+// From which line to which line values live, beside the code.
+message TutorLives {
+  // The number of the first line in `code`.
+  int32 first_line = 1;
+  repeated string code = 2;
+  repeated TutorLife lives = 3;
+  // The line where it goes wrong, and why; 0 if nothing does.
+  int32 trouble_line = 4;
+  string trouble = 5;
+}
+
+message TutorLife {
+  string name = 1;
+  int32 first_line = 2;
+  int32 last_line = 3;
+  // The name of the value it borrows from; empty if it owns its own.
+  string borrows = 4;
+}
+
+// A page of KataLab that explains this already.
+message TutorPage {
+  // An address within KataLab, e.g. "/explained/ownership?program=moved".
+  string href = 1;
 }
 
 message TutorRecipient {
@@ -122,7 +236,9 @@ message AskTutorRequest {
   int32 last_line = 8;
 }
 
-// `question`, then any number of `text`, then `answer`.
+// `question`, then any number of `text`, then perhaps `checking`, then
+// `answer`. While the words come, changes and pictures are still blocks of
+// text in them, fenced as "change", "insert" or "picture".
 message AskTutorResponse {
   oneof event {
     // The question as it was kept.
@@ -131,8 +247,12 @@ message AskTutorResponse {
     string text = 2;
     // The whole answer as it was kept.
     TutorMessage answer = 3;
+    // The change is being run.
+    TutorChecking checking = 4;
   }
 }
+
+message TutorChecking {}
 
 message ClearTutorRequest {
   // Empty: every conversation.
@@ -206,6 +326,10 @@ message TutorFunction {
   bool enabled = 11;
   // It came with KataLab.
   bool built_in = 12;
+  // It may offer a change of the code.
+  bool may_change = 13;
+  // It may add pictures.
+  bool may_draw = 14;
 }
 
 message TutorSum {
@@ -310,11 +434,15 @@ message TryTutorRequest {
   string source = 4;
   string question = 5;
   int32 max_output = 6;
+  bool may_change = 7;
+  bool may_draw = 8;
 }
 
 message TryTutorResponse {
   string text = 1;
   int64 cost = 2;
+  // The same as the page would show it; a change is not run.
+  TutorMessage message = 3;
 }
 
 message BlockFromTutorRequest {

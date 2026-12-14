@@ -80,11 +80,17 @@ func (q Question) shown(f Function) string {
 
 // system is the part that stays the same for every question to a function
 // about an exercise, so that providers can cache it.
-func system(instructions string, e Exercise) string {
+func system(f Function, e Exercise) string {
 	var b strings.Builder
 	b.WriteString(rules)
+	if f.MayChange {
+		b.WriteString(changeRules)
+	}
+	if f.MayDraw {
+		b.WriteString(drawRules)
+	}
 	b.WriteString("\n\nInstructions for this answer\n")
-	b.WriteString(instructions)
+	b.WriteString(f.Instructions)
 	fmt.Fprintf(&b, "\n\n<exercise name=%q language=%q>\n", e.Name, e.Language)
 	part(&b, "task", e.Description)
 	part(&b, "introduction", e.Intro)

@@ -45,6 +45,16 @@ describe('an answer', () => {
 	});
 });
 
+it('shows that a change or a picture is coming, not its data', () => {
+	const said = (text: string, writing: boolean) =>
+		render(Answer, { props: { pieces: piecesOf(text, writing) } })
+			.body.replace(/<[^>]+>/g, '')
+			.trim();
+	expect(said('Lend it.\n\n```change 3\n    let b', true)).toBe('Lend it.Writing the change…');
+	expect(said('So:\n\n```picture\n{"kind":', true)).toBe('So:Drawing a picture…');
+	expect(said('Lend it.\n\n```change 3\n    let b', false)).toBe('Lend it.');
+});
+
 describe('a hostile answer', () => {
 	const hostile = [
 		'<script>alert(1)</script>',
@@ -81,6 +91,7 @@ describe('a hostile answer', () => {
 	it('leads to known places only', () => {
 		expect(safeLink('https://doc.rust-lang.org/book/ch04-01.html')).toBe('https://doc.rust-lang.org/book/ch04-01.html');
 		expect(safeLink('/explained/ownership')).toBe('/explained/ownership');
+		expect(safeLink('/explained/ownership?language=rust&program=moved')).toBe('/explained/ownership?language=rust&program=moved');
 		for (const bad of [
 			'http://doc.rust-lang.org/',
 			'https://doc.rust-lang.org.evil.example/',
@@ -89,7 +100,9 @@ describe('a hostile answer', () => {
 			'https://doc.rust-lang.org:444/',
 			'javascript:alert(1)',
 			'/account',
-			'/explained/a?b',
+			'/explained/a?b=<script>',
+			'/explained/a#b',
+			'/explained//evil.example',
 			''
 		]) {
 			expect(safeLink(bad), bad).toBeUndefined();
