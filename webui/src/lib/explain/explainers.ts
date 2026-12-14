@@ -91,6 +91,19 @@ export const explainers: Explainer[] = [
 			['clings', '17_realloc'],
 			['rustlings', '19_smart_pointers']
 		]
+	},
+	{
+		id: 'types',
+		question: 'Which types does a language have?',
+		summary: 'All built-in types of C, Rust, Go and Java with size and range, and where the four mean the same.',
+		rule: 'Numbers are the same nearly everywhere, text and lists nowhere. Between languages, agree on sizes, not on names.',
+		tools: `Sizes and ranges: programs in all four languages, with clang ${recorded.tools.clang}, rustc ${recorded.tools.rustc}, Go ${recorded.tools.go} and Java ${recorded.tools.java} on 64-bit x86 Linux.`,
+		lessons: [
+			['rustlings', '04_primitive_types'],
+			['clings', '02_types'],
+			['rustlings', '09_strings'],
+			['clings', '04_string_literals']
+		]
 	}
 ];
 

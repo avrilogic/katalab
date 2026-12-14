@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared'].map(
 	(p) => '/explained' + p
 );
 
@@ -97,6 +97,15 @@ describe('the explainers', () => {
 		await page.getByText('Rust', { exact: true }).first().click();
 		await page.getByText('Used after a move').click();
 		await page.getByTestId('output').getByText('E0382').first().waitFor();
+	});
+
+	it('show the types of each language and what they share', async () => {
+		const page = await visitor('/explained/types?language=java');
+		await page.getByText('The same as int, int32_t in C, i32 in Rust, int32 in Go').waitFor();
+		await page.getByText('What they share', { exact: true }).click();
+		const row = page.getByTestId('same').getByRole('row', { name: /^4 bytes, unsigned/ });
+		await row.getByText('uint32_t').waitFor();
+		await row.getByText('none').waitFor();
 	});
 
 	it('flip bits, and start again at the end', async () => {

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: User stories 1 to 7 deployed (2026-12-14), 8 built; SC-001 open
+**Status**: User stories 1 to 9 deployed (2026-12-14); SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -131,6 +131,19 @@ Explainers and exercises lead to each other.
 2. **Given** C, **When** the learner chooses a mistake (`free` forgotten, used after `free`, address of a local variable), **Then** they see how it comes about and what a tool says about it.
 3. **Given** Rust, **When** a value is moved, **Then** they see that the owner changes and the memory stays, and why the old name cannot be used.
 
+---
+
+### User Story 9 - Which types does a language have? (Priority: P1, added 2026-12-14)
+
+Asked for by Jean on 2026-12-14, with calls across languages, threading, static and dynamic linking and C for embedded systems.
+
+**Independent Test**: Find the type of Rust that a `char` of Java fits into.
+
+**Acceptance Scenarios**:
+
+1. **Given** C, Rust, Go or Java, **When** the learner chooses it, **Then** they see every built-in type with size, range and one sentence, and its relatives in the other three.
+2. **Given** all four, **When** the learner asks what they share, **Then** they see which types have the same bits, and where only the idea is the same.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -179,9 +192,10 @@ Explainers and exercises lead to each other.
 
 Agreed topics, in this order, each a small addition of its own:
 
-1. Race condition, mutex and atomics
-2. Deadlock and priority inversion, with the Mars Pathfinder
-3. Interrupts: what a service routine may do
-4. From source to program: compiler, linker, libraries
+1. The C ABI and calls across languages (FFI)
+2. Threading: race condition, mutex and atomics
+3. Deadlock and priority inversion, with the Mars Pathfinder
+4. C for embedded systems: interrupts, `volatile`, little memory
+5. From source to program: compiler, linker, static and dynamic libraries
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.

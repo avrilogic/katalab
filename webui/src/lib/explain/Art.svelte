@@ -32,6 +32,14 @@
 		<path d="M122 84C166 84 160 52 206 52" stroke-width="7" style:stroke="var(--silk-core)" />
 		<rect x="208" y="30" width="88" height="44" rx="10" style:fill="var(--silk-core)" />
 		<path d="M122 40C150 40 150 100 196 104" stroke-width="3" stroke-dasharray="5 7" style:stroke={tone(0)} />
+	{:else if id === 'types'}
+		<g stroke-width="4">
+			<circle cx="124" cy="54" r="36" style:stroke="var(--silk-mid)" />
+			<circle cx="196" cy="54" r="36" style:stroke={tone(35)} />
+			<circle cx="124" cy="82" r="36" style:stroke={tone(35)} />
+			<circle cx="196" cy="82" r="36" style:stroke="var(--silk-mid)" />
+		</g>
+		<circle cx="160" cy="68" r="12" style:fill="var(--silk-core)" />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

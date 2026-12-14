@@ -149,7 +149,9 @@ try {
 		tools: {
 			clang: run(['clang', '--version']).match(/version (\d+\.\d+\.\d+)/)[1],
 			rustc: run(['rustc', '--version']).match(/rustc (\S+)/)[1],
-			gcc: run(['gcc', '-dumpfullversion']).trim()
+			gcc: run(['gcc', '-dumpfullversion']).trim(),
+			go: run(['go', 'version']).match(/go(\d\S+)/)[1],
+			java: run(['java', '--version']).match(/ (\d+)\./)[1]
 		},
 		machines: Object.fromEntries(Object.entries(machines).map(([name, target]) => [name, sizes(target)])),
 		assembly: Object.fromEntries(
@@ -182,6 +184,13 @@ try {
 				])
 			),
 			rust: rust('padding.rs')
+		},
+		// Every type as the language itself describes it on 64-bit x86 Linux.
+		types: {
+			c: program('types.c').split('\n'),
+			rust: rust('types.rs').split('\n'),
+			go: run(['go', 'run', 'types.go']).trimEnd().split('\n'),
+			java: run(['java', 'Types.java']).trimEnd().split('\n')
 		},
 		owner: {
 			ok: program('owner_ok.c'),
