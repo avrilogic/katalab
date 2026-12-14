@@ -104,6 +104,19 @@ export const explainers: Explainer[] = [
 			['rustlings', '09_strings'],
 			['clings', '04_string_literals']
 		]
+	},
+	{
+		id: 'ffi',
+		question: 'How do two languages call each other?',
+		summary: 'What goes into which register when Rust, Go or Java call C, and why that can cost next to nothing.',
+		rule: 'Between languages everybody speaks C: numbers with a fixed size, addresses, and structs laid out as in C. Memory is freed where it was fetched.',
+		tools: `Machine code: clang ${recorded.tools.clang} and rustc ${recorded.tools.rustc} at full optimization, for each platform.`,
+		lessons: [
+			['clings', '25_linkage'],
+			['clings', '10_functions'],
+			['rustlings', '23_conversions'],
+			['clings', '06_simple_structs']
+		]
 	}
 ];
 

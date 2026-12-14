@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm'].map(
 	(p) => '/explained' + p
 );
 
@@ -106,6 +106,17 @@ describe('the explainers', () => {
 		const row = page.getByTestId('same').getByRole('row', { name: /^4 bytes, unsigned/ });
 		await row.getByText('uint32_t').waitFor();
 		await row.getByText('none').waitFor();
+	});
+
+	it('show which register an argument takes', async () => {
+		const page = await visitor('/explained/ffi');
+		const places = () => page.getByTestId('places').getByRole('listitem').allTextContents();
+		await expect.poll(places).toEqual(['edi', 'esi']);
+		await page.getByText(/^\s*Windows/).first().click();
+		await expect.poll(places).toEqual(['ecx', 'edx']);
+		expect(await page.getByTestId('compare').textContent()).toContain('the same');
+		await page.getByText('A bigger struct').click();
+		await expect.poll(places).toEqual(['rcx']);
 	});
 
 	it('flip bits, and start again at the end', async () => {

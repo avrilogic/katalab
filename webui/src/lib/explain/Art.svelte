@@ -40,6 +40,10 @@
 			<circle cx="196" cy="82" r="36" style:stroke="var(--silk-mid)" />
 		</g>
 		<circle cx="160" cy="68" r="12" style:fill="var(--silk-core)" />
+	{:else if id === 'ffi'}
+		<path d="M104 44C140 26 180 62 216 44M104 88C140 70 180 106 216 88" stroke-width="8" style:stroke="var(--silk-mid)" />
+		<rect x="24" y="22" width="80" height="88" rx="14" style:fill="var(--silk-core)" />
+		<rect x="216" y="22" width="80" height="88" rx="14" style:fill={tone(30)} />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

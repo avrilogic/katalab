@@ -53,7 +53,7 @@
 	{:else}
 		<p class="mt-4 max-w-3xl text-lg">
 			Where the bits are the same, a value goes from one language to the other as it is, without copying or converting. That is what makes
-			calls across languages cheap.
+			<a class="underline underline-offset-4" href="/explained/ffi">calls across languages</a> cheap.
 		</p>
 		{#each [true, false] as same (same)}
 			<section class="surface-solid mt-4 p-4 sm:p-5">

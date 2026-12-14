@@ -96,7 +96,7 @@
 				without your help. With <code class="font-mono text-sm">#[repr(C)]</code> it keeps to the rules of C, which you need when both languages
 				share it.
 			</p>
-			<pre class="rounded-lg bg-muted p-3 font-mono text-sm" aria-label="Output of the Rust program">{rustSays}</pre>
+			<pre class="rounded-lg border bg-card p-3 font-mono text-sm" aria-label="Output of the Rust program">{rustSays}</pre>
 		</div>
 	{/snippet}
 </Explainer>

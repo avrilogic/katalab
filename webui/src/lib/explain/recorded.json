@@ -535,6 +535,68 @@
 			"char|2||0|65535"
 		]
 	},
+	"ffi": {
+		"functions": {
+			"numbers": {
+				"linux": {
+					"c": "lea eax, [rdi + rsi]\nret",
+					"rust": "lea eax, [rdi + rsi]\nret"
+				},
+				"windows": {
+					"c": "lea eax, [rcx + rdx]\nret",
+					"rust": "lea eax, [rcx + rdx]\nret"
+				},
+				"arm": {
+					"c": "add w0, w1, w0\nret",
+					"rust": "add w0, w1, w0\nret"
+				}
+			},
+			"mixed": {
+				"linux": {
+					"c": "cvtsi2sd xmm1, edi\nmulsd xmm0, xmm1\nret",
+					"rust": "cvtsi2sd xmm1, edi\nmulsd xmm0, xmm1\nret"
+				},
+				"windows": {
+					"c": "cvtsi2sd xmm1, edx\nmulsd xmm0, xmm1\nret",
+					"rust": "cvtsi2sd xmm1, edx\nmulsd xmm0, xmm1\nret"
+				},
+				"arm": {
+					"c": "scvtf d1, w0\nfmul d0, d1, d0\nret",
+					"rust": "scvtf d1, w0\nfmul d0, d0, d1\nret"
+				}
+			},
+			"small": {
+				"linux": {
+					"c": "mov rax, rdi\nshr rax, 32\nadd eax, edi\nret",
+					"rust": "mov rax, rdi\nshr rax, 32\nadd eax, edi\nret"
+				},
+				"windows": {
+					"c": "mov rax, rcx\nshr rax, 32\nadd eax, ecx\nret",
+					"rust": "mov rax, rcx\nshr rax, 32\nadd eax, ecx\nret"
+				},
+				"arm": {
+					"c": "lsr x8, x0, #32\nadd w0, w8, w0\nret",
+					"rust": "mov w8, w0\nadd x0, x8, x0, lsr #32\nret"
+				}
+			},
+			"big": {
+				"linux": {
+					"c": "movsd xmm0, qword ptr [rsp + 8]\naddsd xmm0, qword ptr [rsp + 16]\naddsd xmm0, qword ptr [rsp + 24]\naddsd xmm0, qword ptr [rsp + 32]\nret",
+					"rust": "movsd xmm0, qword ptr [rsp + 8]\naddsd xmm0, qword ptr [rsp + 16]\naddsd xmm0, qword ptr [rsp + 24]\naddsd xmm0, qword ptr [rsp + 32]\nret"
+				},
+				"windows": {
+					"c": "movsd xmm0, qword ptr [rcx]\naddsd xmm0, qword ptr [rcx + 8]\naddsd xmm0, qword ptr [rcx + 16]\naddsd xmm0, qword ptr [rcx + 24]\nret",
+					"rust": "movsd xmm0, qword ptr [rcx]\naddsd xmm0, qword ptr [rcx + 8]\naddsd xmm0, qword ptr [rcx + 16]\naddsd xmm0, qword ptr [rcx + 24]\nret"
+				},
+				"arm": {
+					"c": "fadd d0, d0, d1\nfadd d0, d2, d0\nfadd d0, d3, d0\nret",
+					"rust": "fadd d0, d0, d1\nfadd d0, d2, d0\nfadd d0, d3, d0\nret"
+				}
+			}
+		},
+		"call": "push rax\nmov edi, 1\nmov esi, 2\ncall qword ptr [rip + add@GOTPCREL]\nadd eax, 3\npop rcx\nret",
+		"text": "warning: `extern` block uses type `str`, which is not FFI-safe\n --> ffi_text.rs:2:20\n  |\n2 |     fn greet(name: &str);\n  |                    ^^^^ not FFI-safe\n  |\n  = help: consider using `*const u8` and a length instead\n  = note: string slices have no C equivalent\n  = note: `#[warn(improper_ctypes)]` on by default\n\nwarning: 1 warning emitted"
+	},
 	"owner": {
 		"ok": "4",
 		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",

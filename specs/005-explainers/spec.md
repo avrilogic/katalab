@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: User stories 1 to 9 deployed (2026-12-14); SC-001 open
+**Status**: User stories 1 to 10 deployed (2026-12-14); SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -144,6 +144,18 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 1. **Given** C, Rust, Go or Java, **When** the learner chooses it, **Then** they see every built-in type with size, range and one sentence, and its relatives in the other three.
 2. **Given** all four, **When** the learner asks what they share, **Then** they see which types have the same bits, and where only the idea is the same.
 
+---
+
+### User Story 10 - How do two languages call each other? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Say which parts of a Rust function must change so that C can call it, and why the call is not slower.
+
+**Acceptance Scenarios**:
+
+1. **Given** a function in C and in Rust, **When** the learner changes what it takes or the platform, **Then** they see in which register or place each argument travels, and the machine code of both.
+2. **Given** the page, **When** the learner wants to pass text, lists, structs or memory, **Then** they find what goes as it is and what needs an agreement.
+3. **Given** Rust and Go, **When** the learner asks for the cost, **Then** they see the call itself and why Go has to do more.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -192,10 +204,9 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 
 Agreed topics, in this order, each a small addition of its own:
 
-1. The C ABI and calls across languages (FFI)
-2. Threading: race condition, mutex and atomics
-3. Deadlock and priority inversion, with the Mars Pathfinder
-4. C for embedded systems: interrupts, `volatile`, little memory
-5. From source to program: compiler, linker, static and dynamic libraries
+1. Threading: race condition, mutex and atomics
+2. Deadlock and priority inversion, with the Mars Pathfinder
+3. C for embedded systems: interrupts, `volatile`, little memory
+4. From source to program: compiler, linker, static and dynamic libraries
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.

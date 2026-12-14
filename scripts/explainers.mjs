@@ -26,11 +26,11 @@ if (built.status !== 0) throw new Error(built.stderr);
 const id = docker(['run', '-d', '--rm', '--network', 'none', '-v', `${examples}:/examples:ro`, image, 'sleep', '600']).stdout.trim();
 if (!id) throw new Error('no container');
 
-/** Runs a tool; `fails` says whether it has to. */
-function run(args, fails = false, input = undefined) {
+/** Runs a tool; `fails` says whether it has to, `listen` that its messages are wanted. */
+function run(args, fails = false, input = undefined, listen = fails) {
 	const r = docker(['exec', '-i', id, ...args], input);
 	if ((r.status !== 0) !== fails) throw new Error(`${args.join(' ')}: exit ${r.status}\n${r.stderr}`);
-	return fails ? r.stderr : r.stdout;
+	return listen ? r.stderr : r.stdout;
 }
 
 /** The instructions of one function, without what only the assembler needs. */
@@ -144,6 +144,28 @@ function rust(file) {
 	return run(['/tmp/a']).trimEnd();
 }
 
+/** One function in C or Rust as each platform gets it, at full optimization. */
+const callers = {
+	linux: ['x86_64-linux-gnu', 'x86_64-unknown-linux-gnu'],
+	windows: ['x86_64-pc-windows-msvc', 'x86_64-pc-windows-msvc'],
+	arm: ['aarch64-linux-gnu', 'aarch64-unknown-linux-gnu']
+};
+function instructionsOf(file, [clang, rustc]) {
+	const x86 = clang.startsWith('x86');
+	// rustc wants a folder that it may write to.
+	const out = ['-o', '/tmp/f.s', file];
+	if (file.endsWith('.c')) {
+		run(['clang', `--target=${clang}`, '-O2', '-S', '-ffreestanding', '-fno-asynchronous-unwind-tables', ...(x86 ? ['-masm=intel'] : []), ...out]);
+	} else {
+		run(['rustc', '--edition', '2024', '--crate-type', 'lib', '--target', rustc, '-O', '-C', 'panic=abort', '--emit', 'asm', ...(x86 ? ['-C', 'llvm-args=-x86-asm-syntax=intel'] : []), ...out]);
+	}
+	return run(['cat', '/tmp/f.s'])
+		.split('\n')
+		.map((l) => l.replace(x86 ? /#.*/ : /\/\/.*/, '').trim().replace(/\s+/g, ' '))
+		.filter((l) => /^[a-z]/.test(l) && !l.endsWith(':'))
+		.join('\n');
+}
+
 try {
 	const recorded = {
 		tools: {
@@ -191,6 +213,21 @@ try {
 			rust: rust('types.rs').split('\n'),
 			go: run(['go', 'run', 'types.go']).trimEnd().split('\n'),
 			java: run(['java', 'Types.java']).trimEnd().split('\n')
+		},
+		ffi: {
+			functions: Object.fromEntries(
+				['numbers', 'mixed', 'small', 'big'].map((name) => [
+					name,
+					Object.fromEntries(
+						Object.entries(callers).map(([id, targets]) => [
+							id,
+							{ c: instructionsOf(`ffi_${name}.c`, targets), rust: instructionsOf(`ffi_${name}.rs`, targets) }
+						])
+					)
+				])
+			),
+			call: instructionsOf('ffi_call.rs', callers.linux),
+			text: run(['rustc', '--edition', '2024', '--emit', 'metadata', '-o', '/tmp/m', 'ffi_text.rs'], false, undefined, true).trimEnd()
 		},
 		owner: {
 			ok: program('owner_ok.c'),
