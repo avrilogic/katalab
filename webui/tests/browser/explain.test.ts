@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on'].map(
 	(p) => '/explained' + p
 );
 
@@ -132,6 +132,24 @@ describe('the explainers', () => {
 		expect(await page.getByRole('button', { name: 'Take the lock' }).isDisabled()).toBe(true);
 		await page.getByRole('button', { name: 'Taking turns' }).click();
 		await expect.poll(result).toContain('The counter is 2');
+	});
+
+	it('can get stuck, and arrive on Mars in time', async () => {
+		const page = await visitor('/explained/deadlock');
+		const result = () => page.getByTestId('result').textContent();
+		await page.getByRole('button', { name: 'Take the spoon' }).click();
+		await page.getByTestId('spoon').getByText('Ann has it').waitFor();
+		await page.getByRole('button', { name: 'Take the knife' }).last().click();
+		await expect.poll(result).toContain('Deadlock');
+		await page.getByText('Both in the same order').click();
+		await page.getByRole('button', { name: 'Both at once' }).click();
+		await expect.poll(result).not.toContain('Deadlock');
+		await page.getByText('Mars, 1997').click();
+		const mission = () => page.getByTestId('mission').textContent();
+		await page.getByText('a lot', { exact: true }).click();
+		await expect.poll(mission).toContain('too late');
+		await page.getByText('With priority inheritance').click();
+		await expect.poll(mission).toContain('in time');
 	});
 
 	it('flip bits, and start again at the end', async () => {

@@ -129,6 +129,17 @@ export const explainers: Explainer[] = [
 			['rustlings', '19_smart_pointers'],
 			['clings', '28_undefined_behavior']
 		]
+	},
+	{
+		id: 'deadlock',
+		question: 'Why does nobody move on?',
+		summary: 'Get two threads stuck with a spoon and a knife, and see how the most important task of a Mars probe had to wait for an unimportant one.',
+		rule: 'Take locks always in the same order, hold them briefly, and let the one who holds a lock inherit the priority of those who wait for it.',
+		tools: `ThreadSanitizer of gcc ${recorded.tools.gcc} on 64-bit x86 Linux. The picture of Mars is a simulation of one processor with three tasks.`,
+		lessons: [
+			['rustlings', '20_threads'],
+			['rustlings', '19_smart_pointers']
+		]
 	}
 ];
 

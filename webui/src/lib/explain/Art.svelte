@@ -48,6 +48,11 @@
 		<path d="M16 34C80 34 96 66 160 66S240 98 304 98" stroke-width="9" style:stroke="var(--silk-mid)" />
 		<path d="M16 98C80 98 96 66 160 66S240 34 304 34" stroke-width="9" style:stroke={tone(35)} />
 		<circle cx="160" cy="66" r="19" style:fill="var(--silk-core)" />
+	{:else if id === 'deadlock'}
+		<path d="M128 34A48 48 0 0 1 206 52M192 98A48 48 0 0 1 114 80" stroke-width="9" style:stroke="var(--silk-mid)" />
+		<path d="M190 48L209 56L214 36M130 84L111 76L106 96" stroke-width="9" stroke-linejoin="round" style:stroke="var(--silk-mid)" />
+		<circle cx="92" cy="52" r="21" style:fill="var(--silk-core)" />
+		<circle cx="228" cy="80" r="21" style:fill={tone(30)} />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

@@ -613,6 +613,10 @@
 		},
 		"rust": "error[E0499]: cannot borrow `counter` as mutable more than once at a time\n --> threads_plain.rs:7:17\n  |\n5 |     thread::scope(|s| {\n  |                    - has type `&'1 Scope<'1, '_>`\n6 |         s.spawn(|| counter += 1);\n  |         ------------------------\n  |         |       |  |\n  |         |       |  first borrow occurs due to use of `counter` in closure\n  |         |       first mutable borrow occurs here\n  |         argument requires that `counter` is borrowed for `'1`\n7 |         s.spawn(|| counter += 1);\n  |                 ^^ ------- second borrow occurs due to use of `counter` in closure\n  |                 |\n  |                 second mutable borrow occurs here\n  |\nnote: requirement that the value outlives `'1` introduced here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`."
 	},
+	"deadlock": {
+		"own": "WARNING: ThreadSanitizer: lock-order-inversion (potential deadlock)\nSUMMARY: ThreadSanitizer: lock-order-inversion (potential deadlock) deadlock.c:8 in ann",
+		"same": ""
+	},
 	"owner": {
 		"ok": "4",
 		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",

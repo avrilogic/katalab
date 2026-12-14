@@ -17,3 +17,4 @@
 - [x] T013 [US9] All types of four languages
 - [x] T014 [US10] The C ABI and calls across languages
 - [x] T015 [US11] Threading
+- [x] T016 [US12] Deadlock and priority inversion

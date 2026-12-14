@@ -253,6 +253,8 @@ try {
 				.replace(/\n +--> \/rustc.*/, '')
 				.trimEnd()
 		},
+		// The second one gives no warning and prints nothing.
+		deadlock: { own: raced('deadlock.c'), same: raced('deadlock_ordered.c') },
 		owner: {
 			ok: program('owner_ok.c'),
 			leak: sanitized('owner_leak.c'),
