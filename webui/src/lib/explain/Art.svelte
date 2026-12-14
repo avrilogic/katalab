@@ -44,6 +44,10 @@
 		<path d="M104 44C140 26 180 62 216 44M104 88C140 70 180 106 216 88" stroke-width="8" style:stroke="var(--silk-mid)" />
 		<rect x="24" y="22" width="80" height="88" rx="14" style:fill="var(--silk-core)" />
 		<rect x="216" y="22" width="80" height="88" rx="14" style:fill={tone(30)} />
+	{:else if id === 'threads'}
+		<path d="M16 34C80 34 96 66 160 66S240 98 304 98" stroke-width="9" style:stroke="var(--silk-mid)" />
+		<path d="M16 98C80 98 96 66 160 66S240 34 304 34" stroke-width="9" style:stroke={tone(35)} />
+		<circle cx="160" cy="66" r="19" style:fill="var(--silk-core)" />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

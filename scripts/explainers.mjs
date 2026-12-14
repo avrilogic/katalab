@@ -23,7 +23,9 @@ const built = docker(['build', '-q', '-t', image, fileURLToPath(new URL('docker/
 if (built.status !== 0) throw new Error(built.stderr);
 
 // One container for all, without a network; the examples are read-only.
-const id = docker(['run', '-d', '--rm', '--network', 'none', '-v', `${examples}:/examples:ro`, image, 'sleep', '600']).stdout.trim();
+// ThreadSanitizer needs fixed addresses, and setarch may ask for them only
+// without the filter for system calls. Only our own examples run here.
+const id = docker(['run', '-d', '--rm', '--network', 'none', '--security-opt', 'seccomp=unconfined', '-v', `${examples}:/examples:ro`, image, 'sleep', '600']).stdout.trim();
 if (!id) throw new Error('no container');
 
 /** Runs a tool; `fails` says whether it has to, `listen` that its messages are wanted. */
@@ -133,6 +135,16 @@ function sanitized(file) {
 		)
 		.join('\n');
 }
+/** What ThreadSanitizer says, or else what the program prints. Which thread came first changes, so only the finding is kept. */
+function raced(file) {
+	run(['gcc', '-g', '-w', '-fsanitize=thread', '-o', '/tmp/t', file]);
+	const r = docker(['exec', id, 'setarch', '-R', '/tmp/t']);
+	const found = r.stderr.split('\n').filter((l) => /^(WARNING|SUMMARY)/.test(l));
+	if (!found.length && r.status !== 0) throw new Error(r.stderr);
+	// It may find the same race once or twice.
+	const lines = new Set(found.map((l) => l.replace(/ \(pid=\d+\)/, '').replace('/examples/', '')));
+	return found.length ? [...lines].join('\n') : r.stdout.trim();
+}
 /** The warnings of clang for a program that it does compile. */
 function warnings(file) {
 	const r = docker(['exec', id, 'clang', '-Wall', '-fsyntax-only', file]);
@@ -228,6 +240,18 @@ try {
 			),
 			call: instructionsOf('ffi_call.rs', callers.linux),
 			text: run(['rustc', '--edition', '2024', '--emit', 'metadata', '-o', '/tmp/m', 'ffi_text.rs'], false, undefined, true).trimEnd()
+		},
+		threads: {
+			plain: raced('threads_plain.c'),
+			atomic: raced('threads_atomic.c'),
+			mutex: raced('threads_mutex.c'),
+			machine: Object.fromEntries(
+				['plain', 'atomic'].map((v) => [v, { x86: instructionsOf(`count_${v}.c`, callers.linux), arm: instructionsOf(`count_${v}.c`, callers.arm) }])
+			),
+			rust: run(['rustc', '--edition', '2024', '-o', '/tmp/a', 'threads_plain.rs'], true)
+				// Where the standard library has been built is nobody's business.
+				.replace(/\n +--> \/rustc.*/, '')
+				.trimEnd()
 		},
 		owner: {
 			ok: program('owner_ok.c'),

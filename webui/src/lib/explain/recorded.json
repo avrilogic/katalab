@@ -597,6 +597,22 @@
 		"call": "push rax\nmov edi, 1\nmov esi, 2\ncall qword ptr [rip + add@GOTPCREL]\nadd eax, 3\npop rcx\nret",
 		"text": "warning: `extern` block uses type `str`, which is not FFI-safe\n --> ffi_text.rs:2:20\n  |\n2 |     fn greet(name: &str);\n  |                    ^^^^ not FFI-safe\n  |\n  = help: consider using `*const u8` and a length instead\n  = note: string slices have no C equivalent\n  = note: `#[warn(improper_ctypes)]` on by default\n\nwarning: 1 warning emitted"
 	},
+	"threads": {
+		"plain": "WARNING: ThreadSanitizer: data race\nSUMMARY: ThreadSanitizer: data race threads_plain.c:8 in count",
+		"atomic": "200000",
+		"mutex": "200000",
+		"machine": {
+			"plain": {
+				"x86": "inc dword ptr [rip + counter]\nret",
+				"arm": "adrp x8, counter\nldr w9, [x8, :lo12:counter]\nadd w9, w9, #1\nstr w9, [x8, :lo12:counter]\nret"
+			},
+			"atomic": {
+				"x86": "lock inc dword ptr [rip + counter]\nret",
+				"arm": "adrp x8, counter\nadd x8, x8, :lo12:counter\nldaxr w9, [x8]\nadd w9, w9, #1\nstlxr w10, w9, [x8]\ncbnz w10, .LBB0_1\nret"
+			}
+		},
+		"rust": "error[E0499]: cannot borrow `counter` as mutable more than once at a time\n --> threads_plain.rs:7:17\n  |\n5 |     thread::scope(|s| {\n  |                    - has type `&'1 Scope<'1, '_>`\n6 |         s.spawn(|| counter += 1);\n  |         ------------------------\n  |         |       |  |\n  |         |       |  first borrow occurs due to use of `counter` in closure\n  |         |       first mutable borrow occurs here\n  |         argument requires that `counter` is borrowed for `'1`\n7 |         s.spawn(|| counter += 1);\n  |                 ^^ ------- second borrow occurs due to use of `counter` in closure\n  |                 |\n  |                 second mutable borrow occurs here\n  |\nnote: requirement that the value outlives `'1` introduced here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`."
+	},
 	"owner": {
 		"ok": "4",
 		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",

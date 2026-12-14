@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab'].map(
 	(p) => '/explained' + p
 );
 
@@ -117,6 +117,21 @@ describe('the explainers', () => {
 		expect(await page.getByTestId('compare').textContent()).toContain('the same');
 		await page.getByText('A bigger struct').click();
 		await expect.poll(places).toEqual(['rcx']);
+	});
+
+	it('let the visitor lose a count, but not with a lock', async () => {
+		const page = await visitor('/explained/threads');
+		const result = () => page.getByTestId('result').textContent();
+		await page.getByRole('button', { name: 'Read counter' }).first().click();
+		await expect.poll(() => page.getByTestId('register-a').textContent()).toBe('0');
+		await page.getByRole('button', { name: 'Taking turns' }).click();
+		await expect.poll(result).toContain('the counter is 1');
+		await page.getByText('With a mutex', { exact: true }).click();
+		await page.getByRole('button', { name: 'Take the lock' }).first().click();
+		await page.getByText('Waits: the other one has the lock.').waitFor();
+		expect(await page.getByRole('button', { name: 'Take the lock' }).isDisabled()).toBe(true);
+		await page.getByRole('button', { name: 'Taking turns' }).click();
+		await expect.poll(result).toContain('The counter is 2');
 	});
 
 	it('flip bits, and start again at the end', async () => {

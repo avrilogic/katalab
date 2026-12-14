@@ -117,6 +117,18 @@ export const explainers: Explainer[] = [
 			['rustlings', '23_conversions'],
 			['clings', '06_simple_structs']
 		]
+	},
+	{
+		id: 'threads',
+		question: 'Why do two threads lose count?',
+		summary: 'Be the scheduler: let two threads count in any order you like, without protection, with an atomic and with a mutex.',
+		rule: 'As soon as two threads share something and one of them writes, it needs an agreement: an atomic, a lock or a message.',
+		tools: `ThreadSanitizer of gcc ${recorded.tools.gcc} on 64-bit x86 Linux, machine code of clang ${recorded.tools.clang} at full optimization, rustc ${recorded.tools.rustc}.`,
+		lessons: [
+			['rustlings', '20_threads'],
+			['rustlings', '19_smart_pointers'],
+			['clings', '28_undefined_behavior']
+		]
 	}
 ];
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: User stories 1 to 10 deployed (2026-12-14); SC-001 open
+**Status**: User stories 1 to 11 deployed (2026-12-14); SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -156,6 +156,18 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 2. **Given** the page, **When** the learner wants to pass text, lists, structs or memory, **Then** they find what goes as it is and what needs an agreement.
 3. **Given** Rust and Go, **When** the learner asks for the cost, **Then** they see the call itself and why Go has to do more.
 
+---
+
+### User Story 11 - Why do two threads lose count? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Find an order in which two threads that both add one end with 1, and say what prevents it.
+
+**Acceptance Scenarios**:
+
+1. **Given** two threads, **When** the learner decides which one does its next step, **Then** they see registers, memory and the order so far, and at the end whether a count is lost.
+2. **Given** an atomic or a mutex, **When** the learner tries any order, **Then** the result is right, and a thread that has to wait says so.
+3. **Given** the page, **When** the learner reads on, **Then** they find what threads share, what the processor does, why Rust refuses the program, and which means fits what.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -204,9 +216,8 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 
 Agreed topics, in this order, each a small addition of its own:
 
-1. Threading: race condition, mutex and atomics
-2. Deadlock and priority inversion, with the Mars Pathfinder
-3. C for embedded systems: interrupts, `volatile`, little memory
-4. From source to program: compiler, linker, static and dynamic libraries
+1. Deadlock and priority inversion, with the Mars Pathfinder
+2. C for embedded systems: interrupts, `volatile`, little memory
+3. From source to program: compiler, linker, static and dynamic libraries
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.
