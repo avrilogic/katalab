@@ -632,6 +632,19 @@
 		"undefined": "/usr/bin/ld: main.o: in function `main':\nmain.c:(.text+0xc): undefined reference to `greet'\n/usr/bin/ld: main.c:(.text+0x14): undefined reference to `greet'\ncollect2: error: ld returned 1 exit status",
 		"twice": "/usr/bin/ld: again.o: in function `greet':\nagain.c:(.text+0x0): multiple definition of `greet'; greet.o:greet.c:(.text+0x0): first defined here\ncollect2: error: ld returned 1 exit status"
 	},
+	"embedded": {
+		"ticks": "lds r24, ticks\nlds r25, ticks+1\nret",
+		"guarded": "cli\nlds r24, ticks\nlds r25, ticks+1\nsei\nret",
+		"register": "ldi r24, 1\nout 5, r24\nret",
+		"volatile": "ldi r24, 1\nout 5, r24\nout 5, r1\nout 5, r24\nret",
+		"float": "ldi r18, 0\nldi r19, 0\nldi r20, 192\nldi r21, 63\ncall __mulsf3\nret",
+		"fixed": "movw r18, r24\nmov r18, r19\nswap r18\nandi r18, 15\nclr r19\nlsr r18\nlsr r18\nlsr r18\nadd r18, r24\nadc r19, r25\nasr r19\nror r18\nadd r24, r18\nadc r25, r19\nret",
+		"minute": {
+			"plain": -5536,
+			"long": 60000
+		},
+		"warning": "embedded_int.c:4:22: warning: overflow in expression; result is -5'536 with type 'int' [-Winteger-overflow]\n    4 | uint32_t minute = 60 * 1000;\n      |                   ~~~^~~~~~\n1 warning generated."
+	},
 	"owner": {
 		"ok": "4",
 		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",

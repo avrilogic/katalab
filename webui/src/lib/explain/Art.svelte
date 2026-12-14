@@ -58,6 +58,10 @@
 		<rect x="24" y="20" width="60" height="36" rx="9" style:fill={tone(30)} />
 		<rect x="24" y="76" width="60" height="36" rx="9" style:fill={tone(30)} />
 		<rect x="216" y="36" width="80" height="60" rx="14" style:fill="var(--silk-core)" />
+	{:else if id === 'embedded'}
+		<path d="M92 34H60M92 66H60M92 98H60M228 34H260M228 66H260M228 98H260" stroke-width="8" style:stroke={tone(20)} />
+		<rect x="92" y="16" width="136" height="100" rx="16" style:fill="var(--silk-core)" />
+		<path d="M116 80H136V50H160V80H184V50H204" stroke-width="6" stroke-linejoin="round" style:stroke="var(--silk-dot)" />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

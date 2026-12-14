@@ -23,7 +23,7 @@ or an Arduino.
 
 What the texts claim is in `content.ts`, `memory.ts`, `ownership.ts`,
 `types.ts`, `ffi.ts`, `threads.ts`,
-`deadlock.ts`, `linking.ts` and their tests hold it
+`deadlock.ts`, `linking.ts`, `embedded.ts` and their tests hold it
 against the record: that the loop is gone at O2, that a ribbon ends at the brace of its
 block, that the marked line is the one the compiler names. If a new compiler
 answers differently, the test fails and the text needs a look.

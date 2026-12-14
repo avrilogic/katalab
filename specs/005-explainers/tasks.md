@@ -19,3 +19,4 @@
 - [x] T015 [US11] Threading
 - [x] T016 [US12] Deadlock and priority inversion
 - [x] T017 [US13] From source to program, static and dynamic
+- [x] T018 [US14] C for embedded systems

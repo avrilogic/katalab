@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: User stories 1 to 13 deployed (2026-12-14); SC-001 open
+**Status**: User stories 1 to 14 deployed (2026-12-14); SC-001 open
 
 **Input**: User description: "Interactive pages that explain complex topics, for example Rust lifetimes, C topics such as compiler optimizations, data types. Take up the questions in my own learnings, like the comparison of data types across platforms and languages."
 
@@ -192,6 +192,19 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 2. **Given** a library, **When** the learner links it statically or dynamically, **Then** they see size, what the program needs, and what speaks for and against it, also for Rust and Go.
 3. **Given** a typical mistake, **When** the learner chooses it, **Then** they see the message and how to get rid of it.
 
+---
+
+### User Story 14 - What is different in C on a microcontroller? (Priority: P1, added 2026-12-14)
+
+**Independent Test**: Name three things in a program for a PC that go wrong on an Arduino, and say what to do about each.
+
+**Acceptance Scenarios**:
+
+1. **Given** a counter of two bytes that an interrupt changes, **When** the learner lets the interrupt come at different moments, **Then** they see when a number comes out that never was, and how to prevent it.
+2. **Given** a pin, **When** the learner leaves out `volatile`, **Then** they see which writes the compiler has removed.
+3. **Given** a small int and little memory, **When** the learner tries the examples, **Then** they see the wrong result, the warning, and where the stack runs into the variables.
+4. **Given** the page, **When** the learner reads on, **Then** they find what an interrupt may do and a list of what to look out for.
+
 ### Edge Cases
 
 - A phone: code and picture stand below each other, controls stay in reach, nothing has to be dragged precisely.
@@ -238,8 +251,6 @@ Asked for by Jean on 2026-12-14, with calls across languages, threading, static 
 
 ### Later, not here
 
-Agreed topics, in this order, each a small addition of its own:
-
-1. C for embedded systems: interrupts, `volatile`, little memory
+All topics agreed so far are built.
 
 Also later: own code in an explainer, run by the runner; a mark for pages one has read.

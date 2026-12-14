@@ -153,6 +153,19 @@ export const explainers: Explainer[] = [
 			['clings', '21_macros'],
 			['rustlings', '10_modules']
 		]
+	},
+	{
+		id: 'embedded',
+		question: 'What is different in C on a microcontroller?',
+		summary: 'Let an interrupt strike at the wrong moment, make a lamp blink that the compiler had optimized away, and run out of 2048 bytes.',
+		rule: 'Close to the hardware nobody catches you: say every size, mark what changes from outside, protect what an interrupt shares, and know how much memory you use.',
+		tools: `Machine code and warnings: clang ${recorded.tools.clang} for the ATmega328P of an Arduino Uno, optimized for size.`,
+		lessons: [
+			['clings', '24_unions_bitfields'],
+			['clings', '03_fixed_width_ints'],
+			['clings', '28_undefined_behavior'],
+			['clings', '18_memory_layout']
+		]
 	}
 ];
 

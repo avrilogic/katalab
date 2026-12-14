@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700'].map(
 	(p) => '/explained' + p
 );
 
@@ -167,6 +167,24 @@ describe('the explainers', () => {
 		await expect.poll(async () => parseInt((await size())!)).toBeLessThan(big);
 		await page.getByText('When it fails').click();
 		await page.getByTestId('message').getByText('undefined reference').first().waitFor();
+	});
+
+	it('tear a number with an interrupt, and blink only with volatile', async () => {
+		const page = await visitor('/explained/embedded');
+		const value = () => page.getByTestId('value').textContent();
+		await expect.poll(value).toBe('511');
+		await page.getByText('Interrupts held back').click();
+		await expect.poll(value).toBe('255');
+		await page.getByText('A register', { exact: true }).click();
+		const writes = () => page.getByTestId('writes').textContent();
+		await expect.poll(writes).toBe('1 of 3 writes');
+		await page.getByText('With volatile').click();
+		await expect.poll(writes).toBe('3 of 3 writes');
+		await page.getByText('An int is small').click();
+		await page.getByTestId('minute').getByText('49.7 days').waitFor();
+		await page.getByText('Little memory').click();
+		await page.getByText('1700 bytes').click();
+		await expect.poll(() => page.getByTestId('memory').textContent()).toContain('strangely');
 	});
 
 	it('flip bits, and start again at the end', async () => {

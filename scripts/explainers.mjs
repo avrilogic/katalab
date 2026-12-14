@@ -185,6 +185,16 @@ function instructionsOf(file, [clang, rustc]) {
 		.join('\n');
 }
 
+/** The instructions for the processor of an Arduino Uno, optimized for size. */
+function onArduino(file) {
+	return run(['clang', ...flagsOf('avr'), '-ffreestanding', '-Os', '-S', '-o', '-', file])
+		.split('\n')
+		.filter((l) => /^\s+[a-z]/.test(l))
+		.map((l) => l.trim().replace(/\s+/g, ' '))
+		.join('\n');
+}
+const minute = (file) => valueIn(run(['clang', ...flagsOf('avr'), '-ffreestanding', '-w', '-S', '-emit-llvm', '-o', '-', file]), 'minute');
+
 try {
 	const recorded = {
 		tools: {
@@ -263,6 +273,11 @@ try {
 		// The second one gives no warning and prints nothing.
 		deadlock: { own: raced('deadlock.c'), same: raced('deadlock_ordered.c') },
 		linking: parts('link.sh'),
+		embedded: {
+			...Object.fromEntries(['ticks', 'guarded', 'register', 'volatile', 'float', 'fixed'].map((n) => [n, onArduino(`embedded_${n}.c`)])),
+			minute: { plain: minute('embedded_int.c'), long: minute('embedded_long.c') },
+			warning: run(['clang', ...flagsOf('avr'), '-ffreestanding', '-fsyntax-only', 'embedded_int.c'], false, undefined, true).trimEnd()
+		},
 		owner: {
 			ok: program('owner_ok.c'),
 			leak: sanitized('owner_leak.c'),
