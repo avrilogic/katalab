@@ -151,6 +151,13 @@ function warnings(file) {
 	if (r.status !== 0) throw new Error(r.stderr);
 	return r.stderr.trimEnd();
 }
+/** Runs a shell script and takes what it says apart at the lines that begin with @@. */
+function parts(file) {
+	const [, ...pieces] = run(['sh', file]).split(/^@@/m);
+	return Object.fromEntries(
+		pieces.map((p) => [p.slice(0, p.indexOf('\n')), p.slice(p.indexOf('\n') + 1).replaceAll('link_', '').replaceAll('\t', '    ').trimEnd()])
+	);
+}
 function rust(file) {
 	run(['rustc', '--edition', '2024', '-o', '/tmp/a', file]);
 	return run(['/tmp/a']).trimEnd();
@@ -255,6 +262,7 @@ try {
 		},
 		// The second one gives no warning and prints nothing.
 		deadlock: { own: raced('deadlock.c'), same: raced('deadlock_ordered.c') },
+		linking: parts('link.sh'),
 		owner: {
 			ok: program('owner_ok.c'),
 			leak: sanitized('owner_leak.c'),

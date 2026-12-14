@@ -53,6 +53,11 @@
 		<path d="M190 48L209 56L214 36M130 84L111 76L106 96" stroke-width="9" stroke-linejoin="round" style:stroke="var(--silk-mid)" />
 		<circle cx="92" cy="52" r="21" style:fill="var(--silk-core)" />
 		<circle cx="228" cy="80" r="21" style:fill={tone(30)} />
+	{:else if id === 'linking'}
+		<path d="M74 38C150 30 160 66 236 66M74 94C150 102 160 66 236 66" stroke-width="7" style:stroke="var(--silk-mid)" />
+		<rect x="24" y="20" width="60" height="36" rx="9" style:fill={tone(30)} />
+		<rect x="24" y="76" width="60" height="36" rx="9" style:fill={tone(30)} />
+		<rect x="216" y="36" width="80" height="60" rx="14" style:fill="var(--silk-core)" />
 	{:else if id === 'numbers'}
 		{#each [1, 1, 1, 0, 0, 1, 0, 0] as bit, i (i)}
 			<circle

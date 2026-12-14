@@ -140,6 +140,19 @@ export const explainers: Explainer[] = [
 			['rustlings', '20_threads'],
 			['rustlings', '19_smart_pointers']
 		]
+	},
+	{
+		id: 'linking',
+		question: 'How does a file become a program?',
+		summary: 'Follow two small C files through preprocessor, compiler, assembler and linker, and compare static and dynamic libraries.',
+		rule: 'The compiler translates one file at a time and trusts the headers. The linker finds out whether everything is really there, exactly once.',
+		tools: `gcc ${recorded.tools.gcc} with its binutils, rustc ${recorded.tools.rustc} and Go ${recorded.tools.go} on 64-bit x86 Linux.`,
+		lessons: [
+			['clings', '25_linkage'],
+			['clings', '22_preprocessor'],
+			['clings', '21_macros'],
+			['rustlings', '10_modules']
+		]
 	}
 ];
 

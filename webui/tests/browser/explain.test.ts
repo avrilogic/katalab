@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures'].map(
 	(p) => '/explained' + p
 );
 
@@ -150,6 +150,23 @@ describe('the explainers', () => {
 		await expect.poll(mission).toContain('too late');
 		await page.getByText('With priority inheritance').click();
 		await expect.poll(mission).toContain('in time');
+	});
+
+	it('follow a file to the program, and show why linking fails', async () => {
+		const page = await visitor('/explained/linking');
+		const next = page.getByRole('button', { name: 'Next' });
+		await next.click();
+		await page.getByTestId('shows').getByText('i < 2').waitFor();
+		for (let i = 0; i < 3; i++) await next.click();
+		await page.getByTestId('shows').getByText('<greet>').first().waitFor();
+		expect(await next.isDisabled()).toBe(true);
+		await page.getByText('Static or dynamic', { exact: true }).click();
+		const size = () => page.getByTestId('size').textContent();
+		const big = parseInt((await size())!);
+		await page.getByText('Dynamic', { exact: true }).click();
+		await expect.poll(async () => parseInt((await size())!)).toBeLessThan(big);
+		await page.getByText('When it fails').click();
+		await page.getByTestId('message').getByText('undefined reference').first().waitFor();
 	});
 
 	it('flip bits, and start again at the end', async () => {

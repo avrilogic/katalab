@@ -617,6 +617,21 @@
 		"own": "WARNING: ThreadSanitizer: lock-order-inversion (potential deadlock)\nSUMMARY: ThreadSanitizer: lock-order-inversion (potential deadlock) deadlock.c:8 in ann",
 		"same": ""
 	},
+	"linking": {
+		"preprocessed": "void greet(const char *name);\nint main(void) {\n    for (int i = 0; i < 2; i++)\n        greet(\"you\");\n}",
+		"assembly": "main:\n    push    rbx\n    lea    rbx, .LC0[rip]\n    mov    rdi, rbx\n    call    greet@PLT\n    mov    rdi, rbx\n    call    greet@PLT\n    mov    eax, 0\n    pop    rbx\n    ret",
+		"symbols": "                 U greet\n0000000000000000 T main",
+		"symbols-greet": "0000000000000000 T greet\n                 U printf",
+		"object": "   0:    push   rbx\n   1:    lea    rbx,[rip+0x0]        # 8 <main+0x8>\n            4: R_X86_64_PC32    .LC0-0x4\n   8:    mov    rdi,rbx\n   b:    call   10 <main+0x10>\n            c: R_X86_64_PLT32    greet-0x4\n  10:    mov    rdi,rbx\n  13:    call   18 <main+0x18>\n            14: R_X86_64_PLT32    greet-0x4\n  18:    mov    eax,0x0\n  1d:    pop    rbx\n  1e:    ret",
+		"program": "    1139:    push   rbx\n    113a:    lea    rbx,[rip+0xec3]        # 2004 <_IO_stdin_used+0x4>\n    1141:    mov    rdi,rbx\n    1144:    call   1158 <greet>\n    1149:    mov    rdi,rbx\n    114c:    call   1158 <greet>\n    1151:    mov    eax,0x0\n    1156:    pop    rbx\n    1157:    ret",
+		"address": "0000000000001158 T greet\n0000000000001139 T main",
+		"prints": "Hello you!\nHello you!",
+		"sizes": "dynamic|14472|libgreet.so libc.so.6 \nstatic|672176|\nrust|337216|libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2 \ngo|1511584|",
+		"missing-library": "./dynamic: error while loading shared libraries: libgreet.so: cannot open shared object file: No such file or directory",
+		"with-library": "Hello you!\nHello you!",
+		"undefined": "/usr/bin/ld: main.o: in function `main':\nmain.c:(.text+0xc): undefined reference to `greet'\n/usr/bin/ld: main.c:(.text+0x14): undefined reference to `greet'\ncollect2: error: ld returned 1 exit status",
+		"twice": "/usr/bin/ld: again.o: in function `greet':\nagain.c:(.text+0x0): multiple definition of `greet'; greet.o:greet.c:(.text+0x0): first defined here\ncollect2: error: ld returned 1 exit status"
+	},
 	"owner": {
 		"ok": "4",
 		"leak": "ERROR: LeakSanitizer: detected memory leaks\nDirect leak of 12 byte(s) in 1 object(s) allocated from:\n    in squares owner_leak.c:5\n    in main owner_leak.c:12\nSUMMARY: AddressSanitizer: 12 byte(s) leaked in 1 allocation(s).",
