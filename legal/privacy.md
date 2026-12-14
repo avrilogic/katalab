@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 13. Dezember 2026
+Stand: 14. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -13,6 +13,8 @@ E-Mail: [jean@jeanavril.com](mailto:jean@jeanavril.com)
 - Üben geht ohne Konto. Code und Fortschritt bleiben dann in Ihrem Browser.
 - Kein Tracking, keine Werbung, keine Analyse-Werkzeuge, keine Inhalte von
   fremden Servern.
+- Der KI-Tutor ist freiwillig. Erst nach Ihrer Zustimmung gehen Fragen und Code
+  an einen Anbieter von Sprachmodellen.
 - Wer ein Konto anlegt, kann es jederzeit selbst mit allen Daten löschen.
 
 ## 3. Aufruf der Seiten und Server-Logfiles
@@ -79,7 +81,33 @@ Verarbeitung bei Google gilt die
 Während der Anmeldung merkt sich das Cookie `katalab_google` für höchstens
 zehn Minuten den Vorgang. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
-## 7. Ihre Rechte
+## 7. KI-Tutor (freiwillig)
+
+Mit einem Konto können Sie einem KI-Tutor Fragen zu einer Übung stellen. Die
+Antworten schreibt ein Sprachmodell; sie können falsch sein. Vor der ersten
+Frage nennt die Seite den Anbieter und bittet um Ihre Zustimmung.
+
+**An den Anbieter gehen** Ihre Frage und das bisherige Gespräch zu dieser Übung,
+die Übung, Ihr Code und die letzte Ausgabe. Ihr Name, Ihre E-Mail-Adresse und
+Ihre IP-Adresse gehen nicht dorthin. Schreiben Sie bitte nichts Persönliches in
+Code und Fragen. Anbieter ist zurzeit Anthropic (Anthropic PBC, San Francisco,
+USA); es gilt die
+[Datenschutzerklärung von Anthropic](https://www.anthropic.com/legal/privacy).
+Dabei werden Daten in die USA übertragen.
+
+**Auf meinem Server** stehen das Gespräch, bis Sie es löschen, höchstens aber 30
+Tage nach der letzten Nachricht, sowie Zeitpunkt und Kosten jeder Antwort; nach
+30 Tagen werden diese Angaben von Ihrem Konto getrennt. Ich lese Gespräche nicht.
+Nur wenn Sie eine Antwort melden, sehe ich diese Antwort und Ihre Frage dazu. Um
+die Zahl der Fragen zu begrenzen, wird Ihre IP-Adresse bis Mitternacht im
+Arbeitsspeicher gehalten.
+
+Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a, für die Übertragung
+in die USA Art. 49 Abs. 1 lit. a DSGVO), für die Begrenzung Art. 6 Abs. 1 lit. f.
+Sie können die Einwilligung jederzeit für die Zukunft widerrufen, indem Sie den
+Tutor nicht mehr benutzen und Ihre Gespräche unter *Account* löschen.
+
+## 8. Ihre Rechte
 
 Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
 Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und
@@ -98,5 +126,7 @@ account, name, e-mail address, a hash of your password, your code and your
 progress are stored on my own server until you delete the account, which you
 can do yourself at any time; encrypted backups keep it for up to eight days
 more. Signing in with Google is optional and gives me
-your name, address and an identifier. There is no tracking and no advertising.
+your name, address and an identifier. The AI tutor is optional: after you agree,
+your questions, your code and its output go to Anthropic in the USA, without
+your name or address; conversations are deleted after 30 days. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).
