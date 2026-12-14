@@ -36,6 +36,8 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Silk from '#lib/silk/Silk.svelte';
 	import { session } from '#lib/session.svelte.js';
+	import { storage } from '#lib/learn/guest.js';
+	import { offersWanted, patience, refuseOffers, works } from '#lib/learn/tries.js';
 
 	const id = $derived(`${page.params.course}/${page.params.exercise}`);
 	const course = $derived(learn.course(page.params.course));
@@ -104,6 +106,10 @@
 	let selected = $state<{ first: number; last: number }>();
 	/** Guests see what there is; the tutor then invites them. */
 	const atError = $derived(guest ? [{ functionId: '', name: 'Explain this error' }] : (talk?.offersAt(TutorPlace.ERROR) ?? []));
+	const atSolved = $derived(talk?.offersAt(TutorPlace.SOLVED) ?? []);
+	const nextStep = $derived(talk?.offersAt(TutorPlace.EXERCISE)[0]);
+	let offering = $state(offersWanted(storage()));
+	const offerHelp = $derived(offering && !!nextStep && !talk?.busy && tab === 'task' && (desk?.tries.failed ?? 0) >= patience);
 	const atSelection = $derived(talk?.offersAt(TutorPlace.SELECTION) ?? []);
 
 	function ask(offer: { functionId: string }, lines?: { first: number; last: number }) {
@@ -320,6 +326,29 @@
 							<Button size="sm" variant="outline" disabled={talk?.busy} onclick={() => ask(o)}><Sparkles /> {o.name}</Button>
 						{/each}
 					</div>
+				{/if}
+				{#if hasTutor && desk.result && !status && desk.result.verdict === RunVerdict.SOLVED && atSolved.length}
+					<div class="mt-3 flex flex-wrap gap-2">
+						{#each atSolved as o (o.functionId)}
+							<Button size="sm" variant="outline" disabled={talk?.busy} onclick={() => ask(o)}><Sparkles /> {o.name}</Button>
+						{/each}
+					</div>
+				{/if}
+				{#if offerHelp && desk.result && !status}
+					<p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground" data-testid="offer">
+						<span>{works(desk.tries, desk.result.verdict)} Stuck? The tutor can show you the next small step.</span>
+						<button type="button" class="cursor-pointer font-medium text-foreground underline underline-offset-4" onclick={() => ask(nextStep!)}
+							>Show me</button
+						>
+						<button
+							type="button"
+							class="cursor-pointer underline underline-offset-4"
+							onclick={() => {
+								offering = false;
+								refuseOffers(storage());
+							}}>Don't offer this again</button
+						>
+					</p>
 				{/if}
 				{#if desk.result && !status}
 					{#each desk.result.steps.filter((s) => s.output.trim()) as s (s.kind)}

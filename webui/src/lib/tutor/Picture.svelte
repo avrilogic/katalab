@@ -3,15 +3,29 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Maximize from '@lucide/svelte/icons/maximize-2';
+	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import type { TutorPicture } from '#lib/gen/katalab/v1/tutor_pb.js';
+	import BytesPicture from './BytesPicture.svelte';
+	import FlowPicture from './FlowPicture.svelte';
 	import LivesPicture from './LivesPicture.svelte';
 	import MemoryPicture from './MemoryPicture.svelte';
+	import SequencePicture from './SequencePicture.svelte';
 	import { safeLink } from './text.js';
 
-	let { picture, onlines }: { picture: TutorPicture; onlines?: (first: number) => void } = $props();
+	let {
+		picture,
+		onlines,
+		onhelped
+	}: {
+		picture: TutorPicture;
+		onlines?: (first: number) => void;
+		/** Says that it helped; resolves to whether that has arrived. */
+		onhelped?: () => Promise<boolean>;
+	} = $props();
 	let large = $state(false);
+	let helped = $state(false);
 </script>
 
 {#snippet drawing(lines?: (first: number) => void)}
@@ -19,6 +33,12 @@
 		<MemoryPicture memory={picture.kind.value} onlines={lines} />
 	{:else if picture.kind.case === 'lives'}
 		<LivesPicture lives={picture.kind.value} />
+	{:else if picture.kind.case === 'bytes'}
+		<BytesPicture bytes={picture.kind.value} />
+	{:else if picture.kind.case === 'sequence'}
+		<SequencePicture sequence={picture.kind.value} />
+	{:else if picture.kind.case === 'flow'}
+		<FlowPicture flow={picture.kind.value} />
 	{/if}
 {/snippet}
 
@@ -42,6 +62,16 @@
 			>
 		</figcaption>
 		{@render drawing(onlines)}
+		{#if onhelped && !picture.saved}
+			<div class="mt-3 flex flex-wrap items-center gap-x-2 border-t pt-2 text-xs text-muted-foreground">
+				{#if helped}
+					<p role="status">Thank you. If it is good for others too, they will get it as well.</p>
+				{:else}
+					<Button size="xs" variant="ghost" class="-ml-2" onclick={async () => (helped = await onhelped())}><ThumbsUp /> This helped</Button>
+					<span>Shares this picture with the admins, without your name.</span>
+				{/if}
+			</div>
+		{/if}
 	</figure>
 	<Dialog.Root bind:open={large}>
 		<Dialog.Content class="max-h-[92vh] overflow-y-auto sm:max-w-3xl">

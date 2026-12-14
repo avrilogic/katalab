@@ -164,6 +164,67 @@ describe('the tutor', () => {
 		await page.waitForURL('**/explained/ownership?language=rust&program=moved');
 	});
 
+	it('draws bytes, sequences and flows', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		for (const colorScheme of modes) {
+			for (const viewport of [
+				{ width: 1440, height: 900 },
+				{ width: 360, height: 740 }
+			]) {
+				const page = await device(who, '/rustlings/if1', { colorScheme, viewport });
+				await ready(page, 'if1');
+				await page.getByRole('tab', { name: 'Tutor' }).click();
+				for (const [what, title] of [
+					['bytes', 'Where is the room in this struct?'],
+					['sequence', 'Who waits for whom?'],
+					['flow', 'When does the loop end?']
+				] as const) {
+					await page.getByLabel('Your question').fill(`draw ${what}`);
+					await page.keyboard.press('Enter');
+					await expect.poll(() => page.getByRole('button', { name: 'Stop' }).count()).toBe(0);
+					const picture = page.getByTestId('picture').filter({ hasText: title }).last();
+					await picture.waitFor();
+					await picture.scrollIntoViewIfNeeded();
+					await shot(page, `tutor-9-${what}-${colorScheme}-${viewport.width}`);
+				}
+				expect(await faults(page)).toEqual([]);
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+				await who.browser.tutor.clearTutor({});
+			}
+		}
+	});
+
+	it.runIf(inject('hasRunner'))('offers help after three failed runs, and looks back after the last one', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		const page = await device(who, '/rustlings/if1');
+		await ready(page, 'if1');
+		const offer = page.getByTestId('offer');
+		for (const [i, text] of ['x', broken, broken + '// again'].entries()) {
+			expect(await offer.count()).toBe(0);
+			await type(page, text);
+			await page.keyboard.press('Control+Enter');
+			await expect.poll(() => result(page).textContent()).toContain('Does not compile');
+			await page.waitForTimeout(i ? 1500 : 300);
+		}
+		await offer.getByText('Stuck?').waitFor();
+		await shot(page, 'tutor-10-offer');
+		await offer.getByRole('button', { name: 'Show me' }).click();
+		await page.getByTestId('tutor').getByText('You asked: Show me the next step').waitFor();
+
+		await page.getByRole('tab', { name: 'Task' }).click();
+		await offer.getByRole('button', { name: /again/ }).click();
+		expect(await offer.count()).toBe(0);
+		await page.reload();
+		await ready(page, 'if1');
+		await type(page, broken.replace('a > b', 'if a > b { a } else { b }'));
+		await page.keyboard.press('Control+Enter');
+		await result(page).getByText('Solved', { exact: true }).waitFor();
+		await page.getByRole('button', { name: 'What was good?' }).click();
+		await page.getByTestId('tutor').getByText('You asked: What was good?').waitFor();
+	});
+
 	it('draws hostile data as text', async () => {
 		const who = await newPerson();
 		await agree(who.browser, exerciseId);
@@ -175,6 +236,9 @@ describe('the tutor', () => {
 		const tutor = page.getByTestId('tutor');
 		await expect.poll(() => tutor.getByTestId('picture').count()).toBe(2);
 		await tutor.getByText('<img src=x').first().waitFor();
+		await page.getByLabel('Your question').fill('draw more hostile');
+		await page.keyboard.press('Enter');
+		await expect.poll(() => tutor.getByTestId('picture').count()).toBe(4);
 		expect(await tutor.locator('script, img, iframe, a[href*="evil"]').count()).toBe(0);
 		expect(await page.evaluate(() => (window as { hacked?: number }).hacked)).toBeUndefined();
 	});
@@ -223,6 +287,38 @@ describe('the tutor', () => {
 });
 
 describe('the administration', () => {
+	it('publishes a picture that has helped', async () => {
+		const who = await newPerson();
+		await agree(who.browser, exerciseId);
+		const page = await device(who, '/rustlings/if1');
+		await ready(page, 'if1');
+		await page.keyboard.press('Alt+T');
+		await page.getByLabel('Your question').fill('draw flow');
+		await page.keyboard.press('Enter');
+		await page.getByRole('button', { name: 'This helped' }).click();
+		await page.getByText('Thank you. If it is good for others').waitFor();
+
+		const admin = await device({ ...inject('admin'), browser: t.admin }, '/tutor');
+		await admin.getByRole('tab', { name: /Pictures/ }).click();
+		const waiting = admin.getByRole('article', { name: 'When does the loop end?' }).first();
+		await waiting.getByRole('button', { name: 'Edit' }).click();
+		const about = `a loop and its end ${Date.now()}`;
+		await admin.getByLabel('When it fits, in a line').fill(about);
+		await admin.getByRole('button', { name: 'Save' }).click();
+		const mine = admin.getByRole('article', { name: about });
+		await mine.getByRole('button', { name: 'Publish' }).click();
+		await mine.getByText('shown 0×').waitFor();
+		await shot(admin, 'tutor-11-catalogue');
+
+		await page.getByLabel('Your question').fill(`draw finished: ${about}`);
+		await page.keyboard.press('Enter');
+		await expect.poll(() => page.getByTestId('picture').count()).toBe(2);
+		// There is nothing to keep about a picture of the catalogue.
+		expect(await page.getByRole('button', { name: 'This helped' }).count()).toBe(0);
+		await mine.getByRole('button', { name: 'Discard' }).click();
+		await expect.poll(() => mine.count()).toBe(0);
+	});
+
 	it('adds a provider, a model and gives it a function', async () => {
 		const admin = { ...inject('admin'), browser: t.admin };
 		const page = await device(admin, '/tutor');
@@ -268,7 +364,7 @@ describe('the administration', () => {
 				{ width: 360, height: 740 }
 			]) {
 				const page = await device({ ...inject('admin'), browser: t.admin }, '/tutor', { colorScheme, viewport });
-				for (const tab of ['Usage', 'Functions', 'Models', 'Reports']) {
+				for (const tab of ['Usage', 'Functions', 'Models', 'Pictures', 'Reports']) {
 					await page.getByRole('tab', { name: tab }).click();
 					await shot(page, `tutor-5-${tab}-${colorScheme}-${viewport.width}`);
 					expect(await faults(page), tab).toEqual([]);

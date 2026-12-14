@@ -14,7 +14,7 @@ func block(head, body string) string { return "```" + head + "\n" + body + "\n``
 
 func TestChange(t *testing.T) {
 	answer := "Lend it.\n\n" + block("change 3", "    let b = &a;") + "And then\n" + block("insert 4", "    println!(\"{b:?}\");") + "done"
-	words, p := parse(answer, code, all)
+	words, p := parseAll(answer, code, all)
 	if words != "Lend it.\n\nAnd then\ndone" || p.Change == nil || p.ChangeLost {
 		t.Fatalf("%q %+v", words, p)
 	}
@@ -28,7 +28,7 @@ func TestChange(t *testing.T) {
 		t.Error(got)
 	}
 	// What the function may not do is gone, and nobody hears of it.
-	if words, p := parse(answer, code, Function{MayDraw: true}); words != "Lend it.\n\nAnd then\ndone" || p.Change != nil || p.ChangeLost {
+	if words, p := parseAll(answer, code, Function{MayDraw: true}); words != "Lend it.\n\nAnd then\ndone" || p.Change != nil || p.ChangeLost {
 		t.Errorf("%q %+v", words, p)
 	}
 }
@@ -57,7 +57,7 @@ func TestChangePlaces(t *testing.T) {
 		"too long":                  {block("change 3", strings.Repeat("x", MaxSource)), "lost"},
 		"many":                      {strings.Repeat(block("insert 1", "x"), 13), "lost"},
 	} {
-		_, p := parse(c.answer, code, all)
+		_, p := parseAll(c.answer, code, all)
 		switch {
 		case c.want == "lost":
 			if p.Change != nil || !p.ChangeLost {
@@ -71,7 +71,7 @@ func TestChangePlaces(t *testing.T) {
 			}
 		}
 	}
-	if _, p := parse("only words, and ```rust\nlet x;\n```", code, all); p.Change != nil || p.ChangeLost || len(p.Pictures) != 0 {
+	if _, p := parseAll("only words, and ```rust\nlet x;\n```", code, all); p.Change != nil || p.ChangeLost || len(p.Pictures) != 0 {
 		t.Errorf("%+v", p)
 	}
 }
@@ -86,37 +86,37 @@ func TestExamplesOfTheRules(t *testing.T) {
 			break
 		}
 		data, _, _ := strings.Cut(after, "\n```")
-		if _, p := parse(block("picture", data), long, all); len(p.Pictures) != 1 {
+		if _, p := parseAll(block("picture", data), long, all); len(p.Pictures) != 1 {
 			t.Errorf("not taken: %s", data)
 		}
 		rest = after
 	}
-	if n != 3 {
+	if n != 6 {
 		t.Errorf("%d examples", n)
 	}
 }
 
 func TestPictures(t *testing.T) {
-	_, p := parse(block("picture", `{"kind":"lives","title":"b outlives","values":[{"name":"a","first":2,"last":3},{"name":"b","first":3,"last":4,"borrows":"a"}],"code":["<script>"],"firstLine":99}`), code, all)
+	_, p := parseAll(block("picture", `{"kind":"lives","title":"b outlives","values":[{"name":"a","first":2,"last":3},{"name":"b","first":3,"last":4,"borrows":"a"}],"code":["<script>"],"firstLine":99}`), code, all)
 	if len(p.Pictures) != 1 || p.Pictures[0].Lives.FirstLine != 2 || len(p.Pictures[0].Lives.Code) != 3 || p.Pictures[0].Lives.Code[0] != "    let a = vec![1];" {
 		t.Errorf("the code comes from the learner: %+v", p.Pictures)
 	}
 	page := block("picture", `{"kind":"page","page":"ownership-moved","title":"<b>x</b>","href":"https://evil.example"}`)
-	_, p = parse(strings.Repeat(page, 3), code, all)
+	_, p = parseAll(strings.Repeat(page, 3), code, all)
 	if len(p.Pictures) != maxPictures || p.Pictures[0].Title != "Who cleans up this memory?" || !strings.HasPrefix(p.Pictures[0].Page.Href, "/explained/") {
 		t.Errorf("%+v", p.Pictures)
 	}
-	if _, p := parse(page, code, Function{}); len(p.Pictures) != 0 {
+	if _, p := parseAll(page, code, Function{}); len(p.Pictures) != 0 {
 		t.Error("this function may not draw")
 	}
 
 	step := func(stack, heap string) string {
 		return `{"kind":"memory","title":"t","steps":[{"line":1,"text":"x","stack":` + stack + `,"heap":` + heap + `}]}`
 	}
-	if _, p := parse(block("picture", step(`[{"name":"main","variables":[{"name":"a","to":"gone"}]}]`, `[]`)), code, all); len(p.Pictures) != 1 {
+	if _, p := parseAll(block("picture", step(`[{"name":"main","variables":[{"name":"a","to":"gone"}]}]`, `[]`)), code, all); len(p.Pictures) != 1 {
 		t.Error("an address may lead nowhere")
 	}
-	_, p = parse(block("picture", step(`[{"name":"main","variables":[{"name":"n","value":"1"},{"name":"p","to":"n"}]},{"name":"f","variables":[{"name":"n","to":"main.n"}]}]`, `[]`)), code, all)
+	_, p = parseAll(block("picture", step(`[{"name":"main","variables":[{"name":"n","value":"1"},{"name":"p","to":"n"}]},{"name":"f","variables":[{"name":"n","to":"main.n"}]}]`, `[]`)), code, all)
 	if len(p.Pictures) != 1 {
 		t.Fatal("an address may lead to a variable")
 	}
@@ -127,7 +127,7 @@ func TestPictures(t *testing.T) {
 	if v := s[1].Variables[0]; v.Frame != 1 || v.Row != 1 {
 		t.Errorf("%+v", v)
 	}
-	_, p = parse(block("picture", step(`[{"name":"f","variables":[{"name":"v","moved":true},{"name":"v","to":"list"},{"name":"r","to":"nowhere"}]},{"name":"f","variables":[]}]`, `[{"id":"list","cells":["1"],"state":"live"}]`)), code, all)
+	_, p = parseAll(block("picture", step(`[{"name":"f","variables":[{"name":"v","moved":true},{"name":"v","to":"list"},{"name":"r","to":"nowhere"}]},{"name":"f","variables":[]}]`, `[{"id":"list","cells":["1"],"state":"live"}]`)), code, all)
 	if len(p.Pictures) != 1 {
 		t.Fatal("a name may be there twice, an address may lead to what is not shown")
 	}
@@ -157,14 +157,14 @@ func TestPictures(t *testing.T) {
 		"a number as a text":     `{"kind":"lives","title":7,"values":[]}`,
 		"too large":              `{"kind":"memory","title":"` + strings.Repeat("x", 17<<10) + `","steps":[{"line":1,"text":"x"}]}`,
 	} {
-		words, p := parse("before\n"+block("picture", bad)+"after", code, all)
+		words, p := parseAll("before\n"+block("picture", bad)+"after", code, all)
 		if len(p.Pictures) != 0 || words != "before\nafter" {
 			t.Errorf("%s was taken, or the words were lost: %q %+v", name, words, p)
 		}
 	}
 
 	// Long texts are cut, and lines in them become spaces.
-	_, p = parse(block("picture", step(`[{"name":"`+strings.Repeat("ä", 99)+`","variables":[]}]`, `[]`)), code, all)
+	_, p = parseAll(block("picture", step(`[{"name":"`+strings.Repeat("ä", 99)+`","variables":[]}]`, `[]`)), code, all)
 	if got := p.Pictures[0].Memory.Steps[0].Stack[0].Name; len([]rune(got)) != 30 {
 		t.Errorf("%q", got)
 	}
@@ -185,7 +185,7 @@ func TestPages(t *testing.T) {
 
 // What is stored comes back as it was.
 func TestPartsAsJSON(t *testing.T) {
-	_, p := parse(block("change 3", "x")+block("picture", `{"kind":"page","page":"lifetimes"}`), code, all)
+	_, p := parseAll(block("change 3", "x")+block("picture", `{"kind":"page","page":"lifetimes"}`), code, all)
 	data, err := json.Marshal(p)
 	if err != nil {
 		t.Fatal(err)
@@ -200,7 +200,7 @@ func FuzzParse(f *testing.F) {
 	f.Add("```change 1-2\nx\n```\n```picture\n{}\n```")
 	f.Add("```insert 5\n\n```")
 	f.Fuzz(func(t *testing.T, answer string) {
-		words, p := parse(clean(answer), code, all)
+		words, p := parseAll(clean(answer), code, all)
 		if !valid(words) {
 			t.Error("not valid")
 		}
@@ -208,4 +208,10 @@ func FuzzParse(f *testing.F) {
 			_ = p.Change.apply(strings.Split(code, "\n"))
 		}
 	})
+}
+
+// parseAll is parse without finished pictures.
+func parseAll(answer, source string, f Function) (string, Parts) {
+	words, p, _ := parse(answer, source, f, nil)
+	return words, p
 }

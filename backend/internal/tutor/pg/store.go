@@ -140,6 +140,67 @@ func (s Store) AddMessage(ctx context.Context, actor kernel.Actor, m tutor.Messa
 	})
 }
 
+// Message implements tutor.Store.
+func (s Store) Message(ctx context.Context, actor kernel.Actor, id uuid.UUID) (tutor.Message, error) {
+	r, err := s.q.GetMessage(ctx, GetMessageParams{ID: id, AccountID: actor.ID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return tutor.Message{}, kernel.Fail(kernel.NotFound, "there is no such answer")
+	}
+	m := tutor.Message{ID: r.ID, ExerciseID: r.ExerciseID, Text: r.Text, Answer: true, Incomplete: r.Incomplete, Reported: r.Reported, CreatedAt: r.CreatedAt}
+	if err == nil {
+		err = json.Unmarshal(r.Parts, &m.Parts)
+	}
+	return m, err
+}
+
+// Pictures implements tutor.Store.
+func (s Store) Pictures(ctx context.Context, publishedOnly bool) ([]tutor.SavedPicture, error) {
+	rows, err := s.q.ListPictures(ctx, publishedOnly)
+	list := make([]tutor.SavedPicture, len(rows))
+	for i, r := range rows {
+		list[i] = tutor.SavedPicture{
+			ID: r.ID, ExerciseID: r.ExerciseID, Language: r.Language, About: r.About, Published: r.Published, Shown: int(r.Shown), CreatedAt: r.CreatedAt,
+		}
+		if perr := json.Unmarshal(r.Picture, &list[i].Picture); perr != nil {
+			return nil, perr
+		}
+	}
+	return list, err
+}
+
+// AddPicture implements tutor.Store.
+func (s Store) AddPicture(ctx context.Context, p tutor.SavedPicture, message uuid.UUID, position int) error {
+	data, err := json.Marshal(p.Picture)
+	if err != nil {
+		return err
+	}
+	return s.q.InsertPicture(ctx, InsertPictureParams{
+		ID: p.ID, MessageID: message, Position: int32(position), ExerciseID: p.ExerciseID, Language: p.Language, About: p.About,
+		Picture: data, Published: p.Published, CreatedAt: p.CreatedAt,
+	})
+}
+
+// SavePicture implements tutor.Store.
+func (s Store) SavePicture(ctx context.Context, p tutor.SavedPicture) error {
+	data, err := json.Marshal(p.Picture)
+	if err != nil {
+		return err
+	}
+	n, err := s.q.SavePicture(ctx, SavePictureParams{ID: p.ID, Language: p.Language, About: p.About, Picture: data, Published: p.Published})
+	if err == nil && n == 0 {
+		return kernel.Fail(kernel.NotFound, "there is no such picture")
+	}
+	return err
+}
+
+// DeletePicture implements tutor.Store.
+func (s Store) DeletePicture(ctx context.Context, id uuid.UUID) error {
+	return s.q.DeletePicture(ctx, id)
+}
+
+// Shown implements tutor.Store.
+func (s Store) Shown(ctx context.Context, id uuid.UUID) error { return s.q.CountShown(ctx, id) }
+
 // Clear implements tutor.Store.
 func (s Store) Clear(ctx context.Context, actor kernel.Actor, exercise string) error {
 	return s.q.DeleteMessages(ctx, DeleteMessagesParams{AccountID: actor.ID, ExerciseID: exercise})

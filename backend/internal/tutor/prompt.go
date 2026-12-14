@@ -80,7 +80,7 @@ func (q Question) shown(f Function) string {
 
 // system is the part that stays the same for every question to a function
 // about an exercise, so that providers can cache it.
-func system(f Function, e Exercise) string {
+func system(f Function, e Exercise, saved []Offered) string {
 	var b strings.Builder
 	b.WriteString(rules)
 	if f.MayChange {
@@ -88,6 +88,7 @@ func system(f Function, e Exercise) string {
 	}
 	if f.MayDraw {
 		b.WriteString(drawRules)
+		b.WriteString(listOf(saved))
 	}
 	b.WriteString("\n\nInstructions for this answer\n")
 	b.WriteString(f.Instructions)

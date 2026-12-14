@@ -5,6 +5,7 @@ package rpc
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"time"
 	"uuid"
 
@@ -28,6 +29,7 @@ var places = map[tutor.Place]pb.TutorPlace{
 	tutor.AtSelection: pb.TutorPlace_TUTOR_PLACE_SELECTION,
 	tutor.AtExercise:  pb.TutorPlace_TUTOR_PLACE_EXERCISE,
 	tutor.AtQuestion:  pb.TutorPlace_TUTOR_PLACE_QUESTION,
+	tutor.AtSolved:    pb.TutorPlace_TUTOR_PLACE_SOLVED,
 }
 
 func message(m tutor.Message) *pb.TutorMessage {
@@ -62,8 +64,37 @@ var blockStates = map[string]pb.TutorBlockState{
 }
 
 func picture(p tutor.Picture) *pb.TutorPicture {
-	out := &pb.TutorPicture{Title: p.Title}
+	out := &pb.TutorPicture{Title: p.Title, Saved: p.Saved}
 	switch {
+	case p.Bytes != nil:
+		b := &pb.TutorBytes{Note: p.Bytes.Note}
+		for _, r := range p.Bytes.Rows {
+			row := &pb.TutorByteRow{Label: r.Label}
+			for _, c := range r.Cells {
+				row.Cells = append(row.Cells, &pb.TutorByteCell{Text: c.Text, Of: c.Of})
+			}
+			b.Rows = append(b.Rows, row)
+		}
+		out.Kind = &pb.TutorPicture_Bytes{Bytes: b}
+	case p.Sequence != nil:
+		s := &pb.TutorSequence{Parties: p.Sequence.Parties}
+		at := func(name string) int32 { return int32(slices.Index(p.Sequence.Parties, name)) }
+		for _, m := range p.Sequence.Messages {
+			s.Messages = append(s.Messages, &pb.TutorSignal{From: at(m.From), To: at(m.To), Text: m.Text, Bad: m.Bad})
+		}
+		out.Kind = &pb.TutorPicture_Sequence{Sequence: s}
+	case p.Flow != nil:
+		f := &pb.TutorFlow{}
+		at := func(id string) int32 {
+			return int32(slices.IndexFunc(p.Flow.Nodes, func(n tutor.Node) bool { return n.ID == id }))
+		}
+		for _, n := range p.Flow.Nodes {
+			f.Nodes = append(f.Nodes, &pb.TutorNode{Text: n.Text, Choice: n.Choice})
+		}
+		for _, e := range p.Flow.Edges {
+			f.Edges = append(f.Edges, &pb.TutorEdge{From: at(e.From), To: at(e.To), Text: e.Text})
+		}
+		out.Kind = &pb.TutorPicture_Flow{Flow: f}
 	case p.Page != nil:
 		out.Kind = &pb.TutorPicture_Page{Page: &pb.TutorPage{Href: p.Page.Href}}
 	case p.Lives != nil:
@@ -179,6 +210,15 @@ func changeWord(p tutor.Parts) string {
 // ClearTutor implements katalabv1connect.TutorServiceHandler.
 func (h Handler) ClearTutor(ctx context.Context, r *pb.ClearTutorRequest) (*pb.ClearTutorResponse, error) {
 	return &pb.ClearTutorResponse{}, h.Service.Clear(ctx, rpcx.Actor(ctx), r.ExerciseId)
+}
+
+// KeepTutorPicture implements katalabv1connect.TutorServiceHandler.
+func (h Handler) KeepTutorPicture(ctx context.Context, r *pb.KeepTutorPictureRequest) (*pb.KeepTutorPictureResponse, error) {
+	id, err := rpcx.ID(r.MessageId)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.KeepTutorPictureResponse{}, h.Service.Keep(ctx, rpcx.Actor(ctx), id, int(r.Index))
 }
 
 // ReportTutor implements katalabv1connect.TutorServiceHandler.

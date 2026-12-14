@@ -33,7 +33,7 @@ includes credit for the API, which has to be
 
 ## Functions
 
-Five come with KataLab; `tutor.BuiltIn()` has their original instructions. An
+Six come with KataLab; `tutor.BuiltIn()` has their original instructions. An
 admin can change them, go back, and add others. A new one can be for admins only
 until it is good enough. The rules in `prompt.go` hold for all of them and
 cannot be changed in the administration.
@@ -61,18 +61,34 @@ place still looks as it did (`lib/tutor/change.ts`), as one step to undo.
 
 ### Pictures
 
-Data of three kinds; a function has to be allowed to draw.
+Data of fixed kinds; a function has to be allowed to draw.
 
 | Kind | Drawn by | Data |
 |---|---|---|
 | `memory` | `MemoryPicture.svelte` | stack and heap in up to 8 steps |
 | `lives` | `LivesPicture.svelte` | from which line to which line values live; the code beside it comes from the learner |
+| `bytes` | `BytesPicture.svelte` | rows of bytes and the field each belongs to |
+| `sequence` | `SequencePicture.svelte` | who tells whom what, from top to bottom |
+| `flow` | `FlowPicture.svelte`, rows by `flow.ts` | steps, questions and where they lead |
 | `page` | a link | the id of an entry in `pages.json` |
+| `saved` | as its kind | the id of a finished picture |
 
-`pages.json` is the beginning of the catalogue: the explainers, in states worth
-showing. A new explainer gets an entry there; `pages.test.ts` says so. A new
-kind of picture: the rules for the model in `drawRules` with an example, a check
-in `readPicture`, the contract, a component, and hostile data in the tests.
+The form of the data is in `drawRules` (`parts.go`), with an example for each kind.
+
+**The catalogue** is what the model chooses from before it draws something new:
+
+1. `pages.json`: the explainers, in states worth showing. A new explainer gets an
+   entry there; `pages.test.ts` says so.
+2. `catalogue.json`: finished pictures that come with KataLab.
+3. The published pictures of the database. A learner presses "This helped", the
+   picture waits on the page *Tutor*, *Pictures*, and an admin edits, publishes or
+   discards it. It loses its line numbers, because they belong to other code, and
+   it names no person. The line "when it fits" is what the model chooses by.
+
+Only pictures for the language of the exercise are offered, 60 at most.
+
+A new kind of picture: the rules for the model in `drawRules` with an example, a check
+in `kinds.go`, the contract, a component, and hostile data in the tests.
 
 ## Money
 
@@ -91,11 +107,18 @@ to be changed here too, otherwise the budget counts wrongly.
 |---|---|
 | conversations | 30 days after the last message, with the account, or when the learner deletes them |
 | usage with the person | 30 days, then only the numbers |
+| a picture marked as helpful | until an admin discards it; without its person |
 | agreement | until the provider gets another address, or with the account |
 | network addresses | in memory, until midnight |
 
 Logs name exercise and function, never question, code or answer. Admins see an
 answer only if the learner has reported it.
+
+## Encouragement
+
+After three failed runs in a row one line below the result offers the next step.
+It says what already works (`lib/learn/tries.ts`), costs nothing and can be
+switched off for good. After a solved run "What was good?" looks back.
 
 ## Another kind of provider
 

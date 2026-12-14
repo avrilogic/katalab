@@ -50,10 +50,15 @@ type Edit struct {
 
 // Picture is one of its kinds.
 type Picture struct {
-	Title  string  `json:"title"`
-	Memory *Memory `json:"memory,omitempty"`
-	Lives  *Lives  `json:"lives,omitempty"`
-	Page   *Page   `json:"page,omitempty"`
+	Title    string    `json:"title"`
+	Memory   *Memory   `json:"memory,omitempty"`
+	Lives    *Lives    `json:"lives,omitempty"`
+	Page     *Page     `json:"page,omitempty"`
+	Bytes    *Bytes    `json:"bytes,omitempty"`
+	Sequence *Sequence `json:"sequence,omitempty"`
+	Flow     *Flow     `json:"flow,omitempty"`
+	// Saved: it comes from the catalogue.
+	Saved bool `json:"saved,omitempty"`
 }
 
 // Memory is stack and heap, step by step.
@@ -150,9 +155,9 @@ var (
 )
 
 // parse takes the blocks out of an answer to a question about source. What
-// the function may not do is dropped.
-func parse(answer, source string, f Function) (string, Parts) {
-	var parts Parts
+// the function may not do is dropped. saved are the finished pictures the
+// model could choose from; used are those it took.
+func parse(answer, source string, f Function, saved []Offered) (said string, parts Parts, used []Offered) {
 	var words []string
 	var edits []Edit
 	lines := strings.Split(source, "\n")
@@ -174,8 +179,15 @@ func parse(answer, source string, f Function) (string, Parts) {
 		body := rest[:end]
 		rest = rest[end+1:]
 		if m[1] == "picture" {
-			if p, ok := readPicture(strings.Join(body, "\n"), lines); ok && f.MayDraw && len(parts.Pictures) < maxPictures {
+			if !f.MayDraw || len(parts.Pictures) == maxPictures {
+				continue
+			}
+			p, took, ok := readPicture(strings.Join(body, "\n"), lines, saved)
+			if ok {
 				parts.Pictures = append(parts.Pictures, p)
+			}
+			if took != nil {
+				used = append(used, *took)
 			}
 			continue
 		}
@@ -193,7 +205,7 @@ func parse(answer, source string, f Function) (string, Parts) {
 			parts.ChangeLost = true
 		}
 	}
-	return strings.TrimSpace(strings.Join(words, "\n")), parts
+	return strings.TrimSpace(strings.Join(words, "\n")), parts, used
 }
 
 // readEdit understands "change 5-7" and "insert 5", which stands behind line
@@ -268,23 +280,93 @@ func (c *Change) apply(lines []string) string {
 	return strings.Join(append(out, lines[at-1:]...), "\n")
 }
 
-// readPicture reads and checks the data of a picture.
-func readPicture(data string, lines []string) (p Picture, ok bool) {
-	if len(data) > 16<<10 || !valid(data) {
-		return p, false
+// pictureData is a picture as a model writes it, and as an admin edits it.
+type pictureData struct {
+	Kind  string `json:"kind"`
+	Title string `json:"title,omitempty"`
+	// Page and Picture name one that is there already.
+	Page    string `json:"page,omitempty"`
+	Picture string `json:"picture,omitempty"`
+
+	Steps []MemoryStep `json:"steps,omitempty"`
+
+	Values      []Life `json:"values,omitempty"`
+	TroubleLine int    `json:"troubleLine,omitempty"`
+	Trouble     string `json:"trouble,omitempty"`
+	// Code beside the lives. A model's is ignored, the learner's counts.
+	FirstLine int      `json:"firstLine,omitempty"`
+	Code      []string `json:"code,omitempty"`
+
+	Rows []ByteRow `json:"rows,omitempty"`
+	Note string    `json:"note,omitempty"`
+
+	Parties  []string `json:"parties,omitempty"`
+	Messages []Signal `json:"messages,omitempty"`
+
+	Nodes []Node `json:"nodes,omitempty"`
+	Edges []Edge `json:"edges,omitempty"`
+}
+
+const maxData = 16 << 10
+
+// readPicture reads the data of a model about the learner's code.
+func readPicture(data string, lines []string, saved []Offered) (p Picture, took *Offered, ok bool) {
+	var in pictureData
+	if len(data) > maxData || !valid(data) || json.Unmarshal([]byte(data), &in) != nil {
+		return p, nil, false
 	}
-	var in struct {
-		Kind  string `json:"kind"`
-		Title string `json:"title"`
-		Page  string `json:"page"`
-		Memory
-		Values      []Life `json:"values"`
-		TroubleLine int    `json:"troubleLine"`
-		Trouble     string `json:"trouble"`
+	if in.Kind == "saved" {
+		i := slices.IndexFunc(saved, func(o Offered) bool { return o.ID == in.Picture })
+		if i < 0 {
+			return p, nil, false
+		}
+		p = saved[i].Picture
+		p.Saved = true
+		return p, &saved[i], true
 	}
-	if err := json.Unmarshal([]byte(data), &in); err != nil {
-		return p, false
+	p, ok = in.picture(lines)
+	return p, nil, ok
+}
+
+// readData reads a picture of the catalogue, which brings its code along.
+func readData(data []byte) (Picture, bool) {
+	var in pictureData
+	if len(data) > maxData || !valid(string(data)) || json.Unmarshal(data, &in) != nil || in.FirstLine < 0 || in.FirstLine > 99999 {
+		return Picture{}, false
 	}
+	// The code at its place, with nothing in front of it.
+	lines := append(make([]string, max(in.FirstLine-1, 0)), in.Code...)
+	return in.picture(lines)
+}
+
+// Data is the picture in the form that readData takes.
+func (p Picture) Data() string {
+	d := pictureData{Title: p.Title}
+	switch {
+	case p.Memory != nil:
+		d.Kind, d.Steps = "memory", p.Memory.Steps
+	case p.Lives != nil:
+		d.Kind, d.Values, d.TroubleLine, d.Trouble = "lives", p.Lives.Values, p.Lives.TroubleLine, p.Lives.Trouble
+		d.FirstLine, d.Code = p.Lives.FirstLine, p.Lives.Code
+	case p.Bytes != nil:
+		d.Kind, d.Rows, d.Note = "bytes", p.Bytes.Rows, p.Bytes.Note
+	case p.Sequence != nil:
+		d.Kind, d.Parties, d.Messages = "sequence", p.Sequence.Parties, p.Sequence.Messages
+	case p.Flow != nil:
+		d.Kind, d.Nodes, d.Edges = "flow", p.Flow.Nodes, p.Flow.Edges
+	case p.Page != nil:
+		d.Kind, d.Page = "page", p.Page.ID
+	}
+	var b strings.Builder
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	e.SetIndent("", "  ")
+	_ = e.Encode(d) // into memory, and all of it can be written
+	return strings.TrimSpace(b.String())
+}
+
+// picture checks the data and makes a picture of it.
+func (in pictureData) picture(lines []string) (p Picture, ok bool) {
 	p.Title = label(in.Title, 80)
 	switch in.Kind {
 	case "page":
@@ -300,6 +382,15 @@ func readPicture(data string, lines []string) (p Picture, ok bool) {
 	case "lives":
 		p.Lives = &Lives{Values: in.Values, TroubleLine: in.TroubleLine, Trouble: label(in.Trouble, 160)}
 		return p, p.Title != "" && p.Lives.check(lines)
+	case "bytes":
+		p.Bytes = &Bytes{Rows: in.Rows, Note: in.Note}
+		return p, p.Title != "" && p.Bytes.check()
+	case "sequence":
+		p.Sequence = &Sequence{Parties: in.Parties, Messages: in.Messages}
+		return p, p.Title != "" && p.Sequence.check()
+	case "flow":
+		p.Flow = &Flow{Nodes: in.Nodes, Edges: in.Edges}
+		return p, p.Title != "" && p.Flow.check()
 	}
 	return p, false
 }
@@ -429,7 +520,7 @@ var drawRules = func() string {
 	b.WriteString(`
 
 Pictures
-One picture may stand at the end of an answer. Add one if the question is about who owns what, where an address leads, how long something lives, or what is in memory: there it explains better than words. Everything else needs none, above all mistakes of writing. It is a fenced block with JSON, nothing else. Text in it is plain text in the language of your answer. Three kinds:
+One picture may stand at the end of an answer. Add one if the question is about who owns what, where an address leads, how long something lives, what is in memory, who does what when, or which way a program takes: there it explains better than words. Everything else needs none, above all mistakes of writing. It is a fenced block with JSON, nothing else. Text in it is plain text in the language of your answer. The kinds:
 
 1. A page of KataLab that shows exactly this. Take it if one fits:
 ` + "```picture\n{\"kind\":\"page\",\"page\":\"ownership-moved\"}\n```" + `
@@ -445,6 +536,18 @@ A variable has a value, or "to" with the id of a block on the heap, or "to" with
 
 3. The lives of values beside the learner's code, from the line where each begins to the line of its end or last use:
 ` + "```picture\n" + `{"kind":"lives","title":"r outlives x","values":[{"name":"x","first":4,"last":6},{"name":"r","first":2,"last":8,"borrows":"x"}],"troubleLine":8,"trouble":"x is gone here"}` + "\n```" + `
-"borrows" names another value of the picture. At most 5 values within 40 lines. "troubleLine" and "trouble" only if something goes wrong.`)
+"borrows" names another value of the picture. At most 5 values within 40 lines. "troubleLine" and "trouble" only if something goes wrong.
+
+4. Bytes next to each other, for strings, arrays, structs, unions and numbers. "of" is the field or element a byte belongs to; without it nobody uses the byte:
+` + "```picture\n" + `{"kind":"bytes","title":"Where is the room in this struct?","rows":[{"label":"struct s","cells":[{"text":"a","of":"a"},{"text":""},{"text":""},{"text":""},{"text":"b","of":"b"},{"text":"","of":"b"},{"text":"","of":"b"},{"text":"","of":"b"}]}],"note":"b has to begin at a multiple of 4."}` + "\n```" + `
+At most 4 rows with 32 cells each, 6 characters in a cell.
+
+5. Who does what when, for threads, calls and messages. From and to the same: somebody does this alone. "bad" is where it goes wrong:
+` + "```picture\n" + `{"kind":"sequence","title":"Who waits for whom?","parties":["main","worker"],"messages":[{"from":"main","to":"worker","text":"spawn"},{"from":"worker","to":"worker","text":"counts"},{"from":"worker","to":"main","text":"join returns"}]}` + "\n```" + `
+2 to 4 parties, at most 12 messages.
+
+6. Which way a program takes. The first node is the beginning, "choice" is a question:
+` + "```picture\n" + `{"kind":"flow","title":"When does the loop end?","nodes":[{"id":"test","text":"i < 3?","choice":true},{"id":"body","text":"print i, then i + 1"},{"id":"end","text":"go on behind the loop"}],"edges":[{"from":"test","to":"body","text":"yes"},{"from":"body","to":"test"},{"from":"test","to":"end","text":"no"}]}` + "\n```" + `
+At most 9 nodes and 14 edges; keep the texts short.`)
 	return b.String()
 }()

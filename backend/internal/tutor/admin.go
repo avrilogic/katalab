@@ -21,17 +21,21 @@ func (s *Service) admin(actor kernel.Actor) error {
 }
 
 // Administration returns what is set up and what it has cost in 30 days.
-func (s *Service) Administration(ctx context.Context, actor kernel.Actor) (Set, Books, error) {
+func (s *Service) Administration(ctx context.Context, actor kernel.Actor) (Set, Books, []SavedPicture, error) {
 	if err := s.admin(actor); err != nil {
-		return Set{}, Books{}, err
+		return Set{}, Books{}, nil, err
 	}
 	set, err := s.Store.Set(ctx)
 	if err != nil {
-		return Set{}, Books{}, err
+		return Set{}, Books{}, nil, err
+	}
+	pictures, err := s.Store.Pictures(ctx, false)
+	if err != nil {
+		return Set{}, Books{}, nil, err
 	}
 	now := s.Now()
 	books, err := s.Store.Books(ctx, startOfDay(now).AddDate(0, 0, -29), since(now))
-	return set, books, err
+	return set, books, pictures, err
 }
 
 // SaveSettings replaces limits, budgets and the switch.
@@ -217,6 +221,7 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 	// Thinking counts as well, so a short answer still needs some room.
 	call := Call{MaxOutput: 1000, System: "You are tested. Answer with one short sentence.", Turns: []Turn{{Text: "Do you hear me?"}}}
 	var f Function
+	var saved []Offered
 	if t.Exercise != "" {
 		e, ok := s.Catalogue.Exercise(t.Exercise)
 		if !ok {
@@ -236,7 +241,14 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 		if err := q.check(f); err != nil {
 			return Message{}, 0, err
 		}
-		call = Call{MaxOutput: t.MaxOutput, System: system(f, e), Turns: turns(nil, f, q)}
+		if f.MayDraw {
+			published, err := s.Store.Pictures(ctx, true)
+			if err != nil {
+				return Message{}, 0, err
+			}
+			saved = offered(published, e)
+		}
+		call = Call{MaxOutput: t.MaxOutput, System: system(f, e, saved), Turns: turns(nil, f, q)}
 	}
 	var said strings.Builder
 	cost, err := s.pay(ctx, actor, Usage{Function: "Trial", Again: true, Trial: true}, c, call, func() error { return nil }, func(w string) error {
@@ -248,7 +260,7 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 		return Message{}, cost, kernel.Fail(kernel.Unavailable, "the model does not answer: %s", short(err))
 	}
 	m := Message{Answer: true, CreatedAt: s.Now()}
-	m.Text, m.Parts = parse(clean(said.String()), t.Source, f)
+	m.Text, m.Parts, _ = parse(clean(said.String()), t.Source, f, saved)
 	return m, cost, err
 }
 

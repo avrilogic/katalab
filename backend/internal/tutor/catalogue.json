@@ -1,0 +1,179 @@
+[
+	{
+		"id": "clone",
+		"language": "rust",
+		"about": "clone makes a second block on the heap, so both names stay usable",
+		"picture": {
+			"kind": "memory",
+			"title": "What does clone do?",
+			"steps": [
+				{ "text": "a owns the list on the heap.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "one" }] }], "heap": [{ "id": "one", "cells": ["1", "2", "3"], "state": "live" }] },
+				{ "text": "a.clone() asks for a second block and copies every element. b owns the copy, a still owns its list.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "one" }, { "name": "b", "to": "two" }] }], "heap": [{ "id": "one", "cells": ["1", "2", "3"], "state": "live" }, { "id": "two", "cells": ["1", "2", "3"], "state": "live" }] },
+				{ "text": "Changing b leaves a as it is. That is the price and the point of a copy.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "one" }, { "name": "b", "to": "two" }] }], "heap": [{ "id": "one", "cells": ["1", "2", "3"], "state": "live" }, { "id": "two", "cells": ["1", "2", "3", "4"], "state": "live" }] }
+			]
+		}
+	},
+	{
+		"id": "borrow",
+		"language": "rust",
+		"about": "a function borrows with & : it gets the address of the owner and gives nothing back",
+		"picture": {
+			"kind": "memory",
+			"title": "What does a function get with &?",
+			"steps": [
+				{ "text": "text owns the String.", "stack": [{ "name": "main", "variables": [{ "name": "text", "to": "block" }] }], "heap": [{ "id": "block", "cells": ["h", "i"], "state": "live" }] },
+				{ "text": "length(&text): the parameter s holds the address of text. The owner stays the owner.", "stack": [{ "name": "main", "variables": [{ "name": "text", "to": "block" }] }, { "name": "length", "variables": [{ "name": "s", "to": "main.text" }] }], "heap": [{ "id": "block", "cells": ["h", "i"], "state": "live" }] },
+				{ "text": "length has returned. The borrow is over, and main can use text as before.", "stack": [{ "name": "main", "variables": [{ "name": "text", "to": "block" }, { "name": "n", "value": "2" }] }], "heap": [{ "id": "block", "cells": ["h", "i"], "state": "live" }] }
+			]
+		}
+	},
+	{
+		"id": "str-and-string",
+		"language": "rust",
+		"about": "the difference between String and &str",
+		"picture": {
+			"kind": "memory",
+			"title": "String and &str",
+			"steps": [
+				{ "text": "A String owns its text on the heap. It can grow.", "stack": [{ "name": "main", "variables": [{ "name": "owned", "to": "text" }] }], "heap": [{ "id": "text", "cells": ["h", "e", "l", "l", "o"], "state": "live" }] },
+				{ "text": "A &str is only a view: an address and a length. This one looks at the first two letters of the same text.", "stack": [{ "name": "main", "variables": [{ "name": "owned", "to": "text" }, { "name": "view", "to": "text" }, { "name": "its length", "value": "2" }] }], "heap": [{ "id": "text", "cells": ["h", "e", "l", "l", "o"], "state": "live" }] }
+			]
+		}
+	},
+	{
+		"id": "question-mark",
+		"language": "rust",
+		"about": "what the ? operator does with Ok and Err",
+		"picture": {
+			"kind": "flow",
+			"title": "What does ? do?",
+			"nodes": [
+				{ "id": "call", "text": "parse()? gives a Result" },
+				{ "id": "which", "text": "Ok or Err?", "choice": true },
+				{ "id": "value", "text": "the value comes out, the function goes on" },
+				{ "id": "leave", "text": "the function returns the Err at once" }
+			],
+			"edges": [
+				{ "from": "call", "to": "which" },
+				{ "from": "which", "to": "value", "text": "Ok(value)" },
+				{ "from": "which", "to": "leave", "text": "Err(e)" }
+			]
+		}
+	},
+	{
+		"id": "rc-count",
+		"language": "rust",
+		"about": "Rc or Arc: several owners of one value and their count",
+		"picture": {
+			"kind": "memory",
+			"title": "Who counts the owners?",
+			"steps": [
+				{ "text": "Rc::new puts the value and a count on the heap. There is one owner.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "shared" }] }], "heap": [{ "id": "shared", "cells": ["n = 1", "value"], "state": "live" }] },
+				{ "text": "Rc::clone copies the address only and raises the count.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "shared" }, { "name": "b", "to": "shared" }] }], "heap": [{ "id": "shared", "cells": ["n = 2", "value"], "state": "live" }] },
+				{ "text": "b is gone, the count goes down. The value stays.", "stack": [{ "name": "main", "variables": [{ "name": "a", "to": "shared" }] }], "heap": [{ "id": "shared", "cells": ["n = 1", "value"], "state": "live" }] },
+				{ "text": "The last owner is gone: count 0, the memory is given back.", "stack": [], "heap": [{ "id": "shared", "cells": ["n = 0", "value"], "state": "freed" }] }
+			]
+		}
+	},
+	{
+		"id": "channel",
+		"language": "rust",
+		"about": "threads that send values over a channel (mpsc) to a receiver",
+		"picture": {
+			"kind": "sequence",
+			"title": "What goes through a channel?",
+			"parties": ["thread 1", "thread 2", "receiver"],
+			"messages": [
+				{ "from": "receiver", "to": "receiver", "text": "recv() waits" },
+				{ "from": "thread 1", "to": "receiver", "text": "send(1): the value moves" },
+				{ "from": "thread 2", "to": "receiver", "text": "send(6)" },
+				{ "from": "thread 1", "to": "thread 1", "text": "ends, its sender is dropped" },
+				{ "from": "thread 2", "to": "thread 2", "text": "ends, the last sender is dropped" },
+				{ "from": "receiver", "to": "receiver", "text": "the loop over the receiver ends" }
+			]
+		}
+	},
+	{
+		"id": "pointer-to-variable",
+		"language": "c",
+		"about": "what & and * do: a pointer holds the address of a variable, *p = changes that variable",
+		"picture": {
+			"kind": "memory",
+			"title": "What do & and * do?",
+			"steps": [
+				{ "text": "int n = 42; n is a place on the stack with a value in it.", "stack": [{ "name": "main", "variables": [{ "name": "n", "value": "42" }] }], "heap": [] },
+				{ "text": "int *p = &n; p holds the address of n, not its value.", "stack": [{ "name": "main", "variables": [{ "name": "n", "value": "42" }, { "name": "p", "to": "n" }] }], "heap": [] },
+				{ "text": "*p = 100; goes to where p leads and writes there. n has changed, p has not.", "stack": [{ "name": "main", "variables": [{ "name": "n", "value": "100" }, { "name": "p", "to": "n" }] }], "heap": [] }
+			]
+		}
+	},
+	{
+		"id": "swap",
+		"language": "c",
+		"about": "why a function needs pointers to change the variables of its caller",
+		"picture": {
+			"kind": "memory",
+			"title": "Why does swap need pointers?",
+			"steps": [
+				{ "text": "main has two variables.", "stack": [{ "name": "main", "variables": [{ "name": "x", "value": "1" }, { "name": "y", "value": "2" }] }], "heap": [] },
+				{ "text": "swap(&x, &y) gets two addresses. With swap(x, y) it would get copies, and main would never see a change.", "stack": [{ "name": "main", "variables": [{ "name": "x", "value": "1" }, { "name": "y", "value": "2" }] }, { "name": "swap", "variables": [{ "name": "a", "to": "main.x" }, { "name": "b", "to": "main.y" }] }], "heap": [] },
+				{ "text": "*a and *b are x and y themselves, so the exchange happens in main.", "stack": [{ "name": "main", "variables": [{ "name": "x", "value": "2" }, { "name": "y", "value": "1" }] }, { "name": "swap", "variables": [{ "name": "a", "to": "main.x" }, { "name": "b", "to": "main.y" }] }], "heap": [] }
+			]
+		}
+	},
+	{
+		"id": "terminator",
+		"language": "c",
+		"about": "a string in C ends with a zero byte, and the array needs room for it",
+		"picture": {
+			"kind": "bytes",
+			"title": "Where does a string end?",
+			"rows": [
+				{ "label": "char s[6] = \"Hello\"", "cells": [{ "text": "H", "of": "text" }, { "text": "e", "of": "text" }, { "text": "l", "of": "text" }, { "text": "l", "of": "text" }, { "text": "o", "of": "text" }, { "text": "\\0", "of": "end" }] },
+				{ "label": "char s[5] = \"Hello\"", "cells": [{ "text": "H", "of": "text" }, { "text": "e", "of": "text" }, { "text": "l", "of": "text" }, { "text": "l", "of": "text" }, { "text": "o", "of": "text" }] }
+			],
+			"note": "strlen and printf read on until they find \\0. In the second array there is none, so they leave it."
+		}
+	},
+	{
+		"id": "pointer-arithmetic",
+		"language": "c",
+		"about": "p + 1 goes to the next element, not to the next byte",
+		"picture": {
+			"kind": "bytes",
+			"title": "Where does p + 1 lead?",
+			"rows": [
+				{ "label": "int a[3], with 4 bytes for an int", "cells": [{ "text": "p", "of": "a[0]" }, { "text": "", "of": "a[0]" }, { "text": "", "of": "a[0]" }, { "text": "", "of": "a[0]" }, { "text": "p+1", "of": "a[1]" }, { "text": "", "of": "a[1]" }, { "text": "", "of": "a[1]" }, { "text": "", "of": "a[1]" }, { "text": "p+2", "of": "a[2]" }, { "text": "", "of": "a[2]" }, { "text": "", "of": "a[2]" }, { "text": "", "of": "a[2]" }] }
+			],
+			"note": "The compiler multiplies with the size of what p points to. So *(p + 1) is the same as a[1]."
+		}
+	},
+	{
+		"id": "realloc",
+		"language": "c",
+		"about": "realloc may move the block, so the old pointer must not be used any more",
+		"picture": {
+			"kind": "memory",
+			"title": "What happens in realloc?",
+			"steps": [
+				{ "text": "p leads to a block with room for two.", "stack": [{ "name": "main", "variables": [{ "name": "p", "to": "old" }] }], "heap": [{ "id": "old", "cells": ["10", "20"], "state": "live" }] },
+				{ "text": "If there is no room behind it, realloc takes a new block, copies, and gives the old one back. It returns the new address.", "stack": [{ "name": "main", "variables": [{ "name": "p", "to": "old" }, { "name": "bigger", "to": "new" }] }], "heap": [{ "id": "old", "cells": ["10", "20"], "state": "freed" }, { "id": "new", "cells": ["10", "20", "?", "?"], "state": "live" }] },
+				{ "text": "p = bigger; only now p leads to memory that is ours.", "stack": [{ "name": "main", "variables": [{ "name": "p", "to": "new" }, { "name": "bigger", "to": "new" }] }], "heap": [{ "id": "new", "cells": ["10", "20", "?", "?"], "state": "live" }] }
+			]
+		}
+	},
+	{
+		"id": "double-pointer",
+		"language": "c",
+		"about": "a pointer to a pointer: how a function can give its caller a new address",
+		"picture": {
+			"kind": "memory",
+			"title": "Why two stars?",
+			"steps": [
+				{ "text": "main has a pointer that leads nowhere yet.", "stack": [{ "name": "main", "variables": [{ "name": "p", "value": "NULL" }] }], "heap": [] },
+				{ "text": "make(&p): out holds the address of p itself.", "stack": [{ "name": "main", "variables": [{ "name": "p", "value": "NULL" }] }, { "name": "make", "variables": [{ "name": "out", "to": "main.p" }] }], "heap": [] },
+				{ "text": "*out = malloc(...) writes the new address into p. With one star, only a copy in make would have changed.", "stack": [{ "name": "main", "variables": [{ "name": "p", "to": "block" }] }, { "name": "make", "variables": [{ "name": "out", "to": "main.p" }] }], "heap": [{ "id": "block", "cells": ["?"], "state": "live" }] }
+			]
+		}
+	}
+]

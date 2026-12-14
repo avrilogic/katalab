@@ -151,7 +151,7 @@
 				<div class="grid gap-2">
 					<Label for="f-place">Where it shows up</Label>
 					<NativeSelect id="f-place" class="w-full" bind:value={form.place} disabled={before?.builtIn}>
-						{#each [TutorPlace.ERROR, TutorPlace.SELECTION, TutorPlace.EXERCISE, TutorPlace.QUESTION] as p (p)}
+						{#each [TutorPlace.ERROR, TutorPlace.SELECTION, TutorPlace.EXERCISE, TutorPlace.SOLVED, TutorPlace.QUESTION] as p (p)}
 							<NativeSelectOption value={String(p)}>{placeNames[p]}</NativeSelectOption>
 						{/each}
 					</NativeSelect>

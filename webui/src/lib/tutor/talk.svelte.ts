@@ -149,6 +149,17 @@ export class Talk {
 		}
 	}
 
+	/** A picture has helped; returns whether the server has heard it. */
+	async helped(messageId: string, index: number): Promise<boolean> {
+		try {
+			await tutor.keepTutorPicture({ messageId, index });
+			return true;
+		} catch (err) {
+			this.problem = errorText(err);
+			return false;
+		}
+	}
+
 	async report(id: string) {
 		try {
 			await tutor.reportTutor({ messageId: id });

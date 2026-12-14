@@ -24,4 +24,13 @@
 - [X] T017 Administration: what a function may
 - [X] T018 With a real model: SC-003 and the pictures (see plan.md)
 
+- [X] T019 Live since 2026-12-14
+
 ## Step 3: catalogue, encouragement (stories 6, 7)
+
+- [X] T020 Catalogue: kept by learners, edited and published by admins, offered to the model
+- [X] T021 Twelve prepared pictures for pointers, strings, `realloc`, borrowing, `?`, `Rc`, channels
+- [X] T022 Kinds `bytes`, `sequence` and `flow`
+- [X] T023 Offer after three failed runs, "What was good?" after solving
+- [X] T024 With a real model (see plan.md)
+- [x] T025 Jean approves the sentence about pictures in the privacy notice and going live

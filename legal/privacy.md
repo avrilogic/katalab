@@ -98,7 +98,10 @@ Dabei werden Daten in die USA übertragen.
 **Auf meinem Server** stehen das Gespräch, bis Sie es löschen, höchstens aber 30
 Tage nach der letzten Nachricht, sowie Zeitpunkt und Kosten jeder Antwort; nach
 30 Tagen werden diese Angaben von Ihrem Konto getrennt. Ich lese Gespräche nicht.
-Nur wenn Sie eine Antwort melden, sehe ich diese Antwort und Ihre Frage dazu. Um
+Nur wenn Sie eine Antwort melden, sehe ich diese Antwort und Ihre Frage dazu.
+Wenn Sie ein Bild des Tutors als hilfreich markieren, sehe ich dieses Bild und
+die Übung dazu, aber nicht, von wem es kommt. Ist es auch für andere nützlich,
+kann ich es ihnen zeigen; es bleibt dann auch nach dem Löschen Ihres Kontos. Um
 die Zahl der Fragen zu begrenzen, wird Ihre IP-Adresse bis Mitternacht im
 Arbeitsspeicher gehalten.
 
@@ -128,5 +131,6 @@ can do yourself at any time; encrypted backups keep it for up to eight days
 more. Signing in with Google is optional and gives me
 your name, address and an identifier. The AI tutor is optional: after you agree,
 your questions, your code and its output go to Anthropic in the USA, without
-your name or address; conversations are deleted after 30 days. There is no tracking and no advertising.
+your name or address; conversations are deleted after 30 days.
+A picture you mark as helpful may be shown to others, without your name. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).

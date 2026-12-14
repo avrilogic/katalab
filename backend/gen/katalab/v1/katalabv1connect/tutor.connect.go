@@ -34,6 +34,9 @@ const (
 	TutorServiceAskTutorProcedure = "/katalab.v1.TutorService/AskTutor"
 	// TutorServiceClearTutorProcedure is the procedure name of the TutorService's ClearTutor RPC.
 	TutorServiceClearTutorProcedure = "/katalab.v1.TutorService/ClearTutor"
+	// TutorServiceKeepTutorPictureProcedure is the procedure name of the TutorService's
+	// KeepTutorPicture RPC.
+	TutorServiceKeepTutorPictureProcedure = "/katalab.v1.TutorService/KeepTutorPicture"
 	// TutorServiceReportTutorProcedure is the procedure name of the TutorService's ReportTutor RPC.
 	TutorServiceReportTutorProcedure = "/katalab.v1.TutorService/ReportTutor"
 	// TutorAdminServiceGetTutorAdminProcedure is the procedure name of the TutorAdminService's
@@ -65,6 +68,12 @@ const (
 	// TutorAdminServiceBlockFromTutorProcedure is the procedure name of the TutorAdminService's
 	// BlockFromTutor RPC.
 	TutorAdminServiceBlockFromTutorProcedure = "/katalab.v1.TutorAdminService/BlockFromTutor"
+	// TutorAdminServiceSaveTutorPictureProcedure is the procedure name of the TutorAdminService's
+	// SaveTutorPicture RPC.
+	TutorAdminServiceSaveTutorPictureProcedure = "/katalab.v1.TutorAdminService/SaveTutorPicture"
+	// TutorAdminServiceDeleteTutorPictureProcedure is the procedure name of the TutorAdminService's
+	// DeleteTutorPicture RPC.
+	TutorAdminServiceDeleteTutorPictureProcedure = "/katalab.v1.TutorAdminService/DeleteTutorPicture"
 	// TutorAdminServiceDismissTutorReportProcedure is the procedure name of the TutorAdminService's
 	// DismissTutorReport RPC.
 	TutorAdminServiceDismissTutorReportProcedure = "/katalab.v1.TutorAdminService/DismissTutorReport"
@@ -99,6 +108,13 @@ var (
 			Procedure:  TutorServiceClearTutorProcedure,
 		}
 	})
+	tutorServiceKeepTutorPictureSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_tutor_proto.Services().ByName("TutorService").Methods().ByName("KeepTutorPicture"),
+			Procedure:  TutorServiceKeepTutorPictureProcedure,
+		}
+	})
 	tutorServiceReportTutorSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -125,6 +141,9 @@ type TutorServiceClient interface {
 	AskTutor(context.Context, *v1.AskTutorRequest) (TutorServiceAskTutorClientStream, error)
 	// ClearTutor deletes the conversation about an exercise, or all of them.
 	ClearTutor(context.Context, *v1.ClearTutorRequest) (*v1.ClearTutorResponse, error)
+	// KeepTutorPicture says that a picture helped. An admin looks at it and may
+	// publish it for others; nobody is named there.
+	KeepTutorPicture(context.Context, *v1.KeepTutorPictureRequest) (*v1.KeepTutorPictureResponse, error)
 	// ReportTutor shows an answer and its question to the admins.
 	ReportTutor(context.Context, *v1.ReportTutorRequest) (*v1.ReportTutorResponse, error)
 }
@@ -172,6 +191,9 @@ type TutorServiceHandler interface {
 	AskTutor(context.Context, *v1.AskTutorRequest, TutorServiceAskTutorServerStream) error
 	// ClearTutor deletes the conversation about an exercise, or all of them.
 	ClearTutor(context.Context, *v1.ClearTutorRequest) (*v1.ClearTutorResponse, error)
+	// KeepTutorPicture says that a picture helped. An admin looks at it and may
+	// publish it for others; nobody is named there.
+	KeepTutorPicture(context.Context, *v1.KeepTutorPictureRequest) (*v1.KeepTutorPictureResponse, error)
 	// ReportTutor shows an answer and its question to the admins.
 	ReportTutor(context.Context, *v1.ReportTutorRequest) (*v1.ReportTutorResponse, error)
 }
@@ -185,6 +207,7 @@ func RegisterTutorServiceHandler(server *connect.Server, svc TutorServiceHandler
 		connect.Method{Spec: tutorServiceAgreeToTutorSpec(), Handler: adapter.agreeToTutor},
 		connect.Method{Spec: tutorServiceAskTutorSpec(), Handler: adapter.askTutor},
 		connect.Method{Spec: tutorServiceClearTutorSpec(), Handler: adapter.clearTutor},
+		connect.Method{Spec: tutorServiceKeepTutorPictureSpec(), Handler: adapter.keepTutorPicture},
 		connect.Method{Spec: tutorServiceReportTutorSpec(), Handler: adapter.reportTutor},
 	)
 }
@@ -223,6 +246,10 @@ func (UnimplementedTutorServiceHandler) ClearTutor(context.Context, *v1.ClearTut
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorService.ClearTutor is not implemented")
 }
 
+func (UnimplementedTutorServiceHandler) KeepTutorPicture(context.Context, *v1.KeepTutorPictureRequest) (*v1.KeepTutorPictureResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorService.KeepTutorPicture is not implemented")
+}
+
 func (UnimplementedTutorServiceHandler) ReportTutor(context.Context, *v1.ReportTutorRequest) (*v1.ReportTutorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorService.ReportTutor is not implemented")
 }
@@ -258,6 +285,14 @@ func (c *tutorServiceClient) AskTutor(ctx context.Context, req *v1.AskTutorReque
 func (c *tutorServiceClient) ClearTutor(ctx context.Context, req *v1.ClearTutorRequest) (*v1.ClearTutorResponse, error) {
 	var res v1.ClearTutorResponse
 	if err := c.client.CallUnary(ctx, tutorServiceClearTutorSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tutorServiceClient) KeepTutorPicture(ctx context.Context, req *v1.KeepTutorPictureRequest) (*v1.KeepTutorPictureResponse, error) {
+	var res v1.KeepTutorPictureResponse
+	if err := c.client.CallUnary(ctx, tutorServiceKeepTutorPictureSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -311,6 +346,18 @@ func (h tutorServiceHandler) clearTutor(ctx context.Context, _ connect.Spec, str
 		return err
 	}
 	res, err := h.svc.ClearTutor(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tutorServiceHandler) keepTutorPicture(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.KeepTutorPictureRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.KeepTutorPicture(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -400,6 +447,20 @@ var (
 			Procedure:  TutorAdminServiceBlockFromTutorProcedure,
 		}
 	})
+	tutorAdminServiceSaveTutorPictureSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_tutor_proto.Services().ByName("TutorAdminService").Methods().ByName("SaveTutorPicture"),
+			Procedure:  TutorAdminServiceSaveTutorPictureProcedure,
+		}
+	})
+	tutorAdminServiceDeleteTutorPictureSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_tutor_proto.Services().ByName("TutorAdminService").Methods().ByName("DeleteTutorPicture"),
+			Procedure:  TutorAdminServiceDeleteTutorPictureProcedure,
+		}
+	})
 	tutorAdminServiceDismissTutorReportSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -432,6 +493,9 @@ type TutorAdminServiceClient interface {
 	TryTutor(context.Context, *v1.TryTutorRequest) (*v1.TryTutorResponse, error)
 	// BlockFromTutor keeps one account from asking, or lets it again.
 	BlockFromTutor(context.Context, *v1.BlockFromTutorRequest) (*v1.BlockFromTutorResponse, error)
+	// SaveTutorPicture changes a picture of the catalogue, or adds one.
+	SaveTutorPicture(context.Context, *v1.SaveTutorPictureRequest) (*v1.SaveTutorPictureResponse, error)
+	DeleteTutorPicture(context.Context, *v1.DeleteTutorPictureRequest) (*v1.DeleteTutorPictureResponse, error)
 	// DismissTutorReport takes an answer off the list of reported ones.
 	DismissTutorReport(context.Context, *v1.DismissTutorReportRequest) (*v1.DismissTutorReportResponse, error)
 }
@@ -465,6 +529,9 @@ type TutorAdminServiceHandler interface {
 	TryTutor(context.Context, *v1.TryTutorRequest) (*v1.TryTutorResponse, error)
 	// BlockFromTutor keeps one account from asking, or lets it again.
 	BlockFromTutor(context.Context, *v1.BlockFromTutorRequest) (*v1.BlockFromTutorResponse, error)
+	// SaveTutorPicture changes a picture of the catalogue, or adds one.
+	SaveTutorPicture(context.Context, *v1.SaveTutorPictureRequest) (*v1.SaveTutorPictureResponse, error)
+	DeleteTutorPicture(context.Context, *v1.DeleteTutorPictureRequest) (*v1.DeleteTutorPictureResponse, error)
 	// DismissTutorReport takes an answer off the list of reported ones.
 	DismissTutorReport(context.Context, *v1.DismissTutorReportRequest) (*v1.DismissTutorReportResponse, error)
 }
@@ -484,6 +551,8 @@ func RegisterTutorAdminServiceHandler(server *connect.Server, svc TutorAdminServ
 		connect.Method{Spec: tutorAdminServiceDeleteTutorFunctionSpec(), Handler: adapter.deleteTutorFunction},
 		connect.Method{Spec: tutorAdminServiceTryTutorSpec(), Handler: adapter.tryTutor},
 		connect.Method{Spec: tutorAdminServiceBlockFromTutorSpec(), Handler: adapter.blockFromTutor},
+		connect.Method{Spec: tutorAdminServiceSaveTutorPictureSpec(), Handler: adapter.saveTutorPicture},
+		connect.Method{Spec: tutorAdminServiceDeleteTutorPictureSpec(), Handler: adapter.deleteTutorPicture},
 		connect.Method{Spec: tutorAdminServiceDismissTutorReportSpec(), Handler: adapter.dismissTutorReport},
 	)
 }
@@ -529,6 +598,14 @@ func (UnimplementedTutorAdminServiceHandler) TryTutor(context.Context, *v1.TryTu
 
 func (UnimplementedTutorAdminServiceHandler) BlockFromTutor(context.Context, *v1.BlockFromTutorRequest) (*v1.BlockFromTutorResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorAdminService.BlockFromTutor is not implemented")
+}
+
+func (UnimplementedTutorAdminServiceHandler) SaveTutorPicture(context.Context, *v1.SaveTutorPictureRequest) (*v1.SaveTutorPictureResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorAdminService.SaveTutorPicture is not implemented")
+}
+
+func (UnimplementedTutorAdminServiceHandler) DeleteTutorPicture(context.Context, *v1.DeleteTutorPictureRequest) (*v1.DeleteTutorPictureResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.TutorAdminService.DeleteTutorPicture is not implemented")
 }
 
 func (UnimplementedTutorAdminServiceHandler) DismissTutorReport(context.Context, *v1.DismissTutorReportRequest) (*v1.DismissTutorReportResponse, error) {
@@ -614,6 +691,22 @@ func (c *tutorAdminServiceClient) TryTutor(ctx context.Context, req *v1.TryTutor
 func (c *tutorAdminServiceClient) BlockFromTutor(ctx context.Context, req *v1.BlockFromTutorRequest) (*v1.BlockFromTutorResponse, error) {
 	var res v1.BlockFromTutorResponse
 	if err := c.client.CallUnary(ctx, tutorAdminServiceBlockFromTutorSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tutorAdminServiceClient) SaveTutorPicture(ctx context.Context, req *v1.SaveTutorPictureRequest) (*v1.SaveTutorPictureResponse, error) {
+	var res v1.SaveTutorPictureResponse
+	if err := c.client.CallUnary(ctx, tutorAdminServiceSaveTutorPictureSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *tutorAdminServiceClient) DeleteTutorPicture(ctx context.Context, req *v1.DeleteTutorPictureRequest) (*v1.DeleteTutorPictureResponse, error) {
+	var res v1.DeleteTutorPictureResponse
+	if err := c.client.CallUnary(ctx, tutorAdminServiceDeleteTutorPictureSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -743,6 +836,30 @@ func (h tutorAdminServiceHandler) blockFromTutor(ctx context.Context, _ connect.
 		return err
 	}
 	res, err := h.svc.BlockFromTutor(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tutorAdminServiceHandler) saveTutorPicture(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SaveTutorPictureRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SaveTutorPicture(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h tutorAdminServiceHandler) deleteTutorPicture(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteTutorPictureRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteTutorPicture(ctx, &req)
 	if err != nil {
 		return err
 	}

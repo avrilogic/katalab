@@ -30,6 +30,7 @@ describe('asking', () => {
 			TutorPlace.SELECTION,
 			TutorPlace.EXERCISE,
 			TutorPlace.EXERCISE,
+			TutorPlace.SOLVED,
 			TutorPlace.QUESTION
 		]);
 		expect(before.askFor.map((p) => p.name)).toEqual(['Test AI']);
@@ -191,6 +192,67 @@ describe('a picture', () => {
 	});
 });
 
+describe('the catalogue', () => {
+	it('takes what has helped, and others get it once an admin has published it', async () => {
+		const a = t.admin.tutorAdmin;
+		const me = (await member()).browser;
+		const other = (await member()).browser;
+		const { answer } = await ask(me, 'draw memory', { source: broken });
+		await refused(other.tutor.keepTutorPicture({ messageId: answer.id, index: 0 }), Code.NotFound);
+		await refused(me.tutor.keepTutorPicture({ messageId: answer.id, index: 1 }), Code.NotFound);
+		await me.tutor.keepTutorPicture({ messageId: answer.id, index: 0 });
+		await me.tutor.keepTutorPicture({ messageId: answer.id, index: 0 });
+		const mine = async () => (await a.getTutorAdmin({})).pictures.filter((p) => p.createdAt!.seconds >= answer.createdAt!.seconds);
+		const waiting = await mine();
+		expect(waiting).toHaveLength(1);
+		expect(waiting[0]).toMatchObject({ about: 'Who owns the list?', language: 'rust', exerciseId, published: false, shown: 0 });
+
+		// Nobody gets it before.
+		const about = `owner of a list ${crypto.randomUUID()}`;
+		const p = { id: waiting[0]!.id, about, language: 'rust', data: waiting[0]!.data };
+		await a.saveTutorPicture({ ...p, published: false });
+		expect((await ask(other, `draw finished: ${about}`)).answer.pictures).toEqual([]);
+
+		await a.saveTutorPicture({ ...p, data: p.data.replace('Who owns the list?', 'Whose list is it?'), published: true });
+		const again = (await ask(other, `draw finished: ${about}`)).answer;
+		expect(again.pictures[0]).toMatchObject({ title: 'Whose list is it?', saved: true });
+		// The lines were those of other code.
+		const { kind } = again.pictures[0]!;
+		expect(kind.case === 'memory' && kind.value.steps.map((s) => s.line)).toEqual([0, 0, 0]);
+		expect((await mine())[0]).toMatchObject({ shown: 1, published: true });
+		// What is in the catalogue does not come in again.
+		await other.tutor.keepTutorPicture({ messageId: again.id, index: 0 });
+		expect(await mine()).toHaveLength(1);
+
+		// In C it is not offered.
+		await agree(other, 'clings/11_pointers/deref');
+		const inC = await ask(other, `draw finished: ${about}`, { exerciseId: 'clings/11_pointers/deref' });
+		expect(inC.answer.pictures).toEqual([]);
+
+		await a.deleteTutorPicture({ id: p.id });
+		expect(await mine()).toEqual([]);
+		// Who has seen it keeps it.
+		expect((await other.tutor.getTutor({ exerciseId })).messages.at(-1)!.pictures).toHaveLength(1);
+	});
+
+	it('comes with pictures of KataLab, and takes those of an admin', async () => {
+		const me = (await member()).browser;
+		const prepared = await ask(me, 'draw finished: what the ? operator does with Ok and Err');
+		expect(prepared.answer.pictures[0]).toMatchObject({ title: 'What does ? do?', saved: true, kind: { case: 'flow' } });
+
+		const a = t.admin.tutorAdmin;
+		const data = JSON.stringify({ kind: 'bytes', title: 'B', rows: [{ label: 'x', cells: [{ text: '1', of: 'a' }] }] });
+		const { id } = await a.saveTutorPicture({ about: 'bytes', language: '', data });
+		await a.deleteTutorPicture({ id });
+		for (const bad of ['', '{}', '<svg>', '{"kind":"page","page":"lifetimes"}', '{"kind":"saved","picture":"clone"}']) {
+			await refused(a.saveTutorPicture({ about: 'x', data: bad }), Code.InvalidArgument);
+		}
+		await refused(a.saveTutorPicture({ about: ' ', data }), Code.InvalidArgument);
+		await refused(a.saveTutorPicture({ about: 'x', language: 'java', data }), Code.InvalidArgument);
+		await refused(a.saveTutorPicture({ id: crypto.randomUUID(), about: 'x', data }), Code.NotFound);
+	});
+});
+
 describe('who may what', () => {
 	it('is closed to guests', async () => {
 		const g = new Browser();
@@ -201,6 +263,7 @@ describe('who may what', () => {
 			() => g.tutor.agreeToTutor({}),
 			() => g.tutor.clearTutor({}),
 			() => g.tutor.reportTutor({}),
+			() => g.tutor.keepTutorPicture({}),
 			() => g.tutorAdmin.getTutorAdmin({})
 		];
 		for (const call of calls) await refused(call(), Code.Unauthenticated);
@@ -220,7 +283,9 @@ describe('who may what', () => {
 			() => a.deleteTutorFunction({ id: 'x' }),
 			() => a.tryTutor({ modelId: id }),
 			() => a.blockFromTutor({ accountId: id, blocked: true }),
-			() => a.dismissTutorReport({ messageId: id })
+			() => a.dismissTutorReport({ messageId: id }),
+			() => a.saveTutorPicture({ about: 'x', data: '{}' }),
+			() => a.deleteTutorPicture({ id })
 		];
 		for (const call of calls) await refused(call(), Code.PermissionDenied);
 	});

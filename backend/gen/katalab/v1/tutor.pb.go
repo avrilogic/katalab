@@ -35,6 +35,8 @@ const (
 	TutorPlace_TUTOR_PLACE_EXERCISE TutorPlace = 3
 	// The field for questions of one's own.
 	TutorPlace_TUTOR_PLACE_QUESTION TutorPlace = 4
+	// Below the result that has solved the exercise.
+	TutorPlace_TUTOR_PLACE_SOLVED TutorPlace = 5
 )
 
 // Enum value maps for TutorPlace.
@@ -45,6 +47,7 @@ var (
 		2: "TUTOR_PLACE_SELECTION",
 		3: "TUTOR_PLACE_EXERCISE",
 		4: "TUTOR_PLACE_QUESTION",
+		5: "TUTOR_PLACE_SOLVED",
 	}
 	TutorPlace_value = map[string]int32{
 		"TUTOR_PLACE_UNSPECIFIED": 0,
@@ -52,6 +55,7 @@ var (
 		"TUTOR_PLACE_SELECTION":   2,
 		"TUTOR_PLACE_EXERCISE":    3,
 		"TUTOR_PLACE_QUESTION":    4,
+		"TUTOR_PLACE_SOLVED":      5,
 	}
 )
 
@@ -551,7 +555,12 @@ type TutorPicture struct {
 	//	*TutorPicture_Memory
 	//	*TutorPicture_Lives
 	//	*TutorPicture_Page
-	Kind          isTutorPicture_Kind `protobuf_oneof:"kind"`
+	//	*TutorPicture_Bytes
+	//	*TutorPicture_Sequence
+	//	*TutorPicture_Flow
+	Kind isTutorPicture_Kind `protobuf_oneof:"kind"`
+	// It comes from the catalogue, so there is no need to keep it.
+	Saved         bool `protobuf:"varint,8,opt,name=saved,proto3" json:"saved,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -627,6 +636,40 @@ func (x *TutorPicture) GetPage() *TutorPage {
 	return nil
 }
 
+func (x *TutorPicture) GetBytes() *TutorBytes {
+	if x != nil {
+		if x, ok := x.Kind.(*TutorPicture_Bytes); ok {
+			return x.Bytes
+		}
+	}
+	return nil
+}
+
+func (x *TutorPicture) GetSequence() *TutorSequence {
+	if x != nil {
+		if x, ok := x.Kind.(*TutorPicture_Sequence); ok {
+			return x.Sequence
+		}
+	}
+	return nil
+}
+
+func (x *TutorPicture) GetFlow() *TutorFlow {
+	if x != nil {
+		if x, ok := x.Kind.(*TutorPicture_Flow); ok {
+			return x.Flow
+		}
+	}
+	return nil
+}
+
+func (x *TutorPicture) GetSaved() bool {
+	if x != nil {
+		return x.Saved
+	}
+	return false
+}
+
 type isTutorPicture_Kind interface {
 	isTutorPicture_Kind()
 }
@@ -643,11 +686,477 @@ type TutorPicture_Page struct {
 	Page *TutorPage `protobuf:"bytes,4,opt,name=page,proto3,oneof"`
 }
 
+type TutorPicture_Bytes struct {
+	Bytes *TutorBytes `protobuf:"bytes,5,opt,name=bytes,proto3,oneof"`
+}
+
+type TutorPicture_Sequence struct {
+	Sequence *TutorSequence `protobuf:"bytes,6,opt,name=sequence,proto3,oneof"`
+}
+
+type TutorPicture_Flow struct {
+	Flow *TutorFlow `protobuf:"bytes,7,opt,name=flow,proto3,oneof"`
+}
+
 func (*TutorPicture_Memory) isTutorPicture_Kind() {}
 
 func (*TutorPicture_Lives) isTutorPicture_Kind() {}
 
 func (*TutorPicture_Page) isTutorPicture_Kind() {}
+
+func (*TutorPicture_Bytes) isTutorPicture_Kind() {}
+
+func (*TutorPicture_Sequence) isTutorPicture_Kind() {}
+
+func (*TutorPicture_Flow) isTutorPicture_Kind() {}
+
+// What lies next to each other in memory.
+type TutorBytes struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rows          []*TutorByteRow        `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	Note          string                 `protobuf:"bytes,2,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorBytes) Reset() {
+	*x = TutorBytes{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorBytes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorBytes) ProtoMessage() {}
+
+func (x *TutorBytes) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorBytes.ProtoReflect.Descriptor instead.
+func (*TutorBytes) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *TutorBytes) GetRows() []*TutorByteRow {
+	if x != nil {
+		return x.Rows
+	}
+	return nil
+}
+
+func (x *TutorBytes) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+type TutorByteRow struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	Cells         []*TutorByteCell       `protobuf:"bytes,2,rep,name=cells,proto3" json:"cells,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorByteRow) Reset() {
+	*x = TutorByteRow{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorByteRow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorByteRow) ProtoMessage() {}
+
+func (x *TutorByteRow) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorByteRow.ProtoReflect.Descriptor instead.
+func (*TutorByteRow) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *TutorByteRow) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *TutorByteRow) GetCells() []*TutorByteCell {
+	if x != nil {
+		return x.Cells
+	}
+	return nil
+}
+
+type TutorByteCell struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Text  string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// The field it belongs to; empty for a byte that nobody uses.
+	Of            string `protobuf:"bytes,2,opt,name=of,proto3" json:"of,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorByteCell) Reset() {
+	*x = TutorByteCell{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorByteCell) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorByteCell) ProtoMessage() {}
+
+func (x *TutorByteCell) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorByteCell.ProtoReflect.Descriptor instead.
+func (*TutorByteCell) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TutorByteCell) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *TutorByteCell) GetOf() string {
+	if x != nil {
+		return x.Of
+	}
+	return ""
+}
+
+// Who tells whom what, from top to bottom.
+type TutorSequence struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parties       []string               `protobuf:"bytes,1,rep,name=parties,proto3" json:"parties,omitempty"`
+	Messages      []*TutorSignal         `protobuf:"bytes,2,rep,name=messages,proto3" json:"messages,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorSequence) Reset() {
+	*x = TutorSequence{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorSequence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorSequence) ProtoMessage() {}
+
+func (x *TutorSequence) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorSequence.ProtoReflect.Descriptor instead.
+func (*TutorSequence) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *TutorSequence) GetParties() []string {
+	if x != nil {
+		return x.Parties
+	}
+	return nil
+}
+
+func (x *TutorSequence) GetMessages() []*TutorSignal {
+	if x != nil {
+		return x.Messages
+	}
+	return nil
+}
+
+type TutorSignal struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Numbers of parties, from 0. The same one twice: it does this alone.
+	From int32  `protobuf:"varint,1,opt,name=from,proto3" json:"from,omitempty"`
+	To   int32  `protobuf:"varint,2,opt,name=to,proto3" json:"to,omitempty"`
+	Text string `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	// Here it goes wrong.
+	Bad           bool `protobuf:"varint,4,opt,name=bad,proto3" json:"bad,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorSignal) Reset() {
+	*x = TutorSignal{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorSignal) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorSignal) ProtoMessage() {}
+
+func (x *TutorSignal) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorSignal.ProtoReflect.Descriptor instead.
+func (*TutorSignal) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *TutorSignal) GetFrom() int32 {
+	if x != nil {
+		return x.From
+	}
+	return 0
+}
+
+func (x *TutorSignal) GetTo() int32 {
+	if x != nil {
+		return x.To
+	}
+	return 0
+}
+
+func (x *TutorSignal) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *TutorSignal) GetBad() bool {
+	if x != nil {
+		return x.Bad
+	}
+	return false
+}
+
+// Steps and where they lead; the first node is the beginning.
+type TutorFlow struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Nodes         []*TutorNode           `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	Edges         []*TutorEdge           `protobuf:"bytes,2,rep,name=edges,proto3" json:"edges,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorFlow) Reset() {
+	*x = TutorFlow{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorFlow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorFlow) ProtoMessage() {}
+
+func (x *TutorFlow) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorFlow.ProtoReflect.Descriptor instead.
+func (*TutorFlow) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *TutorFlow) GetNodes() []*TutorNode {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
+}
+
+func (x *TutorFlow) GetEdges() []*TutorEdge {
+	if x != nil {
+		return x.Edges
+	}
+	return nil
+}
+
+type TutorNode struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Text  string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// A question with several ways out.
+	Choice        bool `protobuf:"varint,2,opt,name=choice,proto3" json:"choice,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorNode) Reset() {
+	*x = TutorNode{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorNode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorNode) ProtoMessage() {}
+
+func (x *TutorNode) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorNode.ProtoReflect.Descriptor instead.
+func (*TutorNode) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *TutorNode) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *TutorNode) GetChoice() bool {
+	if x != nil {
+		return x.Choice
+	}
+	return false
+}
+
+type TutorEdge struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Numbers of nodes, from 0.
+	From          int32  `protobuf:"varint,1,opt,name=from,proto3" json:"from,omitempty"`
+	To            int32  `protobuf:"varint,2,opt,name=to,proto3" json:"to,omitempty"`
+	Text          string `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorEdge) Reset() {
+	*x = TutorEdge{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorEdge) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorEdge) ProtoMessage() {}
+
+func (x *TutorEdge) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorEdge.ProtoReflect.Descriptor instead.
+func (*TutorEdge) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *TutorEdge) GetFrom() int32 {
+	if x != nil {
+		return x.From
+	}
+	return 0
+}
+
+func (x *TutorEdge) GetTo() int32 {
+	if x != nil {
+		return x.To
+	}
+	return 0
+}
+
+func (x *TutorEdge) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
 
 // Stack and heap, step by step.
 type TutorMemory struct {
@@ -659,7 +1168,7 @@ type TutorMemory struct {
 
 func (x *TutorMemory) Reset() {
 	*x = TutorMemory{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[5]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -671,7 +1180,7 @@ func (x *TutorMemory) String() string {
 func (*TutorMemory) ProtoMessage() {}
 
 func (x *TutorMemory) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[5]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -684,7 +1193,7 @@ func (x *TutorMemory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorMemory.ProtoReflect.Descriptor instead.
 func (*TutorMemory) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{5}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TutorMemory) GetSteps() []*TutorMemoryStep {
@@ -707,7 +1216,7 @@ type TutorMemoryStep struct {
 
 func (x *TutorMemoryStep) Reset() {
 	*x = TutorMemoryStep{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[6]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -719,7 +1228,7 @@ func (x *TutorMemoryStep) String() string {
 func (*TutorMemoryStep) ProtoMessage() {}
 
 func (x *TutorMemoryStep) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[6]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -732,7 +1241,7 @@ func (x *TutorMemoryStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorMemoryStep.ProtoReflect.Descriptor instead.
 func (*TutorMemoryStep) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{6}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *TutorMemoryStep) GetLine() int32 {
@@ -773,7 +1282,7 @@ type TutorFrame struct {
 
 func (x *TutorFrame) Reset() {
 	*x = TutorFrame{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[7]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +1294,7 @@ func (x *TutorFrame) String() string {
 func (*TutorFrame) ProtoMessage() {}
 
 func (x *TutorFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[7]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +1307,7 @@ func (x *TutorFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorFrame.ProtoReflect.Descriptor instead.
 func (*TutorFrame) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{7}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *TutorFrame) GetName() string {
@@ -835,7 +1344,7 @@ type TutorVariable struct {
 
 func (x *TutorVariable) Reset() {
 	*x = TutorVariable{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[8]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -847,7 +1356,7 @@ func (x *TutorVariable) String() string {
 func (*TutorVariable) ProtoMessage() {}
 
 func (x *TutorVariable) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[8]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -860,7 +1369,7 @@ func (x *TutorVariable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorVariable.ProtoReflect.Descriptor instead.
 func (*TutorVariable) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{8}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *TutorVariable) GetName() string {
@@ -923,7 +1432,7 @@ type TutorBlock struct {
 
 func (x *TutorBlock) Reset() {
 	*x = TutorBlock{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[9]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -935,7 +1444,7 @@ func (x *TutorBlock) String() string {
 func (*TutorBlock) ProtoMessage() {}
 
 func (x *TutorBlock) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[9]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -948,7 +1457,7 @@ func (x *TutorBlock) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorBlock.ProtoReflect.Descriptor instead.
 func (*TutorBlock) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{9}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TutorBlock) GetId() string {
@@ -988,7 +1497,7 @@ type TutorLives struct {
 
 func (x *TutorLives) Reset() {
 	*x = TutorLives{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[10]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1000,7 +1509,7 @@ func (x *TutorLives) String() string {
 func (*TutorLives) ProtoMessage() {}
 
 func (x *TutorLives) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[10]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1013,7 +1522,7 @@ func (x *TutorLives) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorLives.ProtoReflect.Descriptor instead.
 func (*TutorLives) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{10}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *TutorLives) GetFirstLine() int32 {
@@ -1064,7 +1573,7 @@ type TutorLife struct {
 
 func (x *TutorLife) Reset() {
 	*x = TutorLife{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[11]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1076,7 +1585,7 @@ func (x *TutorLife) String() string {
 func (*TutorLife) ProtoMessage() {}
 
 func (x *TutorLife) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[11]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1089,7 +1598,7 @@ func (x *TutorLife) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorLife.ProtoReflect.Descriptor instead.
 func (*TutorLife) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{11}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *TutorLife) GetName() string {
@@ -1131,7 +1640,7 @@ type TutorPage struct {
 
 func (x *TutorPage) Reset() {
 	*x = TutorPage{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[12]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1143,7 +1652,7 @@ func (x *TutorPage) String() string {
 func (*TutorPage) ProtoMessage() {}
 
 func (x *TutorPage) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[12]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1156,7 +1665,7 @@ func (x *TutorPage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorPage.ProtoReflect.Descriptor instead.
 func (*TutorPage) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{12}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TutorPage) GetHref() string {
@@ -1176,7 +1685,7 @@ type TutorRecipient struct {
 
 func (x *TutorRecipient) Reset() {
 	*x = TutorRecipient{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[13]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1188,7 +1697,7 @@ func (x *TutorRecipient) String() string {
 func (*TutorRecipient) ProtoMessage() {}
 
 func (x *TutorRecipient) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[13]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1201,7 +1710,7 @@ func (x *TutorRecipient) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorRecipient.ProtoReflect.Descriptor instead.
 func (*TutorRecipient) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{13}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *TutorRecipient) GetProviderId() string {
@@ -1227,7 +1736,7 @@ type GetTutorRequest struct {
 
 func (x *GetTutorRequest) Reset() {
 	*x = GetTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[14]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1239,7 +1748,7 @@ func (x *GetTutorRequest) String() string {
 func (*GetTutorRequest) ProtoMessage() {}
 
 func (x *GetTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[14]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1252,7 +1761,7 @@ func (x *GetTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTutorRequest.ProtoReflect.Descriptor instead.
 func (*GetTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{14}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetTutorRequest) GetExerciseId() string {
@@ -1275,7 +1784,7 @@ type GetTutorResponse struct {
 
 func (x *GetTutorResponse) Reset() {
 	*x = GetTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[15]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1287,7 +1796,7 @@ func (x *GetTutorResponse) String() string {
 func (*GetTutorResponse) ProtoMessage() {}
 
 func (x *GetTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[15]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1300,7 +1809,7 @@ func (x *GetTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTutorResponse.ProtoReflect.Descriptor instead.
 func (*GetTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{15}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetTutorResponse) GetOffers() []*TutorOffer {
@@ -1333,7 +1842,7 @@ type AgreeToTutorRequest struct {
 
 func (x *AgreeToTutorRequest) Reset() {
 	*x = AgreeToTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[16]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1345,7 +1854,7 @@ func (x *AgreeToTutorRequest) String() string {
 func (*AgreeToTutorRequest) ProtoMessage() {}
 
 func (x *AgreeToTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[16]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1358,7 +1867,7 @@ func (x *AgreeToTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgreeToTutorRequest.ProtoReflect.Descriptor instead.
 func (*AgreeToTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{16}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AgreeToTutorRequest) GetProviderIds() []string {
@@ -1376,7 +1885,7 @@ type AgreeToTutorResponse struct {
 
 func (x *AgreeToTutorResponse) Reset() {
 	*x = AgreeToTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[17]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1388,7 +1897,7 @@ func (x *AgreeToTutorResponse) String() string {
 func (*AgreeToTutorResponse) ProtoMessage() {}
 
 func (x *AgreeToTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[17]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1401,7 +1910,7 @@ func (x *AgreeToTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgreeToTutorResponse.ProtoReflect.Descriptor instead.
 func (*AgreeToTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{17}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{25}
 }
 
 type AskTutorRequest struct {
@@ -1424,7 +1933,7 @@ type AskTutorRequest struct {
 
 func (x *AskTutorRequest) Reset() {
 	*x = AskTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[18]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1436,7 +1945,7 @@ func (x *AskTutorRequest) String() string {
 func (*AskTutorRequest) ProtoMessage() {}
 
 func (x *AskTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[18]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1449,7 +1958,7 @@ func (x *AskTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskTutorRequest.ProtoReflect.Descriptor instead.
 func (*AskTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{18}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AskTutorRequest) GetExerciseId() string {
@@ -1526,7 +2035,7 @@ type AskTutorResponse struct {
 
 func (x *AskTutorResponse) Reset() {
 	*x = AskTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[19]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1538,7 +2047,7 @@ func (x *AskTutorResponse) String() string {
 func (*AskTutorResponse) ProtoMessage() {}
 
 func (x *AskTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[19]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1551,7 +2060,7 @@ func (x *AskTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskTutorResponse.ProtoReflect.Descriptor instead.
 func (*AskTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{19}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AskTutorResponse) GetEvent() isAskTutorResponse_Event {
@@ -1637,7 +2146,7 @@ type TutorChecking struct {
 
 func (x *TutorChecking) Reset() {
 	*x = TutorChecking{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[20]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1649,7 +2158,7 @@ func (x *TutorChecking) String() string {
 func (*TutorChecking) ProtoMessage() {}
 
 func (x *TutorChecking) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[20]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1662,7 +2171,7 @@ func (x *TutorChecking) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorChecking.ProtoReflect.Descriptor instead.
 func (*TutorChecking) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{20}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{28}
 }
 
 type ClearTutorRequest struct {
@@ -1675,7 +2184,7 @@ type ClearTutorRequest struct {
 
 func (x *ClearTutorRequest) Reset() {
 	*x = ClearTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[21]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1687,7 +2196,7 @@ func (x *ClearTutorRequest) String() string {
 func (*ClearTutorRequest) ProtoMessage() {}
 
 func (x *ClearTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[21]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1700,7 +2209,7 @@ func (x *ClearTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearTutorRequest.ProtoReflect.Descriptor instead.
 func (*ClearTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{21}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ClearTutorRequest) GetExerciseId() string {
@@ -1718,7 +2227,7 @@ type ClearTutorResponse struct {
 
 func (x *ClearTutorResponse) Reset() {
 	*x = ClearTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[22]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1730,7 +2239,7 @@ func (x *ClearTutorResponse) String() string {
 func (*ClearTutorResponse) ProtoMessage() {}
 
 func (x *ClearTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[22]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1743,7 +2252,96 @@ func (x *ClearTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearTutorResponse.ProtoReflect.Descriptor instead.
 func (*ClearTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{22}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{30}
+}
+
+type KeepTutorPictureRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	MessageId string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// Its number in `pictures`, from 0.
+	Index         int32 `protobuf:"varint,2,opt,name=index,proto3" json:"index,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeepTutorPictureRequest) Reset() {
+	*x = KeepTutorPictureRequest{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeepTutorPictureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeepTutorPictureRequest) ProtoMessage() {}
+
+func (x *KeepTutorPictureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeepTutorPictureRequest.ProtoReflect.Descriptor instead.
+func (*KeepTutorPictureRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *KeepTutorPictureRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+func (x *KeepTutorPictureRequest) GetIndex() int32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+type KeepTutorPictureResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeepTutorPictureResponse) Reset() {
+	*x = KeepTutorPictureResponse{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeepTutorPictureResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeepTutorPictureResponse) ProtoMessage() {}
+
+func (x *KeepTutorPictureResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeepTutorPictureResponse.ProtoReflect.Descriptor instead.
+func (*KeepTutorPictureResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{32}
 }
 
 type ReportTutorRequest struct {
@@ -1755,7 +2353,7 @@ type ReportTutorRequest struct {
 
 func (x *ReportTutorRequest) Reset() {
 	*x = ReportTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[23]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1767,7 +2365,7 @@ func (x *ReportTutorRequest) String() string {
 func (*ReportTutorRequest) ProtoMessage() {}
 
 func (x *ReportTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[23]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1780,7 +2378,7 @@ func (x *ReportTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportTutorRequest.ProtoReflect.Descriptor instead.
 func (*ReportTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{23}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ReportTutorRequest) GetMessageId() string {
@@ -1798,7 +2396,7 @@ type ReportTutorResponse struct {
 
 func (x *ReportTutorResponse) Reset() {
 	*x = ReportTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[24]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1810,7 +2408,7 @@ func (x *ReportTutorResponse) String() string {
 func (*ReportTutorResponse) ProtoMessage() {}
 
 func (x *ReportTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[24]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1823,7 +2421,7 @@ func (x *ReportTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportTutorResponse.ProtoReflect.Descriptor instead.
 func (*ReportTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{24}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{34}
 }
 
 type TutorSettings struct {
@@ -1840,7 +2438,7 @@ type TutorSettings struct {
 
 func (x *TutorSettings) Reset() {
 	*x = TutorSettings{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[25]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1852,7 +2450,7 @@ func (x *TutorSettings) String() string {
 func (*TutorSettings) ProtoMessage() {}
 
 func (x *TutorSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[25]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1865,7 +2463,7 @@ func (x *TutorSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorSettings.ProtoReflect.Descriptor instead.
 func (*TutorSettings) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{25}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *TutorSettings) GetEnabled() bool {
@@ -1925,7 +2523,7 @@ type TutorProvider struct {
 
 func (x *TutorProvider) Reset() {
 	*x = TutorProvider{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[26]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1937,7 +2535,7 @@ func (x *TutorProvider) String() string {
 func (*TutorProvider) ProtoMessage() {}
 
 func (x *TutorProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[26]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1950,7 +2548,7 @@ func (x *TutorProvider) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorProvider.ProtoReflect.Descriptor instead.
 func (*TutorProvider) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{26}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *TutorProvider) GetId() string {
@@ -2015,7 +2613,7 @@ type TutorModel struct {
 
 func (x *TutorModel) Reset() {
 	*x = TutorModel{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[27]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2027,7 +2625,7 @@ func (x *TutorModel) String() string {
 func (*TutorModel) ProtoMessage() {}
 
 func (x *TutorModel) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[27]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2040,7 +2638,7 @@ func (x *TutorModel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorModel.ProtoReflect.Descriptor instead.
 func (*TutorModel) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{27}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *TutorModel) GetId() string {
@@ -2128,7 +2726,7 @@ type TutorFunction struct {
 
 func (x *TutorFunction) Reset() {
 	*x = TutorFunction{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[28]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2140,7 +2738,7 @@ func (x *TutorFunction) String() string {
 func (*TutorFunction) ProtoMessage() {}
 
 func (x *TutorFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[28]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2153,7 +2751,7 @@ func (x *TutorFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorFunction.ProtoReflect.Descriptor instead.
 func (*TutorFunction) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{28}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *TutorFunction) GetId() string {
@@ -2266,7 +2864,7 @@ type TutorSum struct {
 
 func (x *TutorSum) Reset() {
 	*x = TutorSum{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[29]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2278,7 +2876,7 @@ func (x *TutorSum) String() string {
 func (*TutorSum) ProtoMessage() {}
 
 func (x *TutorSum) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[29]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2291,7 +2889,7 @@ func (x *TutorSum) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorSum.ProtoReflect.Descriptor instead.
 func (*TutorSum) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{29}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *TutorSum) GetName() string {
@@ -2328,7 +2926,7 @@ type TutorAccountSum struct {
 
 func (x *TutorAccountSum) Reset() {
 	*x = TutorAccountSum{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[30]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2340,7 +2938,7 @@ func (x *TutorAccountSum) String() string {
 func (*TutorAccountSum) ProtoMessage() {}
 
 func (x *TutorAccountSum) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[30]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2353,7 +2951,7 @@ func (x *TutorAccountSum) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorAccountSum.ProtoReflect.Descriptor instead.
 func (*TutorAccountSum) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{30}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *TutorAccountSum) GetAccountId() string {
@@ -2404,7 +3002,7 @@ type TutorReport struct {
 
 func (x *TutorReport) Reset() {
 	*x = TutorReport{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[31]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2416,7 +3014,7 @@ func (x *TutorReport) String() string {
 func (*TutorReport) ProtoMessage() {}
 
 func (x *TutorReport) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[31]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2429,7 +3027,7 @@ func (x *TutorReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TutorReport.ProtoReflect.Descriptor instead.
 func (*TutorReport) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{31}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *TutorReport) GetMessageId() string {
@@ -2467,6 +3065,120 @@ func (x *TutorReport) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// A picture of the catalogue.
+type TutorSavedPicture struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Where it was made; empty for one by an admin.
+	ExerciseId string `protobuf:"bytes,2,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
+	// "rust", "c", or empty for both.
+	Language string `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
+	// When it fits, in a line; the model chooses by it.
+	About   string        `protobuf:"bytes,4,opt,name=about,proto3" json:"about,omitempty"`
+	Picture *TutorPicture `protobuf:"bytes,5,opt,name=picture,proto3" json:"picture,omitempty"`
+	// The same as JSON, in the form the model writes (docu/tutor.md).
+	Data      string `protobuf:"bytes,6,opt,name=data,proto3" json:"data,omitempty"`
+	Published bool   `protobuf:"varint,7,opt,name=published,proto3" json:"published,omitempty"`
+	// In how many answers it was shown.
+	Shown         int32                  `protobuf:"varint,8,opt,name=shown,proto3" json:"shown,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TutorSavedPicture) Reset() {
+	*x = TutorSavedPicture{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TutorSavedPicture) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TutorSavedPicture) ProtoMessage() {}
+
+func (x *TutorSavedPicture) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TutorSavedPicture.ProtoReflect.Descriptor instead.
+func (*TutorSavedPicture) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *TutorSavedPicture) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *TutorSavedPicture) GetExerciseId() string {
+	if x != nil {
+		return x.ExerciseId
+	}
+	return ""
+}
+
+func (x *TutorSavedPicture) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *TutorSavedPicture) GetAbout() string {
+	if x != nil {
+		return x.About
+	}
+	return ""
+}
+
+func (x *TutorSavedPicture) GetPicture() *TutorPicture {
+	if x != nil {
+		return x.Picture
+	}
+	return nil
+}
+
+func (x *TutorSavedPicture) GetData() string {
+	if x != nil {
+		return x.Data
+	}
+	return ""
+}
+
+func (x *TutorSavedPicture) GetPublished() bool {
+	if x != nil {
+		return x.Published
+	}
+	return false
+}
+
+func (x *TutorSavedPicture) GetShown() int32 {
+	if x != nil {
+		return x.Shown
+	}
+	return 0
+}
+
+func (x *TutorSavedPicture) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type GetTutorAdminRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -2475,7 +3187,7 @@ type GetTutorAdminRequest struct {
 
 func (x *GetTutorAdminRequest) Reset() {
 	*x = GetTutorAdminRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[32]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2487,7 +3199,7 @@ func (x *GetTutorAdminRequest) String() string {
 func (*GetTutorAdminRequest) ProtoMessage() {}
 
 func (x *GetTutorAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[32]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2500,7 +3212,7 @@ func (x *GetTutorAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTutorAdminRequest.ProtoReflect.Descriptor instead.
 func (*GetTutorAdminRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{32}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{43}
 }
 
 type GetTutorAdminResponse struct {
@@ -2518,14 +3230,16 @@ type GetTutorAdminResponse struct {
 	Accounts   []*TutorAccountSum `protobuf:"bytes,10,rep,name=accounts,proto3" json:"accounts,omitempty"`
 	Reports    []*TutorReport     `protobuf:"bytes,11,rep,name=reports,proto3" json:"reports,omitempty"`
 	// Addresses the operator allows for providers.
-	AllowedUrls   []string `protobuf:"bytes,12,rep,name=allowed_urls,json=allowedUrls,proto3" json:"allowed_urls,omitempty"`
+	AllowedUrls []string `protobuf:"bytes,12,rep,name=allowed_urls,json=allowedUrls,proto3" json:"allowed_urls,omitempty"`
+	// Those that wait first, then the published ones, the newest first.
+	Pictures      []*TutorSavedPicture `protobuf:"bytes,13,rep,name=pictures,proto3" json:"pictures,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetTutorAdminResponse) Reset() {
 	*x = GetTutorAdminResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[33]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2537,7 +3251,7 @@ func (x *GetTutorAdminResponse) String() string {
 func (*GetTutorAdminResponse) ProtoMessage() {}
 
 func (x *GetTutorAdminResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[33]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2550,7 +3264,7 @@ func (x *GetTutorAdminResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTutorAdminResponse.ProtoReflect.Descriptor instead.
 func (*GetTutorAdminResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{33}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *GetTutorAdminResponse) GetSettings() *TutorSettings {
@@ -2637,6 +3351,13 @@ func (x *GetTutorAdminResponse) GetAllowedUrls() []string {
 	return nil
 }
 
+func (x *GetTutorAdminResponse) GetPictures() []*TutorSavedPicture {
+	if x != nil {
+		return x.Pictures
+	}
+	return nil
+}
+
 type SaveTutorSettingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Settings      *TutorSettings         `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
@@ -2646,7 +3367,7 @@ type SaveTutorSettingsRequest struct {
 
 func (x *SaveTutorSettingsRequest) Reset() {
 	*x = SaveTutorSettingsRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[34]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2658,7 +3379,7 @@ func (x *SaveTutorSettingsRequest) String() string {
 func (*SaveTutorSettingsRequest) ProtoMessage() {}
 
 func (x *SaveTutorSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[34]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2671,7 +3392,7 @@ func (x *SaveTutorSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorSettingsRequest.ProtoReflect.Descriptor instead.
 func (*SaveTutorSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{34}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SaveTutorSettingsRequest) GetSettings() *TutorSettings {
@@ -2689,7 +3410,7 @@ type SaveTutorSettingsResponse struct {
 
 func (x *SaveTutorSettingsResponse) Reset() {
 	*x = SaveTutorSettingsResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[35]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2701,7 +3422,7 @@ func (x *SaveTutorSettingsResponse) String() string {
 func (*SaveTutorSettingsResponse) ProtoMessage() {}
 
 func (x *SaveTutorSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[35]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2714,7 +3435,7 @@ func (x *SaveTutorSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorSettingsResponse.ProtoReflect.Descriptor instead.
 func (*SaveTutorSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{35}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{46}
 }
 
 type SaveTutorProviderRequest struct {
@@ -2729,7 +3450,7 @@ type SaveTutorProviderRequest struct {
 
 func (x *SaveTutorProviderRequest) Reset() {
 	*x = SaveTutorProviderRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[36]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2741,7 +3462,7 @@ func (x *SaveTutorProviderRequest) String() string {
 func (*SaveTutorProviderRequest) ProtoMessage() {}
 
 func (x *SaveTutorProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[36]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2754,7 +3475,7 @@ func (x *SaveTutorProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorProviderRequest.ProtoReflect.Descriptor instead.
 func (*SaveTutorProviderRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{36}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SaveTutorProviderRequest) GetProvider() *TutorProvider {
@@ -2780,7 +3501,7 @@ type SaveTutorProviderResponse struct {
 
 func (x *SaveTutorProviderResponse) Reset() {
 	*x = SaveTutorProviderResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[37]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2792,7 +3513,7 @@ func (x *SaveTutorProviderResponse) String() string {
 func (*SaveTutorProviderResponse) ProtoMessage() {}
 
 func (x *SaveTutorProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[37]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2805,7 +3526,7 @@ func (x *SaveTutorProviderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorProviderResponse.ProtoReflect.Descriptor instead.
 func (*SaveTutorProviderResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{37}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SaveTutorProviderResponse) GetId() string {
@@ -2824,7 +3545,7 @@ type DeleteTutorProviderRequest struct {
 
 func (x *DeleteTutorProviderRequest) Reset() {
 	*x = DeleteTutorProviderRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[38]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2836,7 +3557,7 @@ func (x *DeleteTutorProviderRequest) String() string {
 func (*DeleteTutorProviderRequest) ProtoMessage() {}
 
 func (x *DeleteTutorProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[38]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2849,7 +3570,7 @@ func (x *DeleteTutorProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorProviderRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTutorProviderRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{38}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DeleteTutorProviderRequest) GetId() string {
@@ -2867,7 +3588,7 @@ type DeleteTutorProviderResponse struct {
 
 func (x *DeleteTutorProviderResponse) Reset() {
 	*x = DeleteTutorProviderResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[39]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2879,7 +3600,7 @@ func (x *DeleteTutorProviderResponse) String() string {
 func (*DeleteTutorProviderResponse) ProtoMessage() {}
 
 func (x *DeleteTutorProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[39]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2892,7 +3613,7 @@ func (x *DeleteTutorProviderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorProviderResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTutorProviderResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{39}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{50}
 }
 
 type SaveTutorModelRequest struct {
@@ -2904,7 +3625,7 @@ type SaveTutorModelRequest struct {
 
 func (x *SaveTutorModelRequest) Reset() {
 	*x = SaveTutorModelRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[40]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2916,7 +3637,7 @@ func (x *SaveTutorModelRequest) String() string {
 func (*SaveTutorModelRequest) ProtoMessage() {}
 
 func (x *SaveTutorModelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[40]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2929,7 +3650,7 @@ func (x *SaveTutorModelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorModelRequest.ProtoReflect.Descriptor instead.
 func (*SaveTutorModelRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{40}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SaveTutorModelRequest) GetModel() *TutorModel {
@@ -2948,7 +3669,7 @@ type SaveTutorModelResponse struct {
 
 func (x *SaveTutorModelResponse) Reset() {
 	*x = SaveTutorModelResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[41]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2960,7 +3681,7 @@ func (x *SaveTutorModelResponse) String() string {
 func (*SaveTutorModelResponse) ProtoMessage() {}
 
 func (x *SaveTutorModelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[41]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2973,7 +3694,7 @@ func (x *SaveTutorModelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorModelResponse.ProtoReflect.Descriptor instead.
 func (*SaveTutorModelResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{41}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *SaveTutorModelResponse) GetId() string {
@@ -2992,7 +3713,7 @@ type DeleteTutorModelRequest struct {
 
 func (x *DeleteTutorModelRequest) Reset() {
 	*x = DeleteTutorModelRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[42]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3004,7 +3725,7 @@ func (x *DeleteTutorModelRequest) String() string {
 func (*DeleteTutorModelRequest) ProtoMessage() {}
 
 func (x *DeleteTutorModelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[42]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3017,7 +3738,7 @@ func (x *DeleteTutorModelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorModelRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTutorModelRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{42}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *DeleteTutorModelRequest) GetId() string {
@@ -3035,7 +3756,7 @@ type DeleteTutorModelResponse struct {
 
 func (x *DeleteTutorModelResponse) Reset() {
 	*x = DeleteTutorModelResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[43]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3047,7 +3768,7 @@ func (x *DeleteTutorModelResponse) String() string {
 func (*DeleteTutorModelResponse) ProtoMessage() {}
 
 func (x *DeleteTutorModelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[43]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3060,7 +3781,7 @@ func (x *DeleteTutorModelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorModelResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTutorModelResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{43}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{54}
 }
 
 type SaveTutorFunctionRequest struct {
@@ -3073,7 +3794,7 @@ type SaveTutorFunctionRequest struct {
 
 func (x *SaveTutorFunctionRequest) Reset() {
 	*x = SaveTutorFunctionRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[44]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3085,7 +3806,7 @@ func (x *SaveTutorFunctionRequest) String() string {
 func (*SaveTutorFunctionRequest) ProtoMessage() {}
 
 func (x *SaveTutorFunctionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[44]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3098,7 +3819,7 @@ func (x *SaveTutorFunctionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorFunctionRequest.ProtoReflect.Descriptor instead.
 func (*SaveTutorFunctionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{44}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *SaveTutorFunctionRequest) GetFunction() *TutorFunction {
@@ -3117,7 +3838,7 @@ type SaveTutorFunctionResponse struct {
 
 func (x *SaveTutorFunctionResponse) Reset() {
 	*x = SaveTutorFunctionResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[45]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3129,7 +3850,7 @@ func (x *SaveTutorFunctionResponse) String() string {
 func (*SaveTutorFunctionResponse) ProtoMessage() {}
 
 func (x *SaveTutorFunctionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[45]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3142,7 +3863,7 @@ func (x *SaveTutorFunctionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTutorFunctionResponse.ProtoReflect.Descriptor instead.
 func (*SaveTutorFunctionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{45}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *SaveTutorFunctionResponse) GetId() string {
@@ -3161,7 +3882,7 @@ type DeleteTutorFunctionRequest struct {
 
 func (x *DeleteTutorFunctionRequest) Reset() {
 	*x = DeleteTutorFunctionRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[46]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3173,7 +3894,7 @@ func (x *DeleteTutorFunctionRequest) String() string {
 func (*DeleteTutorFunctionRequest) ProtoMessage() {}
 
 func (x *DeleteTutorFunctionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[46]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3186,7 +3907,7 @@ func (x *DeleteTutorFunctionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorFunctionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTutorFunctionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{46}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *DeleteTutorFunctionRequest) GetId() string {
@@ -3204,7 +3925,7 @@ type DeleteTutorFunctionResponse struct {
 
 func (x *DeleteTutorFunctionResponse) Reset() {
 	*x = DeleteTutorFunctionResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[47]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3216,7 +3937,7 @@ func (x *DeleteTutorFunctionResponse) String() string {
 func (*DeleteTutorFunctionResponse) ProtoMessage() {}
 
 func (x *DeleteTutorFunctionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[47]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3229,7 +3950,7 @@ func (x *DeleteTutorFunctionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTutorFunctionResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTutorFunctionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{47}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{58}
 }
 
 type TryTutorRequest struct {
@@ -3249,7 +3970,7 @@ type TryTutorRequest struct {
 
 func (x *TryTutorRequest) Reset() {
 	*x = TryTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[48]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3261,7 +3982,7 @@ func (x *TryTutorRequest) String() string {
 func (*TryTutorRequest) ProtoMessage() {}
 
 func (x *TryTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[48]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3274,7 +3995,7 @@ func (x *TryTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryTutorRequest.ProtoReflect.Descriptor instead.
 func (*TryTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{48}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *TryTutorRequest) GetModelId() string {
@@ -3345,7 +4066,7 @@ type TryTutorResponse struct {
 
 func (x *TryTutorResponse) Reset() {
 	*x = TryTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[49]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3357,7 +4078,7 @@ func (x *TryTutorResponse) String() string {
 func (*TryTutorResponse) ProtoMessage() {}
 
 func (x *TryTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[49]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3370,7 +4091,7 @@ func (x *TryTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryTutorResponse.ProtoReflect.Descriptor instead.
 func (*TryTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{49}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *TryTutorResponse) GetText() string {
@@ -3404,7 +4125,7 @@ type BlockFromTutorRequest struct {
 
 func (x *BlockFromTutorRequest) Reset() {
 	*x = BlockFromTutorRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[50]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3416,7 +4137,7 @@ func (x *BlockFromTutorRequest) String() string {
 func (*BlockFromTutorRequest) ProtoMessage() {}
 
 func (x *BlockFromTutorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[50]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3429,7 +4150,7 @@ func (x *BlockFromTutorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockFromTutorRequest.ProtoReflect.Descriptor instead.
 func (*BlockFromTutorRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{50}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *BlockFromTutorRequest) GetAccountId() string {
@@ -3454,7 +4175,7 @@ type BlockFromTutorResponse struct {
 
 func (x *BlockFromTutorResponse) Reset() {
 	*x = BlockFromTutorResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[51]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3466,7 +4187,7 @@ func (x *BlockFromTutorResponse) String() string {
 func (*BlockFromTutorResponse) ProtoMessage() {}
 
 func (x *BlockFromTutorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[51]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3479,7 +4200,208 @@ func (x *BlockFromTutorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockFromTutorResponse.ProtoReflect.Descriptor instead.
 func (*BlockFromTutorResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{51}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{62}
+}
+
+type SaveTutorPictureRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// With an empty id it is a new one.
+	Id            string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	About         string `protobuf:"bytes,2,opt,name=about,proto3" json:"about,omitempty"`
+	Language      string `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
+	Data          string `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	Published     bool   `protobuf:"varint,5,opt,name=published,proto3" json:"published,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveTutorPictureRequest) Reset() {
+	*x = SaveTutorPictureRequest{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveTutorPictureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveTutorPictureRequest) ProtoMessage() {}
+
+func (x *SaveTutorPictureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveTutorPictureRequest.ProtoReflect.Descriptor instead.
+func (*SaveTutorPictureRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *SaveTutorPictureRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SaveTutorPictureRequest) GetAbout() string {
+	if x != nil {
+		return x.About
+	}
+	return ""
+}
+
+func (x *SaveTutorPictureRequest) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *SaveTutorPictureRequest) GetData() string {
+	if x != nil {
+		return x.Data
+	}
+	return ""
+}
+
+func (x *SaveTutorPictureRequest) GetPublished() bool {
+	if x != nil {
+		return x.Published
+	}
+	return false
+}
+
+type SaveTutorPictureResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveTutorPictureResponse) Reset() {
+	*x = SaveTutorPictureResponse{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveTutorPictureResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveTutorPictureResponse) ProtoMessage() {}
+
+func (x *SaveTutorPictureResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveTutorPictureResponse.ProtoReflect.Descriptor instead.
+func (*SaveTutorPictureResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *SaveTutorPictureResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteTutorPictureRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteTutorPictureRequest) Reset() {
+	*x = DeleteTutorPictureRequest{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteTutorPictureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteTutorPictureRequest) ProtoMessage() {}
+
+func (x *DeleteTutorPictureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteTutorPictureRequest.ProtoReflect.Descriptor instead.
+func (*DeleteTutorPictureRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *DeleteTutorPictureRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteTutorPictureResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteTutorPictureResponse) Reset() {
+	*x = DeleteTutorPictureResponse{}
+	mi := &file_katalab_v1_tutor_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteTutorPictureResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteTutorPictureResponse) ProtoMessage() {}
+
+func (x *DeleteTutorPictureResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_tutor_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteTutorPictureResponse.ProtoReflect.Descriptor instead.
+func (*DeleteTutorPictureResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{66}
 }
 
 type DismissTutorReportRequest struct {
@@ -3491,7 +4413,7 @@ type DismissTutorReportRequest struct {
 
 func (x *DismissTutorReportRequest) Reset() {
 	*x = DismissTutorReportRequest{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[52]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3503,7 +4425,7 @@ func (x *DismissTutorReportRequest) String() string {
 func (*DismissTutorReportRequest) ProtoMessage() {}
 
 func (x *DismissTutorReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[52]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3516,7 +4438,7 @@ func (x *DismissTutorReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissTutorReportRequest.ProtoReflect.Descriptor instead.
 func (*DismissTutorReportRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{52}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *DismissTutorReportRequest) GetMessageId() string {
@@ -3534,7 +4456,7 @@ type DismissTutorReportResponse struct {
 
 func (x *DismissTutorReportResponse) Reset() {
 	*x = DismissTutorReportResponse{}
-	mi := &file_katalab_v1_tutor_proto_msgTypes[53]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3546,7 +4468,7 @@ func (x *DismissTutorReportResponse) String() string {
 func (*DismissTutorReportResponse) ProtoMessage() {}
 
 func (x *DismissTutorReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_tutor_proto_msgTypes[53]
+	mi := &file_katalab_v1_tutor_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3559,7 +4481,7 @@ func (x *DismissTutorReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissTutorReportResponse.ProtoReflect.Descriptor instead.
 func (*DismissTutorReportResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{53}
+	return file_katalab_v1_tutor_proto_rawDescGZIP(), []int{68}
 }
 
 var File_katalab_v1_tutor_proto protoreflect.FileDescriptor
@@ -3597,13 +4519,45 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x03old\x18\x02 \x03(\tR\x03old\x12\x10\n" +
 	"\x03new\x18\x03 \x03(\tR\x03new\x12\x16\n" +
 	"\x06before\x18\x04 \x01(\tR\x06before\x12\x14\n" +
-	"\x05after\x18\x05 \x01(\tR\x05after\"\xbc\x01\n" +
+	"\x05after\x18\x05 \x01(\tR\x05after\"\xe8\x02\n" +
 	"\fTutorPicture\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x121\n" +
 	"\x06memory\x18\x02 \x01(\v2\x17.katalab.v1.TutorMemoryH\x00R\x06memory\x12.\n" +
 	"\x05lives\x18\x03 \x01(\v2\x16.katalab.v1.TutorLivesH\x00R\x05lives\x12+\n" +
-	"\x04page\x18\x04 \x01(\v2\x15.katalab.v1.TutorPageH\x00R\x04pageB\x06\n" +
-	"\x04kind\"@\n" +
+	"\x04page\x18\x04 \x01(\v2\x15.katalab.v1.TutorPageH\x00R\x04page\x12.\n" +
+	"\x05bytes\x18\x05 \x01(\v2\x16.katalab.v1.TutorBytesH\x00R\x05bytes\x127\n" +
+	"\bsequence\x18\x06 \x01(\v2\x19.katalab.v1.TutorSequenceH\x00R\bsequence\x12+\n" +
+	"\x04flow\x18\a \x01(\v2\x15.katalab.v1.TutorFlowH\x00R\x04flow\x12\x14\n" +
+	"\x05saved\x18\b \x01(\bR\x05savedB\x06\n" +
+	"\x04kind\"N\n" +
+	"\n" +
+	"TutorBytes\x12,\n" +
+	"\x04rows\x18\x01 \x03(\v2\x18.katalab.v1.TutorByteRowR\x04rows\x12\x12\n" +
+	"\x04note\x18\x02 \x01(\tR\x04note\"U\n" +
+	"\fTutorByteRow\x12\x14\n" +
+	"\x05label\x18\x01 \x01(\tR\x05label\x12/\n" +
+	"\x05cells\x18\x02 \x03(\v2\x19.katalab.v1.TutorByteCellR\x05cells\"3\n" +
+	"\rTutorByteCell\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x0e\n" +
+	"\x02of\x18\x02 \x01(\tR\x02of\"^\n" +
+	"\rTutorSequence\x12\x18\n" +
+	"\aparties\x18\x01 \x03(\tR\aparties\x123\n" +
+	"\bmessages\x18\x02 \x03(\v2\x17.katalab.v1.TutorSignalR\bmessages\"W\n" +
+	"\vTutorSignal\x12\x12\n" +
+	"\x04from\x18\x01 \x01(\x05R\x04from\x12\x0e\n" +
+	"\x02to\x18\x02 \x01(\x05R\x02to\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\x12\x10\n" +
+	"\x03bad\x18\x04 \x01(\bR\x03bad\"e\n" +
+	"\tTutorFlow\x12+\n" +
+	"\x05nodes\x18\x01 \x03(\v2\x15.katalab.v1.TutorNodeR\x05nodes\x12+\n" +
+	"\x05edges\x18\x02 \x03(\v2\x15.katalab.v1.TutorEdgeR\x05edges\"7\n" +
+	"\tTutorNode\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x16\n" +
+	"\x06choice\x18\x02 \x01(\bR\x06choice\"C\n" +
+	"\tTutorEdge\x12\x12\n" +
+	"\x04from\x18\x01 \x01(\x05R\x04from\x12\x0e\n" +
+	"\x02to\x18\x02 \x01(\x05R\x02to\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"@\n" +
 	"\vTutorMemory\x121\n" +
 	"\x05steps\x18\x01 \x03(\v2\x1b.katalab.v1.TutorMemoryStepR\x05steps\"\x93\x01\n" +
 	"\x0fTutorMemoryStep\x12\x12\n" +
@@ -3681,7 +4635,12 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x11ClearTutorRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\"\x14\n" +
-	"\x12ClearTutorResponse\"3\n" +
+	"\x12ClearTutorResponse\"N\n" +
+	"\x17KeepTutorPictureRequest\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x14\n" +
+	"\x05index\x18\x02 \x01(\x05R\x05index\"\x1a\n" +
+	"\x18KeepTutorPictureResponse\"3\n" +
 	"\x12ReportTutorRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\"\x15\n" +
@@ -3752,8 +4711,20 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\bquestion\x18\x03 \x01(\tR\bquestion\x12\x16\n" +
 	"\x06answer\x18\x04 \x01(\tR\x06answer\x129\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x16\n" +
-	"\x14GetTutorAdminRequest\"\xcf\x04\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xad\x02\n" +
+	"\x11TutorSavedPicture\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vexercise_id\x18\x02 \x01(\tR\n" +
+	"exerciseId\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x14\n" +
+	"\x05about\x18\x04 \x01(\tR\x05about\x122\n" +
+	"\apicture\x18\x05 \x01(\v2\x18.katalab.v1.TutorPictureR\apicture\x12\x12\n" +
+	"\x04data\x18\x06 \x01(\tR\x04data\x12\x1c\n" +
+	"\tpublished\x18\a \x01(\bR\tpublished\x12\x14\n" +
+	"\x05shown\x18\b \x01(\x05R\x05shown\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x16\n" +
+	"\x14GetTutorAdminRequest\"\x8a\x05\n" +
 	"\x15GetTutorAdminResponse\x125\n" +
 	"\bsettings\x18\x01 \x01(\v2\x19.katalab.v1.TutorSettingsR\bsettings\x127\n" +
 	"\tproviders\x18\x02 \x03(\v2\x19.katalab.v1.TutorProviderR\tproviders\x12.\n" +
@@ -3770,7 +4741,8 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\baccounts\x18\n" +
 	" \x03(\v2\x1b.katalab.v1.TutorAccountSumR\baccounts\x121\n" +
 	"\areports\x18\v \x03(\v2\x17.katalab.v1.TutorReportR\areports\x12!\n" +
-	"\fallowed_urls\x18\f \x03(\tR\vallowedUrls\"Q\n" +
+	"\fallowed_urls\x18\f \x03(\tR\vallowedUrls\x129\n" +
+	"\bpictures\x18\r \x03(\v2\x1d.katalab.v1.TutorSavedPictureR\bpictures\"Q\n" +
 	"\x18SaveTutorSettingsRequest\x125\n" +
 	"\bsettings\x18\x01 \x01(\v2\x19.katalab.v1.TutorSettingsR\bsettings\"\x1b\n" +
 	"\x19SaveTutorSettingsResponse\"c\n" +
@@ -3816,18 +4788,30 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x18\n" +
 	"\ablocked\x18\x02 \x01(\bR\ablocked\"\x18\n" +
-	"\x16BlockFromTutorResponse\":\n" +
+	"\x16BlockFromTutorResponse\"\x8d\x01\n" +
+	"\x17SaveTutorPictureRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05about\x18\x02 \x01(\tR\x05about\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x12\n" +
+	"\x04data\x18\x04 \x01(\tR\x04data\x12\x1c\n" +
+	"\tpublished\x18\x05 \x01(\bR\tpublished\"*\n" +
+	"\x18SaveTutorPictureResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"+\n" +
+	"\x19DeleteTutorPictureRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
+	"\x1aDeleteTutorPictureResponse\":\n" +
 	"\x19DismissTutorReportRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\"\x1c\n" +
-	"\x1aDismissTutorReportResponse*\x8f\x01\n" +
+	"\x1aDismissTutorReportResponse*\xa7\x01\n" +
 	"\n" +
 	"TutorPlace\x12\x1b\n" +
 	"\x17TUTOR_PLACE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11TUTOR_PLACE_ERROR\x10\x01\x12\x19\n" +
 	"\x15TUTOR_PLACE_SELECTION\x10\x02\x12\x18\n" +
 	"\x14TUTOR_PLACE_EXERCISE\x10\x03\x12\x18\n" +
-	"\x14TUTOR_PLACE_QUESTION\x10\x04*Y\n" +
+	"\x14TUTOR_PLACE_QUESTION\x10\x04\x12\x16\n" +
+	"\x12TUTOR_PLACE_SOLVED\x10\x05*Y\n" +
 	"\n" +
 	"TutorCheck\x12\x1b\n" +
 	"\x17TUTOR_CHECK_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -3841,14 +4825,15 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x11TutorProviderKind\x12#\n" +
 	"\x1fTUTOR_PROVIDER_KIND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dTUTOR_PROVIDER_KIND_ANTHROPIC\x10\x01\x12\x1e\n" +
-	"\x1aTUTOR_PROVIDER_KIND_OPENAI\x10\x022\x8e\x03\n" +
+	"\x1aTUTOR_PROVIDER_KIND_OPENAI\x10\x022\xed\x03\n" +
 	"\fTutorService\x12E\n" +
 	"\bGetTutor\x12\x1b.katalab.v1.GetTutorRequest\x1a\x1c.katalab.v1.GetTutorResponse\x12Q\n" +
 	"\fAgreeToTutor\x12\x1f.katalab.v1.AgreeToTutorRequest\x1a .katalab.v1.AgreeToTutorResponse\x12G\n" +
 	"\bAskTutor\x12\x1b.katalab.v1.AskTutorRequest\x1a\x1c.katalab.v1.AskTutorResponse0\x01\x12K\n" +
 	"\n" +
-	"ClearTutor\x12\x1d.katalab.v1.ClearTutorRequest\x1a\x1e.katalab.v1.ClearTutorResponse\x12N\n" +
-	"\vReportTutor\x12\x1e.katalab.v1.ReportTutorRequest\x1a\x1f.katalab.v1.ReportTutorResponse2\x9c\b\n" +
+	"ClearTutor\x12\x1d.katalab.v1.ClearTutorRequest\x1a\x1e.katalab.v1.ClearTutorResponse\x12]\n" +
+	"\x10KeepTutorPicture\x12#.katalab.v1.KeepTutorPictureRequest\x1a$.katalab.v1.KeepTutorPictureResponse\x12N\n" +
+	"\vReportTutor\x12\x1e.katalab.v1.ReportTutorRequest\x1a\x1f.katalab.v1.ReportTutorResponse2\xe0\t\n" +
 	"\x11TutorAdminService\x12T\n" +
 	"\rGetTutorAdmin\x12 .katalab.v1.GetTutorAdminRequest\x1a!.katalab.v1.GetTutorAdminResponse\x12`\n" +
 	"\x11SaveTutorSettings\x12$.katalab.v1.SaveTutorSettingsRequest\x1a%.katalab.v1.SaveTutorSettingsResponse\x12`\n" +
@@ -3859,7 +4844,9 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x11SaveTutorFunction\x12$.katalab.v1.SaveTutorFunctionRequest\x1a%.katalab.v1.SaveTutorFunctionResponse\x12f\n" +
 	"\x13DeleteTutorFunction\x12&.katalab.v1.DeleteTutorFunctionRequest\x1a'.katalab.v1.DeleteTutorFunctionResponse\x12E\n" +
 	"\bTryTutor\x12\x1b.katalab.v1.TryTutorRequest\x1a\x1c.katalab.v1.TryTutorResponse\x12W\n" +
-	"\x0eBlockFromTutor\x12!.katalab.v1.BlockFromTutorRequest\x1a\".katalab.v1.BlockFromTutorResponse\x12c\n" +
+	"\x0eBlockFromTutor\x12!.katalab.v1.BlockFromTutorRequest\x1a\".katalab.v1.BlockFromTutorResponse\x12]\n" +
+	"\x10SaveTutorPicture\x12#.katalab.v1.SaveTutorPictureRequest\x1a$.katalab.v1.SaveTutorPictureResponse\x12c\n" +
+	"\x12DeleteTutorPicture\x12%.katalab.v1.DeleteTutorPictureRequest\x1a&.katalab.v1.DeleteTutorPictureResponse\x12c\n" +
 	"\x12DismissTutorReport\x12%.katalab.v1.DismissTutorReportRequest\x1a&.katalab.v1.DismissTutorReportResponseB\x87\x01\n" +
 	"\x0ecom.katalab.v1B\n" +
 	"TutorProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +
@@ -3879,7 +4866,7 @@ func file_katalab_v1_tutor_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_tutor_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_katalab_v1_tutor_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
+var file_katalab_v1_tutor_proto_msgTypes = make([]protoimpl.MessageInfo, 69)
 var file_katalab_v1_tutor_proto_goTypes = []any{
 	(TutorPlace)(0),                     // 0: katalab.v1.TutorPlace
 	(TutorCheck)(0),                     // 1: katalab.v1.TutorCheck
@@ -3890,133 +4877,165 @@ var file_katalab_v1_tutor_proto_goTypes = []any{
 	(*TutorChange)(nil),                 // 6: katalab.v1.TutorChange
 	(*TutorEdit)(nil),                   // 7: katalab.v1.TutorEdit
 	(*TutorPicture)(nil),                // 8: katalab.v1.TutorPicture
-	(*TutorMemory)(nil),                 // 9: katalab.v1.TutorMemory
-	(*TutorMemoryStep)(nil),             // 10: katalab.v1.TutorMemoryStep
-	(*TutorFrame)(nil),                  // 11: katalab.v1.TutorFrame
-	(*TutorVariable)(nil),               // 12: katalab.v1.TutorVariable
-	(*TutorBlock)(nil),                  // 13: katalab.v1.TutorBlock
-	(*TutorLives)(nil),                  // 14: katalab.v1.TutorLives
-	(*TutorLife)(nil),                   // 15: katalab.v1.TutorLife
-	(*TutorPage)(nil),                   // 16: katalab.v1.TutorPage
-	(*TutorRecipient)(nil),              // 17: katalab.v1.TutorRecipient
-	(*GetTutorRequest)(nil),             // 18: katalab.v1.GetTutorRequest
-	(*GetTutorResponse)(nil),            // 19: katalab.v1.GetTutorResponse
-	(*AgreeToTutorRequest)(nil),         // 20: katalab.v1.AgreeToTutorRequest
-	(*AgreeToTutorResponse)(nil),        // 21: katalab.v1.AgreeToTutorResponse
-	(*AskTutorRequest)(nil),             // 22: katalab.v1.AskTutorRequest
-	(*AskTutorResponse)(nil),            // 23: katalab.v1.AskTutorResponse
-	(*TutorChecking)(nil),               // 24: katalab.v1.TutorChecking
-	(*ClearTutorRequest)(nil),           // 25: katalab.v1.ClearTutorRequest
-	(*ClearTutorResponse)(nil),          // 26: katalab.v1.ClearTutorResponse
-	(*ReportTutorRequest)(nil),          // 27: katalab.v1.ReportTutorRequest
-	(*ReportTutorResponse)(nil),         // 28: katalab.v1.ReportTutorResponse
-	(*TutorSettings)(nil),               // 29: katalab.v1.TutorSettings
-	(*TutorProvider)(nil),               // 30: katalab.v1.TutorProvider
-	(*TutorModel)(nil),                  // 31: katalab.v1.TutorModel
-	(*TutorFunction)(nil),               // 32: katalab.v1.TutorFunction
-	(*TutorSum)(nil),                    // 33: katalab.v1.TutorSum
-	(*TutorAccountSum)(nil),             // 34: katalab.v1.TutorAccountSum
-	(*TutorReport)(nil),                 // 35: katalab.v1.TutorReport
-	(*GetTutorAdminRequest)(nil),        // 36: katalab.v1.GetTutorAdminRequest
-	(*GetTutorAdminResponse)(nil),       // 37: katalab.v1.GetTutorAdminResponse
-	(*SaveTutorSettingsRequest)(nil),    // 38: katalab.v1.SaveTutorSettingsRequest
-	(*SaveTutorSettingsResponse)(nil),   // 39: katalab.v1.SaveTutorSettingsResponse
-	(*SaveTutorProviderRequest)(nil),    // 40: katalab.v1.SaveTutorProviderRequest
-	(*SaveTutorProviderResponse)(nil),   // 41: katalab.v1.SaveTutorProviderResponse
-	(*DeleteTutorProviderRequest)(nil),  // 42: katalab.v1.DeleteTutorProviderRequest
-	(*DeleteTutorProviderResponse)(nil), // 43: katalab.v1.DeleteTutorProviderResponse
-	(*SaveTutorModelRequest)(nil),       // 44: katalab.v1.SaveTutorModelRequest
-	(*SaveTutorModelResponse)(nil),      // 45: katalab.v1.SaveTutorModelResponse
-	(*DeleteTutorModelRequest)(nil),     // 46: katalab.v1.DeleteTutorModelRequest
-	(*DeleteTutorModelResponse)(nil),    // 47: katalab.v1.DeleteTutorModelResponse
-	(*SaveTutorFunctionRequest)(nil),    // 48: katalab.v1.SaveTutorFunctionRequest
-	(*SaveTutorFunctionResponse)(nil),   // 49: katalab.v1.SaveTutorFunctionResponse
-	(*DeleteTutorFunctionRequest)(nil),  // 50: katalab.v1.DeleteTutorFunctionRequest
-	(*DeleteTutorFunctionResponse)(nil), // 51: katalab.v1.DeleteTutorFunctionResponse
-	(*TryTutorRequest)(nil),             // 52: katalab.v1.TryTutorRequest
-	(*TryTutorResponse)(nil),            // 53: katalab.v1.TryTutorResponse
-	(*BlockFromTutorRequest)(nil),       // 54: katalab.v1.BlockFromTutorRequest
-	(*BlockFromTutorResponse)(nil),      // 55: katalab.v1.BlockFromTutorResponse
-	(*DismissTutorReportRequest)(nil),   // 56: katalab.v1.DismissTutorReportRequest
-	(*DismissTutorReportResponse)(nil),  // 57: katalab.v1.DismissTutorReportResponse
-	(*timestamppb.Timestamp)(nil),       // 58: google.protobuf.Timestamp
+	(*TutorBytes)(nil),                  // 9: katalab.v1.TutorBytes
+	(*TutorByteRow)(nil),                // 10: katalab.v1.TutorByteRow
+	(*TutorByteCell)(nil),               // 11: katalab.v1.TutorByteCell
+	(*TutorSequence)(nil),               // 12: katalab.v1.TutorSequence
+	(*TutorSignal)(nil),                 // 13: katalab.v1.TutorSignal
+	(*TutorFlow)(nil),                   // 14: katalab.v1.TutorFlow
+	(*TutorNode)(nil),                   // 15: katalab.v1.TutorNode
+	(*TutorEdge)(nil),                   // 16: katalab.v1.TutorEdge
+	(*TutorMemory)(nil),                 // 17: katalab.v1.TutorMemory
+	(*TutorMemoryStep)(nil),             // 18: katalab.v1.TutorMemoryStep
+	(*TutorFrame)(nil),                  // 19: katalab.v1.TutorFrame
+	(*TutorVariable)(nil),               // 20: katalab.v1.TutorVariable
+	(*TutorBlock)(nil),                  // 21: katalab.v1.TutorBlock
+	(*TutorLives)(nil),                  // 22: katalab.v1.TutorLives
+	(*TutorLife)(nil),                   // 23: katalab.v1.TutorLife
+	(*TutorPage)(nil),                   // 24: katalab.v1.TutorPage
+	(*TutorRecipient)(nil),              // 25: katalab.v1.TutorRecipient
+	(*GetTutorRequest)(nil),             // 26: katalab.v1.GetTutorRequest
+	(*GetTutorResponse)(nil),            // 27: katalab.v1.GetTutorResponse
+	(*AgreeToTutorRequest)(nil),         // 28: katalab.v1.AgreeToTutorRequest
+	(*AgreeToTutorResponse)(nil),        // 29: katalab.v1.AgreeToTutorResponse
+	(*AskTutorRequest)(nil),             // 30: katalab.v1.AskTutorRequest
+	(*AskTutorResponse)(nil),            // 31: katalab.v1.AskTutorResponse
+	(*TutorChecking)(nil),               // 32: katalab.v1.TutorChecking
+	(*ClearTutorRequest)(nil),           // 33: katalab.v1.ClearTutorRequest
+	(*ClearTutorResponse)(nil),          // 34: katalab.v1.ClearTutorResponse
+	(*KeepTutorPictureRequest)(nil),     // 35: katalab.v1.KeepTutorPictureRequest
+	(*KeepTutorPictureResponse)(nil),    // 36: katalab.v1.KeepTutorPictureResponse
+	(*ReportTutorRequest)(nil),          // 37: katalab.v1.ReportTutorRequest
+	(*ReportTutorResponse)(nil),         // 38: katalab.v1.ReportTutorResponse
+	(*TutorSettings)(nil),               // 39: katalab.v1.TutorSettings
+	(*TutorProvider)(nil),               // 40: katalab.v1.TutorProvider
+	(*TutorModel)(nil),                  // 41: katalab.v1.TutorModel
+	(*TutorFunction)(nil),               // 42: katalab.v1.TutorFunction
+	(*TutorSum)(nil),                    // 43: katalab.v1.TutorSum
+	(*TutorAccountSum)(nil),             // 44: katalab.v1.TutorAccountSum
+	(*TutorReport)(nil),                 // 45: katalab.v1.TutorReport
+	(*TutorSavedPicture)(nil),           // 46: katalab.v1.TutorSavedPicture
+	(*GetTutorAdminRequest)(nil),        // 47: katalab.v1.GetTutorAdminRequest
+	(*GetTutorAdminResponse)(nil),       // 48: katalab.v1.GetTutorAdminResponse
+	(*SaveTutorSettingsRequest)(nil),    // 49: katalab.v1.SaveTutorSettingsRequest
+	(*SaveTutorSettingsResponse)(nil),   // 50: katalab.v1.SaveTutorSettingsResponse
+	(*SaveTutorProviderRequest)(nil),    // 51: katalab.v1.SaveTutorProviderRequest
+	(*SaveTutorProviderResponse)(nil),   // 52: katalab.v1.SaveTutorProviderResponse
+	(*DeleteTutorProviderRequest)(nil),  // 53: katalab.v1.DeleteTutorProviderRequest
+	(*DeleteTutorProviderResponse)(nil), // 54: katalab.v1.DeleteTutorProviderResponse
+	(*SaveTutorModelRequest)(nil),       // 55: katalab.v1.SaveTutorModelRequest
+	(*SaveTutorModelResponse)(nil),      // 56: katalab.v1.SaveTutorModelResponse
+	(*DeleteTutorModelRequest)(nil),     // 57: katalab.v1.DeleteTutorModelRequest
+	(*DeleteTutorModelResponse)(nil),    // 58: katalab.v1.DeleteTutorModelResponse
+	(*SaveTutorFunctionRequest)(nil),    // 59: katalab.v1.SaveTutorFunctionRequest
+	(*SaveTutorFunctionResponse)(nil),   // 60: katalab.v1.SaveTutorFunctionResponse
+	(*DeleteTutorFunctionRequest)(nil),  // 61: katalab.v1.DeleteTutorFunctionRequest
+	(*DeleteTutorFunctionResponse)(nil), // 62: katalab.v1.DeleteTutorFunctionResponse
+	(*TryTutorRequest)(nil),             // 63: katalab.v1.TryTutorRequest
+	(*TryTutorResponse)(nil),            // 64: katalab.v1.TryTutorResponse
+	(*BlockFromTutorRequest)(nil),       // 65: katalab.v1.BlockFromTutorRequest
+	(*BlockFromTutorResponse)(nil),      // 66: katalab.v1.BlockFromTutorResponse
+	(*SaveTutorPictureRequest)(nil),     // 67: katalab.v1.SaveTutorPictureRequest
+	(*SaveTutorPictureResponse)(nil),    // 68: katalab.v1.SaveTutorPictureResponse
+	(*DeleteTutorPictureRequest)(nil),   // 69: katalab.v1.DeleteTutorPictureRequest
+	(*DeleteTutorPictureResponse)(nil),  // 70: katalab.v1.DeleteTutorPictureResponse
+	(*DismissTutorReportRequest)(nil),   // 71: katalab.v1.DismissTutorReportRequest
+	(*DismissTutorReportResponse)(nil),  // 72: katalab.v1.DismissTutorReportResponse
+	(*timestamppb.Timestamp)(nil),       // 73: google.protobuf.Timestamp
 }
 var file_katalab_v1_tutor_proto_depIdxs = []int32{
 	0,  // 0: katalab.v1.TutorOffer.place:type_name -> katalab.v1.TutorPlace
-	58, // 1: katalab.v1.TutorMessage.created_at:type_name -> google.protobuf.Timestamp
+	73, // 1: katalab.v1.TutorMessage.created_at:type_name -> google.protobuf.Timestamp
 	6,  // 2: katalab.v1.TutorMessage.change:type_name -> katalab.v1.TutorChange
 	8,  // 3: katalab.v1.TutorMessage.pictures:type_name -> katalab.v1.TutorPicture
 	7,  // 4: katalab.v1.TutorChange.edits:type_name -> katalab.v1.TutorEdit
 	1,  // 5: katalab.v1.TutorChange.check:type_name -> katalab.v1.TutorCheck
-	9,  // 6: katalab.v1.TutorPicture.memory:type_name -> katalab.v1.TutorMemory
-	14, // 7: katalab.v1.TutorPicture.lives:type_name -> katalab.v1.TutorLives
-	16, // 8: katalab.v1.TutorPicture.page:type_name -> katalab.v1.TutorPage
-	10, // 9: katalab.v1.TutorMemory.steps:type_name -> katalab.v1.TutorMemoryStep
-	11, // 10: katalab.v1.TutorMemoryStep.stack:type_name -> katalab.v1.TutorFrame
-	13, // 11: katalab.v1.TutorMemoryStep.heap:type_name -> katalab.v1.TutorBlock
-	12, // 12: katalab.v1.TutorFrame.variables:type_name -> katalab.v1.TutorVariable
-	2,  // 13: katalab.v1.TutorBlock.state:type_name -> katalab.v1.TutorBlockState
-	15, // 14: katalab.v1.TutorLives.lives:type_name -> katalab.v1.TutorLife
-	4,  // 15: katalab.v1.GetTutorResponse.offers:type_name -> katalab.v1.TutorOffer
-	17, // 16: katalab.v1.GetTutorResponse.ask_for:type_name -> katalab.v1.TutorRecipient
-	5,  // 17: katalab.v1.GetTutorResponse.messages:type_name -> katalab.v1.TutorMessage
-	5,  // 18: katalab.v1.AskTutorResponse.question:type_name -> katalab.v1.TutorMessage
-	5,  // 19: katalab.v1.AskTutorResponse.answer:type_name -> katalab.v1.TutorMessage
-	24, // 20: katalab.v1.AskTutorResponse.checking:type_name -> katalab.v1.TutorChecking
-	3,  // 21: katalab.v1.TutorProvider.kind:type_name -> katalab.v1.TutorProviderKind
-	0,  // 22: katalab.v1.TutorFunction.place:type_name -> katalab.v1.TutorPlace
-	58, // 23: katalab.v1.TutorReport.created_at:type_name -> google.protobuf.Timestamp
-	29, // 24: katalab.v1.GetTutorAdminResponse.settings:type_name -> katalab.v1.TutorSettings
-	30, // 25: katalab.v1.GetTutorAdminResponse.providers:type_name -> katalab.v1.TutorProvider
-	31, // 26: katalab.v1.GetTutorAdminResponse.models:type_name -> katalab.v1.TutorModel
-	32, // 27: katalab.v1.GetTutorAdminResponse.functions:type_name -> katalab.v1.TutorFunction
-	33, // 28: katalab.v1.GetTutorAdminResponse.days:type_name -> katalab.v1.TutorSum
-	33, // 29: katalab.v1.GetTutorAdminResponse.by_function:type_name -> katalab.v1.TutorSum
-	33, // 30: katalab.v1.GetTutorAdminResponse.by_model:type_name -> katalab.v1.TutorSum
-	34, // 31: katalab.v1.GetTutorAdminResponse.accounts:type_name -> katalab.v1.TutorAccountSum
-	35, // 32: katalab.v1.GetTutorAdminResponse.reports:type_name -> katalab.v1.TutorReport
-	29, // 33: katalab.v1.SaveTutorSettingsRequest.settings:type_name -> katalab.v1.TutorSettings
-	30, // 34: katalab.v1.SaveTutorProviderRequest.provider:type_name -> katalab.v1.TutorProvider
-	31, // 35: katalab.v1.SaveTutorModelRequest.model:type_name -> katalab.v1.TutorModel
-	32, // 36: katalab.v1.SaveTutorFunctionRequest.function:type_name -> katalab.v1.TutorFunction
-	5,  // 37: katalab.v1.TryTutorResponse.message:type_name -> katalab.v1.TutorMessage
-	18, // 38: katalab.v1.TutorService.GetTutor:input_type -> katalab.v1.GetTutorRequest
-	20, // 39: katalab.v1.TutorService.AgreeToTutor:input_type -> katalab.v1.AgreeToTutorRequest
-	22, // 40: katalab.v1.TutorService.AskTutor:input_type -> katalab.v1.AskTutorRequest
-	25, // 41: katalab.v1.TutorService.ClearTutor:input_type -> katalab.v1.ClearTutorRequest
-	27, // 42: katalab.v1.TutorService.ReportTutor:input_type -> katalab.v1.ReportTutorRequest
-	36, // 43: katalab.v1.TutorAdminService.GetTutorAdmin:input_type -> katalab.v1.GetTutorAdminRequest
-	38, // 44: katalab.v1.TutorAdminService.SaveTutorSettings:input_type -> katalab.v1.SaveTutorSettingsRequest
-	40, // 45: katalab.v1.TutorAdminService.SaveTutorProvider:input_type -> katalab.v1.SaveTutorProviderRequest
-	42, // 46: katalab.v1.TutorAdminService.DeleteTutorProvider:input_type -> katalab.v1.DeleteTutorProviderRequest
-	44, // 47: katalab.v1.TutorAdminService.SaveTutorModel:input_type -> katalab.v1.SaveTutorModelRequest
-	46, // 48: katalab.v1.TutorAdminService.DeleteTutorModel:input_type -> katalab.v1.DeleteTutorModelRequest
-	48, // 49: katalab.v1.TutorAdminService.SaveTutorFunction:input_type -> katalab.v1.SaveTutorFunctionRequest
-	50, // 50: katalab.v1.TutorAdminService.DeleteTutorFunction:input_type -> katalab.v1.DeleteTutorFunctionRequest
-	52, // 51: katalab.v1.TutorAdminService.TryTutor:input_type -> katalab.v1.TryTutorRequest
-	54, // 52: katalab.v1.TutorAdminService.BlockFromTutor:input_type -> katalab.v1.BlockFromTutorRequest
-	56, // 53: katalab.v1.TutorAdminService.DismissTutorReport:input_type -> katalab.v1.DismissTutorReportRequest
-	19, // 54: katalab.v1.TutorService.GetTutor:output_type -> katalab.v1.GetTutorResponse
-	21, // 55: katalab.v1.TutorService.AgreeToTutor:output_type -> katalab.v1.AgreeToTutorResponse
-	23, // 56: katalab.v1.TutorService.AskTutor:output_type -> katalab.v1.AskTutorResponse
-	26, // 57: katalab.v1.TutorService.ClearTutor:output_type -> katalab.v1.ClearTutorResponse
-	28, // 58: katalab.v1.TutorService.ReportTutor:output_type -> katalab.v1.ReportTutorResponse
-	37, // 59: katalab.v1.TutorAdminService.GetTutorAdmin:output_type -> katalab.v1.GetTutorAdminResponse
-	39, // 60: katalab.v1.TutorAdminService.SaveTutorSettings:output_type -> katalab.v1.SaveTutorSettingsResponse
-	41, // 61: katalab.v1.TutorAdminService.SaveTutorProvider:output_type -> katalab.v1.SaveTutorProviderResponse
-	43, // 62: katalab.v1.TutorAdminService.DeleteTutorProvider:output_type -> katalab.v1.DeleteTutorProviderResponse
-	45, // 63: katalab.v1.TutorAdminService.SaveTutorModel:output_type -> katalab.v1.SaveTutorModelResponse
-	47, // 64: katalab.v1.TutorAdminService.DeleteTutorModel:output_type -> katalab.v1.DeleteTutorModelResponse
-	49, // 65: katalab.v1.TutorAdminService.SaveTutorFunction:output_type -> katalab.v1.SaveTutorFunctionResponse
-	51, // 66: katalab.v1.TutorAdminService.DeleteTutorFunction:output_type -> katalab.v1.DeleteTutorFunctionResponse
-	53, // 67: katalab.v1.TutorAdminService.TryTutor:output_type -> katalab.v1.TryTutorResponse
-	55, // 68: katalab.v1.TutorAdminService.BlockFromTutor:output_type -> katalab.v1.BlockFromTutorResponse
-	57, // 69: katalab.v1.TutorAdminService.DismissTutorReport:output_type -> katalab.v1.DismissTutorReportResponse
-	54, // [54:70] is the sub-list for method output_type
-	38, // [38:54] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	17, // 6: katalab.v1.TutorPicture.memory:type_name -> katalab.v1.TutorMemory
+	22, // 7: katalab.v1.TutorPicture.lives:type_name -> katalab.v1.TutorLives
+	24, // 8: katalab.v1.TutorPicture.page:type_name -> katalab.v1.TutorPage
+	9,  // 9: katalab.v1.TutorPicture.bytes:type_name -> katalab.v1.TutorBytes
+	12, // 10: katalab.v1.TutorPicture.sequence:type_name -> katalab.v1.TutorSequence
+	14, // 11: katalab.v1.TutorPicture.flow:type_name -> katalab.v1.TutorFlow
+	10, // 12: katalab.v1.TutorBytes.rows:type_name -> katalab.v1.TutorByteRow
+	11, // 13: katalab.v1.TutorByteRow.cells:type_name -> katalab.v1.TutorByteCell
+	13, // 14: katalab.v1.TutorSequence.messages:type_name -> katalab.v1.TutorSignal
+	15, // 15: katalab.v1.TutorFlow.nodes:type_name -> katalab.v1.TutorNode
+	16, // 16: katalab.v1.TutorFlow.edges:type_name -> katalab.v1.TutorEdge
+	18, // 17: katalab.v1.TutorMemory.steps:type_name -> katalab.v1.TutorMemoryStep
+	19, // 18: katalab.v1.TutorMemoryStep.stack:type_name -> katalab.v1.TutorFrame
+	21, // 19: katalab.v1.TutorMemoryStep.heap:type_name -> katalab.v1.TutorBlock
+	20, // 20: katalab.v1.TutorFrame.variables:type_name -> katalab.v1.TutorVariable
+	2,  // 21: katalab.v1.TutorBlock.state:type_name -> katalab.v1.TutorBlockState
+	23, // 22: katalab.v1.TutorLives.lives:type_name -> katalab.v1.TutorLife
+	4,  // 23: katalab.v1.GetTutorResponse.offers:type_name -> katalab.v1.TutorOffer
+	25, // 24: katalab.v1.GetTutorResponse.ask_for:type_name -> katalab.v1.TutorRecipient
+	5,  // 25: katalab.v1.GetTutorResponse.messages:type_name -> katalab.v1.TutorMessage
+	5,  // 26: katalab.v1.AskTutorResponse.question:type_name -> katalab.v1.TutorMessage
+	5,  // 27: katalab.v1.AskTutorResponse.answer:type_name -> katalab.v1.TutorMessage
+	32, // 28: katalab.v1.AskTutorResponse.checking:type_name -> katalab.v1.TutorChecking
+	3,  // 29: katalab.v1.TutorProvider.kind:type_name -> katalab.v1.TutorProviderKind
+	0,  // 30: katalab.v1.TutorFunction.place:type_name -> katalab.v1.TutorPlace
+	73, // 31: katalab.v1.TutorReport.created_at:type_name -> google.protobuf.Timestamp
+	8,  // 32: katalab.v1.TutorSavedPicture.picture:type_name -> katalab.v1.TutorPicture
+	73, // 33: katalab.v1.TutorSavedPicture.created_at:type_name -> google.protobuf.Timestamp
+	39, // 34: katalab.v1.GetTutorAdminResponse.settings:type_name -> katalab.v1.TutorSettings
+	40, // 35: katalab.v1.GetTutorAdminResponse.providers:type_name -> katalab.v1.TutorProvider
+	41, // 36: katalab.v1.GetTutorAdminResponse.models:type_name -> katalab.v1.TutorModel
+	42, // 37: katalab.v1.GetTutorAdminResponse.functions:type_name -> katalab.v1.TutorFunction
+	43, // 38: katalab.v1.GetTutorAdminResponse.days:type_name -> katalab.v1.TutorSum
+	43, // 39: katalab.v1.GetTutorAdminResponse.by_function:type_name -> katalab.v1.TutorSum
+	43, // 40: katalab.v1.GetTutorAdminResponse.by_model:type_name -> katalab.v1.TutorSum
+	44, // 41: katalab.v1.GetTutorAdminResponse.accounts:type_name -> katalab.v1.TutorAccountSum
+	45, // 42: katalab.v1.GetTutorAdminResponse.reports:type_name -> katalab.v1.TutorReport
+	46, // 43: katalab.v1.GetTutorAdminResponse.pictures:type_name -> katalab.v1.TutorSavedPicture
+	39, // 44: katalab.v1.SaveTutorSettingsRequest.settings:type_name -> katalab.v1.TutorSettings
+	40, // 45: katalab.v1.SaveTutorProviderRequest.provider:type_name -> katalab.v1.TutorProvider
+	41, // 46: katalab.v1.SaveTutorModelRequest.model:type_name -> katalab.v1.TutorModel
+	42, // 47: katalab.v1.SaveTutorFunctionRequest.function:type_name -> katalab.v1.TutorFunction
+	5,  // 48: katalab.v1.TryTutorResponse.message:type_name -> katalab.v1.TutorMessage
+	26, // 49: katalab.v1.TutorService.GetTutor:input_type -> katalab.v1.GetTutorRequest
+	28, // 50: katalab.v1.TutorService.AgreeToTutor:input_type -> katalab.v1.AgreeToTutorRequest
+	30, // 51: katalab.v1.TutorService.AskTutor:input_type -> katalab.v1.AskTutorRequest
+	33, // 52: katalab.v1.TutorService.ClearTutor:input_type -> katalab.v1.ClearTutorRequest
+	35, // 53: katalab.v1.TutorService.KeepTutorPicture:input_type -> katalab.v1.KeepTutorPictureRequest
+	37, // 54: katalab.v1.TutorService.ReportTutor:input_type -> katalab.v1.ReportTutorRequest
+	47, // 55: katalab.v1.TutorAdminService.GetTutorAdmin:input_type -> katalab.v1.GetTutorAdminRequest
+	49, // 56: katalab.v1.TutorAdminService.SaveTutorSettings:input_type -> katalab.v1.SaveTutorSettingsRequest
+	51, // 57: katalab.v1.TutorAdminService.SaveTutorProvider:input_type -> katalab.v1.SaveTutorProviderRequest
+	53, // 58: katalab.v1.TutorAdminService.DeleteTutorProvider:input_type -> katalab.v1.DeleteTutorProviderRequest
+	55, // 59: katalab.v1.TutorAdminService.SaveTutorModel:input_type -> katalab.v1.SaveTutorModelRequest
+	57, // 60: katalab.v1.TutorAdminService.DeleteTutorModel:input_type -> katalab.v1.DeleteTutorModelRequest
+	59, // 61: katalab.v1.TutorAdminService.SaveTutorFunction:input_type -> katalab.v1.SaveTutorFunctionRequest
+	61, // 62: katalab.v1.TutorAdminService.DeleteTutorFunction:input_type -> katalab.v1.DeleteTutorFunctionRequest
+	63, // 63: katalab.v1.TutorAdminService.TryTutor:input_type -> katalab.v1.TryTutorRequest
+	65, // 64: katalab.v1.TutorAdminService.BlockFromTutor:input_type -> katalab.v1.BlockFromTutorRequest
+	67, // 65: katalab.v1.TutorAdminService.SaveTutorPicture:input_type -> katalab.v1.SaveTutorPictureRequest
+	69, // 66: katalab.v1.TutorAdminService.DeleteTutorPicture:input_type -> katalab.v1.DeleteTutorPictureRequest
+	71, // 67: katalab.v1.TutorAdminService.DismissTutorReport:input_type -> katalab.v1.DismissTutorReportRequest
+	27, // 68: katalab.v1.TutorService.GetTutor:output_type -> katalab.v1.GetTutorResponse
+	29, // 69: katalab.v1.TutorService.AgreeToTutor:output_type -> katalab.v1.AgreeToTutorResponse
+	31, // 70: katalab.v1.TutorService.AskTutor:output_type -> katalab.v1.AskTutorResponse
+	34, // 71: katalab.v1.TutorService.ClearTutor:output_type -> katalab.v1.ClearTutorResponse
+	36, // 72: katalab.v1.TutorService.KeepTutorPicture:output_type -> katalab.v1.KeepTutorPictureResponse
+	38, // 73: katalab.v1.TutorService.ReportTutor:output_type -> katalab.v1.ReportTutorResponse
+	48, // 74: katalab.v1.TutorAdminService.GetTutorAdmin:output_type -> katalab.v1.GetTutorAdminResponse
+	50, // 75: katalab.v1.TutorAdminService.SaveTutorSettings:output_type -> katalab.v1.SaveTutorSettingsResponse
+	52, // 76: katalab.v1.TutorAdminService.SaveTutorProvider:output_type -> katalab.v1.SaveTutorProviderResponse
+	54, // 77: katalab.v1.TutorAdminService.DeleteTutorProvider:output_type -> katalab.v1.DeleteTutorProviderResponse
+	56, // 78: katalab.v1.TutorAdminService.SaveTutorModel:output_type -> katalab.v1.SaveTutorModelResponse
+	58, // 79: katalab.v1.TutorAdminService.DeleteTutorModel:output_type -> katalab.v1.DeleteTutorModelResponse
+	60, // 80: katalab.v1.TutorAdminService.SaveTutorFunction:output_type -> katalab.v1.SaveTutorFunctionResponse
+	62, // 81: katalab.v1.TutorAdminService.DeleteTutorFunction:output_type -> katalab.v1.DeleteTutorFunctionResponse
+	64, // 82: katalab.v1.TutorAdminService.TryTutor:output_type -> katalab.v1.TryTutorResponse
+	66, // 83: katalab.v1.TutorAdminService.BlockFromTutor:output_type -> katalab.v1.BlockFromTutorResponse
+	68, // 84: katalab.v1.TutorAdminService.SaveTutorPicture:output_type -> katalab.v1.SaveTutorPictureResponse
+	70, // 85: katalab.v1.TutorAdminService.DeleteTutorPicture:output_type -> katalab.v1.DeleteTutorPictureResponse
+	72, // 86: katalab.v1.TutorAdminService.DismissTutorReport:output_type -> katalab.v1.DismissTutorReportResponse
+	68, // [68:87] is the sub-list for method output_type
+	49, // [49:68] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_tutor_proto_init() }
@@ -4028,8 +5047,11 @@ func file_katalab_v1_tutor_proto_init() {
 		(*TutorPicture_Memory)(nil),
 		(*TutorPicture_Lives)(nil),
 		(*TutorPicture_Page)(nil),
+		(*TutorPicture_Bytes)(nil),
+		(*TutorPicture_Sequence)(nil),
+		(*TutorPicture_Flow)(nil),
 	}
-	file_katalab_v1_tutor_proto_msgTypes[19].OneofWrappers = []any{
+	file_katalab_v1_tutor_proto_msgTypes[27].OneofWrappers = []any{
 		(*AskTutorResponse_Question)(nil),
 		(*AskTutorResponse_Text)(nil),
 		(*AskTutorResponse_Answer)(nil),
@@ -4041,7 +5063,7 @@ func file_katalab_v1_tutor_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_tutor_proto_rawDesc), len(file_katalab_v1_tutor_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   54,
+			NumMessages:   69,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

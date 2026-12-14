@@ -136,3 +136,24 @@ LEFT JOIN (SELECT t.account_id, sum(t.cost) AS cost, count(*) AS answers FROM tu
 LEFT JOIN tutor_blocked b ON b.account_id = a.id
 WHERE u.account_id IS NOT NULL OR b.account_id IS NOT NULL
 ORDER BY cost DESC, a.email;
+
+-- name: GetMessage :one
+SELECT * FROM tutor_messages WHERE id = @id AND account_id = @account_id AND answer;
+
+-- name: ListPictures :many
+SELECT id, exercise_id, language, about, picture, published, shown, created_at
+FROM tutor_pictures WHERE published OR NOT @published_only::boolean ORDER BY published, id DESC LIMIT 500;
+
+-- name: InsertPicture :exec
+INSERT INTO tutor_pictures (id, message_id, position, exercise_id, language, about, picture, published, created_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+ON CONFLICT (message_id, position) DO NOTHING;
+
+-- name: SavePicture :execrows
+UPDATE tutor_pictures SET language = @language, about = @about, picture = @picture, published = @published WHERE id = @id;
+
+-- name: DeletePicture :exec
+DELETE FROM tutor_pictures WHERE id = @id;
+
+-- name: CountShown :exec
+UPDATE tutor_pictures SET shown = shown + 1 WHERE id = @id;

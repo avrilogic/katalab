@@ -7,6 +7,7 @@ import { beltOf, type Belt } from './belt.js';
 import { Draft } from './draft.svelte.js';
 import { adopt, guestEntry, guestRemote, lastOfGuest, storage } from './guest.js';
 import { marks, type Mark } from './messages.js';
+import { after, noTries, type Tries } from './tries.js';
 
 export interface Summary {
 	id: string;
@@ -52,6 +53,8 @@ export class Desk {
 	result = $state.raw<Result>();
 	problem = $state('');
 	hintOpen = $state(false);
+	/** The runs since it was solved last. */
+	tries = $state.raw<Tries>(noTries);
 	/** The belt that the last run has earned. */
 	earned = $state.raw<Belt>();
 	/** Cursor and scroll position, for the editor. */
@@ -111,6 +114,7 @@ export class Desk {
 						})),
 						marks: marks(plain(steps.at(-1)?.output ?? ''))
 					};
+					this.tries = after(this.tries, verdict);
 					if (verdict === RunVerdict.SOLVED) {
 						const before = learn.belt(this.id);
 						learn.note(this.id, WorkState.SOLVED);

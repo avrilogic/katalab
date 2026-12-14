@@ -85,7 +85,7 @@
 						{:else if m.changeLost}
 							<p class="text-sm text-muted-foreground">There was a change, but it did not fit your code. Please ask again.</p>
 						{/if}
-						{#each m.pictures ?? [] as p, j (j)}<Picture picture={p} {onlines} />{/each}
+						{#each m.pictures ?? [] as p, j (j)}<Picture picture={p} {onlines} onhelped={m.id ? () => talk.helped(m.id, j) : undefined} />{/each}
 						<Message.Footer class="px-0">
 							{#if m.incomplete}<span>This answer is not complete.</span>{/if}
 							{#if m.reported}

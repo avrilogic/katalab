@@ -52,7 +52,7 @@ func sums(list []tutor.Sum) (out []*pb.TutorSum) {
 
 // GetTutorAdmin implements katalabv1connect.TutorAdminServiceHandler.
 func (h Admin) GetTutorAdmin(ctx context.Context, _ *pb.GetTutorAdminRequest) (*pb.GetTutorAdminResponse, error) {
-	set, books, err := h.Service.Administration(ctx, rpcx.Actor(ctx))
+	set, books, pictures, err := h.Service.Administration(ctx, rpcx.Actor(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -87,6 +87,12 @@ func (h Admin) GetTutorAdmin(ctx context.Context, _ *pb.GetTutorAdminRequest) (*
 	for _, a := range books.Accounts {
 		res.Accounts = append(res.Accounts, &pb.TutorAccountSum{
 			AccountId: a.ID.String(), Email: a.Email, Cost: a.Cost, Answers: int32(a.Answers), Blocked: a.Blocked,
+		})
+	}
+	for _, p := range pictures {
+		res.Pictures = append(res.Pictures, &pb.TutorSavedPicture{
+			Id: p.ID.String(), ExerciseId: p.ExerciseID, Language: p.Language, About: p.About, Picture: picture(p.Picture), Data: p.Picture.Data(),
+			Published: p.Published, Shown: int32(p.Shown), CreatedAt: rpcx.Time(p.CreatedAt),
 		})
 	}
 	for _, r := range books.Reports {
@@ -190,6 +196,25 @@ func (h Admin) TryTutor(ctx context.Context, r *pb.TryTutorRequest) (*pb.TryTuto
 		MayChange: r.MayChange, MayDraw: r.MayDraw,
 	})
 	return &pb.TryTutorResponse{Text: m.Text, Cost: cost, Message: message(m)}, err
+}
+
+// SaveTutorPicture implements katalabv1connect.TutorAdminServiceHandler.
+func (h Admin) SaveTutorPicture(ctx context.Context, r *pb.SaveTutorPictureRequest) (*pb.SaveTutorPictureResponse, error) {
+	id, err := optionalID(r.Id)
+	if err != nil {
+		return nil, err
+	}
+	id, err = h.Service.SavePicture(ctx, rpcx.Actor(ctx), id, r.About, r.Language, r.Data, r.Published)
+	return &pb.SaveTutorPictureResponse{Id: idText(id)}, err
+}
+
+// DeleteTutorPicture implements katalabv1connect.TutorAdminServiceHandler.
+func (h Admin) DeleteTutorPicture(ctx context.Context, r *pb.DeleteTutorPictureRequest) (*pb.DeleteTutorPictureResponse, error) {
+	id, err := rpcx.ID(r.Id)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.DeleteTutorPictureResponse{}, h.Service.DeletePicture(ctx, rpcx.Actor(ctx), id)
 }
 
 // BlockFromTutor implements katalabv1connect.TutorAdminServiceHandler.

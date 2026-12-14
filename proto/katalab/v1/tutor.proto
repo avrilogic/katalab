@@ -22,6 +22,9 @@ service TutorService {
   rpc AskTutor(AskTutorRequest) returns (stream AskTutorResponse);
   // ClearTutor deletes the conversation about an exercise, or all of them.
   rpc ClearTutor(ClearTutorRequest) returns (ClearTutorResponse);
+  // KeepTutorPicture says that a picture helped. An admin looks at it and may
+  // publish it for others; nobody is named there.
+  rpc KeepTutorPicture(KeepTutorPictureRequest) returns (KeepTutorPictureResponse);
   // ReportTutor shows an answer and its question to the admins.
   rpc ReportTutor(ReportTutorRequest) returns (ReportTutorResponse);
 }
@@ -50,6 +53,9 @@ service TutorAdminService {
   rpc TryTutor(TryTutorRequest) returns (TryTutorResponse);
   // BlockFromTutor keeps one account from asking, or lets it again.
   rpc BlockFromTutor(BlockFromTutorRequest) returns (BlockFromTutorResponse);
+  // SaveTutorPicture changes a picture of the catalogue, or adds one.
+  rpc SaveTutorPicture(SaveTutorPictureRequest) returns (SaveTutorPictureResponse);
+  rpc DeleteTutorPicture(DeleteTutorPictureRequest) returns (DeleteTutorPictureResponse);
   // DismissTutorReport takes an answer off the list of reported ones.
   rpc DismissTutorReport(DismissTutorReportRequest) returns (DismissTutorReportResponse);
 }
@@ -65,6 +71,8 @@ enum TutorPlace {
   TUTOR_PLACE_EXERCISE = 3;
   // The field for questions of one's own.
   TUTOR_PLACE_QUESTION = 4;
+  // Below the result that has solved the exercise.
+  TUTOR_PLACE_SOLVED = 5;
 }
 
 message TutorOffer {
@@ -123,7 +131,63 @@ message TutorPicture {
     TutorMemory memory = 2;
     TutorLives lives = 3;
     TutorPage page = 4;
+    TutorBytes bytes = 5;
+    TutorSequence sequence = 6;
+    TutorFlow flow = 7;
   }
+  // It comes from the catalogue, so there is no need to keep it.
+  bool saved = 8;
+}
+
+// What lies next to each other in memory.
+message TutorBytes {
+  repeated TutorByteRow rows = 1;
+  string note = 2;
+}
+
+message TutorByteRow {
+  string label = 1;
+  repeated TutorByteCell cells = 2;
+}
+
+message TutorByteCell {
+  string text = 1;
+  // The field it belongs to; empty for a byte that nobody uses.
+  string of = 2;
+}
+
+// Who tells whom what, from top to bottom.
+message TutorSequence {
+  repeated string parties = 1;
+  repeated TutorSignal messages = 2;
+}
+
+message TutorSignal {
+  // Numbers of parties, from 0. The same one twice: it does this alone.
+  int32 from = 1;
+  int32 to = 2;
+  string text = 3;
+  // Here it goes wrong.
+  bool bad = 4;
+}
+
+// Steps and where they lead; the first node is the beginning.
+message TutorFlow {
+  repeated TutorNode nodes = 1;
+  repeated TutorEdge edges = 2;
+}
+
+message TutorNode {
+  string text = 1;
+  // A question with several ways out.
+  bool choice = 2;
+}
+
+message TutorEdge {
+  // Numbers of nodes, from 0.
+  int32 from = 1;
+  int32 to = 2;
+  string text = 3;
 }
 
 // Stack and heap, step by step.
@@ -261,6 +325,14 @@ message ClearTutorRequest {
 
 message ClearTutorResponse {}
 
+message KeepTutorPictureRequest {
+  string message_id = 1;
+  // Its number in `pictures`, from 0.
+  int32 index = 2;
+}
+
+message KeepTutorPictureResponse {}
+
 message ReportTutorRequest {
   string message_id = 1;
 }
@@ -355,6 +427,24 @@ message TutorReport {
   google.protobuf.Timestamp created_at = 5;
 }
 
+// A picture of the catalogue.
+message TutorSavedPicture {
+  string id = 1;
+  // Where it was made; empty for one by an admin.
+  string exercise_id = 2;
+  // "rust", "c", or empty for both.
+  string language = 3;
+  // When it fits, in a line; the model chooses by it.
+  string about = 4;
+  TutorPicture picture = 5;
+  // The same as JSON, in the form the model writes (docu/tutor.md).
+  string data = 6;
+  bool published = 7;
+  // In how many answers it was shown.
+  int32 shown = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
 message GetTutorAdminRequest {}
 
 message GetTutorAdminResponse {
@@ -372,6 +462,8 @@ message GetTutorAdminResponse {
   repeated TutorReport reports = 11;
   // Addresses the operator allows for providers.
   repeated string allowed_urls = 12;
+  // Those that wait first, then the published ones, the newest first.
+  repeated TutorSavedPicture pictures = 13;
 }
 
 message SaveTutorSettingsRequest {
@@ -451,6 +543,25 @@ message BlockFromTutorRequest {
 }
 
 message BlockFromTutorResponse {}
+
+message SaveTutorPictureRequest {
+  // With an empty id it is a new one.
+  string id = 1;
+  string about = 2;
+  string language = 3;
+  string data = 4;
+  bool published = 5;
+}
+
+message SaveTutorPictureResponse {
+  string id = 1;
+}
+
+message DeleteTutorPictureRequest {
+  string id = 1;
+}
+
+message DeleteTutorPictureResponse {}
 
 message DismissTutorReportRequest {
   string message_id = 1;

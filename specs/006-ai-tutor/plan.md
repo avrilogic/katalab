@@ -117,6 +117,19 @@ Measured on 2026-12-14 with Claude Sonnet 5.5 at low effort:
 | pictures asked for that fit the kind | 35 of 36 |
 | cost of an answer, pictures and changes included | 0.012 USD on average |
 
+## Step 3: catalogue and encouragement
+
+**The model chooses from a list in its rules**: an id and one line for each
+finished picture. No search and no embeddings; 60 lines are enough to begin with.
+If the catalogue outgrows them, that is the time to choose by lesson.
+
+**Encouragement without the model.** What is better than before follows from the
+results of the runs, so it is true, immediate and free.
+
+Measured on 2026-12-14 with Claude Sonnet 5.5 at low effort: of 9 pictures that it
+added to 30 explanations by itself, 7 came from the catalogue (SC-007 wants half);
+all 14 that were asked for in the new kinds fit; an answer cost 0.014 USD on average.
+
 ## Project Structure
 
 ```text

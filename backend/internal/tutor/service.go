@@ -174,12 +174,20 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 	if err != nil {
 		return Message{}, err
 	}
-	call := Call{MaxOutput: f.MaxOutput, System: system(f, e), Turns: turns(before, f, q)}
-	return s.answer(ctx, actor, address, exercise, f, set.choices(f), call, q, ev)
+	var saved []Offered
+	if f.MayDraw {
+		published, err := s.Store.Pictures(ctx, true)
+		if err != nil {
+			return Message{}, err
+		}
+		saved = offered(published, e)
+	}
+	call := Call{MaxOutput: f.MaxOutput, System: system(f, e, saved), Turns: turns(before, f, q)}
+	return s.answer(ctx, actor, address, exercise, f, set.choices(f), call, q, saved, ev)
 }
 
 // answer asks one model after the other until one speaks.
-func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exercise string, f Function, models []Choice, call Call, q Question, ev Events) (Message, error) {
+func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exercise string, f Function, models []Choice, call Call, q Question, saved []Offered, ev Events) (Message, error) {
 	var said strings.Builder
 	asked := false
 	// The question is kept only once it is paid for: a refused one leaves no
@@ -217,7 +225,13 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exerc
 		return Message{}, errors.Join(errNoModel, err)
 	}
 	m := Message{ID: s.NewID(), ExerciseID: exercise, Answer: true, Incomplete: err != nil, CreatedAt: s.Now()}
-	m.Text, m.Parts = parse(clean(said.String()), q.Source, f)
+	var used []Offered
+	m.Text, m.Parts, used = parse(clean(said.String()), q.Source, f, saved)
+	for _, o := range used {
+		if o.Saved != uuid.Nil() {
+			_ = s.Store.Shown(context.WithoutCancel(ctx), o.Saved) // only a number for the admins
+		}
+	}
 	if c := m.Parts.Change; c != nil && s.Checker != nil && ctx.Err() == nil && ev.Checking() == nil {
 		c.Check = s.check(ctx, actor, address, exercise, c.apply(strings.Split(q.Source, "\n")))
 	}

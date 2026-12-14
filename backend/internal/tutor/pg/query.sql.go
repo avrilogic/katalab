@@ -61,6 +61,15 @@ func (q *Queries) CountQuestions(ctx context.Context, arg CountQuestionsParams) 
 	return i, err
 }
 
+const countShown = `-- name: CountShown :exec
+UPDATE tutor_pictures SET shown = shown + 1 WHERE id = $1
+`
+
+func (q *Queries) CountShown(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, countShown, id)
+	return err
+}
+
 const deleteFunction = `-- name: DeleteFunction :exec
 DELETE FROM tutor_functions WHERE id = $1
 `
@@ -90,6 +99,15 @@ DELETE FROM tutor_models WHERE id = $1
 
 func (q *Queries) DeleteModel(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, deleteModel, id)
+	return err
+}
+
+const deletePicture = `-- name: DeletePicture :exec
+DELETE FROM tutor_pictures WHERE id = $1
+`
+
+func (q *Queries) DeletePicture(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deletePicture, id)
 	return err
 }
 
@@ -139,6 +157,32 @@ func (q *Queries) ForgetPersons(ctx context.Context, before time.Time) error {
 	return err
 }
 
+const getMessage = `-- name: GetMessage :one
+SELECT id, account_id, exercise_id, text, answer, incomplete, reported, created_at, parts FROM tutor_messages WHERE id = $1 AND account_id = $2 AND answer
+`
+
+type GetMessageParams struct {
+	ID        uuid.UUID
+	AccountID uuid.UUID
+}
+
+func (q *Queries) GetMessage(ctx context.Context, arg GetMessageParams) (TutorMessage, error) {
+	row := q.db.QueryRow(ctx, getMessage, arg.ID, arg.AccountID)
+	var i TutorMessage
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.ExerciseID,
+		&i.Text,
+		&i.Answer,
+		&i.Incomplete,
+		&i.Reported,
+		&i.CreatedAt,
+		&i.Parts,
+	)
+	return i, err
+}
+
 const getSettings = `-- name: GetSettings :one
 SELECT the_only, enabled, per_minute, per_day, per_address_day, day_budget, month_budget, warned FROM tutor_settings
 `
@@ -185,6 +229,39 @@ func (q *Queries) InsertMessage(ctx context.Context, arg InsertMessageParams) er
 		arg.Incomplete,
 		arg.CreatedAt,
 		arg.Parts,
+	)
+	return err
+}
+
+const insertPicture = `-- name: InsertPicture :exec
+INSERT INTO tutor_pictures (id, message_id, position, exercise_id, language, about, picture, published, created_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+ON CONFLICT (message_id, position) DO NOTHING
+`
+
+type InsertPictureParams struct {
+	ID         uuid.UUID
+	MessageID  uuid.UUID
+	Position   int32
+	ExerciseID string
+	Language   string
+	About      string
+	Picture    []byte
+	Published  bool
+	CreatedAt  time.Time
+}
+
+func (q *Queries) InsertPicture(ctx context.Context, arg InsertPictureParams) error {
+	_, err := q.db.Exec(ctx, insertPicture,
+		arg.ID,
+		arg.MessageID,
+		arg.Position,
+		arg.ExerciseID,
+		arg.Language,
+		arg.About,
+		arg.Picture,
+		arg.Published,
+		arg.CreatedAt,
 	)
 	return err
 }
@@ -349,6 +426,51 @@ func (q *Queries) ListModels(ctx context.Context) ([]TutorModel, error) {
 			&i.OutputPrice,
 			&i.Effort,
 			&i.Enabled,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPictures = `-- name: ListPictures :many
+SELECT id, exercise_id, language, about, picture, published, shown, created_at
+FROM tutor_pictures WHERE published OR NOT $1::boolean ORDER BY published, id DESC LIMIT 500
+`
+
+type ListPicturesRow struct {
+	ID         uuid.UUID
+	ExerciseID string
+	Language   string
+	About      string
+	Picture    []byte
+	Published  bool
+	Shown      int32
+	CreatedAt  time.Time
+}
+
+func (q *Queries) ListPictures(ctx context.Context, publishedOnly bool) ([]ListPicturesRow, error) {
+	rows, err := q.db.Query(ctx, listPictures, publishedOnly)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPicturesRow
+	for rows.Next() {
+		var i ListPicturesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.ExerciseID,
+			&i.Language,
+			&i.About,
+			&i.Picture,
+			&i.Published,
+			&i.Shown,
+			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -547,6 +669,32 @@ func (q *Queries) SaveModel(ctx context.Context, arg SaveModelParams) error {
 		arg.Enabled,
 	)
 	return err
+}
+
+const savePicture = `-- name: SavePicture :execrows
+UPDATE tutor_pictures SET language = $1, about = $2, picture = $3, published = $4 WHERE id = $5
+`
+
+type SavePictureParams struct {
+	Language  string
+	About     string
+	Picture   []byte
+	Published bool
+	ID        uuid.UUID
+}
+
+func (q *Queries) SavePicture(ctx context.Context, arg SavePictureParams) (int64, error) {
+	result, err := q.db.Exec(ctx, savePicture,
+		arg.Language,
+		arg.About,
+		arg.Picture,
+		arg.Published,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const saveProvider = `-- name: SaveProvider :exec

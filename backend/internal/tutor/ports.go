@@ -22,10 +22,25 @@ type Store interface {
 	// Messages returns a conversation, the oldest first.
 	Messages(ctx context.Context, actor kernel.Actor, exercise string) ([]Message, error)
 	AddMessage(ctx context.Context, actor kernel.Actor, m Message) error
+	// Message returns one answer of the actor; kernel.NotFound if there is none.
+	Message(ctx context.Context, actor kernel.Actor, id uuid.UUID) (Message, error)
 	// Clear deletes a conversation, with an empty exercise all of them.
 	Clear(ctx context.Context, actor kernel.Actor, exercise string) error
 	// Report marks an answer; kernel.NotFound if there is none.
 	Report(ctx context.Context, actor kernel.Actor, id uuid.UUID) error
+
+	// Pictures returns the catalogue: all of it, those that wait first, or the
+	// published ones only.
+	Pictures(ctx context.Context, publishedOnly bool) ([]SavedPicture, error)
+	// AddPicture adds one, unless there is one from this place of this answer
+	// already.
+	AddPicture(ctx context.Context, p SavedPicture, message uuid.UUID, position int) error
+	// SavePicture replaces all but where and when it was made;
+	// kernel.NotFound if there is none.
+	SavePicture(ctx context.Context, p SavedPicture) error
+	DeletePicture(ctx context.Context, id uuid.UUID) error
+	// Shown counts that a picture was in an answer.
+	Shown(ctx context.Context, id uuid.UUID) error
 
 	// Reserve enters u if allow lets it. No other Reserve happens between the
 	// look into the books and the entry.

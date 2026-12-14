@@ -14,10 +14,12 @@
 	import { dollars, fromField, toField } from '#lib/tutor/admin.js';
 	import Answer from '#lib/tutor/Answer.svelte';
 	import FunctionSettings from '#lib/tutor/FunctionSettings.svelte';
+	import PictureSettings from '#lib/tutor/PictureSettings.svelte';
 	import ModelSettings from '#lib/tutor/ModelSettings.svelte';
 	import { piecesOf } from '#lib/tutor/text.js';
 
 	let data = $state.raw<GetTutorAdminResponse>();
+	const waiting = $derived(data?.pictures.filter((p) => !p.published).length ?? 0);
 	let error = $state('');
 	let busy = $state(false);
 	let limits = $state({ perMinute: 0, perDay: 0, perAddressDay: 0, day: '', month: '' });
@@ -110,10 +112,13 @@
 	</div>
 
 	<Tabs.Root value="usage">
-		<Tabs.List class="mb-4">
+		<Tabs.List class="mb-4 max-w-full justify-start overflow-x-auto">
 			<Tabs.Trigger value="usage">Usage</Tabs.Trigger>
 			<Tabs.Trigger value="functions">Functions</Tabs.Trigger>
 			<Tabs.Trigger value="models">Models</Tabs.Trigger>
+			<Tabs.Trigger value="pictures"
+				>Pictures{#if waiting}<Badge variant="secondary">{waiting}</Badge>{/if}</Tabs.Trigger
+			>
 			<Tabs.Trigger value="reports"
 				>Reports{#if data.reports.length}<Badge variant="secondary">{data.reports.length}</Badge>{/if}</Tabs.Trigger
 			>
@@ -180,6 +185,7 @@
 
 		<Tabs.Content value="functions"><FunctionSettings {data} reload={load} /></Tabs.Content>
 		<Tabs.Content value="models"><ModelSettings {data} reload={load} /></Tabs.Content>
+		<Tabs.Content value="pictures"><PictureSettings {data} reload={load} /></Tabs.Content>
 
 		<Tabs.Content value="reports" class="grid gap-4">
 			{#each data.reports as r (r.messageId)}

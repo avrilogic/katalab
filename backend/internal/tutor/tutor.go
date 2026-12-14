@@ -26,6 +26,7 @@ const (
 	AtSelection Place = "selection"
 	AtExercise  Place = "exercise"
 	AtQuestion  Place = "question"
+	AtSolved    Place = "solved"
 )
 
 // Kind is the language a provider speaks.
@@ -113,6 +114,7 @@ func BuiltIn() []Function {
 		{ID: "explain-selection", Name: "Explain", Place: AtSelection, MaxOutput: 2500, Enabled: true, MayDraw: true, Instructions: `Explain the selected lines: what they do, and the one idea of the language that is needed to read them. If they contain the mistake of this exercise, say that it is worth a second look, not what it is.`},
 		{ID: "next-step", Name: "Show me the next step", Place: AtExercise, MaxOutput: 2000, Enabled: true, MayDraw: true, Instructions: `The learner does not know how to go on. Give the smallest next step that moves them forward, in two or three sentences, and the line where it belongs. If something already works, say so first, in a few words and only if it is true. Do not write the solution.`},
 		{ID: "change", Name: "Show me the change", Place: AtExercise, MaxOutput: 4000, Enabled: true, MayChange: true, Instructions: `The learner has tried and now wants to see how it is done. Show the change that makes this exercise work, and name the one idea of the language behind it, so that they can do the next one alone.`},
+		{ID: "review", Name: "What was good?", Place: AtSolved, MaxOutput: 1500, Enabled: true, Instructions: `The learner has just solved this exercise. Look at their code in code_now. Say in one or two sentences what is good about this solution; be concrete and true, no flattery. Then name one thing worth a look next: a shorter way, a habit of people who write this language every day, or the question that follows from this idea. Here you may show a few lines of code. At most 90 words.`},
 		{ID: "question", Name: "Ask", Place: AtQuestion, MaxOutput: 3000, Enabled: true, MayDraw: true, Instructions: `Answer the learner's question about this exercise or its language. Examples may be short pieces of code that show the idea with other names than the exercise. If they ask for the solution, offer the next step instead.`},
 	}
 }
@@ -264,7 +266,7 @@ func (f *Function) Change(before Function, known Set) (err error) {
 	if f.Instructions, err = text("the instruction", f.Instructions, maxInstructions); err != nil {
 		return err
 	}
-	if !slices.Contains([]Place{AtError, AtSelection, AtExercise, AtQuestion}, f.Place) {
+	if !slices.Contains([]Place{AtError, AtSelection, AtExercise, AtQuestion, AtSolved}, f.Place) {
 		return kernel.Fail(kernel.Invalid, "choose where the function shows up")
 	}
 	if err := checkLength(f.MaxOutput); err != nil {
