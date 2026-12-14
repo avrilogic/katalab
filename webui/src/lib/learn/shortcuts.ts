@@ -1,4 +1,4 @@
-export type Action = 'run' | 'next' | 'previous' | 'unsolved' | 'search' | 'hint' | 'sidebar' | 'reset' | 'help';
+export type Action = 'run' | 'next' | 'previous' | 'unsolved' | 'search' | 'hint' | 'sidebar' | 'reset' | 'tutor' | 'help';
 
 /** Every shortcut, in the order the help shows them. */
 export const shortcuts: { action: Action; code: string; keys: string; does: string }[] = [
@@ -10,6 +10,7 @@ export const shortcuts: { action: Action; code: string; keys: string; does: stri
 	{ action: 'hint', code: 'KeyI', keys: 'Alt+I', does: 'Show or hide the hint' },
 	{ action: 'sidebar', code: 'KeyB', keys: 'Alt+B', does: 'Show or hide the sidebar' },
 	{ action: 'reset', code: 'KeyR', keys: 'Alt+R', does: 'Start over with the original' },
+	{ action: 'tutor', code: 'KeyT', keys: 'Alt+T', does: 'Task or tutor' },
 	{ action: 'help', code: 'KeyH', keys: 'Alt+H', does: 'This list' }
 ];
 

@@ -12,6 +12,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestProject } from 'vitest/node';
 import { startGoogle } from './google.js';
+import { startModel } from './model.js';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
@@ -19,6 +20,7 @@ declare module 'vitest' {
 		admin: { email: string; password: string };
 		hasRunner: boolean;
 		google: string;
+		model: string;
 		mailbox: string;
 	}
 }
@@ -56,6 +58,7 @@ export default async function setup(project: TestProject) {
 	if (!hasRunner && process.env.KATALAB_TEST_REQUIRE_RUNNER === '1') throw new Error(`no runner at ${runner}`);
 	const url = `http://127.0.0.1:${port}`;
 	const google = await startGoogle();
+	const model = await startModel();
 	const env = {
 		...process.env,
 		KATALAB_DATABASE_URL:
@@ -74,6 +77,8 @@ export default async function setup(project: TestProject) {
 		KATALAB_GOOGLE_ISSUER: google.url,
 		KATALAB_GOOGLE_CLIENT_ID: 'test-client',
 		KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret',
+		KATALAB_SECRET_KEY: 'only-for-tests-only-for-tests-0000',
+		KATALAB_TUTOR_URLS: `${model.url}/v1, https://api.anthropic.com`,
 		KATALAB_RUNNERS: runner,
 		KATALAB_RUNNER_TOKEN: process.env.KATALAB_TEST_RUNNER_TOKEN ?? 'development-only-runner-token-0000'
 	};
@@ -98,9 +103,11 @@ export default async function setup(project: TestProject) {
 	project.provide('admin', { email, password });
 	project.provide('hasRunner', hasRunner);
 	project.provide('google', google.url);
+	project.provide('model', model.url);
 	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://localhost:8025');
 	return () => {
 		backend.kill();
 		google.stop();
+		model.stop();
 	};
 }

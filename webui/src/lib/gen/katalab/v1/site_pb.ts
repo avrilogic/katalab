@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/site.proto.
  */
 export const file_katalab_v1_site: GenFile = /*@__PURE__*/
-  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QidwoPR2V0U2l0ZVJlc3BvbnNlEg4KBmd1ZXN0cxgBIAEoCBIUCgxyZWdpc3RyYXRpb24YAiABKAgSDgoGZ29vZ2xlGAMgASgIEgwKBG1haWwYBCABKAgSDwoHaW1wcmludBgFIAEoCRIPCgdwcml2YWN5GAYgASgJMlEKC1NpdGVTZXJ2aWNlEkIKB0dldFNpdGUSGi5rYXRhbGFiLnYxLkdldFNpdGVSZXF1ZXN0Ghsua2F0YWxhYi52MS5HZXRTaXRlUmVzcG9uc2VChgEKDmNvbS5rYXRhbGFiLnYxQglTaXRlUHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z");
+  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QihgEKD0dldFNpdGVSZXNwb25zZRIOCgZndWVzdHMYASABKAgSFAoMcmVnaXN0cmF0aW9uGAIgASgIEg4KBmdvb2dsZRgDIAEoCBIMCgRtYWlsGAQgASgIEg8KB2ltcHJpbnQYBSABKAkSDwoHcHJpdmFjeRgGIAEoCRINCgV0dXRvchgHIAEoCDJRCgtTaXRlU2VydmljZRJCCgdHZXRTaXRlEhoua2F0YWxhYi52MS5HZXRTaXRlUmVxdWVzdBobLmthdGFsYWIudjEuR2V0U2l0ZVJlc3BvbnNlQoYBCg5jb20ua2F0YWxhYi52MUIJU2l0ZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw");
 
 /**
  * @generated from message katalab.v1.GetSiteRequest
@@ -68,6 +68,13 @@ export type GetSiteResponse = Message<"katalab.v1.GetSiteResponse"> & {
    * @generated from field: string privacy = 6;
    */
   privacy: string;
+
+  /**
+   * There is a tutor to ask, for members.
+   *
+   * @generated from field: bool tutor = 7;
+   */
+  tutor: boolean;
 };
 
 /**

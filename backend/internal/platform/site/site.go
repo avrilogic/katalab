@@ -12,11 +12,22 @@ import (
 )
 
 // Handler implements katalabv1connect.SiteServiceHandler.
-type Handler struct{ Site *pb.GetSiteResponse }
+type Handler struct {
+	Site *pb.GetSiteResponse
+	// Tutor reports whether there is one to ask.
+	Tutor func(context.Context) (bool, error)
+}
 
 // GetSite implements katalabv1connect.SiteServiceHandler.
-func (h Handler) GetSite(context.Context, *pb.GetSiteRequest) (*pb.GetSiteResponse, error) {
-	return h.Site, nil
+func (h Handler) GetSite(ctx context.Context, _ *pb.GetSiteRequest) (*pb.GetSiteResponse, error) {
+	tutor, err := h.Tutor(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s := h.Site
+	return &pb.GetSiteResponse{
+		Guests: s.Guests, Registration: s.Registration, Google: s.Google, Mail: s.Mail, Imprint: s.Imprint, Privacy: s.Privacy, Tutor: tutor,
+	}, nil
 }
 
 // Legal reads imprint.md and privacy.md of dir; what is not there is empty.

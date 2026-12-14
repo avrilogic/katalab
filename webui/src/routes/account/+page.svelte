@@ -6,7 +6,8 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { accounts, errorText } from '#lib/api.js';
+	import { accounts, errorText, tutor } from '#lib/api.js';
+	import { forgetTalks } from '#lib/tutor/talk.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let current = $state('');
@@ -20,6 +21,19 @@
 			await accounts.changePassword({ currentPassword: current, newPassword: next });
 			current = next = '';
 			toast.success('Password changed; other browsers are signed out');
+		} catch (err) {
+			toast.error(errorText(err));
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function forget() {
+		busy = true;
+		try {
+			await tutor.clearTutor({});
+			forgetTalks();
+			toast.success('Your conversations with the tutor are deleted');
 		} catch (err) {
 			toast.error(errorText(err));
 		} finally {
@@ -83,6 +97,18 @@
 			{/if}
 		</Card.Content>
 	</Card.Root>
+
+	{#if session.site?.tutor}
+		<Card.Root>
+			<Card.Header>
+				<Card.Title><h2>Tutor</h2></Card.Title>
+				<Card.Description>Conversations are deleted 30 days after their last message, or now.</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<Button variant="outline" disabled={busy} onclick={forget}>Delete all conversations</Button>
+			</Card.Content>
+		</Card.Root>
+	{/if}
 
 	<Card.Root>
 		<Card.Header>

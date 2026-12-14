@@ -25,6 +25,7 @@ KATALAB_SMTP_PLAIN=true
 KATALAB_MAIL_FROM=KataLab <katalab@example.test>
 KATALAB_RUNNERS=http://localhost:8821
 KATALAB_RUNNER_TOKEN=development-only-runner-token-0000
+KATALAB_SECRET_KEY=development-only-secret-key-00000000
 ```
 
 ```sh
@@ -59,6 +60,9 @@ admin for every run:
 cd webui
 KATALAB_BIN=../backend/bin/katalab npm run test:api
 ```
+
+The tutor's tests play the language model themselves (`tests/api/model.ts`); no
+test needs a key or costs money.
 
 ## Generated code
 

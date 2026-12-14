@@ -19,6 +19,8 @@ of being ignored.
 | `KATALAB_GOOGLE_CLIENT_ID`, `KATALAB_GOOGLE_CLIENT_SECRET` | empty | OAuth client of type "web application"; redirect address: `<public url>/auth/google/callback` |
 | `KATALAB_GOOGLE_ISSUER` | Google | another OpenID provider; for tests |
 | `KATALAB_LEGAL_DIR` | empty | folder with `imprint.md` and `privacy.md`; the drafts are in `legal/` |
+| `KATALAB_SECRET_KEY` | empty | at least 32 random characters that seal the keys of the tutor's providers in the database; empty means that there is no tutor ([tutor.md](tutor.md)) |
+| `KATALAB_TUTOR_URLS` | Anthropic and OpenAI | addresses the providers of the tutor may have, separated by commas, e.g. `https://api.anthropic.com,http://ollama:11434/v1` |
 | `KATALAB_RUNNERS` | empty | addresses of the runners, separated by commas, e.g. `http://runner:8821`; empty means that no code runs |
 | `KATALAB_RUNNER_TOKEN` | required with runners | secret shared with the runners, at least 32 characters |
 

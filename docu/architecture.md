@@ -12,6 +12,7 @@ flowchart LR
         subgraph core[Cores: no SQL, no HTTP, no protobuf]
             CO[course<br/>exercises, work, progress]
             RU[run<br/>waiting line, limits]
+            TU[tutor<br/>questions, budget]
             AC[account<br/>sessions]
         end
         PG[pg<br/>SQL]
@@ -26,6 +27,7 @@ flowchart LR
     RU -- "solved", wired in server --> CO
     PG --> DB
     RPC -- Check --> R
+    TU -- question --> M[language models]
 ```
 
 Arrows of use point inwards: adapters know the core, the core knows nobody,
@@ -48,6 +50,7 @@ never in this one: [runner.md](runner.md).
 | `exercises` | the exercises with their solutions |
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
+| `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |

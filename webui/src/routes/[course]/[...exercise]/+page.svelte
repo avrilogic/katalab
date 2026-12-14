@@ -29,6 +29,11 @@
 	import { actionOf, keysFor, shortcuts, type Action } from '#lib/learn/shortcuts.js';
 	import Sidebar from '#lib/learn/Sidebar.svelte';
 	import Legal from '#lib/components/Legal.svelte';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import { TutorPlace } from '#lib/gen/katalab/v1/tutor_pb.js';
+	import { talkOf } from '#lib/tutor/talk.svelte.js';
+	import Tutor from '#lib/tutor/Tutor.svelte';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Silk from '#lib/silk/Silk.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -92,6 +97,20 @@
 	});
 
 	const guest = $derived(!session.me);
+
+	const hasTutor = $derived(!!session.site?.tutor);
+	const talk = $derived(hasTutor && desk ? talkOf(desk) : undefined);
+	let tab = $state('task');
+	let selected = $state<{ first: number; last: number }>();
+	/** Guests see what there is; the tutor then invites them. */
+	const atError = $derived(guest ? [{ functionId: '', name: 'Explain this error' }] : (talk?.offersAt(TutorPlace.ERROR) ?? []));
+	const atSelection = $derived(talk?.offersAt(TutorPlace.SELECTION) ?? []);
+
+	function ask(offer: { functionId: string }, lines?: { first: number; last: number }) {
+		tab = 'tutor';
+		const o = talk?.offers.find((x) => x.functionId === offer.functionId);
+		if (o) void talk?.ask(o, '', lines);
+	}
 	const open = (to: string | undefined) => to && void goto(`/${to}`);
 
 	const actions: Record<Action, () => unknown> = {
@@ -100,9 +119,14 @@
 		previous: () => open(course?.all[at - 1]?.id),
 		unsolved: () => open(following?.id),
 		search: () => (searching = !searching),
-		hint: () => desk && (desk.hintOpen = !desk.hintOpen),
+		hint: () => {
+			if (!desk) return;
+			desk.hintOpen = tab === 'tutor' || !desk.hintOpen;
+			tab = 'task';
+		},
 		sidebar: () => (sidebar = !sidebar),
 		reset: () => (resetting = true),
+		tutor: () => hasTutor && (tab = tab === 'task' ? 'tutor' : 'task'),
 		help: () => (helping = !helping)
 	};
 
@@ -152,6 +176,48 @@
 <svelte:head><title>{here?.name ?? 'Exercise'} · KataLab</title></svelte:head>
 <svelte:window onkeydowncapture={key} />
 
+{#snippet task()}
+	{#if desk}
+		<div class="surface-solid grid grow content-start gap-4 p-4">
+			<div class="flex flex-wrap gap-2">
+				{#if desk.hint}
+					<Button size="sm" variant="outline" onclick={actions.hint} aria-expanded={desk.hintOpen}
+						><Lightbulb /> {desk.hintOpen ? 'Hide hint' : 'Hint'}</Button
+					>
+				{/if}
+				{#if solved}
+					<Button size="sm" variant="outline" onclick={compare}>Compare with the solution</Button>
+				{:else}
+					<span class="self-center text-xs text-muted-foreground">The solution appears once you have solved it.</span>
+				{/if}
+			</div>
+			{#if desk.hintOpen && desk.hint}
+				<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
+			{/if}
+			{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
+			{#each explained as e (e.id)}
+				<a href={hrefOf(e)} class="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm hover:bg-accent">
+					<BookOpen class="size-4 shrink-0" />
+					<span><span class="text-muted-foreground">Explained:</span> <span class="font-semibold">{e.question}</span></span>
+				</a>
+			{/each}
+			<Markdown text={desk.intro} />
+			{#if guest}
+				<p class="border-t pt-4 text-sm text-muted-foreground" data-testid="guest">
+					Your code and progress are kept in this browser only.
+					{#if session.site?.registration}
+						<a class="underline underline-offset-4" href="/register">Create an account</a> to have them everywhere, and to go first when many
+						people are running code.
+					{:else}
+						<a class="underline underline-offset-4" href="/login">Sign in</a> to have them everywhere.
+					{/if}
+				</p>
+			{/if}
+			<Legal />
+		</div>
+	{/if}
+{/snippet}
+
 <div data-belt={learn.belt(id).id}><Silk class="fixed inset-x-0 bottom-0 -z-10 h-2/3 w-full opacity-40" /></div>
 <div class="flex h-full flex-col gap-2 px-2 pb-2 lg:flex-row">
 	{#if sidebar && course}
@@ -186,6 +252,11 @@
 			<Button variant="ghost" size="icon-sm" onclick={actions.reset} title="Start over ({keysFor('reset')})" aria-label="Start over"
 				><Rotate /></Button
 			>
+			{#if selected && !talk?.busy}
+				{#each atSelection as o (o.functionId)}
+					<Button size="sm" variant="outline" onclick={() => ask(o, selected)}><Sparkles /> {o.name}</Button>
+				{/each}
+			{/if}
 			<Button size="sm" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
 				{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run
 			</Button>
@@ -210,7 +281,7 @@
 			>
 		{/if}
 		<div class="h-[60vh] min-h-0 lg:h-auto lg:flex-1">
-			{#if desk}<Editor bind:this={editor} {desk} marks={desk.result?.marks ?? []} />{/if}
+			{#if desk}<Editor bind:this={editor} {desk} marks={desk.result?.marks ?? []} pointed={talk?.marks} onselect={(l) => (selected = l)} />{/if}
 		</div>
 	</section>
 
@@ -243,6 +314,13 @@
 				{:else}
 					<p class="text-sm text-muted-foreground">Fix the code and run it with <Kbd>{keysFor('run')}</Kbd>.</p>
 				{/if}
+				{#if hasTutor && desk.result && !status && desk.result.verdict !== RunVerdict.SOLVED}
+					<div class="mt-3 flex flex-wrap gap-2">
+						{#each atError as o (o.functionId)}
+							<Button size="sm" variant="outline" disabled={talk?.busy} onclick={() => ask(o)}><Sparkles /> {o.name}</Button>
+						{/each}
+					</div>
+				{/if}
 				{#if desk.result && !status}
 					{#each desk.result.steps.filter((s) => s.output.trim()) as s (s.kind)}
 						<h2 class="mt-4 mb-1 text-xs font-medium text-muted-foreground">{stepNames[s.kind]}</h2>
@@ -251,43 +329,22 @@
 					{/each}
 				{/if}
 			</div>
-			<div class="surface-solid grid grow content-start gap-4 p-4">
-				<div class="flex flex-wrap gap-2">
-					{#if desk.hint}
-						<Button size="sm" variant="outline" onclick={actions.hint} aria-expanded={desk.hintOpen}
-							><Lightbulb /> {desk.hintOpen ? 'Hide hint' : 'Hint'}</Button
-						>
-					{/if}
-					{#if solved}
-						<Button size="sm" variant="outline" onclick={compare}>Compare with the solution</Button>
-					{:else}
-						<span class="self-center text-xs text-muted-foreground">The solution appears once you have solved it.</span>
-					{/if}
-				</div>
-				{#if desk.hintOpen && desk.hint}
-					<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
-				{/if}
-				{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
-				{#each explained as e (e.id)}
-					<a href={hrefOf(e)} class="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm hover:bg-accent">
-						<BookOpen class="size-4 shrink-0" />
-						<span><span class="text-muted-foreground">Explained:</span> <span class="font-semibold">{e.question}</span></span>
-					</a>
-				{/each}
-				<Markdown text={desk.intro} />
-				{#if guest}
-					<p class="border-t pt-4 text-sm text-muted-foreground" data-testid="guest">
-						Your code and progress are kept in this browser only.
-						{#if session.site?.registration}
-							<a class="underline underline-offset-4" href="/register">Create an account</a> to have them everywhere, and to go first when many
-							people are running code.
-						{:else}
-							<a class="underline underline-offset-4" href="/login">Sign in</a> to have them everywhere.
-						{/if}
-					</p>
-				{/if}
-				<Legal />
-			</div>
+			{#if hasTutor && talk}
+				<Tabs.Root bind:value={tab} class="flex grow flex-col gap-2">
+					<div class="surface-solid shrink-0 p-1.5">
+						<Tabs.List class="w-full">
+							<Tabs.Trigger value="task">Task</Tabs.Trigger>
+							<Tabs.Trigger value="tutor"><Sparkles /> Tutor</Tabs.Trigger>
+						</Tabs.List>
+					</div>
+					<Tabs.Content value="task" class="flex grow flex-col">{@render task()}</Tabs.Content>
+					<Tabs.Content value="tutor" class="surface-solid flex grow flex-col overflow-visible! p-4">
+						{#key talk}<Tutor {talk} onlines={(first) => editor?.reveal(first, 1)} />{/key}
+					</Tabs.Content>
+				</Tabs.Root>
+			{:else}
+				{@render task()}
+			{/if}
 		{/if}
 	</section>
 </div>

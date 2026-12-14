@@ -29,7 +29,8 @@ technology). How the parts fit: `docu/architecture.md`.
 - `backend/exercises/<course>/` is written by `scripts/exercises.py`, never by
   hand. An exercise's id never changes: saved work hangs on it.
 - `{@html}` only for texts out of `backend/exercises` and the operator's legal
-  texts; what a learner or a program wrote is text.
+  texts; what a learner, a program or a language model wrote is text
+  (`docu/tutor.md`).
 - `webui/src/lib/explain/recorded.json` is written by `scripts/explainers.mjs`
   (`docu/explainers.md`), never by hand.
 - A new call is for members only. Opening it to guests or everybody is a line in

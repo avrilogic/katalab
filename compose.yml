@@ -77,6 +77,8 @@ services:
       KATALAB_RUNNER_TOKEN: development-only-runner-token-0000
       KATALAB_PUBLIC_URL: http://localhost:8820
       KATALAB_GUESTS: "true"
+      # For development only.
+      KATALAB_SECRET_KEY: development-only-secret-key-00000000
       KATALAB_REGISTRATION: "true"
       KATALAB_SMTP_HOST: mail:1025
       KATALAB_SMTP_PLAIN: "true"

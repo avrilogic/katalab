@@ -5,6 +5,7 @@ import { AccountService } from '../../src/lib/gen/katalab/v1/account_pb.js';
 import { CourseService } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { SiteService } from '../../src/lib/gen/katalab/v1/site_pb.js';
 import { RunService } from '../../src/lib/gen/katalab/v1/run_pb.js';
+import { TutorAdminService, TutorProviderKind, TutorService } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
 
 /** A browser of its own: the services sharing one cookie jar. */
 export class Browser {
@@ -59,6 +60,8 @@ export class Browser {
 	courses = createClient(CourseService, this.transport);
 	site = createClient(SiteService, this.transport);
 	runs = createClient(RunService, this.transport);
+	tutor = createClient(TutorService, this.transport);
+	tutorAdmin = createClient(TutorAdminService, this.transport);
 }
 
 /** The text of the newest mail to this address. */
@@ -116,4 +119,49 @@ export async function check(b: Browser, exerciseId: string, source: string, sign
 		if (event.case === 'result') return { ...event.value, positions, estimates, started };
 	}
 	throw new Error('the stream ended without a result');
+}
+
+/** Sets up the tutor with the model that the tests play (model.ts), and returns the admin with the model's id. */
+export async function withTutor(models = ['test-model']) {
+	const admin = await signedIn();
+	const provider = { name: 'Test AI', kind: TutorProviderKind.OPENAI, url: inject('model') + '/v1', enabled: true };
+	const { id } = await admin.tutorAdmin.saveTutorProvider({ provider, key: 'sk-test' });
+	const ids: string[] = [];
+	for (const name of models) {
+		const model = { providerId: id, name, inputPrice: 2_000_000n, cachedPrice: 100_000n, outputPrice: 10_000_000n, effort: '', enabled: true };
+		ids.push((await admin.tutorAdmin.saveTutorModel({ model })).id);
+	}
+	const { functions } = await admin.tutorAdmin.getTutorAdmin({});
+	for (const f of functions) {
+		// Those of other tests go, those of KataLab get the new model.
+		if (!f.builtIn) await admin.tutorAdmin.deleteTutorFunction({ id: f.id });
+		else {
+			const fresh = { ...f, instructions: f.original, modelId: ids[0]!, secondModelId: ids[1] ?? '', enabled: true, adminsOnly: false };
+			await admin.tutorAdmin.saveTutorFunction({ function: fresh });
+		}
+	}
+	// What earlier runs have left behind.
+	const now = await admin.tutorAdmin.getTutorAdmin({});
+	for (const m of now.models) if (!ids.includes(m.id)) await admin.tutorAdmin.deleteTutorModel({ id: m.id });
+	for (const p of now.providers) if (p.id !== id) await admin.tutorAdmin.deleteTutorProvider({ id: p.id });
+	const settings = { enabled: true, perMinute: 100, perDay: 100, perAddressDay: 100, dayBudget: 1000_000_000n, monthBudget: 9000_000_000n };
+	await admin.tutorAdmin.saveTutorSettings({ settings });
+	return { admin, settings, provider: { ...provider, id }, models: ids };
+}
+
+/** Agrees to everybody the tutor would send questions to. */
+export async function agree(b: Browser, exerciseId: string) {
+	const { askFor } = await b.tutor.getTutor({ exerciseId });
+	await b.tutor.agreeToTutor({ providerIds: askFor.map((p) => p.providerId) });
+}
+
+/** Asks and returns what came. */
+export async function ask(b: Browser, question: string, more: object = {}) {
+	const words: string[] = [];
+	const req = { exerciseId: 'rustlings/if1', functionId: 'question', question, source: 'fn main() {\n}\n', ...more };
+	for await (const { event } of b.tutor.askTutor(req)) {
+		if (event.case === 'text') words.push(event.value);
+		if (event.case === 'answer') return { words, answer: event.value };
+	}
+	throw new Error('the stream ended without an answer');
 }

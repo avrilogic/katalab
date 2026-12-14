@@ -4,7 +4,23 @@
 	import type { Desk } from './learn.svelte.js';
 	import type { Mark } from './messages.js';
 
-	let { desk, marks }: { desk: Desk; marks: Mark[] } = $props();
+	interface Lines {
+		first: number;
+		last: number;
+	}
+	let {
+		desk,
+		marks,
+		pointed = [],
+		onselect
+	}: {
+		desk: Desk;
+		marks: Mark[];
+		/** Lines the tutor talks about. */
+		pointed?: Lines[];
+		/** The lines of the selection, or nothing if nothing is selected. */
+		onselect?: (lines: Lines | undefined) => void;
+	} = $props();
 
 	type Parts = typeof import('./monaco.js');
 	type Code = ReturnType<Parts['monaco']['editor']['create']>;
@@ -14,6 +30,7 @@
 	let editor = $state.raw<Code>();
 	let failed = $state(false);
 	let lines: ReturnType<Code['createDecorationsCollection']> | undefined;
+	let notes: ReturnType<Code['createDecorationsCollection']> | undefined;
 
 	onMount(() => {
 		let gone = false;
@@ -24,6 +41,12 @@
 				m.applyTheme(mode.current === 'dark');
 				editor = m.monaco.editor.create(box, { ...m.options, model: null, ariaLabel: 'Code' });
 				lines = editor.createDecorationsCollection();
+				notes = editor.createDecorationsCollection();
+				editor.onDidChangeCursorSelection(({ selection: s }) => {
+					// A selection that ends before the first character of a line does not mean that line.
+					const last = s.endColumn === 1 && s.endLineNumber > s.startLineNumber ? s.endLineNumber - 1 : s.endLineNumber;
+					onselect?.(s.isEmpty() ? undefined : { first: s.startLineNumber, last });
+				});
 			},
 			() => (failed = true)
 		);
@@ -90,6 +113,22 @@
 				range: new Range(m.line, 1, m.line, 1),
 				options: { isWholeLine: true, className: `kata-line-${m.severity}` }
 			}))
+		);
+	});
+
+	$effect(() => {
+		const model = editor?.getModel();
+		if (!parts || !model) return;
+		void desk;
+		const { Range } = parts.monaco;
+		const count = model.getLineCount();
+		notes?.set(
+			pointed
+				.filter((p) => p.last <= count)
+				.map((p) => ({
+					range: new Range(p.first, 1, p.last, 1),
+					options: { isWholeLine: true, className: 'kata-line-tutor', linesDecorationsClassName: 'kata-note' }
+				}))
 		);
 	});
 

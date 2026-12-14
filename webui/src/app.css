@@ -132,6 +132,16 @@ pre {
 .kata-line-error {
 	background: color-mix(in oklch, var(--destructive) 12%, transparent);
 }
+.kata-line-tutor {
+	background: color-mix(in oklch, var(--chart-1) 13%, transparent);
+}
+/* A bar beside the line as well, so that the colour does not say it alone. */
+.kata-note {
+	margin-left: 4px;
+	width: 4px !important;
+	border-radius: 2px;
+	background: var(--chart-1);
+}
 .kata-line-warning {
 	background: color-mix(in oklch, var(--warning) 12%, transparent);
 }

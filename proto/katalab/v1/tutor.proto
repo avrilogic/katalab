@@ -1,0 +1,331 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// TutorService answers questions about an exercise with a language model.
+// For members only. Nobody sees the conversations of another account.
+service TutorService {
+  // GetTutor returns what can be asked and the conversation about an
+  // exercise.
+  rpc GetTutor(GetTutorRequest) returns (GetTutorResponse);
+  // AgreeToTutor notes that the account agrees to its questions and code
+  // going to these providers.
+  rpc AgreeToTutor(AgreeToTutorRequest) returns (AgreeToTutorResponse);
+  // AskTutor answers a question word by word. Closing the stream ends the
+  // answer; what is there so far is kept.
+  //
+  // failed_precondition: no agreement yet, or the tutor is switched off.
+  // resource_exhausted: a limit; the text names it and says when it goes on.
+  // unavailable: no model answers.
+  rpc AskTutor(AskTutorRequest) returns (stream AskTutorResponse);
+  // ClearTutor deletes the conversation about an exercise, or all of them.
+  rpc ClearTutor(ClearTutorRequest) returns (ClearTutorResponse);
+  // ReportTutor shows an answer and its question to the admins.
+  rpc ReportTutor(ReportTutorRequest) returns (ReportTutorResponse);
+}
+
+// TutorAdminService is for admins only. Amounts of money are in millionths
+// of a US dollar.
+service TutorAdminService {
+  // GetTutorAdmin returns everything the page of the administration shows.
+  rpc GetTutorAdmin(GetTutorAdminRequest) returns (GetTutorAdminResponse);
+  rpc SaveTutorSettings(SaveTutorSettingsRequest) returns (SaveTutorSettingsResponse);
+  // SaveTutorProvider adds a provider, or changes the one with this id.
+  rpc SaveTutorProvider(SaveTutorProviderRequest) returns (SaveTutorProviderResponse);
+  // DeleteTutorProvider fails with `failed_precondition` as long as it has
+  // models.
+  rpc DeleteTutorProvider(DeleteTutorProviderRequest) returns (DeleteTutorProviderResponse);
+  rpc SaveTutorModel(SaveTutorModelRequest) returns (SaveTutorModelResponse);
+  // DeleteTutorModel fails with `failed_precondition` as long as a function
+  // uses it, and names that.
+  rpc DeleteTutorModel(DeleteTutorModelRequest) returns (DeleteTutorModelResponse);
+  rpc SaveTutorFunction(SaveTutorFunctionRequest) returns (SaveTutorFunctionResponse);
+  // DeleteTutorFunction removes a function an admin has made. Those that
+  // come with KataLab can only be switched off.
+  rpc DeleteTutorFunction(DeleteTutorFunctionRequest) returns (DeleteTutorFunctionResponse);
+  // TryTutor asks a model with unsaved instructions about an example. It
+  // costs money like any other answer.
+  rpc TryTutor(TryTutorRequest) returns (TryTutorResponse);
+  // BlockFromTutor keeps one account from asking, or lets it again.
+  rpc BlockFromTutor(BlockFromTutorRequest) returns (BlockFromTutorResponse);
+  // DismissTutorReport takes an answer off the list of reported ones.
+  rpc DismissTutorReport(DismissTutorReportRequest) returns (DismissTutorReportResponse);
+}
+
+// Where a function shows up.
+enum TutorPlace {
+  TUTOR_PLACE_UNSPECIFIED = 0;
+  // Below the result of a failed run.
+  TUTOR_PLACE_ERROR = 1;
+  // At selected code.
+  TUTOR_PLACE_SELECTION = 2;
+  // Always there, as a button.
+  TUTOR_PLACE_EXERCISE = 3;
+  // The field for questions of one's own.
+  TUTOR_PLACE_QUESTION = 4;
+}
+
+message TutorOffer {
+  string function_id = 1;
+  string name = 2;
+  TutorPlace place = 3;
+}
+
+message TutorMessage {
+  string id = 1;
+  // Text of the learner, or of the model if `answer`. Never markup.
+  string text = 2;
+  bool answer = 3;
+  // It ended before its end.
+  bool incomplete = 4;
+  bool reported = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message TutorRecipient {
+  string provider_id = 1;
+  string name = 2;
+}
+
+message GetTutorRequest {
+  string exercise_id = 1;
+}
+
+message GetTutorResponse {
+  // Empty if the tutor is off.
+  repeated TutorOffer offers = 1;
+  // To whom questions may go and the account has not agreed yet.
+  repeated TutorRecipient ask_for = 2;
+  repeated TutorMessage messages = 3;
+}
+
+message AgreeToTutorRequest {
+  repeated string provider_ids = 1;
+}
+
+message AgreeToTutorResponse {}
+
+message AskTutorRequest {
+  string exercise_id = 1;
+  string function_id = 2;
+  // Up to 2,000 characters; empty unless the function takes questions.
+  string question = 3;
+  // The code in the editor, up to 64 KiB.
+  string source = 4;
+  // The last result in words and the output that belongs to it.
+  string verdict = 5;
+  string output = 6;
+  // Selected lines, from 1; 0 if nothing is selected.
+  int32 first_line = 7;
+  int32 last_line = 8;
+}
+
+// `question`, then any number of `text`, then `answer`.
+message AskTutorResponse {
+  oneof event {
+    // The question as it was kept.
+    TutorMessage question = 1;
+    // The next words.
+    string text = 2;
+    // The whole answer as it was kept.
+    TutorMessage answer = 3;
+  }
+}
+
+message ClearTutorRequest {
+  // Empty: every conversation.
+  string exercise_id = 1;
+}
+
+message ClearTutorResponse {}
+
+message ReportTutorRequest {
+  string message_id = 1;
+}
+
+message ReportTutorResponse {}
+
+message TutorSettings {
+  bool enabled = 1;
+  int32 per_minute = 2;
+  int32 per_day = 3;
+  int32 per_address_day = 4;
+  int64 day_budget = 5;
+  int64 month_budget = 6;
+}
+
+enum TutorProviderKind {
+  TUTOR_PROVIDER_KIND_UNSPECIFIED = 0;
+  TUTOR_PROVIDER_KIND_ANTHROPIC = 1;
+  // The chat interface of OpenAI, which many others speak as well.
+  TUTOR_PROVIDER_KIND_OPENAI = 2;
+}
+
+message TutorProvider {
+  string id = 1;
+  string name = 2;
+  TutorProviderKind kind = 3;
+  string url = 4;
+  // The key itself is never sent.
+  bool has_key = 5;
+  bool enabled = 6;
+}
+
+message TutorModel {
+  string id = 1;
+  string provider_id = 2;
+  // Its name at the provider, e.g. "claude-sonnet-5-5".
+  string name = 3;
+  // For a million tokens.
+  int64 input_price = 4;
+  int64 cached_price = 5;
+  int64 output_price = 6;
+  // How much it thinks: empty for the provider's default, or "low",
+  // "medium", "high".
+  string effort = 7;
+  bool enabled = 8;
+}
+
+message TutorFunction {
+  string id = 1;
+  string name = 2;
+  TutorPlace place = 3;
+  string instructions = 4;
+  // The instructions it came with; empty for one of the admin's own.
+  string original = 5;
+  // Former instructions, the newest first.
+  repeated string former = 6;
+  // Empty: none.
+  string model_id = 7;
+  string second_model_id = 8;
+  // In tokens, thinking included.
+  int32 max_output = 9;
+  bool admins_only = 10;
+  bool enabled = 11;
+  // It came with KataLab.
+  bool built_in = 12;
+}
+
+message TutorSum {
+  // A day like "2026-12-14", a function, a model or an account.
+  string name = 1;
+  int64 cost = 2;
+  int32 answers = 3;
+}
+
+message TutorAccountSum {
+  string account_id = 1;
+  string email = 2;
+  int64 cost = 3;
+  int32 answers = 4;
+  bool blocked = 5;
+}
+
+message TutorReport {
+  string message_id = 1;
+  string exercise_id = 2;
+  string question = 3;
+  string answer = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message GetTutorAdminRequest {}
+
+message GetTutorAdminResponse {
+  TutorSettings settings = 1;
+  repeated TutorProvider providers = 2;
+  repeated TutorModel models = 3;
+  repeated TutorFunction functions = 4;
+  int64 cost_today = 5;
+  int64 cost_month = 6;
+  // Of the last 30 days; days from old to new, the rest by cost.
+  repeated TutorSum days = 7;
+  repeated TutorSum by_function = 8;
+  repeated TutorSum by_model = 9;
+  repeated TutorAccountSum accounts = 10;
+  repeated TutorReport reports = 11;
+  // Addresses the operator allows for providers.
+  repeated string allowed_urls = 12;
+}
+
+message SaveTutorSettingsRequest {
+  TutorSettings settings = 1;
+}
+
+message SaveTutorSettingsResponse {}
+
+message SaveTutorProviderRequest {
+  // With an empty id it is a new one. has_key is ignored.
+  TutorProvider provider = 1;
+  // Empty keeps the one there is. Needed again if the address changes.
+  string key = 2;
+}
+
+message SaveTutorProviderResponse {
+  string id = 1;
+}
+
+message DeleteTutorProviderRequest {
+  string id = 1;
+}
+
+message DeleteTutorProviderResponse {}
+
+message SaveTutorModelRequest {
+  TutorModel model = 1;
+}
+
+message SaveTutorModelResponse {
+  string id = 1;
+}
+
+message DeleteTutorModelRequest {
+  string id = 1;
+}
+
+message DeleteTutorModelResponse {}
+
+message SaveTutorFunctionRequest {
+  // original, former and built_in are ignored.
+  TutorFunction function = 1;
+}
+
+message SaveTutorFunctionResponse {
+  string id = 1;
+}
+
+message DeleteTutorFunctionRequest {
+  string id = 1;
+}
+
+message DeleteTutorFunctionResponse {}
+
+message TryTutorRequest {
+  string model_id = 1;
+  string instructions = 2;
+  // Empty: a short test whether the model answers at all.
+  string exercise_id = 3;
+  string source = 4;
+  string question = 5;
+  int32 max_output = 6;
+}
+
+message TryTutorResponse {
+  string text = 1;
+  int64 cost = 2;
+}
+
+message BlockFromTutorRequest {
+  string account_id = 1;
+  bool blocked = 2;
+}
+
+message BlockFromTutorResponse {}
+
+message DismissTutorReportRequest {
+  string message_id = 1;
+}
+
+message DismissTutorReportResponse {}

@@ -6,6 +6,7 @@ import { AccountService } from './gen/katalab/v1/account_pb.js';
 import { CourseService } from './gen/katalab/v1/course_pb.js';
 import { SiteService } from './gen/katalab/v1/site_pb.js';
 import { RunService } from './gen/katalab/v1/run_pb.js';
+import { TutorAdminService, TutorService } from './gen/katalab/v1/tutor_pb.js';
 
 // An expired session sends the browser to the login page and back.
 const signInAgain: Interceptor = (next) => async (req) => {
@@ -37,6 +38,8 @@ export const accounts = createClient(AccountService, transport);
 export const courses = createClient(CourseService, transport);
 export const site = createClient(SiteService, transport);
 export const runs = createClient(RunService, transport);
+export const tutor = createClient(TutorService, transport);
+export const tutorAdmin = createClient(TutorAdminService, transport);
 
 /** The message of a failed call, for a toast or an alert. */
 export function errorText(err: unknown): string {

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft, waits for Jean
+**Status**: Agreed by Jean (2026-12-14); step 1 in work
 
 **Input**: User description: "A chat or agent in the platform that helps and answers questions. Several models and providers that can be added in an admin UI, with functions that can be defined. Rate limiting and abuse prevention. The agent explains, highlights, changes and suggests code, and motivates. Diagrams, pictures and animations, without a way for the agent to inject a script. Pictures that helped can be kept, or a catalogue is built beforehand, so that a good one is not made again."
 
@@ -233,9 +233,9 @@ Draft to look at: [KataLab Tutor Entwurf](https://claude.ai/artifact/XgsHuYG92eZ
 - **SC-006**: A new model is in use within two minutes, without a new version of KataLab.
 - **SC-007**: After half a year at least half of all pictures shown come from the catalogue.
 
-## Decisions for Jean
+## Decisions
 
-The spec is written for the recommended answer.
+Jean chose the recommended answer to all four (2026-12-14).
 
 | Question | Recommended | Instead |
 |---|---|---|

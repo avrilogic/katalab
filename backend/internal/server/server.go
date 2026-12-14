@@ -5,6 +5,7 @@ package server
 import (
 	"context"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"time"
 	"uuid"
@@ -24,6 +25,7 @@ import (
 	coursecatalogue "katalab/internal/course/catalogue"
 	coursepg "katalab/internal/course/pg"
 	courserpc "katalab/internal/course/rpc"
+	"katalab/internal/platform/box"
 	"katalab/internal/platform/config"
 	"katalab/internal/platform/password"
 	"katalab/internal/platform/rpcx"
@@ -32,6 +34,10 @@ import (
 	"katalab/internal/run"
 	"katalab/internal/run/catalogue"
 	runrpc "katalab/internal/run/rpc"
+	"katalab/internal/tutor"
+	tutorpg "katalab/internal/tutor/pg"
+	"katalab/internal/tutor/provider"
+	tutorrpc "katalab/internal/tutor/rpc"
 )
 
 // now cuts to microseconds, the precision PostgreSQL stores.
@@ -66,12 +72,16 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	if err != nil {
 		return nil, err
 	}
-	about := site.Handler{Site: &pb.GetSiteResponse{
+	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
+	ask, err := tutors(cfg, db, people, courses.Catalogue)
+	if err != nil {
+		return nil, err
+	}
+	about := site.Handler{Tutor: ask.Available, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
 		Imprint: imprint, Privacy: privacy,
 	}}
 	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
-	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
 	var runners []run.Runner
 	for _, url := range cfg.Runners {
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
@@ -83,6 +93,9 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	katalabv1connect.RegisterAccountServiceHandler(rpc, accounts)
 	katalabv1connect.RegisterCourseServiceHandler(rpc, courserpc.Handler{Service: courses})
 	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
+
+	katalabv1connect.RegisterTutorServiceHandler(rpc, tutorrpc.Handler{Service: ask, TrustProxy: cfg.TrustProxy})
+	katalabv1connect.RegisterTutorAdminServiceHandler(rpc, tutorrpc.Admin{Service: ask})
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
@@ -102,6 +115,48 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	}
 	// A page of another site cannot use the session cookie.
 	return headers(http.NewCrossOriginProtection().Handler(mux)), nil
+}
+
+// exercises are the courses as the tutor knows them: without solutions.
+type exercises struct{ course.Catalogue }
+
+func (c exercises) Exercise(id string) (tutor.Exercise, bool) {
+	e, ok := c.Catalogue.Exercise(id)
+	return tutor.Exercise{
+		ID: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
+	}, ok
+}
+
+// tutors wires the tutor. Without a secret key it offers nothing.
+func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, courses course.Catalogue) (*tutor.Service, error) {
+	s := &tutor.Service{
+		Store: tutorpg.NewStore(db), Catalogue: exercises{courses}, Models: provider.New(), Allowed: cfg.TutorURLs, Now: now, NewID: uuid.NewV7,
+	}
+	if cfg.SecretKey != "" {
+		sealer, err := box.New(cfg.SecretKey)
+		if err != nil {
+			return nil, err
+		}
+		s.Sealer = sealer
+	}
+	if people.Mailer != nil {
+		s.Alarm = func(ctx context.Context, subject, text string) error {
+			all, err := people.Store.List(ctx)
+			// An answer does not wait for the mail server.
+			go func() {
+				for _, a := range all {
+					if !a.Admin {
+						continue
+					}
+					if err := people.Mailer.Send(context.WithoutCancel(ctx), account.Mail{To: a.Email, Subject: subject, Text: text}); err != nil {
+						slog.Error("mail to an admin", "err", err)
+					}
+				}
+			}()
+			return err
+		}
+	}
+	return s, nil
 }
 
 // headers every answer carries.

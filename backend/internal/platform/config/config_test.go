@@ -86,3 +86,25 @@ func TestLoadPeople(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadTutor(t *testing.T) {
+	env := map[string]string{"KATALAB_DATABASE_URL": "postgres://x", "KATALAB_SECRET_KEY": "0123456789abcdef0123456789abcdef"}
+	get := func(k string) string { return env[k] }
+	if c, err := Load(get); err != nil || len(c.TutorURLs) != 2 {
+		t.Errorf("%v %v", c.TutorURLs, err)
+	}
+	env["KATALAB_TUTOR_URLS"] = "http://ollama:11434/v1/ , https://api.anthropic.com"
+	if c, err := Load(get); err != nil || !reflect.DeepEqual(c.TutorURLs, []string{"http://ollama:11434/v1", "https://api.anthropic.com"}) {
+		t.Errorf("%v %v", c.TutorURLs, err)
+	}
+	for _, bad := range []string{"ollama:11434", "file:///etc", "https://user:pw@a", "https://a?x=1", "https://a,"} {
+		env["KATALAB_TUTOR_URLS"] = bad
+		if _, err := Load(get); err == nil {
+			t.Errorf("%q was accepted", bad)
+		}
+	}
+	env["KATALAB_SECRET_KEY"] = "short"
+	if _, err := Load(get); err == nil {
+		t.Error("a short secret was accepted")
+	}
+}

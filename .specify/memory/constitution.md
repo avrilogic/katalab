@@ -14,7 +14,7 @@ spec, not into the code.
 
 ### II. A core that knows no technology
 
-The backend is cut by business module (`course`, `run`, `account`), not by layer.
+The backend is cut by business module (`course`, `run`, `tutor`, `account`), not by layer.
 Each module has a core: its rules, its use cases and its ports. SQL, HTTP and
 protobuf are adapters around it. `docu/architecture.md` shows the parts.
 
@@ -69,7 +69,10 @@ app and the redirects of a sign-in with another provider.
   only exceptions are sign-in fields (`autocomplete="username"` or
   `"current-password"`).
 - Secrets come from the environment, never from the repo, and no log, answer
-  or error text shows them.
+  or error text shows them. One exception: keys of the tutor's providers are
+  entered by an admin and stored sealed with a secret from the environment.
+- What a language model says is the text of a stranger. It is shown as text and
+  starts nothing.
 
 ### V. Tested against the real thing
 
@@ -131,4 +134,4 @@ says why under *Complexity Tracking*. Amendments change the version (MAJOR: a
 principle removed or redefined; MINOR: one added; PATCH: wording) and the
 date below.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
+**Version**: 1.3.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-14

@@ -1,0 +1,128 @@
+package tutor
+
+import (
+	"context"
+	"time"
+	"uuid"
+
+	"katalab/internal/kernel"
+)
+
+// Store keeps what the tutor needs. Every method is one transaction. Those
+// with an actor see only what belongs to the actor.
+type Store interface {
+	// Set returns everything an admin has set up.
+	Set(ctx context.Context) (Set, error)
+
+	// Agreed returns the providers the actor has agreed to. Agree ignores
+	// those that do not exist.
+	Agreed(ctx context.Context, actor kernel.Actor) ([]uuid.UUID, error)
+	Agree(ctx context.Context, actor kernel.Actor, providers []uuid.UUID, now time.Time) error
+
+	// Messages returns a conversation, the oldest first.
+	Messages(ctx context.Context, actor kernel.Actor, exercise string) ([]Message, error)
+	AddMessage(ctx context.Context, actor kernel.Actor, m Message) error
+	// Clear deletes a conversation, with an empty exercise all of them.
+	Clear(ctx context.Context, actor kernel.Actor, exercise string) error
+	// Report marks an answer; kernel.NotFound if there is none.
+	Report(ctx context.Context, actor kernel.Actor, id uuid.UUID) error
+
+	// Reserve enters u if allow lets it. No other Reserve happens between the
+	// look into the books and the entry.
+	Reserve(ctx context.Context, actor kernel.Actor, u Usage, from Since, allow func(Settings, Spent) error) error
+	// Settle replaces the cost of an entry and returns the cost since month.
+	Settle(ctx context.Context, id uuid.UUID, cost int64, month time.Time) (int64, error)
+	// Warned notes the month of the warning; false if it was noted already.
+	Warned(ctx context.Context, month string) (bool, error)
+	// Forget deletes conversations without a message since then, and takes
+	// the person out of older usage.
+	Forget(ctx context.Context, before time.Time) error
+
+	SaveSettings(ctx context.Context, s Settings) error
+	// SaveProvider adds or replaces one. If moved, every agreement to it ends.
+	SaveProvider(ctx context.Context, p Provider, moved bool) error
+	// DeleteProvider and DeleteModel refuse what is in use, with
+	// kernel.Precondition.
+	DeleteProvider(ctx context.Context, id uuid.UUID) error
+	SaveModel(ctx context.Context, m Model) error
+	DeleteModel(ctx context.Context, id uuid.UUID) error
+	SaveFunction(ctx context.Context, f Function) error
+	DeleteFunction(ctx context.Context, id string) error
+	Block(ctx context.Context, account uuid.UUID, blocked bool) error
+	Dismiss(ctx context.Context, message uuid.UUID) error
+	// Books sums up the usage since from.
+	Books(ctx context.Context, from time.Time, s Since) (Books, error)
+}
+
+// Sum of some answers.
+type Sum struct {
+	Name    string
+	Cost    int64
+	Answers int
+}
+
+// AccountSum of one person.
+type AccountSum struct {
+	ID      uuid.UUID
+	Email   string
+	Cost    int64
+	Answers int
+	Blocked bool
+}
+
+// Books is what the administration shows of the usage.
+type Books struct {
+	Today, Month            int64
+	Days, Functions, Models []Sum
+	Accounts                []AccountSum
+	Reports                 []Report
+}
+
+// Exercise is what a model learns about one. The solution is left out on
+// purpose.
+type Exercise struct {
+	ID, Name, Language, Description, Hint, Intro, Source string
+}
+
+// Catalogue knows the exercises.
+type Catalogue interface {
+	Exercise(id string) (Exercise, bool)
+}
+
+// Turn is one part of a conversation as a model reads it.
+type Turn struct {
+	Answer bool
+	Text   string
+}
+
+// Call is one question to a model.
+type Call struct {
+	Kind      Kind
+	URL, Key  string
+	Model     string
+	Effort    string
+	MaxOutput int
+	// System is the same for every question to a function about an exercise.
+	System string
+	// Turns end with the question.
+	Turns []Turn
+}
+
+// Answerer asks models.
+type Answerer interface {
+	// Answer hands over the words as they come and returns what the answer
+	// has used. known is false if the provider has not said so, because the
+	// answer ended before its end. An error of words, or the end of ctx, ends
+	// the answer and is returned.
+	Answer(ctx context.Context, c Call, words func(string) error) (used Tokens, known bool, err error)
+}
+
+// Sealer keeps keys unreadable in the database. The name binds a sealed key
+// to its provider.
+type Sealer interface {
+	Seal(name, secret string) []byte
+	Open(name string, sealed []byte) (string, error)
+}
+
+// Alarm tells the admins something by mail.
+type Alarm func(ctx context.Context, subject, text string) error

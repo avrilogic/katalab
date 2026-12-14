@@ -35,6 +35,12 @@ type Config struct {
 	GoogleIssuer string
 	// LegalDir holds imprint.md and privacy.md.
 	LegalDir string
+
+	// SecretKey seals the keys of the tutor's providers; empty means that
+	// there is no tutor.
+	SecretKey string
+	// TutorURLs are the addresses a provider may have.
+	TutorURLs []string
 }
 
 // Load reads KATALAB_* variables through get, usually os.Getenv.
@@ -63,6 +69,9 @@ func Load(get func(string) string) (Config, error) {
 		c.Runners = append(c.Runners, r)
 	}
 	if err := c.loadPeople(get); err != nil {
+		return c, err
+	}
+	if err := c.loadTutor(get); err != nil {
 		return c, err
 	}
 	c.RunnerToken = get("KATALAB_RUNNER_TOKEN")
@@ -102,6 +111,29 @@ func (c *Config) loadPeople(get func(string) string) (err error) {
 		return errors.New("mails and Google need KATALAB_PUBLIC_URL")
 	case c.Registration && c.SMTPHost == "" && c.GoogleID == "":
 		return errors.New("KATALAB_REGISTRATION needs a mail server or Google")
+	}
+	return nil
+}
+
+// loadTutor reads what is about the tutor.
+func (c *Config) loadTutor(get func(string) string) error {
+	if c.SecretKey = get("KATALAB_SECRET_KEY"); c.SecretKey == "" {
+		return nil
+	}
+	if len(c.SecretKey) < 32 {
+		return errors.New("KATALAB_SECRET_KEY needs at least 32 characters")
+	}
+	urls := get("KATALAB_TUTOR_URLS")
+	if urls == "" {
+		urls = "https://api.anthropic.com,https://api.openai.com/v1"
+	}
+	for s := range strings.SplitSeq(urls, ",") {
+		s = strings.TrimRight(strings.TrimSpace(s), "/")
+		u, err := url.Parse(s)
+		if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return fmt.Errorf("KATALAB_TUTOR_URLS: %q is no address like https://api.example.org/v1", s)
+		}
+		c.TutorURLs = append(c.TutorURLs, s)
 	}
 	return nil
 }

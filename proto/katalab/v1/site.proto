@@ -21,4 +21,6 @@ message GetSiteResponse {
   // Legal texts of the operator in Markdown; empty if there are none.
   string imprint = 5;
   string privacy = 6;
+  // There is a tutor to ask, for members.
+  bool tutor = 7;
 }
