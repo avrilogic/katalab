@@ -91,6 +91,8 @@ export class Desk {
 		this.run = 'sending';
 		this.problem = '';
 		this.earned = undefined;
+		// From before the run: the live stream may bring "solved" before its result.
+		let before = learn.loaded ? learn.belt(this.id) : undefined;
 		void this.draft.flush();
 		try {
 			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source }, { signal: mine.signal })) {
@@ -116,7 +118,7 @@ export class Desk {
 					};
 					this.tries = after(this.tries, verdict);
 					if (verdict === RunVerdict.SOLVED) {
-						const before = learn.belt(this.id);
+						before ??= learn.belt(this.id);
 						learn.note(this.id, WorkState.SOLVED);
 						const after = learn.belt(this.id);
 						if (after !== before) this.earned = after;
