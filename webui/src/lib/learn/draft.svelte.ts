@@ -39,6 +39,8 @@ export class Draft {
 	private version: bigint;
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private sending: Promise<void> | undefined;
+	/** What arrived while a save was on its way; looked at after it. */
+	private arrived: Saved | undefined;
 
 	constructor(
 		saved: Saved,
@@ -106,6 +108,37 @@ export class Draft {
 		}
 	}
 
+	/**
+	 * Another page of the account has saved, or the server has it after a
+	 * gap. Taken over if nothing here waits to be saved; otherwise the
+	 * learner chooses, as when a save is refused.
+	 */
+	receive(saved: Saved) {
+		if (saved.version <= this.version) return;
+		if (this.sending) {
+			if (!this.arrived || saved.version > this.arrived.version) this.arrived = saved;
+			return;
+		}
+		if (saved.source === this.source) {
+			this.version = saved.version;
+			if (this.state !== 'saved') this.settle(saved.source);
+			return;
+		}
+		switch (this.state) {
+			case 'saved':
+				this.version = saved.version;
+				this.source = saved.source;
+				return;
+			case 'conflict':
+				if (!this.theirs || saved.version > this.theirs.version) this.theirs = saved;
+				return;
+			default:
+				clearTimeout(this.timer);
+				this.theirs = saved;
+				this.state = 'conflict';
+		}
+	}
+
 	private later(ms: number) {
 		clearTimeout(this.timer);
 		this.timer = setTimeout(() => void this.flush(), ms);
@@ -113,7 +146,12 @@ export class Draft {
 
 	private send(): Promise<void> {
 		// One at a time, as each builds on the version of the one before.
-		this.sending ??= this.sendOne().finally(() => (this.sending = undefined));
+		this.sending ??= this.sendOne().finally(() => {
+			this.sending = undefined;
+			const arrived = this.arrived;
+			this.arrived = undefined;
+			if (arrived) this.receive(arrived);
+		});
 		return this.sending;
 	}
 

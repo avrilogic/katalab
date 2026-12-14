@@ -21,7 +21,7 @@ func TestAppAndAPITogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	h, err := server.Handler(config.Config{}, db, fstest.MapFS{"index.html": {Data: []byte("the app")}})
+	h, err := server.Handler(t.Context(), config.Config{}, db, fstest.MapFS{"index.html": {Data: []byte("the app")}})
 	if err != nil {
 		t.Fatal(err)
 	}

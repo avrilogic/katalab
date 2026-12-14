@@ -176,14 +176,47 @@ describe('learning', () => {
 		expect(await code(elsewhere)).toBe('// third');
 	});
 
-	it('asks when two devices changed the same exercise', async () => {
+	it('shows on one device what was typed on another', async () => {
 		const who = await newPerson();
 		const [a, b] = [await device(who, '/rustlings/if1'), await device(who, '/rustlings/if1')];
 		await ready(a, 'if1');
 		await ready(b, 'if1');
 		await type(a, '// from a');
 		await saved(a);
+		await expect.poll(() => code(b), { timeout: 10_000 }).toBe('// from a');
+		await type(b, '// and on in b');
+		await saved(b);
+		await expect.poll(() => code(a), { timeout: 10_000 }).toBe('// and on in b');
+
+		// An exercise that was open before follows too.
+		await b.goto('/rustlings/if2');
+		await ready(b, 'if2');
+		await type(a, '// while b was elsewhere');
+		await saved(a);
+		await b.goBack();
+		await ready(b, 'if1');
+		await expect.poll(() => code(b), { timeout: 10_000 }).toBe('// while b was elsewhere');
+
+		// The progress too.
+		const c = await device(who, '/rustlings');
+		await c.locator('a[href="/rustlings/if1"] [aria-label="started"]').waitFor();
+		await a.goto('/rustlings/if3');
+		await ready(a, 'if3');
+		await type(a, '// begun on a');
+		await saved(a);
+		await c.locator('a[href="/rustlings/if3"] [aria-label="started"]').waitFor({ timeout: 10_000 });
+	});
+
+	it('asks when two devices changed the same exercise', async () => {
+		const who = await newPerson();
+		const [a, b] = [await device(who, '/rustlings/if1'), await device(who, '/rustlings/if1')];
+		await ready(a, 'if1');
+		await ready(b, 'if1');
+		await b.context().setOffline(true);
 		await type(b, '// from b');
+		await type(a, '// from a');
+		await saved(a);
+		await b.context().setOffline(false);
 		await b.getByText('two versions of your code').waitFor();
 		await shot(b, '6-conflict');
 		await b.getByRole('button', { name: 'The other one' }).click();

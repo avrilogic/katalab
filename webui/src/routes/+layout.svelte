@@ -14,6 +14,7 @@
 	import { isAdminPath } from '#lib/admin/pages.js';
 	import { accounts, errorText } from '#lib/api.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
+	import { live } from '#lib/live.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -43,6 +44,9 @@
 		}
 	}
 	onMount(load);
+
+	// What is saved or solved on another device shows here too.
+	$effect(() => live.follow(ready ? session.me?.id : undefined));
 
 	$effect(() => {
 		if (!ready || session.me || bare || texts) return;

@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "katalab/v1/course.proto";
+
+// LiveService tells every open page of an account what changed on another
+// one: code saved on the laptop shows on the desktop, an exercise solved on
+// the phone is ticked everywhere. Members only; a guest is one browser.
+//
+// The stream is meant to stay open as long as the page is. It carries no
+// history: after a gap, the page reads again what it shows. `ready` marks
+// the moment from which nothing is missed.
+service LiveService {
+  // Watch streams the changes of the signed-in account until the page
+  // closes it or the service restarts; then the page opens it again.
+  //
+  // resource_exhausted: too many pages of this account are watching.
+  rpc Watch(WatchRequest) returns (stream WatchResponse);
+}
+
+message WatchRequest {}
+
+// First `ready`, then any number of the others. More kinds may come; a page
+// skips the ones it does not know.
+message WatchResponse {
+  oneof event {
+    LiveReady ready = 1;
+    LiveHeartbeat heartbeat = 2;
+    WorkChanged work = 3;
+  }
+}
+
+// From now on every change arrives. What changed before may be missed.
+message LiveReady {}
+
+// Comes every 25 seconds so that proxies keep the connection, and so that
+// the page can tell a dead connection from a quiet one.
+message LiveHeartbeat {}
+
+// The code or the state of an exercise has changed, on any page of the
+// account, this one included.
+message WorkChanged {
+  string exercise_id = 1;
+  Work work = 2;
+}

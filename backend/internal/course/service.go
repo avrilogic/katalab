@@ -13,6 +13,18 @@ type Service struct {
 	Store     Store
 	Catalogue Catalogue
 	Now       kernel.Clock
+	// Announcer may be nil; then the other pages learn of a change when they
+	// load again.
+	Announcer Announcer
+}
+
+// saved has the store keep w and tells the other pages.
+func (s *Service) saved(ctx context.Context, actor kernel.Actor, w *Work) (*Work, error) {
+	w, err := s.Store.Save(ctx, actor, w)
+	if err == nil && s.Announcer != nil && !actor.Guest {
+		s.Announcer.Changed(actor, w)
+	}
+	return w, err
 }
 
 // Overview is every course with the actor's progress.
@@ -99,7 +111,7 @@ func (s *Service) Save(ctx context.Context, actor kernel.Actor, id, source strin
 	if err := w.Write(source, version, s.Now()); err != nil {
 		return nil, err
 	}
-	return s.Store.Save(ctx, actor, w)
+	return s.saved(ctx, actor, w)
 }
 
 // Solved notes that the actor's code has passed its run.
@@ -113,7 +125,7 @@ func (s *Service) Solved(ctx context.Context, actor kernel.Actor, id string) err
 		if !w.Solve(s.Now()) {
 			return nil
 		}
-		if _, err = s.Store.Save(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+		if _, err = s.saved(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
 			return err
 		}
 	}

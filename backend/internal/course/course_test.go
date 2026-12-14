@@ -171,3 +171,33 @@ func TestService(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+type herald []Data
+
+func (h *herald) Changed(_ kernel.Actor, w *Work) { *h = append(*h, w.Data()) }
+
+func TestChangesAreAnnounced(t *testing.T) {
+	ctx, me := t.Context(), kernel.Actor{ID: uuid.New()}
+	st, h := &shelf{works: map[string]Data{}}, &herald{}
+	s := &Service{Store: st, Catalogue: st, Now: func() time.Time { return noon }, Announcer: h}
+
+	if _, err := s.Save(ctx, me, "a/1", "mine", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Save(ctx, me, "a/1", "mine", 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Save(ctx, me, "a/1", "old", 0); !kernel.Is(err, kernel.Conflict) {
+		t.Fatal(err)
+	}
+	if err := s.Solved(ctx, me, "a/1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Solved(ctx, kernel.Actor{Guest: true, ID: uuid.New()}, "a/2"); err != nil {
+		t.Fatal(err)
+	}
+	// The save, then the success; not the unchanged text, the refusal or the guest.
+	if len(*h) != 2 || (*h)[0].Version != 1 || (*h)[0].Source != "mine" || (*h)[1].SolvedAt.IsZero() {
+		t.Errorf("%+v", *h)
+	}
+}

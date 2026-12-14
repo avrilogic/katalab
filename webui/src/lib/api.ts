@@ -6,6 +6,7 @@ import { AccountService } from './gen/katalab/v1/account_pb.js';
 import { CourseService } from './gen/katalab/v1/course_pb.js';
 import { SiteService } from './gen/katalab/v1/site_pb.js';
 import { RunService } from './gen/katalab/v1/run_pb.js';
+import { LiveService } from './gen/katalab/v1/live_pb.js';
 import { TutorAdminService, TutorService } from './gen/katalab/v1/tutor_pb.js';
 
 // An expired session sends the browser to the login page and back.
@@ -40,6 +41,11 @@ export const site = createClient(SiteService, transport);
 export const runs = createClient(RunService, transport);
 export const tutor = createClient(TutorService, transport);
 export const tutorAdmin = createClient(TutorAdminService, transport);
+/** Without the way to the login page: an ended session just ends the stream. */
+export const live = createClient(
+	LiveService,
+	createConnectTransport({ baseUrl: typeof location === 'undefined' ? 'http://localhost' : location.origin })
+);
 
 /** The message of a failed call, for a toast or an alert. */
 export function errorText(err: unknown): string {

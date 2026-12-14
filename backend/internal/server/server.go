@@ -25,6 +25,9 @@ import (
 	coursecatalogue "katalab/internal/course/catalogue"
 	coursepg "katalab/internal/course/pg"
 	courserpc "katalab/internal/course/rpc"
+	"katalab/internal/kernel"
+	"katalab/internal/live"
+	liverpc "katalab/internal/live/rpc"
 	"katalab/internal/platform/box"
 	"katalab/internal/platform/config"
 	"katalab/internal/platform/password"
@@ -48,8 +51,10 @@ func Accounts(db *pgxpool.Pool) *account.Service {
 	return account.New(accountpg.NewStore(db), password.New(), now, uuid.NewV7)
 }
 
-// Handler serves the API, the probes and the web app. app may be nil.
-func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, error) {
+// Handler serves the API, the probes and the web app. app may be nil. When
+// stopping ends, the streams that stay open as long as a page does end too,
+// so that the service need not wait for them.
+func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, error) {
 	people := Accounts(db)
 	people.Options = account.Options{Registration: cfg.Registration, Guests: cfg.Guests, URL: cfg.PublicURL}
 	if cfg.SMTPHost != "" {
@@ -72,7 +77,9 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	if err != nil {
 		return nil, err
 	}
-	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now}
+	hub := live.New(live.MaxWatchers)
+	context.AfterFunc(stopping, hub.Close)
+	courses := &course.Service{Store: coursepg.NewStore(db), Catalogue: coursecatalogue.Embedded(), Now: now, Announcer: announcer{hub}}
 	var runners []run.Runner
 	for _, url := range cfg.Runners {
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
@@ -94,6 +101,7 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	katalabv1connect.RegisterAccountServiceHandler(rpc, accounts)
 	katalabv1connect.RegisterCourseServiceHandler(rpc, courserpc.Handler{Service: courses})
 	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
+	katalabv1connect.RegisterLiveServiceHandler(rpc, liverpc.Handler{Hub: hub})
 
 	katalabv1connect.RegisterTutorServiceHandler(rpc, tutorrpc.Handler{Service: ask, TrustProxy: cfg.TrustProxy})
 	katalabv1connect.RegisterTutorAdminServiceHandler(rpc, tutorrpc.Admin{Service: ask})
@@ -116,6 +124,16 @@ func Handler(cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, erro
 	}
 	// A page of another site cannot use the session cookie.
 	return headers(http.NewCrossOriginProtection().Handler(mux)), nil
+}
+
+// announcer passes the changes of course on to the pages of the account.
+type announcer struct{ hub *live.Hub }
+
+func (a announcer) Changed(actor kernel.Actor, w *course.Work) {
+	d := w.Data()
+	a.hub.Publish(actor.ID, live.Event{Work: &live.Work{
+		Exercise: d.ExerciseID, Source: d.Source, Version: d.Version, State: string(w.State()), ChangedAt: d.ChangedAt,
+	}})
 }
 
 // exercises are the courses as the tutor knows them: without solutions.

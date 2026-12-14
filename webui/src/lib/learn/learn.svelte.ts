@@ -4,7 +4,7 @@ import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
 import { session } from '#lib/session.svelte.js';
 import { plain } from './ansi.js';
 import { beltOf, type Belt } from './belt.js';
-import { Draft } from './draft.svelte.js';
+import { Draft, type Saved } from './draft.svelte.js';
 import { adopt, guestEntry, guestRemote, lastOfGuest, storage } from './guest.js';
 import { marks, type Mark } from './messages.js';
 import { after, noTries, type Tries } from './tries.js';
@@ -254,6 +254,41 @@ class Learn {
 	belt(id: string): Belt {
 		const all = this.course(id.split('/')[0])?.all ?? [];
 		return beltOf(solvedOf(all), all.length);
+	}
+
+	/** Another page of the account, or this one, has changed a work. */
+	changed(id: string, work: Saved & { state: WorkState }) {
+		if (!session.me) return;
+		this.claim();
+		this.note(id, work.state);
+		this.desks
+			.get(id)
+			?.then((d) => d.draft.receive(work))
+			.catch(() => {});
+	}
+
+	/** Reads again what the page shows, after a time without news. */
+	async resync() {
+		if (!session.me) return;
+		this.claim();
+		const desks = [...this.desks];
+		if (this.loaded) {
+			const res = await api.listCourses({});
+			for (const c of res.courses) {
+				const here = this.course(c.id);
+				if (!here) continue;
+				here.next = c.continueExerciseId;
+				for (const e of c.lessons.flatMap((l) => l.exercises)) this.note(e.id, e.state);
+			}
+			this.latest = res.latestCourseId;
+		}
+		await Promise.all(
+			desks.map(async ([id, desk]) => {
+				const d = await desk;
+				const { work } = await api.getExercise({ id });
+				d.draft.receive(work!);
+			})
+		);
 	}
 
 	/** The state of an exercise has changed; solved stays solved. */

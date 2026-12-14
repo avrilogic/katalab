@@ -14,6 +14,7 @@ flowchart LR
             RU[run<br/>waiting line, limits]
             TU[tutor<br/>questions, budget]
             AC[account<br/>sessions]
+            LI[live<br/>pages of an account]
         end
         PG[pg<br/>SQL]
         CAT[catalogue<br/>exercises in the binary]
@@ -25,6 +26,7 @@ flowchart LR
     PG -. implements ports .-> core
     CAT -. implements ports .-> core
     RU -- "solved", wired in server --> CO
+    CO -- "changed", wired in server --> LI
     PG --> DB
     RPC -- Check --> R
     TU -- question --> M[language models]
@@ -51,6 +53,7 @@ never in this one: [runner.md](runner.md).
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
+| `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
 | `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |
@@ -105,6 +108,15 @@ sequenceDiagram
 
 Closed in the middle, or without a connection: the text is still in
 `localStorage` and is sent at the next chance (`webui/src/lib/learn/draft.svelte.ts`).
+
+## Other devices
+
+Every visible page of a member keeps `LiveService.Watch` open
+(`webui/src/lib/live.svelte.ts`). A save or a success is sent to every page of
+the account. A page with nothing unsaved takes the new code over; one with
+typed text asks, as above. The stream starts with `ready`, and after each
+`ready` the page reads again what it shows, so a gap (sleep, lost connection,
+restart) heals itself. Details: [spec 007](../specs/007-live-sync/plan.md).
 
 ## A call from outside to inside
 

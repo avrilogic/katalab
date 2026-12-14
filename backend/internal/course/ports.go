@@ -26,3 +26,9 @@ type Catalogue interface {
 	Courses() []Course
 	Exercise(id string) (Exercise, bool)
 }
+
+// Announcer tells the other pages of the account about a work that has
+// changed. It must not wait for them.
+type Announcer interface {
+	Changed(actor kernel.Actor, w *Work)
+}

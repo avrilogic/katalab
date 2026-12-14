@@ -122,7 +122,9 @@ func serve(ctx context.Context) error {
 	if app == nil {
 		slog.Warn("no web app built in; serving the API only")
 	}
-	handler, err := server.Handler(cfg, pool, app)
+	stopping, stop := context.WithCancel(context.Background())
+	defer stop()
+	handler, err := server.Handler(stopping, cfg, pool, app)
 	if err != nil {
 		return err
 	}
@@ -132,6 +134,8 @@ func serve(ctx context.Context) error {
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}
+	// Shutdown waits for requests, not for streams that stay open.
+	srv.RegisterOnShutdown(stop)
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	slog.Info("katalab is listening", "addr", cfg.Addr, "version", version)

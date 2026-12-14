@@ -200,6 +200,55 @@ describe('a draft', () => {
 		expect(d.state).toBe('saved');
 	});
 
+	it('takes over what another device saved, if nothing waits here', async () => {
+		const { server, store, open } = setup();
+		const d = open();
+		d.receive({ source: 'from the laptop', version: 1n });
+		expect([d.state, d.source, store.size]).toEqual(['saved', 'from the laptop', 0]);
+		d.receive({ source: 'older', version: 1n });
+		expect(d.source).toBe('from the laptop');
+		Object.assign(server, { source: 'from the laptop', version: 1n });
+		d.write('and on here');
+		await vi.advanceTimersByTimeAsync(1200);
+		expect([d.state, server.source, server.version]).toEqual(['saved', 'and on here', 2n]);
+	});
+
+	it('asks if both typed at once, and keeps the newest of the others', async () => {
+		const { server, open } = setup();
+		const d = open();
+		d.write('mine');
+		d.receive({ source: 'theirs', version: 1n });
+		d.receive({ source: 'theirs, later', version: 2n });
+		d.receive({ source: 'theirs', version: 1n });
+		await vi.advanceTimersByTimeAsync(2000);
+		expect([d.state, d.source, d.theirs?.source, server.saves]).toEqual(['conflict', 'mine', 'theirs, later', 0]);
+	});
+
+	it('does not mistake its own save for another device', async () => {
+		const { server, open } = setup();
+		const d = open();
+		d.write('mine');
+		await vi.advanceTimersByTimeAsync(1050);
+		expect(d.state).toBe('saving');
+		// The news of this very save comes before its answer.
+		d.receive({ source: 'mine', version: 1n });
+		await vi.advanceTimersByTimeAsync(200);
+		expect([d.state, d.source, server.version]).toEqual(['saved', 'mine', 1n]);
+		d.receive({ source: 'mine', version: 1n });
+		expect(d.state).toBe('saved');
+	});
+
+	it('looks after a save at what came meanwhile from elsewhere', async () => {
+		const { server, open } = setup();
+		const d = open();
+		d.write('mine');
+		await vi.advanceTimersByTimeAsync(1050);
+		d.receive({ source: 'mine', version: 1n });
+		d.receive({ source: 'theirs', version: 2n });
+		await vi.advanceTimersByTimeAsync(200);
+		expect([d.state, d.source, server.version]).toEqual(['saved', 'theirs', 1n]);
+	});
+
 	it('works without storage', async () => {
 		const { server, open } = setup();
 		open(true).write('a');
