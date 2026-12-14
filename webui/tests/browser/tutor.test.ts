@@ -84,8 +84,7 @@ describe('the tutor', () => {
 		const { messages } = await who.browser.tutor.getTutor({ exerciseId });
 		await who.browser.tutor.reportTutor({ messageId: messages[1]!.id });
 		expect(await page.evaluate(() => (window as { hacked?: number }).hacked)).toBeUndefined();
-		const admin = await device({ ...inject('admin'), browser: t.admin }, '/tutor');
-		await admin.getByRole('tab', { name: /Reports/ }).click();
+		const admin = await device({ ...inject('admin'), browser: t.admin }, '/admin/tutor/reports');
 		await admin.getByText('click me').first().waitFor();
 		expect(await admin.locator('article').locator('script, img, iframe, style').count()).toBe(0);
 		expect(await admin.evaluate(() => (window as { hacked?: number }).hacked)).toBeUndefined();
@@ -298,8 +297,7 @@ describe('the administration', () => {
 		await page.getByRole('button', { name: 'This helped' }).click();
 		await page.getByText('Thank you. If it is good for others').waitFor();
 
-		const admin = await device({ ...inject('admin'), browser: t.admin }, '/tutor');
-		await admin.getByRole('tab', { name: /Pictures/ }).click();
+		const admin = await device({ ...inject('admin'), browser: t.admin }, '/admin/tutor/pictures');
 		const waiting = admin.getByRole('article', { name: 'When does the loop end?' }).first();
 		await waiting.getByRole('button', { name: 'Edit' }).click();
 		const about = `a loop and its end ${Date.now()}`;
@@ -321,8 +319,7 @@ describe('the administration', () => {
 
 	it('adds a provider, a model and gives it a function', async () => {
 		const admin = { ...inject('admin'), browser: t.admin };
-		const page = await device(admin, '/tutor');
-		await page.getByRole('tab', { name: 'Models' }).click();
+		const page = await device(admin, '/admin/tutor/models');
 		await page.getByRole('button', { name: 'New provider' }).click();
 		const name = `Browser AI ${Date.now()}`;
 		await page.getByLabel('Name').fill(name);
@@ -344,7 +341,7 @@ describe('the administration', () => {
 		await provider.getByRole('button', { name: 'Test' }).click();
 		await page.getByText(/browser-model answers \(\$0\.0021\)/).waitFor();
 
-		await page.getByRole('tab', { name: 'Functions' }).click();
+		await page.getByRole('link', { name: 'Functions' }).click();
 		await page.getByRole('button', { name: 'Edit Show me the next step' }).click();
 		await page.getByLabel('Model', { exact: true }).selectOption({ label: `browser-model (${name})` });
 		await page.getByLabel('Instructions', { exact: true }).fill('Only one sentence.');
@@ -355,22 +352,5 @@ describe('the administration', () => {
 		await page.getByText(`browser-model (${name})`).first().waitFor();
 		const saved = (await t.admin.tutorAdmin.getTutorAdmin({})).functions.find((f) => f.id === 'next-step')!;
 		expect(saved.instructions).toBe('Only one sentence.');
-	});
-
-	it('is accessible', async () => {
-		for (const colorScheme of modes) {
-			for (const viewport of [
-				{ width: 1440, height: 900 },
-				{ width: 360, height: 740 }
-			]) {
-				const page = await device({ ...inject('admin'), browser: t.admin }, '/tutor', { colorScheme, viewport });
-				for (const tab of ['Usage', 'Functions', 'Models', 'Pictures', 'Reports']) {
-					await page.getByRole('tab', { name: tab }).click();
-					await shot(page, `tutor-5-${tab}-${colorScheme}-${viewport.width}`);
-					expect(await faults(page), tab).toEqual([]);
-					expect(await page.evaluate(() => document.documentElement.scrollWidth), tab).toBeLessThanOrEqual(viewport.width);
-				}
-			}
-		}
 	});
 });

@@ -73,18 +73,19 @@
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>Name</Table.Head>
-				<Table.Head>E-mail</Table.Head>
+				<Table.Head class="hidden sm:table-cell">E-mail</Table.Head>
 				<Table.Head class="hidden w-48 sm:table-cell">Since</Table.Head>
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
 			{#each rows as a (a.id)}
 				<Table.Row>
-					<Table.Cell class="font-medium">
+					<Table.Cell class="font-medium whitespace-normal">
 						{a.name}
 						{#if a.isAdmin}<Badge variant="secondary" class="ml-2">Admin</Badge>{/if}
+						<span class="block font-normal wrap-anywhere text-muted-foreground sm:hidden">{a.email}</span>
 					</Table.Cell>
-					<Table.Cell>{a.email}</Table.Cell>
+					<Table.Cell class="hidden sm:table-cell">{a.email}</Table.Cell>
 					<Table.Cell class="hidden text-muted-foreground sm:table-cell">{when(a.createdAt)}</Table.Cell>
 				</Table.Row>
 			{/each}
@@ -119,7 +120,7 @@
 				</div>
 				<div class="flex items-center gap-2">
 					<Switch id="admin" bind:checked={isAdmin} />
-					<Label for="admin">May manage accounts</Label>
+					<Label for="admin">Admin: may open the administration</Label>
 				</div>
 				<Dialog.Footer><Button type="submit" disabled={busy}>Create</Button></Dialog.Footer>
 			</form>

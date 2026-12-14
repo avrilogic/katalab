@@ -11,6 +11,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import ModePicker from '#lib/components/ModePicker.svelte';
 	import Legal from '#lib/components/Legal.svelte';
+	import { isAdminPath } from '#lib/admin/pages.js';
 	import { accounts, errorText } from '#lib/api.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
 	import { session } from '#lib/session.svelte.js';
@@ -21,7 +22,7 @@
 	/** Pages with nothing around them. */
 	const bare = $derived(['/login', '/register', '/confirm', '/password'].includes(page.url.pathname));
 	/** Pages that need an account. */
-	const members = $derived(['/account', '/accounts', '/tutor'].includes(page.url.pathname));
+	const members = $derived(page.url.pathname === '/account' || isAdminPath(page.url.pathname));
 	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));
 	/** The exercise page uses the whole window. */
 	const wide = $derived(page.route.id === '/[course]/[...exercise]');
@@ -48,20 +49,9 @@
 		if (members || !session.site?.guests) void goto('/login?next=' + encodeURIComponent(page.url.pathname));
 	});
 
-	/** On a phone they are in the menu of the account. */
-	const admin = $derived(
-		session.me?.isAdmin
-			? [
-					{ href: '/accounts', label: 'Accounts' },
-					{ href: '/tutor', label: 'Tutor' }
-				]
-			: []
-	);
-	const nav = $derived([
-		{ href: '/', label: 'Courses' },
-		{ href: '/explained', label: 'Explained' },
-		...admin
-	]);
+	/** On a phone it is in the menu of the account. */
+	const admin = { href: '/admin', label: 'Admin' };
+	const nav = $derived([{ href: '/', label: 'Courses' }, { href: '/explained', label: 'Explained' }, ...(session.me?.isAdmin ? [admin] : [])]);
 
 	function active(href: string) {
 		const p = page.url.pathname;
@@ -102,7 +92,7 @@
 						class={cn(
 							'rounded-md px-1.5 py-1.5 sm:px-3 transition-colors hover:bg-accent hover:text-accent-foreground',
 							active(n.href) ? 'font-semibold' : 'text-muted-foreground',
-							admin.includes(n) && 'max-sm:hidden'
+							n === admin && 'max-sm:hidden'
 						)}>{n.label}</a
 					>
 				{/each}
@@ -119,9 +109,9 @@
 						<DropdownMenu.Content align="end" class="w-auto min-w-48">
 							<div class="px-2 py-1.5 text-xs text-muted-foreground">{session.me.email}</div>
 							<DropdownMenu.Separator />
-							{#each admin as n (n.href)}
-								<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(n.href)}>{n.label}</DropdownMenu.Item>
-							{/each}
+							{#if session.me.isAdmin}
+								<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(admin.href)}>{admin.label}</DropdownMenu.Item>
+							{/if}
 							<DropdownMenu.Item onSelect={() => goto('/account')}>Account</DropdownMenu.Item>
 							<DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
 						</DropdownMenu.Content>

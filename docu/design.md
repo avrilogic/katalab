@@ -50,6 +50,13 @@ course: white 0, yellow 10 %, orange 25 %, green 40 %, blue 55 %, brown 75 %,
 black 100 %. Nothing is stored. A new belt needs a line there and two blocks in
 `colours.css`.
 
+## Administration
+
+Everything for admins lies under `/admin`, with a navigation of its own beside
+the page. A new page gets a line in `lib/admin/pages.ts` and a folder in
+`routes/admin`; what waits for an admin gets a number there. The server checks
+the rights with every call; the pages only spare others the sight.
+
 ## Type
 
 `Segoe UI` where it is installed, otherwise `Figtree`, which comes with the

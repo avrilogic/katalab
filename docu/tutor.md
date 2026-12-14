@@ -23,7 +23,7 @@ sequenceDiagram
    tutor. Whoever changes it has to enter the keys of the providers again.
 2. `KATALAB_TUTOR_URLS`, if a provider is not Anthropic or OpenAI, for example
    `http://ollama:11434/v1`. With the variable set, only its addresses count.
-3. As an admin, page *Tutor*: a provider with its key, its models with their
+3. As an admin, *Admin*, *Tutor*: a provider with its key, its models with their
    prices, a model for each function, *Test*, the limits, and the switch.
 
 With Anthropic: make a workspace of its own in the Console and give it a spend
@@ -81,7 +81,7 @@ The form of the data is in `drawRules` (`parts.go`), with an example for each ki
    entry there; `pages.test.ts` says so.
 2. `catalogue.json`: finished pictures that come with KataLab.
 3. The published pictures of the database. A learner presses "This helped", the
-   picture waits on the page *Tutor*, *Pictures*, and an admin edits, publishes or
+   picture waits in *Admin*, *Pictures*, and an admin edits, publishes or
    discards it. It loses its line numbers, because they belong to other code, and
    it names no person. The line "when it fits" is what the model chooses by.
 

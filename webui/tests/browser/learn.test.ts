@@ -94,8 +94,8 @@ describe('a guest', () => {
 	});
 
 	it('finds the pages for members closed', async () => {
-		const page = await visitor('/accounts');
-		await page.waitForURL('**/login?next=%2Faccounts');
+		const page = await visitor('/admin/accounts');
+		await page.waitForURL('**/login?next=%2Fadmin%2Faccounts');
 	});
 });
 
