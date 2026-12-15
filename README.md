@@ -16,7 +16,7 @@
   <a href="#architecture">Architecture</a> ·
   <a href="#try-it">Try it</a> ·
   <a href="docu/README.md">Documentation</a> ·
-  <a href="#licence-and-credits">Credits</a>
+  <a href="#licence-and-credits">Licence</a>
 </p>
 
 ---
@@ -116,15 +116,24 @@ docker compose exec app /katalab create-admin --email me@example.test --name Me
 
 ## Licence and credits
 
-Made from `jean/starter-template`. The exercises are taken unchanged from
-their origins and keep their licences
+Copyright (C) 2026 Jean Avril
+
+KataLab is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version ([LICENSE](LICENSE), SPDX `AGPL-3.0-or-later`). If you run a
+modified KataLab as a service, the AGPL asks you to offer its source code to
+its users.
+
+The exercises are not covered by this: they are taken unchanged from their
+origins and keep their licences
 ([backend/exercises/README.md](backend/exercises/README.md)):
 
 | Course | Origin | Licence |
 |---|---|---|
-| Rust | [rust-lang/rustlings](https://github.com/rust-lang/rustlings) | MIT |
-| C | [a-hariti/clings](https://github.com/a-hariti/clings) | MIT (stated in its README) |
+| Rust | [rust-lang/rustlings](https://github.com/rust-lang/rustlings) | MIT, [`backend/exercises/rustlings/LICENSE`](backend/exercises/rustlings/LICENSE) |
+| C | [a-hariti/clings](https://github.com/a-hariti/clings) | MIT, stated in its README; the project has no licence file |
 
-Built with [Svelte](https://svelte.dev/), [shadcn-svelte](https://shadcn-svelte.com/),
+Made from `jean/starter-template`. Built with [Svelte](https://svelte.dev/), [shadcn-svelte](https://shadcn-svelte.com/),
 [Monaco](https://microsoft.github.io/monaco-editor/), [Connect](https://connectrpc.com/),
 [gVisor](https://gvisor.dev/) and the [Figtree](https://github.com/erikdkennedy/figtree) font.
