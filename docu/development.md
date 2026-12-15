@@ -85,6 +85,27 @@ exercises in the runner: `go test -run Exercises ./internal/check/rpc/`.
 
 [design.md](design.md): colours, surfaces, the ribbon and the belts.
 
+## Logo and icons
+
+The marks are SVGs: `webui/static/mark.svg` (the app icon, also in the header)
+and `webui/static/favicon-16.svg` (simpler, for 16 and 32 pixels). The banners
+of the README are in `docu/assets/`. After changing a mark,
+`node scripts/icons.mjs` renders `favicon.ico`, `favicon-32.png`,
+`apple-touch-icon.png` and `icon-512.png` with Edge (`KATALAB_BROWSER=chrome`
+for Chrome).
+
+## Screenshots of the README
+
+`webui/tests/browser/readme.test.ts` takes them, only when asked for, with the
+variables of the browser tests and the runner up:
+
+```sh
+cd webui && KATALAB_README_SHOTS=../docu/assets/screenshots KATALAB_BIN=../backend/bin/katalab npm run test:browser -- readme
+```
+
+The tutor's answer in them comes from the language model the tests play
+(`told` in `tests/api/model.ts`), not from a real provider.
+
 ## shadcn-svelte components
 
 `npx shadcn-svelte add <name>` in `webui/`. Afterwards compare

@@ -113,6 +113,15 @@ const extras: Record<string, string> = {
 		picture({ kind: 'flow', title: evil, nodes: [{ id: 'a', text: evil }, { id: 'b', text: evil }], edges: [{ from: 'a', to: 'b', text: evil }] })
 };
 
+/** Whole answers for the screenshots of the README (tests/browser/readme.test.ts). */
+export const told: Record<string, string> = {
+	'Why does this not compile?': [
+		'The compiler stops at line [[2]]. `bigger` promises to give back an `i32`, but `a > b` is a comparison, and a comparison gives a `bool`: `true` or `false`.',
+		'In Rust the last expression of a function is what it returns, so its type has to be exactly the one in the signature. Rust never turns a `bool` into a number on its own.',
+		'**Something to think about:** once you have compared `a` and `b`, you know which one is bigger. How could that comparison decide *which value* the function gives back? The name of the exercise is a hint.'
+	].join('\n\n')
+};
+
 /**
  * A language model that the tests play, behind the interface of OpenAI. What
  * the learner asks decides how it behaves: "hostile", "slow", "break off".
@@ -136,7 +145,7 @@ export async function startModel() {
 		const wanted = /draw finished: (.*)/.exec(question)?.[1];
 		const id = wanted && body.messages[0]!.content.split('\n').find((l) => l.endsWith(': ' + wanted))?.match(/^- (\S+):/)?.[1];
 		if (id) extra = picture({ kind: 'saved', picture: id });
-		const answer = extra || !question.includes('hostile') ? `Look at [[2]] again. You asked: ${question}${extra}` : hostile;
+		const answer = told[question] ?? (extra || !question.includes('hostile') ? `Look at [[2]] again. You asked: ${question}${extra}` : hostile);
 		for (const word of answer.match(/\S+\s*/g)!) {
 			if (res.destroyed) return;
 			say(word);

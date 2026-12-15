@@ -12,7 +12,7 @@
 
 <Silk class="fixed inset-x-0 top-1/4 -z-10 h-[60vh] w-full" />
 <main class="flex min-h-screen flex-col items-center justify-center gap-4 p-4">
-	<a href="/" class="rounded-lg bg-background px-3 py-1 text-xl font-semibold">KataLab</a>
+	<a href="/" class="flex items-center gap-2 rounded-lg bg-background px-3 py-1 text-xl font-semibold"><img src="/mark.svg" alt="" class="size-7" />KataLab</a>
 	<Card.Root class="w-full max-w-sm">
 		<Card.Header>
 			<Card.Title class="text-2xl font-semibold"><h1>{title}</h1></Card.Title>

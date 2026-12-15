@@ -87,7 +87,7 @@
 {:else if session.me || texts || (session.site?.guests && !members)}
 	<header>
 		<div class={cn('mx-auto flex items-center gap-1.5 px-4 sm:gap-6', wide ? 'h-12' : 'h-16 max-w-7xl sm:px-8')}>
-			<a href="/" class="text-lg font-semibold">KataLab</a>
+			<a href="/" class="flex shrink-0 items-center gap-2 text-lg font-semibold"><img src="/mark.svg" alt="" class="size-6" /><span class="max-sm:sr-only">KataLab</span></a>
 			<nav class="flex items-center text-sm sm:gap-1" aria-label="Pages">
 				{#each nav as n (n.href)}
 					<a

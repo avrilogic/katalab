@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <defs>
+    <linearGradient id="kl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d8bff"/><stop offset=".5" stop-color="#3b4fc4"/><stop offset="1" stop-color="#20266f"/></linearGradient>
+    <linearGradient id="kl-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g transform="translate(16 16) scale(2)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#kl-bg)"/>
+    <path d="M2 17C2 8.7 8.7 2 17 2h30c8.3 0 15 6.7 15 15v5C46 30 22 26 2 34z" fill="url(#kl-gloss)"/>
+    <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".25"/>
+    <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 17v30"/><path d="M42 17 28 32l14 15"/></g>
+    <circle cx="50" cy="46" r="3.6" fill="#86e5c8"/>
+  </g>
+  <text x="168" y="92" font-family="Segoe UI Variable Display, Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="64" font-weight="600" fill="#8ea2ff" letter-spacing="-1">Kata<tspan fill="#e8eaf6">Lab</tspan></text>
+  <text x="170" y="126" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="19" fill="#9ca3af">Rust and C exercises, right in your browser</text>
+</svg>
