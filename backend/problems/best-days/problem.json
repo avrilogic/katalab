@@ -1,0 +1,23 @@
+{
+  "title": "Best Market Days",
+  "difficulty": "easy",
+  "classic": "maximum sum of a fixed-size window (sliding window)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "best_days",
+  "params": [
+    {
+      "name": "balance",
+      "type": "int[]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 days with balances between -10^6 and 10^6; 1 ≤ k ≤ the number of days."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Where Is the Summit?",
+  "difficulty": "medium",
+  "classic": "peak index in a mountain array (binary search)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "summit_index",
+  "params": [
+    {
+      "name": "heights",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "1 to 100,000 heights between -500 and 10^6 metres, rising strictly and then falling strictly."
+}

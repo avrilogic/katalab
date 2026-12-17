@@ -1,0 +1,19 @@
+{
+  "title": "Middle of the Conga",
+  "difficulty": "easy",
+  "classic": "middle of the linked list (fast and slow pointers)",
+  "concepts": [
+    "pointers"
+  ],
+  "function": "from_middle",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "0 to 5,000 dancers; numbers between -10^9 and 10^9."
+}

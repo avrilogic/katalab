@@ -1,0 +1,32 @@
+{
+  "title": "Cut From the Banner",
+  "difficulty": "hard",
+  "classic": "minimum window substring (sliding window)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "shortest_cut",
+  "params": [
+    {
+      "name": "banner",
+      "type": "string"
+    },
+    {
+      "name": "word",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Banners of up to 100,000 and words of 1 to 1,000 lowercase letters a to z.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 270,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

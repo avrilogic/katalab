@@ -1,0 +1,20 @@
+{
+  "title": "Stamp Doubles",
+  "difficulty": "easy",
+  "classic": "remove duplicates from a sorted list",
+  "concepts": [
+    "pointers",
+    "heap"
+  ],
+  "function": "drop_doubles",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "0 to 5,000 stamps, sorted, with catalogue numbers between -10^9 and 10^9."
+}

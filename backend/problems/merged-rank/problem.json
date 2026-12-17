@@ -1,0 +1,27 @@
+{
+  "title": "Two Slopes, One Ranking",
+  "difficulty": "hard",
+  "classic": "k-th smallest element of two sorted arrays (median of two sorted arrays, binary search)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "kth_fastest",
+  "params": [
+    {
+      "name": "first",
+      "type": "int[]"
+    },
+    {
+      "name": "second",
+      "type": "int[]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 times in each list, each sorted, between 1 and 10^9 hundredths of a second; 1 ≤ k ≤ the number of times in both."
+}

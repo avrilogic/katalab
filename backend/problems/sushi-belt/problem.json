@@ -1,0 +1,19 @@
+{
+  "title": "Sushi Belt",
+  "difficulty": "medium",
+  "classic": "find minimum in a rotated sorted array (binary search)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "cheapest_plate",
+  "params": [
+    {
+      "name": "prices",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "1 to 100,000 different prices between -10^9 and 10^9."
+}

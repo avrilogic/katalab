@@ -1,0 +1,32 @@
+{
+  "title": "Hidden Shuffle",
+  "difficulty": "medium",
+  "classic": "permutation in string (sliding window)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "hides_shuffle",
+  "params": [
+    {
+      "name": "word",
+      "type": "string"
+    },
+    {
+      "name": "message",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Words of 1 to 10,000 and messages of up to 100,000 lowercase letters a to z.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 570,
+    "go": 250,
+    "c": 250,
+    "cpp": 500
+  }
+}
