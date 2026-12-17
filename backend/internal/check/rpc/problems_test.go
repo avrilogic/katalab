@@ -306,6 +306,132 @@ struct ListNode *walk(struct ListNode *head, struct TreeNode *root) {
 `,
 }
 
+// Results that are lists of texts or grids: the words backwards, and the
+// grid turned on its side.
+var turning = krun.Problem{
+	Function: "turn",
+	Params:   []krun.Param{{Name: "words", Type: "string[]"}, {Name: "grid", Type: "int[][]"}},
+	Result:   krun.Param{Type: "string[]"},
+	Cases: []krun.Case{
+		{Args: []json.RawMessage{raw(`["a","b\"c"]`), raw("[[1]]")}, Expected: raw(`["b\"c","a"]`)},
+		{Args: []json.RawMessage{raw("[]"), raw("[]")}, Expected: raw("[]")},
+	},
+}
+
+var turn = map[string]string{
+	"cpp": `#include <string>
+#include <vector>
+
+std::vector<std::string> turn(std::vector<std::string> words, std::vector<std::vector<long long>> grid) {
+	(void)grid;
+	return {words.rbegin(), words.rend()};
+}
+`,
+	"python": `def turn(words, grid):
+    return words[::-1]
+`,
+	"go": `package main
+
+import "slices"
+
+func turn(words []string, grid [][]int) []string {
+	slices.Reverse(words)
+	return words
+}
+`,
+	"rust": `fn turn(words: Vec<String>, _grid: Vec<Vec<i64>>) -> Vec<String> {
+    words.into_iter().rev().collect()
+}
+`,
+	"c": `#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+char **turn(const char *const *words, size_t words_len, size_t grid_rows, size_t grid_cols, int64_t grid[grid_rows][grid_cols],
+            size_t *out_len) {
+	(void)grid;
+	char **r = malloc((words_len + 1) * sizeof *r);
+	if (r == NULL) {
+		abort();
+	}
+	for (size_t i = 0; i < words_len; i++) {
+		r[i] = strdup(words[words_len - 1 - i]);
+	}
+	*out_len = words_len;
+	return r;
+}
+`,
+}
+
+var transposing = krun.Problem{
+	Function: "transpose",
+	Params:   []krun.Param{{Name: "grid", Type: "int[][]"}},
+	Result:   krun.Param{Type: "int[][]"},
+	Cases: []krun.Case{
+		{Args: []json.RawMessage{raw("[[1,2,3],[4,5,6]]")}, Expected: raw("[[1,4],[2,5],[3,6]]")},
+		{Args: []json.RawMessage{raw("[]")}, Expected: raw("[]")},
+	},
+}
+
+var transpose = map[string]string{
+	"cpp": `#include <vector>
+
+std::vector<std::vector<long long>> transpose(std::vector<std::vector<long long>> grid) {
+	if (grid.empty()) {
+		return {};
+	}
+	std::vector<std::vector<long long>> out(grid[0].size(), std::vector<long long>(grid.size()));
+	for (std::size_t i = 0; i < grid.size(); i++) {
+		for (std::size_t j = 0; j < grid[0].size(); j++) {
+			out[j][i] = grid[i][j];
+		}
+	}
+	return out;
+}
+`,
+	"python": `def transpose(grid):
+    return [list(r) for r in zip(*grid)]
+`,
+	"go": `package main
+
+func transpose(grid [][]int) [][]int {
+	if len(grid) == 0 {
+		return nil
+	}
+	out := make([][]int, len(grid[0]))
+	for j := range out {
+		for i := range grid {
+			out[j] = append(out[j], grid[i][j])
+		}
+	}
+	return out
+}
+`,
+	"rust": `fn transpose(grid: Vec<Vec<i64>>) -> Vec<Vec<i64>> {
+    let cols = grid.first().map_or(0, |r| r.len());
+    (0..cols).map(|j| grid.iter().map(|r| r[j]).collect()).collect()
+}
+`,
+	"c": `#include <stdint.h>
+#include <stdlib.h>
+
+int64_t *transpose(size_t grid_rows, size_t grid_cols, int64_t grid[grid_rows][grid_cols], size_t *out_rows, size_t *out_cols) {
+	int64_t *r = malloc((grid_rows * grid_cols + 1) * sizeof *r);
+	if (r == NULL) {
+		abort();
+	}
+	for (size_t i = 0; i < grid_rows; i++) {
+		for (size_t j = 0; j < grid_cols; j++) {
+			r[j * grid_rows + i] = grid[i][j];
+		}
+	}
+	*out_rows = grid_rows ? grid_cols : 0;
+	*out_cols = grid_rows;
+	return r;
+}
+`,
+}
+
 func problemRunner(t *testing.T) krun.Runner {
 	t.Helper()
 	url, token := os.Getenv("KATALAB_TEST_RUNNER_URL"), os.Getenv("KATALAB_TEST_RUNNER_TOKEN")
@@ -332,7 +458,7 @@ func TestHarnesses(t *testing.T) {
 	for _, c := range []struct {
 		p       krun.Problem
 		sources map[string]string
-	}{{everything, combine}, {walking, walk}} {
+	}{{everything, combine}, {walking, walk}, {turning, turn}, {transposing, transpose}} {
 		for language, source := range c.sources {
 			t.Run(c.p.Function+" in "+language, func(t *testing.T) {
 				src, files, err := harness.Writer{}.Compose(language, source, c.p, []int{0, 1}, "KATALAB-7f3a")

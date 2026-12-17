@@ -20,7 +20,9 @@ Types: `int` (64 bits), `bool`, `string`, `int[]`, `string[]`, `int[][]`
 (rectangular), `list` and `tree` (as level order with `null`). In C an array
 comes with its length (`name_len`), a grid as `name_rows`, `name_cols` and a
 variable-length array, a list result is the head, an `int[]` result is
-`malloc`ed with its length in `*out_len`. Lists and trees bring their node
+`malloc`ed with its length in `*out_len`, a `string[]` result is a `malloc`ed
+array of `malloc`ed strings with its length in `*out_len`, and an `int[][]`
+result is one `malloc`ed array, row by row, with `*out_rows` and `*out_cols`. Lists and trees bring their node
 type in the starter.
 
 **Every text, example and test is written for KataLab** (FR-005): the classic

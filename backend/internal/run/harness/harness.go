@@ -682,7 +682,7 @@ static int64_t katalab_ms(const struct timespec *since) {
 `)
 		}
 	}
-	if h.p.Result.Type == "string" {
+	if h.p.Result.Type == "string" || h.p.Result.Type == "string[]" {
 		b.WriteString(`static void katalab_string(const char *s) {
 	putchar('"');
 	for (; s != NULL && *s != '\0'; s++) {
@@ -848,6 +848,10 @@ static int64_t katalab_ms(const struct timespec *since) {
 			fmt.Fprintf(&b, "\t\tchar *r = %s(%s);\n", h.p.Function, args)
 		case "int[]":
 			fmt.Fprintf(&b, "\t\tsize_t n = 0;\n\t\tint64_t *r = %s(%s);\n", h.p.Function, strings.Join(append(call, "&n"), ", "))
+		case "string[]":
+			fmt.Fprintf(&b, "\t\tsize_t n = 0;\n\t\tchar **r = %s(%s);\n", h.p.Function, strings.Join(append(call, "&n"), ", "))
+		case "int[][]":
+			fmt.Fprintf(&b, "\t\tsize_t rows = 0, cols = 0;\n\t\tint64_t *r = %s(%s);\n", h.p.Function, strings.Join(append(call, "&rows", "&cols"), ", "))
 		case "list":
 			fmt.Fprintf(&b, "\t\tstruct ListNode *r = %s(%s);\n", h.p.Function, args)
 		}
@@ -862,6 +866,10 @@ static int64_t katalab_ms(const struct timespec *since) {
 			b.WriteString("\t\tkatalab_string(r);\n\t\tfree(r);\n")
 		case "int[]":
 			b.WriteString("\t\tputchar('[');\n\t\tfor (size_t i = 0; r != NULL && i < n; i++) {\n\t\t\tprintf(i ? \",%lld\" : \"%lld\", (long long)r[i]);\n\t\t}\n\t\tputchar(']');\n\t\tfree(r);\n")
+		case "string[]":
+			b.WriteString("\t\tputchar('[');\n\t\tfor (size_t i = 0; r != NULL && i < n; i++) {\n\t\t\tif (i > 0) {\n\t\t\t\tputchar(',');\n\t\t\t}\n\t\t\tkatalab_string(r[i]);\n\t\t\tfree(r[i]);\n\t\t}\n\t\tputchar(']');\n\t\tfree(r);\n")
+		case "int[][]":
+			b.WriteString("\t\tputchar('[');\n\t\tfor (size_t i = 0; r != NULL && i < rows; i++) {\n\t\t\tif (i > 0) {\n\t\t\t\tputchar(',');\n\t\t\t}\n\t\t\tputchar('[');\n\t\t\tfor (size_t j = 0; j < cols; j++) {\n\t\t\t\tprintf(j ? \",%lld\" : \"%lld\", (long long)r[i * cols + j]);\n\t\t\t}\n\t\t\tputchar(']');\n\t\t}\n\t\tputchar(']');\n\t\tfree(r);\n")
 		case "list":
 			b.WriteString("\t\tkatalab_print_list(r);\n")
 		}
