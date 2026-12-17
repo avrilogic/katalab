@@ -28,4 +28,4 @@
 - [X] T018 C++ starters and solutions for the 18 problems of wave 1, naive ones where there are large cases; limits measured
 - [X] T019 Runner image with C++ on VM 103 (sha-ce67dbe, 2026-12-17)
 - [X] T020 Step-by-step explainers for the central patterns: two pointers, sliding window, binary search, heap, graph search, a DP table; linked from the pattern and its problems
-- [ ] T021 Further waves of problems toward about 150
+- [X] T021 Further waves of problems toward about 150: 96 more, 150 in all, every one in all five languages; C++ for the 36 that lacked it

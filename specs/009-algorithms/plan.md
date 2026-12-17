@@ -116,3 +116,14 @@ longest stretch within a budget, the first place at least a value, a maze,
 the ways to pay with coins), so that a page never shows the solution of a
 problem it leads to. The pattern's box below the roadmap and each of its
 problems link to them; the tutor knows them from `pages.json` (scenario 2).
+
+**Further waves** (T021). 96 problems more, 150 in all, five to six more per
+pattern; with them C++ for the 36 problems of the first wave that lacked it,
+so that C++ is now required like the other four. The generator makes `int[]`
+and texts only, so problems whose large case would need a grid or a list of
+words take flat lists (`xs`, `ys`) or have a larger case written out; where
+the result of a large case would be a long list, the problem returns a sum
+or a position instead. The harness of C learned results of type `string[]`
+and `int[][]`, the C++ harness the smallest `long long`, and the Rust harness
+puts its marker into the format string, as clippy's warnings about it filled
+the output.
