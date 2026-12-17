@@ -1,0 +1,32 @@
+{
+  "title": "Repaint the Fence",
+  "difficulty": "medium",
+  "classic": "longest repeating character replacement (sliding window)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "longest_repaint",
+  "params": [
+    {
+      "name": "fence",
+      "type": "string"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 50,000 boards, each an uppercase letter A to Z; 0 ≤ k ≤ the number of boards.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 250,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

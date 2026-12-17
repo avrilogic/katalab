@@ -1,0 +1,20 @@
+{
+  "title": "Square Patio",
+  "difficulty": "easy",
+  "classic": "integer square root (sqrt(x), binary search)",
+  "concepts": [
+    "numbers",
+    "control-flow"
+  ],
+  "function": "largest_side",
+  "params": [
+    {
+      "name": "tiles",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ tiles ≤ 10^18."
+}

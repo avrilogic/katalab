@@ -1,0 +1,19 @@
+{
+  "title": "Tasting Order",
+  "difficulty": "medium",
+  "classic": "reorder list (middle, reverse, merge)",
+  "concepts": [
+    "pointers"
+  ],
+  "function": "alternate_ends",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "0 to 5,000 cheeses; numbers between -10^9 and 10^9."
+}

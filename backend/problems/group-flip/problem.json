@@ -1,0 +1,24 @@
+{
+  "title": "Flip the Groups",
+  "difficulty": "hard",
+  "classic": "reverse nodes in k-group",
+  "concepts": [
+    "pointers",
+    "ownership"
+  ],
+  "function": "flip_groups",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "0 to 5,000 boats; numbers between -10^9 and 10^9; 1 ≤ k ≤ 5,000."
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Archive Boxes",
+  "difficulty": "medium",
+  "classic": "search a 2-D matrix (binary search)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "has_box",
+  "params": [
+    {
+      "name": "shelves",
+      "type": "int[][]"
+    },
+    {
+      "name": "wanted",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 300 × 300 box numbers between -10^9 and 10^9."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Turnstile Counters",
+  "difficulty": "medium",
+  "classic": "add two numbers stored as linked lists",
+  "concepts": [
+    "pointers",
+    "heap"
+  ],
+  "function": "add_counters",
+  "params": [
+    {
+      "name": "first",
+      "type": "list"
+    },
+    {
+      "name": "second",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "Each count has 1 to 200 digits, ones digit first, without leading zeros (0 is [0])."
+}

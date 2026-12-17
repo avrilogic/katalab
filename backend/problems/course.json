@@ -46,7 +46,12 @@
       "problems": [
         "fresh-streak",
         "best-sale",
-        "short-window"
+        "short-window",
+        "best-days",
+        "hidden-shuffle",
+        "repaint-row",
+        "banner-cut",
+        "rolling-peak"
       ]
     },
     {
@@ -58,7 +63,13 @@
       "problems": [
         "shelf-finder",
         "rotated-search",
-        "min-speed"
+        "min-speed",
+        "square-tiles",
+        "archive-grid",
+        "sushi-belt",
+        "summit-index",
+        "ferry-load",
+        "merged-rank"
       ]
     },
     {
@@ -70,7 +81,12 @@
       "problems": [
         "reverse-train",
         "merge-trains",
-        "drop-nth"
+        "drop-nth",
+        "conga-middle",
+        "stamp-doubles",
+        "digit-chains",
+        "zigzag-seating",
+        "group-flip"
       ]
     },
     {
