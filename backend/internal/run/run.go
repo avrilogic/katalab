@@ -72,9 +72,10 @@ type Catalogue interface {
 	Exercise(id string) (Exercise, bool)
 }
 
-// Recorder is told what is solved.
+// Recorder is told of every run that ended with a verdict, and whether it
+// solved the exercise.
 type Recorder interface {
-	Solved(ctx context.Context, actor kernel.Actor, exercise string) error
+	Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool) error
 }
 
 // Progress of a run: the outlook while it waits, the zero one once it runs.
@@ -117,9 +118,9 @@ var (
 // address is the caller's network address, for the limits of guests.
 func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source string, progress Progress) (Result, error) {
 	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, progress)
-	if err == nil && res.Verdict == Solved {
+	if err == nil {
 		// Also if the page was closed in the last moment.
-		err = s.recorder.Solved(context.WithoutCancel(ctx), actor, exercise)
+		err = s.recorder.Ran(context.WithoutCancel(ctx), actor, exercise, res.Verdict == Solved)
 	}
 	return res, err
 }

@@ -41,3 +41,9 @@ sql:
       go:
         <<: *go
         out: internal/tutor/pg
+  - <<: *module
+    queries: internal/practice/pg/query.sql
+    gen:
+      go:
+        <<: *go
+        out: internal/practice/pg

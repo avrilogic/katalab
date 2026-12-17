@@ -1,0 +1,43 @@
+{
+  "areas": [
+    {"id": "basics", "name": "Language basics", "about": "Variables, functions, control flow, numbers, text, collections, modules, macros and input and output."},
+    {"id": "memory", "name": "Memory and ownership", "about": "Who owns a value, how long it lives, pointers, the heap, layout and undefined behaviour."},
+    {"id": "errors", "name": "Error handling", "about": "Results and error codes, values that may be absent, and tests."},
+    {"id": "concurrency", "name": "Concurrency", "about": "Threads, shared state, channels and async code."},
+    {"id": "types", "name": "Types and abstractions", "about": "Structs and enums, generics and traits, iterators and closures, conversions, function pointers."},
+    {"id": "algorithms", "name": "Algorithms", "about": "Patterns of algorithms and data structures."},
+    {"id": "design", "name": "System design", "about": "The building blocks of larger systems."},
+    {"id": "lowlevel", "name": "Low level and assembly", "about": "Bits and bytes, linking and storage, and what the machine runs."}
+  ],
+  "concepts": [
+    {"id": "variables", "name": "Variables and mutability", "area": "basics", "explanation": "Declaring, initialising and changing values: let and mut in Rust, declarations, initialisation and const in C."},
+    {"id": "functions", "name": "Functions", "area": "basics", "explanation": "Parameters, return values and prototypes, and what a call copies."},
+    {"id": "control-flow", "name": "Control flow", "area": "basics", "explanation": "if, loops, match and switch, and the scope of what is declared inside them."},
+    {"id": "numbers", "name": "Numbers and their types", "area": "basics", "explanation": "Integer and floating point types, their widths and limits, overflow, casts and promotions."},
+    {"id": "strings", "name": "Strings and text", "area": "basics", "explanation": "String and &str in Rust; character arrays, the terminating zero and the string functions in C."},
+    {"id": "collections", "name": "Arrays and collections", "area": "basics", "explanation": "Arrays, slices, vectors and hash maps: storing many values and reaching them by index or key."},
+    {"id": "modules", "name": "Modules and visibility", "area": "basics", "explanation": "Splitting code into modules, what is public, and how names are brought into scope."},
+    {"id": "macros", "name": "Macros and the preprocessor", "area": "basics", "explanation": "Code that writes code: macro_rules! in Rust, #define, #ifdef and their traps in C."},
+    {"id": "io", "name": "Input, output and files", "area": "basics", "explanation": "Printing, reading lines, parsing input, command line arguments and files."},
+    {"id": "ownership", "name": "Ownership and moves", "area": "memory", "explanation": "Every value has one owner; assigning or passing it moves it, and the owner cleans it up."},
+    {"id": "borrowing", "name": "Borrowing and references", "area": "memory", "explanation": "Using a value without owning it: shared and mutable references and the rules that keep them safe."},
+    {"id": "lifetimes", "name": "Lifetimes", "area": "memory", "explanation": "How long a reference may live: a borrow must not outlive what it points to."},
+    {"id": "pointers", "name": "Pointers and references", "area": "memory", "explanation": "Addresses of values: taking them, following them, const pointers, pointers to pointers, and Rust's references as the safe kind."},
+    {"id": "heap", "name": "Heap memory", "area": "memory", "explanation": "Memory that outlives a function: malloc, calloc, realloc and free in C; Box and growing vectors in Rust."},
+    {"id": "smart-pointers", "name": "Smart pointers", "area": "memory", "explanation": "Pointers that own: Box, Rc, Arc and Cow, and who frees what when."},
+    {"id": "memory-layout", "name": "Memory layout", "area": "memory", "explanation": "Where the bytes of a value lie: sizes, alignment, padding, offsets and unions."},
+    {"id": "undefined-behaviour", "name": "Undefined behaviour", "area": "memory", "explanation": "What C does not define: reading past an array, dangling pointers, use after free, bad shifts. The compiler assumes it never happens."},
+    {"id": "error-handling", "name": "Error handling", "area": "errors", "explanation": "Result and ? in Rust, return codes and errno in C: reporting a failure and passing it on."},
+    {"id": "option", "name": "Absent values", "area": "errors", "explanation": "Option in Rust and NULL in C: a value that may not be there, and handling both cases."},
+    {"id": "testing", "name": "Testing", "area": "errors", "explanation": "Tests that state what code must do: assert, assert_eq, should_panic, and lints that catch mistakes."},
+    {"id": "threads", "name": "Threads and shared state", "area": "concurrency", "explanation": "Running code at the same time: spawning and joining threads, Arc and Mutex, channels."},
+    {"id": "async", "name": "Async code", "area": "concurrency", "explanation": "Futures and await: waiting for many things without a thread for each."},
+    {"id": "structs-enums", "name": "Structs, enums and matching", "area": "types", "explanation": "Your own types: structs with fields, enums with variants, typedef in C, and match to take them apart."},
+    {"id": "generics-traits", "name": "Generics and traits", "area": "types", "explanation": "Code for many types: generic parameters, traits as shared behaviour, and their bounds."},
+    {"id": "iterators", "name": "Iterators and closures", "area": "types", "explanation": "Walking through values with map, filter and collect, and functions that capture their surroundings."},
+    {"id": "conversions", "name": "Conversions", "area": "types", "explanation": "Turning one type into another: as, From and Into, TryFrom, FromStr and AsRef."},
+    {"id": "function-pointers", "name": "Function pointers and callbacks", "area": "types", "explanation": "Passing functions as values in C: callbacks, qsort, void pointers for any type, and variadic functions."},
+    {"id": "bits", "name": "Bits and bytes", "area": "lowlevel", "explanation": "What the bits of a value mean: signed and unsigned, masks, shifts and bit fields."},
+    {"id": "linkage", "name": "Linking and storage", "area": "lowlevel", "explanation": "static and extern, where a variable lives and for how long, and what the linker joins."}
+  ]
+}

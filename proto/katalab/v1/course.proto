@@ -42,6 +42,26 @@ message ListCoursesResponse {
   repeated Course courses = 1;
   // The course the account worked on last; empty for a new one.
   string latest_course_id = 2;
+  // The areas and concepts that exercises name, in their order.
+  repeated Area areas = 3;
+  repeated Concept concepts = 4;
+}
+
+// A group of concepts.
+message Area {
+  string id = 1;
+  string name = 2;
+  // One sentence on what belongs to it.
+  string about = 3;
+}
+
+// An idea that exercises train. Its id never changes.
+message Concept {
+  string id = 1;
+  string name = 2;
+  string area_id = 3;
+  // One or two sentences.
+  string explanation = 4;
 }
 
 message Course {
@@ -72,6 +92,8 @@ message ExerciseSummary {
   // One sentence; may be empty.
   string description = 3;
   WorkState state = 4;
+  // Concept ids, the main one first; empty in a course without tags.
+  repeated string concepts = 5;
 }
 
 message GetExerciseRequest {
@@ -94,6 +116,8 @@ message Exercise {
   string intro = 6;
   // The original source.
   string source = 7;
+  // Concept ids, the main one first.
+  repeated string concepts = 8;
 }
 
 message Work {

@@ -31,6 +31,12 @@ func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb
 		return nil, err
 	}
 	res := &pb.ListCoursesResponse{LatestCourseId: o.Latest}
+	for _, a := range o.Areas {
+		res.Areas = append(res.Areas, &pb.Area{Id: a.ID, Name: a.Name, About: a.About})
+	}
+	for _, k := range o.Concepts {
+		res.Concepts = append(res.Concepts, &pb.Concept{Id: k.ID, Name: k.Name, AreaId: k.Area, Explanation: k.Explanation})
+	}
 	for _, c := range o.Courses {
 		pc := &pb.Course{
 			Id: c.ID, Name: c.Name, Description: c.Description, Language: c.Language,
@@ -40,7 +46,7 @@ func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb
 			pl := &pb.Lesson{Id: l.ID, Name: l.Name}
 			for _, e := range l.Exercises {
 				pl.Exercises = append(pl.Exercises, &pb.ExerciseSummary{
-					Id: e.ID, Name: e.Name, Description: e.Description, State: states[o.States[e.ID]],
+					Id: e.ID, Name: e.Name, Description: e.Description, State: states[o.States[e.ID]], Concepts: e.Concepts,
 				})
 			}
 			pc.Lessons = append(pc.Lessons, pl)
@@ -59,6 +65,7 @@ func (h Handler) GetExercise(ctx context.Context, r *pb.GetExerciseRequest) (*pb
 	return &pb.GetExerciseResponse{
 		Exercise: &pb.Exercise{
 			Id: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
+			Concepts: e.Concepts,
 		},
 		Work: toProto(w),
 	}, nil

@@ -34,7 +34,15 @@ type Exercise struct {
 	// Intro is the one of its lesson.
 	Intro            string
 	Source, Solution string
+	// Concepts it trains, the main one first.
+	Concepts []string
 }
+
+// Area is a group of concepts.
+type Area struct{ ID, Name, About string }
+
+// Concept is an idea that exercises train.
+type Concept struct{ ID, Name, Area, Explanation string }
 
 // State of a work.
 type State string

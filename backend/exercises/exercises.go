@@ -5,6 +5,7 @@ package exercises
 import (
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"path"
@@ -51,6 +52,50 @@ type Exercise struct {
 	Files map[string]string `json:"-"`
 	// FileNames is what the course.json says about them.
 	FileNames []string `json:"files"`
+	// Concepts it trains, the main one first; from tags/<course>.json.
+	Concepts []string `json:"-"`
+}
+
+// Area is a group of concepts.
+type Area struct{ ID, Name, About string }
+
+// Concept is an idea that exercises train. Its id never changes.
+type Concept struct{ ID, Name, Area, Explanation string }
+
+// Concepts are the areas and concepts of concepts.json, in their order.
+type Concepts struct {
+	Areas    []Area
+	Concepts []Concept
+}
+
+// LoadConcepts returns concepts.json.
+var LoadConcepts = sync.OnceValue(func() Concepts {
+	b, err := files.ReadFile("concepts.json")
+	if err != nil {
+		panic(err)
+	}
+	var c Concepts
+	if err := json.Unmarshal(b, &c); err != nil {
+		panic(fmt.Errorf("concepts.json: %w", err))
+	}
+	return c
+})
+
+// tags reads tags/<course>.json: an exercise's id within its course to its
+// concepts. A course without the file has no tags.
+func tags(course string) map[string][]string {
+	b, err := files.ReadFile("tags/" + course + ".json")
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		panic(err)
+	}
+	var t map[string][]string
+	if err := json.Unmarshal(b, &t); err != nil {
+		panic(fmt.Errorf("tags/%s.json: %w", course, err))
+	}
+	return t
 }
 
 var suffix = map[string]string{"rust": ".rs", "c": ".c"}
@@ -86,11 +131,13 @@ func load(dir string) Course {
 	if !ok {
 		panic(fmt.Errorf("%s: unknown language %q", dir, c.Language))
 	}
+	tagged := tags(c.ID)
 	for i := range c.Lessons {
 		l := &c.Lessons[i]
 		l.Intro = read(l.ID, "README.md")
 		for k := range l.Exercises {
 			e := &l.Exercises[k]
+			e.Concepts = tagged[e.ID]
 			e.ID, e.Language = c.ID+"/"+e.ID, c.Language
 			e.Source, e.Solution = read(l.ID, e.Name+ext), read(l.ID, e.Name+".solution"+ext)
 			for _, f := range e.FileNames {

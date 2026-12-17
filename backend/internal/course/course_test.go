@@ -98,6 +98,7 @@ func (s *shelf) Courses() []Course {
 	}
 }
 func (s *shelf) Exercise(id string) (Exercise, bool) { return ex(id), id != "none" }
+func (s *shelf) Concepts() ([]Area, []Concept)       { return nil, nil }
 func (s *shelf) List(context.Context, kernel.Actor) (map[string]Data, error) {
 	return maps.Clone(s.works), nil
 }

@@ -8,14 +8,19 @@ import (
 
 // Catalogue implements course.Catalogue.
 type Catalogue struct {
-	courses []course.Course
-	byID    map[string]course.Exercise
+	courses  []course.Course
+	byID     map[string]course.Exercise
+	areas    []course.Area
+	concepts []course.Concept
 }
 
 var _ course.Catalogue = Catalogue{}
 
 // Courses implements course.Catalogue.
 func (c Catalogue) Courses() []course.Course { return c.courses }
+
+// Concepts implements course.Catalogue.
+func (c Catalogue) Concepts() ([]course.Area, []course.Concept) { return c.areas, c.concepts }
 
 // Exercise implements course.Catalogue.
 func (c Catalogue) Exercise(id string) (course.Exercise, bool) {
@@ -36,7 +41,7 @@ func Embedded() Catalogue {
 			for _, e := range l.Exercises {
 				ex := course.Exercise{
 					ID: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint,
-					Intro: l.Intro, Source: e.Source, Solution: e.Solution,
+					Intro: l.Intro, Source: e.Source, Solution: e.Solution, Concepts: e.Concepts,
 				}
 				lesson.Exercises = append(lesson.Exercises, ex)
 				c.byID[e.ID] = ex
@@ -44,6 +49,13 @@ func Embedded() Catalogue {
 			to.Lessons = append(to.Lessons, lesson)
 		}
 		c.courses = append(c.courses, to)
+	}
+	all := exercises.LoadConcepts()
+	for _, a := range all.Areas {
+		c.areas = append(c.areas, course.Area{ID: a.ID, Name: a.Name, About: a.About})
+	}
+	for _, k := range all.Concepts {
+		c.concepts = append(c.concepts, course.Concept{ID: k.ID, Name: k.Name, Area: k.Area, Explanation: k.Explanation})
 	}
 	return c
 }

@@ -15,7 +15,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { courses as api, errorText } from '#lib/api.js';
+	import { courses as api, errorText, practice } from '#lib/api.js';
 	import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 	import { RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -99,6 +99,10 @@
 	});
 
 	const guest = $derived(!session.me);
+	/** The concepts of the exercise, the main one first. */
+	const concepts = $derived((desk?.concepts ?? []).map((id) => ({ id, name: learn.concepts.find((c) => c.id === id)?.name ?? id })));
+	/** Exercises whose opened hint is noted for the concept map, once each. */
+	const hinted = new Set<string>();
 
 	const hasTutor = $derived(!!session.site?.tutor);
 	const talk = $derived(hasTutor && desk ? talkOf(desk) : undefined);
@@ -129,6 +133,10 @@
 			if (!desk) return;
 			desk.hintOpen = tab === 'tutor' || !desk.hintOpen;
 			tab = 'task';
+			if (desk.hintOpen && session.me && !hinted.has(desk.id)) {
+				hinted.add(desk.id);
+				practice.noteHint({ exerciseId: desk.id }).catch((err) => console.warn('noting the hint', err));
+			}
 		},
 		sidebar: () => (sidebar = !sidebar),
 		reset: () => (resetting = true),
@@ -201,6 +209,14 @@
 				<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
 			{/if}
 			{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
+			{#if concepts.length > 0}
+				<p class="flex flex-wrap items-center gap-1.5 text-xs" data-testid="concepts">
+					<span class="text-muted-foreground">Trains</span>
+					{#each concepts as c (c.id)}
+						<a href="/concepts/{c.id}" class="rounded-full bg-muted px-2.5 py-1 font-medium hover:bg-accent">{c.name}</a>
+					{/each}
+				</p>
+			{/if}
 			{#each explained as e (e.id)}
 				<a href={hrefOf(e)} class="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm hover:bg-accent">
 					<BookOpen class="size-4 shrink-0" />

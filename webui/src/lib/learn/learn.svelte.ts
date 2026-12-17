@@ -16,6 +16,19 @@ export interface Summary {
 	lesson: string;
 	course: string;
 	state: WorkState;
+	/** Concept ids, the main one first. */
+	concepts: string[];
+}
+export interface Area {
+	id: string;
+	name: string;
+	about: string;
+}
+export interface Concept {
+	id: string;
+	name: string;
+	area: string;
+	explanation: string;
 }
 export interface Lesson {
 	id: string;
@@ -70,7 +83,9 @@ export class Desk {
 		readonly intro: string,
 		/** The source as it came. */
 		readonly original: string,
-		readonly draft: Draft
+		readonly draft: Draft,
+		/** Concept ids, the main one first. */
+		readonly concepts: string[] = []
 	) {}
 
 	get busy() {
@@ -141,6 +156,8 @@ class Learn {
 	courses = $state<Course[]>([]);
 	latest = $state('');
 	loaded = $state(false);
+	areas = $state.raw<Area[]>([]);
+	concepts = $state.raw<Concept[]>([]);
 	private desks = new Map<string, Promise<Desk>>();
 	private owner = '';
 
@@ -167,7 +184,8 @@ class Learn {
 					description: e.description,
 					state: e.state,
 					lesson: l.name,
-					course: c.id
+					course: c.id,
+					concepts: e.concepts
 				}))
 			}));
 			return {
@@ -185,6 +203,8 @@ class Learn {
 		// From the state's own objects, so that a change shows everywhere.
 		for (const c of this.courses) c.all = c.lessons.flatMap((l) => l.exercises);
 		this.latest = res.latestCourseId;
+		this.areas = res.areas.map((a) => ({ id: a.id, name: a.name, about: a.about }));
+		this.concepts = res.concepts.map((k) => ({ id: k.id, name: k.name, area: k.areaId, explanation: k.explanation }));
 		if (!session.me) this.overlay();
 		this.loaded = true;
 	}
@@ -244,7 +264,7 @@ class Learn {
 			};
 			draft = new Draft(w!, remote, storage(), `katalab:${this.owner}:${id}`);
 		}
-		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft);
+		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft, e!.concepts);
 	}
 
 	/** Fetches what is probably opened next. */

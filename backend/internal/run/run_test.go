@@ -54,16 +54,20 @@ func (r *timed) Check(ctx context.Context, _ Job) (Result, error) {
 	return Result{Verdict: "solved"}, nil
 }
 
-// book remembers what was solved.
+// book remembers the finished runs and what was solved.
 type book struct {
 	mu   sync.Mutex
+	runs int
 	list []string
 }
 
-func (b *book) Solved(_ context.Context, _ kernel.Actor, exercise string) error {
+func (b *book) Ran(_ context.Context, _ kernel.Actor, exercise string, solved bool) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.list = append(b.list, exercise)
+	b.runs++
+	if solved {
+		b.list = append(b.list, exercise)
+	}
 	return nil
 }
 
@@ -115,8 +119,8 @@ func TestNewerRunReplaces(t *testing.T) {
 		if err := <-old; !kernel.Is(err, kernel.Conflict) || r.stopped != 1 {
 			t.Errorf("the older run: %v, %d stopped", err, r.stopped)
 		}
-		if !slices.Equal(solved.list, []string{"x"}) {
-			t.Errorf("noted as solved: %q", solved.list)
+		if !slices.Equal(solved.list, []string{"x"}) || solved.runs != 1 {
+			t.Errorf("noted as solved: %q, %d runs; a replaced run is no run", solved.list, solved.runs)
 		}
 	})
 }

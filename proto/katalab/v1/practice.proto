@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// PracticeService is the concept map: how well a member masters each concept,
+// computed from what they did (runs, hints, questions to the tutor). Members
+// only. Nothing here is visible to anybody else, admins included.
+//
+// Runs and questions to the tutor are recorded by the backend itself; the
+// page only notes when a hint is opened.
+service PracticeService {
+  // GetConceptMap returns a level for every concept the member has touched.
+  rpc GetConceptMap(GetConceptMapRequest) returns (GetConceptMapResponse);
+  // ResetConcept lets one concept, or the whole map, start again from the
+  // next actions. Solved exercises stay solved.
+  rpc ResetConcept(ResetConceptRequest) returns (ResetConceptResponse);
+  // NoteHint notes that the hint of an exercise was opened.
+  rpc NoteHint(NoteHintRequest) returns (NoteHintResponse);
+}
+
+enum ConceptStep {
+  CONCEPT_STEP_UNSPECIFIED = 0;
+  // Nothing known yet.
+  CONCEPT_STEP_NEW = 1;
+  CONCEPT_STEP_LEARNING = 2;
+  CONCEPT_STEP_SOLID = 3;
+  CONCEPT_STEP_MASTERED = 4;
+}
+
+enum Certainty {
+  CERTAINTY_UNSPECIFIED = 0;
+  CERTAINTY_LOW = 1;
+  CERTAINTY_MEDIUM = 2;
+  CERTAINTY_HIGH = 3;
+}
+
+message GetConceptMapRequest {}
+
+message GetConceptMapResponse {
+  // Only concepts with at least one action since their last reset, in the
+  // order of the concepts.
+  repeated ConceptLevel levels = 1;
+  // Up to three concept ids where the gap between importance and level is
+  // largest, the largest first.
+  repeated string gains = 2;
+}
+
+message ConceptLevel {
+  string concept_id = 1;
+  ConceptStep step = 2;
+  // From 0 to 1, for a bar; forgetting is included.
+  double value = 3;
+  Certainty certainty = 4;
+  google.protobuf.Timestamp last_practice = 5;
+  // Not practised for three weeks or more.
+  bool fading = 6;
+  // What led to the level, in plain sentences.
+  repeated string reasons = 7;
+}
+
+message ResetConceptRequest {
+  // Empty for the whole map.
+  string concept_id = 1;
+}
+
+message ResetConceptResponse {}
+
+message NoteHintRequest {
+  string exercise_id = 1;
+}
+
+message NoteHintResponse {}

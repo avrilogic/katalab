@@ -55,7 +55,12 @@
 
 	/** On a phone it is in the menu of the account. */
 	const admin = { href: '/admin', label: 'Admin' };
-	const nav = $derived([{ href: '/', label: 'Courses' }, { href: '/explained', label: 'Explained' }, ...(session.me?.isAdmin ? [admin] : [])]);
+	const nav = $derived([
+		{ href: '/', label: 'Courses' },
+		{ href: '/explained', label: 'Explained' },
+		{ href: '/concepts', label: 'Concepts' },
+		...(session.me?.isAdmin ? [admin] : [])
+	]);
 
 	function active(href: string) {
 		const p = page.url.pathname;

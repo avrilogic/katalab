@@ -117,8 +117,11 @@ type ListCoursesResponse struct {
 	Courses []*Course              `protobuf:"bytes,1,rep,name=courses,proto3" json:"courses,omitempty"`
 	// The course the account worked on last; empty for a new one.
 	LatestCourseId string `protobuf:"bytes,2,opt,name=latest_course_id,json=latestCourseId,proto3" json:"latest_course_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The areas and concepts that exercises name, in their order.
+	Areas         []*Area    `protobuf:"bytes,3,rep,name=areas,proto3" json:"areas,omitempty"`
+	Concepts      []*Concept `protobuf:"bytes,4,rep,name=concepts,proto3" json:"concepts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCoursesResponse) Reset() {
@@ -165,6 +168,152 @@ func (x *ListCoursesResponse) GetLatestCourseId() string {
 	return ""
 }
 
+func (x *ListCoursesResponse) GetAreas() []*Area {
+	if x != nil {
+		return x.Areas
+	}
+	return nil
+}
+
+func (x *ListCoursesResponse) GetConcepts() []*Concept {
+	if x != nil {
+		return x.Concepts
+	}
+	return nil
+}
+
+// A group of concepts.
+type Area struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// One sentence on what belongs to it.
+	About         string `protobuf:"bytes,3,opt,name=about,proto3" json:"about,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Area) Reset() {
+	*x = Area{}
+	mi := &file_katalab_v1_course_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Area) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Area) ProtoMessage() {}
+
+func (x *Area) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_course_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Area.ProtoReflect.Descriptor instead.
+func (*Area) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Area) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Area) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Area) GetAbout() string {
+	if x != nil {
+		return x.About
+	}
+	return ""
+}
+
+// An idea that exercises train. Its id never changes.
+type Concept struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name   string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	AreaId string                 `protobuf:"bytes,3,opt,name=area_id,json=areaId,proto3" json:"area_id,omitempty"`
+	// One or two sentences.
+	Explanation   string `protobuf:"bytes,4,opt,name=explanation,proto3" json:"explanation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Concept) Reset() {
+	*x = Concept{}
+	mi := &file_katalab_v1_course_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Concept) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Concept) ProtoMessage() {}
+
+func (x *Concept) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_course_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Concept.ProtoReflect.Descriptor instead.
+func (*Concept) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Concept) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Concept) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Concept) GetAreaId() string {
+	if x != nil {
+		return x.AreaId
+	}
+	return ""
+}
+
+func (x *Concept) GetExplanation() string {
+	if x != nil {
+		return x.Explanation
+	}
+	return ""
+}
+
 type Course struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -185,7 +334,7 @@ type Course struct {
 
 func (x *Course) Reset() {
 	*x = Course{}
-	mi := &file_katalab_v1_course_proto_msgTypes[2]
+	mi := &file_katalab_v1_course_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -197,7 +346,7 @@ func (x *Course) String() string {
 func (*Course) ProtoMessage() {}
 
 func (x *Course) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[2]
+	mi := &file_katalab_v1_course_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -210,7 +359,7 @@ func (x *Course) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Course.ProtoReflect.Descriptor instead.
 func (*Course) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{2}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Course) GetId() string {
@@ -287,7 +436,7 @@ type Lesson struct {
 
 func (x *Lesson) Reset() {
 	*x = Lesson{}
-	mi := &file_katalab_v1_course_proto_msgTypes[3]
+	mi := &file_katalab_v1_course_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -299,7 +448,7 @@ func (x *Lesson) String() string {
 func (*Lesson) ProtoMessage() {}
 
 func (x *Lesson) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[3]
+	mi := &file_katalab_v1_course_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -312,7 +461,7 @@ func (x *Lesson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Lesson.ProtoReflect.Descriptor instead.
 func (*Lesson) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{3}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Lesson) GetId() string {
@@ -342,15 +491,17 @@ type ExerciseSummary struct {
 	Id   string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// One sentence; may be empty.
-	Description   string    `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	State         WorkState `protobuf:"varint,4,opt,name=state,proto3,enum=katalab.v1.WorkState" json:"state,omitempty"`
+	Description string    `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	State       WorkState `protobuf:"varint,4,opt,name=state,proto3,enum=katalab.v1.WorkState" json:"state,omitempty"`
+	// Concept ids, the main one first; empty in a course without tags.
+	Concepts      []string `protobuf:"bytes,5,rep,name=concepts,proto3" json:"concepts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ExerciseSummary) Reset() {
 	*x = ExerciseSummary{}
-	mi := &file_katalab_v1_course_proto_msgTypes[4]
+	mi := &file_katalab_v1_course_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -362,7 +513,7 @@ func (x *ExerciseSummary) String() string {
 func (*ExerciseSummary) ProtoMessage() {}
 
 func (x *ExerciseSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[4]
+	mi := &file_katalab_v1_course_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -375,7 +526,7 @@ func (x *ExerciseSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExerciseSummary.ProtoReflect.Descriptor instead.
 func (*ExerciseSummary) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{4}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ExerciseSummary) GetId() string {
@@ -406,6 +557,13 @@ func (x *ExerciseSummary) GetState() WorkState {
 	return WorkState_WORK_STATE_UNSPECIFIED
 }
 
+func (x *ExerciseSummary) GetConcepts() []string {
+	if x != nil {
+		return x.Concepts
+	}
+	return nil
+}
+
 type GetExerciseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -415,7 +573,7 @@ type GetExerciseRequest struct {
 
 func (x *GetExerciseRequest) Reset() {
 	*x = GetExerciseRequest{}
-	mi := &file_katalab_v1_course_proto_msgTypes[5]
+	mi := &file_katalab_v1_course_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +585,7 @@ func (x *GetExerciseRequest) String() string {
 func (*GetExerciseRequest) ProtoMessage() {}
 
 func (x *GetExerciseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[5]
+	mi := &file_katalab_v1_course_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +598,7 @@ func (x *GetExerciseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExerciseRequest.ProtoReflect.Descriptor instead.
 func (*GetExerciseRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{5}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetExerciseRequest) GetId() string {
@@ -460,7 +618,7 @@ type GetExerciseResponse struct {
 
 func (x *GetExerciseResponse) Reset() {
 	*x = GetExerciseResponse{}
-	mi := &file_katalab_v1_course_proto_msgTypes[6]
+	mi := &file_katalab_v1_course_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -472,7 +630,7 @@ func (x *GetExerciseResponse) String() string {
 func (*GetExerciseResponse) ProtoMessage() {}
 
 func (x *GetExerciseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[6]
+	mi := &file_katalab_v1_course_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -485,7 +643,7 @@ func (x *GetExerciseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExerciseResponse.ProtoReflect.Descriptor instead.
 func (*GetExerciseResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{6}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetExerciseResponse) GetExercise() *Exercise {
@@ -513,14 +671,16 @@ type Exercise struct {
 	// The lesson's introduction in Markdown.
 	Intro string `protobuf:"bytes,6,opt,name=intro,proto3" json:"intro,omitempty"`
 	// The original source.
-	Source        string `protobuf:"bytes,7,opt,name=source,proto3" json:"source,omitempty"`
+	Source string `protobuf:"bytes,7,opt,name=source,proto3" json:"source,omitempty"`
+	// Concept ids, the main one first.
+	Concepts      []string `protobuf:"bytes,8,rep,name=concepts,proto3" json:"concepts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Exercise) Reset() {
 	*x = Exercise{}
-	mi := &file_katalab_v1_course_proto_msgTypes[7]
+	mi := &file_katalab_v1_course_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -532,7 +692,7 @@ func (x *Exercise) String() string {
 func (*Exercise) ProtoMessage() {}
 
 func (x *Exercise) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[7]
+	mi := &file_katalab_v1_course_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,7 +705,7 @@ func (x *Exercise) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Exercise.ProtoReflect.Descriptor instead.
 func (*Exercise) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{7}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Exercise) GetId() string {
@@ -597,6 +757,13 @@ func (x *Exercise) GetSource() string {
 	return ""
 }
 
+func (x *Exercise) GetConcepts() []string {
+	if x != nil {
+		return x.Concepts
+	}
+	return nil
+}
+
 type Work struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The original if nothing was saved.
@@ -611,7 +778,7 @@ type Work struct {
 
 func (x *Work) Reset() {
 	*x = Work{}
-	mi := &file_katalab_v1_course_proto_msgTypes[8]
+	mi := &file_katalab_v1_course_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -623,7 +790,7 @@ func (x *Work) String() string {
 func (*Work) ProtoMessage() {}
 
 func (x *Work) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[8]
+	mi := &file_katalab_v1_course_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +803,7 @@ func (x *Work) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Work.ProtoReflect.Descriptor instead.
 func (*Work) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{8}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Work) GetSource() string {
@@ -680,7 +847,7 @@ type SaveWorkRequest struct {
 
 func (x *SaveWorkRequest) Reset() {
 	*x = SaveWorkRequest{}
-	mi := &file_katalab_v1_course_proto_msgTypes[9]
+	mi := &file_katalab_v1_course_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -692,7 +859,7 @@ func (x *SaveWorkRequest) String() string {
 func (*SaveWorkRequest) ProtoMessage() {}
 
 func (x *SaveWorkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[9]
+	mi := &file_katalab_v1_course_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -705,7 +872,7 @@ func (x *SaveWorkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveWorkRequest.ProtoReflect.Descriptor instead.
 func (*SaveWorkRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{9}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SaveWorkRequest) GetExerciseId() string {
@@ -738,7 +905,7 @@ type SaveWorkResponse struct {
 
 func (x *SaveWorkResponse) Reset() {
 	*x = SaveWorkResponse{}
-	mi := &file_katalab_v1_course_proto_msgTypes[10]
+	mi := &file_katalab_v1_course_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -750,7 +917,7 @@ func (x *SaveWorkResponse) String() string {
 func (*SaveWorkResponse) ProtoMessage() {}
 
 func (x *SaveWorkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[10]
+	mi := &file_katalab_v1_course_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -763,7 +930,7 @@ func (x *SaveWorkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveWorkResponse.ProtoReflect.Descriptor instead.
 func (*SaveWorkResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{10}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SaveWorkResponse) GetWork() *Work {
@@ -781,7 +948,7 @@ type AdoptGuestRequest struct {
 
 func (x *AdoptGuestRequest) Reset() {
 	*x = AdoptGuestRequest{}
-	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	mi := &file_katalab_v1_course_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -793,7 +960,7 @@ func (x *AdoptGuestRequest) String() string {
 func (*AdoptGuestRequest) ProtoMessage() {}
 
 func (x *AdoptGuestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[11]
+	mi := &file_katalab_v1_course_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -806,7 +973,7 @@ func (x *AdoptGuestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptGuestRequest.ProtoReflect.Descriptor instead.
 func (*AdoptGuestRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{11}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{13}
 }
 
 type AdoptGuestResponse struct {
@@ -819,7 +986,7 @@ type AdoptGuestResponse struct {
 
 func (x *AdoptGuestResponse) Reset() {
 	*x = AdoptGuestResponse{}
-	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	mi := &file_katalab_v1_course_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -831,7 +998,7 @@ func (x *AdoptGuestResponse) String() string {
 func (*AdoptGuestResponse) ProtoMessage() {}
 
 func (x *AdoptGuestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[12]
+	mi := &file_katalab_v1_course_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -844,7 +1011,7 @@ func (x *AdoptGuestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptGuestResponse.ProtoReflect.Descriptor instead.
 func (*AdoptGuestResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{12}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AdoptGuestResponse) GetSolved() int32 {
@@ -863,7 +1030,7 @@ type GetSolutionRequest struct {
 
 func (x *GetSolutionRequest) Reset() {
 	*x = GetSolutionRequest{}
-	mi := &file_katalab_v1_course_proto_msgTypes[13]
+	mi := &file_katalab_v1_course_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -875,7 +1042,7 @@ func (x *GetSolutionRequest) String() string {
 func (*GetSolutionRequest) ProtoMessage() {}
 
 func (x *GetSolutionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[13]
+	mi := &file_katalab_v1_course_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -888,7 +1055,7 @@ func (x *GetSolutionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolutionRequest.ProtoReflect.Descriptor instead.
 func (*GetSolutionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{13}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetSolutionRequest) GetExerciseId() string {
@@ -907,7 +1074,7 @@ type GetSolutionResponse struct {
 
 func (x *GetSolutionResponse) Reset() {
 	*x = GetSolutionResponse{}
-	mi := &file_katalab_v1_course_proto_msgTypes[14]
+	mi := &file_katalab_v1_course_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1086,7 @@ func (x *GetSolutionResponse) String() string {
 func (*GetSolutionResponse) ProtoMessage() {}
 
 func (x *GetSolutionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_course_proto_msgTypes[14]
+	mi := &file_katalab_v1_course_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1099,7 @@ func (x *GetSolutionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSolutionResponse.ProtoReflect.Descriptor instead.
 func (*GetSolutionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_course_proto_rawDescGZIP(), []int{14}
+	return file_katalab_v1_course_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetSolutionResponse) GetSource() string {
@@ -948,10 +1115,21 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\n" +
 	"\x17katalab/v1/course.proto\x12\n" +
 	"katalab.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x14\n" +
-	"\x12ListCoursesRequest\"m\n" +
+	"\x12ListCoursesRequest\"\xc6\x01\n" +
 	"\x13ListCoursesResponse\x12,\n" +
 	"\acourses\x18\x01 \x03(\v2\x12.katalab.v1.CourseR\acourses\x12(\n" +
-	"\x10latest_course_id\x18\x02 \x01(\tR\x0elatestCourseId\"\x96\x02\n" +
+	"\x10latest_course_id\x18\x02 \x01(\tR\x0elatestCourseId\x12&\n" +
+	"\x05areas\x18\x03 \x03(\v2\x10.katalab.v1.AreaR\x05areas\x12/\n" +
+	"\bconcepts\x18\x04 \x03(\v2\x13.katalab.v1.ConceptR\bconcepts\"@\n" +
+	"\x04Area\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\x05about\x18\x03 \x01(\tR\x05about\"h\n" +
+	"\aConcept\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
+	"\aarea_id\x18\x03 \x01(\tR\x06areaId\x12 \n" +
+	"\vexplanation\x18\x04 \x01(\tR\vexplanation\"\x96\x02\n" +
 	"\x06Course\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -965,17 +1143,18 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\x06Lesson\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
-	"\texercises\x18\x03 \x03(\v2\x1b.katalab.v1.ExerciseSummaryR\texercises\"\x84\x01\n" +
+	"\texercises\x18\x03 \x03(\v2\x1b.katalab.v1.ExerciseSummaryR\texercises\"\xa0\x01\n" +
 	"\x0fExerciseSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12+\n" +
-	"\x05state\x18\x04 \x01(\x0e2\x15.katalab.v1.WorkStateR\x05state\"$\n" +
+	"\x05state\x18\x04 \x01(\x0e2\x15.katalab.v1.WorkStateR\x05state\x12\x1a\n" +
+	"\bconcepts\x18\x05 \x03(\tR\bconcepts\"$\n" +
 	"\x12GetExerciseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"m\n" +
 	"\x13GetExerciseResponse\x120\n" +
 	"\bexercise\x18\x01 \x01(\v2\x14.katalab.v1.ExerciseR\bexercise\x12$\n" +
-	"\x04work\x18\x02 \x01(\v2\x10.katalab.v1.WorkR\x04work\"\xae\x01\n" +
+	"\x04work\x18\x02 \x01(\v2\x10.katalab.v1.WorkR\x04work\"\xca\x01\n" +
 	"\bExercise\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -983,7 +1162,8 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x12\n" +
 	"\x04hint\x18\x05 \x01(\tR\x04hint\x12\x14\n" +
 	"\x05intro\x18\x06 \x01(\tR\x05intro\x12\x16\n" +
-	"\x06source\x18\a \x01(\tR\x06source\"\xa0\x01\n" +
+	"\x06source\x18\a \x01(\tR\x06source\x12\x1a\n" +
+	"\bconcepts\x18\b \x03(\tR\bconcepts\"\xa0\x01\n" +
 	"\x04Work\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\x03R\aversion\x12+\n" +
@@ -1034,51 +1214,55 @@ func file_katalab_v1_course_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_course_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_katalab_v1_course_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_katalab_v1_course_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_katalab_v1_course_proto_goTypes = []any{
 	(WorkState)(0),                // 0: katalab.v1.WorkState
 	(*ListCoursesRequest)(nil),    // 1: katalab.v1.ListCoursesRequest
 	(*ListCoursesResponse)(nil),   // 2: katalab.v1.ListCoursesResponse
-	(*Course)(nil),                // 3: katalab.v1.Course
-	(*Lesson)(nil),                // 4: katalab.v1.Lesson
-	(*ExerciseSummary)(nil),       // 5: katalab.v1.ExerciseSummary
-	(*GetExerciseRequest)(nil),    // 6: katalab.v1.GetExerciseRequest
-	(*GetExerciseResponse)(nil),   // 7: katalab.v1.GetExerciseResponse
-	(*Exercise)(nil),              // 8: katalab.v1.Exercise
-	(*Work)(nil),                  // 9: katalab.v1.Work
-	(*SaveWorkRequest)(nil),       // 10: katalab.v1.SaveWorkRequest
-	(*SaveWorkResponse)(nil),      // 11: katalab.v1.SaveWorkResponse
-	(*AdoptGuestRequest)(nil),     // 12: katalab.v1.AdoptGuestRequest
-	(*AdoptGuestResponse)(nil),    // 13: katalab.v1.AdoptGuestResponse
-	(*GetSolutionRequest)(nil),    // 14: katalab.v1.GetSolutionRequest
-	(*GetSolutionResponse)(nil),   // 15: katalab.v1.GetSolutionResponse
-	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
+	(*Area)(nil),                  // 3: katalab.v1.Area
+	(*Concept)(nil),               // 4: katalab.v1.Concept
+	(*Course)(nil),                // 5: katalab.v1.Course
+	(*Lesson)(nil),                // 6: katalab.v1.Lesson
+	(*ExerciseSummary)(nil),       // 7: katalab.v1.ExerciseSummary
+	(*GetExerciseRequest)(nil),    // 8: katalab.v1.GetExerciseRequest
+	(*GetExerciseResponse)(nil),   // 9: katalab.v1.GetExerciseResponse
+	(*Exercise)(nil),              // 10: katalab.v1.Exercise
+	(*Work)(nil),                  // 11: katalab.v1.Work
+	(*SaveWorkRequest)(nil),       // 12: katalab.v1.SaveWorkRequest
+	(*SaveWorkResponse)(nil),      // 13: katalab.v1.SaveWorkResponse
+	(*AdoptGuestRequest)(nil),     // 14: katalab.v1.AdoptGuestRequest
+	(*AdoptGuestResponse)(nil),    // 15: katalab.v1.AdoptGuestResponse
+	(*GetSolutionRequest)(nil),    // 16: katalab.v1.GetSolutionRequest
+	(*GetSolutionResponse)(nil),   // 17: katalab.v1.GetSolutionResponse
+	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
 }
 var file_katalab_v1_course_proto_depIdxs = []int32{
-	3,  // 0: katalab.v1.ListCoursesResponse.courses:type_name -> katalab.v1.Course
-	4,  // 1: katalab.v1.Course.lessons:type_name -> katalab.v1.Lesson
-	5,  // 2: katalab.v1.Lesson.exercises:type_name -> katalab.v1.ExerciseSummary
-	0,  // 3: katalab.v1.ExerciseSummary.state:type_name -> katalab.v1.WorkState
-	8,  // 4: katalab.v1.GetExerciseResponse.exercise:type_name -> katalab.v1.Exercise
-	9,  // 5: katalab.v1.GetExerciseResponse.work:type_name -> katalab.v1.Work
-	0,  // 6: katalab.v1.Work.state:type_name -> katalab.v1.WorkState
-	16, // 7: katalab.v1.Work.changed_at:type_name -> google.protobuf.Timestamp
-	9,  // 8: katalab.v1.SaveWorkResponse.work:type_name -> katalab.v1.Work
-	1,  // 9: katalab.v1.CourseService.ListCourses:input_type -> katalab.v1.ListCoursesRequest
-	6,  // 10: katalab.v1.CourseService.GetExercise:input_type -> katalab.v1.GetExerciseRequest
-	10, // 11: katalab.v1.CourseService.SaveWork:input_type -> katalab.v1.SaveWorkRequest
-	12, // 12: katalab.v1.CourseService.AdoptGuest:input_type -> katalab.v1.AdoptGuestRequest
-	14, // 13: katalab.v1.CourseService.GetSolution:input_type -> katalab.v1.GetSolutionRequest
-	2,  // 14: katalab.v1.CourseService.ListCourses:output_type -> katalab.v1.ListCoursesResponse
-	7,  // 15: katalab.v1.CourseService.GetExercise:output_type -> katalab.v1.GetExerciseResponse
-	11, // 16: katalab.v1.CourseService.SaveWork:output_type -> katalab.v1.SaveWorkResponse
-	13, // 17: katalab.v1.CourseService.AdoptGuest:output_type -> katalab.v1.AdoptGuestResponse
-	15, // 18: katalab.v1.CourseService.GetSolution:output_type -> katalab.v1.GetSolutionResponse
-	14, // [14:19] is the sub-list for method output_type
-	9,  // [9:14] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	5,  // 0: katalab.v1.ListCoursesResponse.courses:type_name -> katalab.v1.Course
+	3,  // 1: katalab.v1.ListCoursesResponse.areas:type_name -> katalab.v1.Area
+	4,  // 2: katalab.v1.ListCoursesResponse.concepts:type_name -> katalab.v1.Concept
+	6,  // 3: katalab.v1.Course.lessons:type_name -> katalab.v1.Lesson
+	7,  // 4: katalab.v1.Lesson.exercises:type_name -> katalab.v1.ExerciseSummary
+	0,  // 5: katalab.v1.ExerciseSummary.state:type_name -> katalab.v1.WorkState
+	10, // 6: katalab.v1.GetExerciseResponse.exercise:type_name -> katalab.v1.Exercise
+	11, // 7: katalab.v1.GetExerciseResponse.work:type_name -> katalab.v1.Work
+	0,  // 8: katalab.v1.Work.state:type_name -> katalab.v1.WorkState
+	18, // 9: katalab.v1.Work.changed_at:type_name -> google.protobuf.Timestamp
+	11, // 10: katalab.v1.SaveWorkResponse.work:type_name -> katalab.v1.Work
+	1,  // 11: katalab.v1.CourseService.ListCourses:input_type -> katalab.v1.ListCoursesRequest
+	8,  // 12: katalab.v1.CourseService.GetExercise:input_type -> katalab.v1.GetExerciseRequest
+	12, // 13: katalab.v1.CourseService.SaveWork:input_type -> katalab.v1.SaveWorkRequest
+	14, // 14: katalab.v1.CourseService.AdoptGuest:input_type -> katalab.v1.AdoptGuestRequest
+	16, // 15: katalab.v1.CourseService.GetSolution:input_type -> katalab.v1.GetSolutionRequest
+	2,  // 16: katalab.v1.CourseService.ListCourses:output_type -> katalab.v1.ListCoursesResponse
+	9,  // 17: katalab.v1.CourseService.GetExercise:output_type -> katalab.v1.GetExerciseResponse
+	13, // 18: katalab.v1.CourseService.SaveWork:output_type -> katalab.v1.SaveWorkResponse
+	15, // 19: katalab.v1.CourseService.AdoptGuest:output_type -> katalab.v1.AdoptGuestResponse
+	17, // 20: katalab.v1.CourseService.GetSolution:output_type -> katalab.v1.GetSolutionResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_course_proto_init() }
@@ -1092,7 +1276,7 @@ func file_katalab_v1_course_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_course_proto_rawDesc), len(file_katalab_v1_course_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

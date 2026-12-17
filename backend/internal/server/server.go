@@ -34,6 +34,10 @@ import (
 	"katalab/internal/platform/rpcx"
 	"katalab/internal/platform/site"
 	"katalab/internal/platform/webui"
+	"katalab/internal/practice"
+	practicecatalogue "katalab/internal/practice/catalogue"
+	practicepg "katalab/internal/practice/pg"
+	practicerpc "katalab/internal/practice/rpc"
 	"katalab/internal/run"
 	"katalab/internal/run/catalogue"
 	runrpc "katalab/internal/run/rpc"
@@ -84,10 +88,16 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	for _, url := range cfg.Runners {
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
 	}
-	checks := run.New(catalogue.Embedded(), courses, runners, now)
+	practise := &practice.Service{Store: practicepg.NewStore(db), Catalogue: practicecatalogue.Embedded(), Progress: progress{courses}, Now: now}
+	checks := run.New(catalogue.Embedded(), recorder{courses, practise}, runners, now)
 	ask, err := tutors(cfg, db, people, courses.Catalogue, checks)
 	if err != nil {
 		return nil, err
+	}
+	ask.Counted = func(ctx context.Context, actor kernel.Actor, exercise string) {
+		if err := practise.Asked(ctx, actor, exercise); err != nil {
+			slog.Error("noting a question for the concept map", "err", err)
+		}
 	}
 	about := site.Handler{Tutor: ask.Available, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
@@ -102,6 +112,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	katalabv1connect.RegisterCourseServiceHandler(rpc, courserpc.Handler{Service: courses})
 	katalabv1connect.RegisterRunServiceHandler(rpc, runs)
 	katalabv1connect.RegisterLiveServiceHandler(rpc, liverpc.Handler{Hub: hub})
+	katalabv1connect.RegisterPracticeServiceHandler(rpc, practicerpc.Handler{Service: practise})
 
 	katalabv1connect.RegisterTutorServiceHandler(rpc, tutorrpc.Handler{Service: ask, TrustProxy: cfg.TrustProxy})
 	katalabv1connect.RegisterTutorAdminServiceHandler(rpc, tutorrpc.Admin{Service: ask})
@@ -134,6 +145,37 @@ func (a announcer) Changed(actor kernel.Actor, w *course.Work) {
 	a.hub.Publish(actor.ID, live.Event{Work: &live.Work{
 		Exercise: d.ExerciseID, Source: d.Source, Version: d.Version, State: string(w.State()), ChangedAt: d.ChangedAt,
 	}})
+}
+
+// recorder passes a finished run on: a success to course, every run of a
+// member to the concept map. The map is not worth failing a run for.
+type recorder struct {
+	courses  *course.Service
+	practise *practice.Service
+}
+
+func (r recorder) Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool) error {
+	if err := r.practise.Ran(ctx, actor, exercise, solved); err != nil {
+		slog.Error("noting a run for the concept map", "err", err)
+	}
+	if !solved {
+		return nil
+	}
+	return r.courses.Solved(ctx, actor, exercise)
+}
+
+// progress tells the concept map what an account has solved.
+type progress struct{ courses *course.Service }
+
+func (p progress) Solved(ctx context.Context, actor kernel.Actor) (map[string]time.Time, error) {
+	works, err := p.courses.Store.List(ctx, actor)
+	solved := map[string]time.Time{}
+	for id, w := range works {
+		if !w.SolvedAt.IsZero() {
+			solved[id] = w.SolvedAt
+		}
+	}
+	return solved, err
 }
 
 // exercises are the courses as the tutor knows them: without solutions.

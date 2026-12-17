@@ -26,8 +26,11 @@ type Service struct {
 	Allowed []string
 	// Alarm may be nil: no mails.
 	Alarm Alarm
-	Now   kernel.Clock
-	NewID kernel.IDs
+	// Counted may be nil. It is told of every question that was paid for,
+	// for the concept map; never of its text.
+	Counted func(ctx context.Context, actor kernel.Actor, exercise string)
+	Now     kernel.Clock
+	NewID   kernel.IDs
 
 	mu sync.Mutex
 	// asking are the accounts that are being answered.
@@ -200,6 +203,9 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exerc
 		m := Message{ID: s.NewID(), ExerciseID: exercise, Text: q.shown(f), CreatedAt: s.Now()}
 		if err := s.Store.AddMessage(ctx, actor, m); err != nil {
 			return err
+		}
+		if s.Counted != nil {
+			s.Counted(context.WithoutCancel(ctx), actor, exercise)
 		}
 		return ev.Asked(m)
 	}

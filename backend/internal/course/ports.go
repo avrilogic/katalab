@@ -24,6 +24,8 @@ type Store interface {
 // Catalogue knows the courses.
 type Catalogue interface {
 	Courses() []Course
+	// Concepts returns the areas and concepts in their order.
+	Concepts() ([]Area, []Concept)
 	Exercise(id string) (Exercise, bool)
 }
 

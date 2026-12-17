@@ -15,6 +15,7 @@ flowchart LR
             TU[tutor<br/>questions, budget]
             AC[account<br/>sessions]
             LI[live<br/>pages of an account]
+            PR[practice<br/>concept map]
         end
         PG[pg<br/>SQL]
         CAT[catalogue<br/>exercises in the binary]
@@ -25,7 +26,8 @@ flowchart LR
     B -- Connect, session cookie --> RPC --> core
     PG -. implements ports .-> core
     CAT -. implements ports .-> core
-    RU -- "solved", wired in server --> CO
+    RU -- "ran", wired in server --> CO
+    RU -- "ran", wired in server --> PR
     CO -- "changed", wired in server --> LI
     PG --> DB
     RPC -- Check --> R
@@ -54,6 +56,7 @@ never in this one: [runner.md](runner.md).
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
+| `internal/practice` | core of the concept map: `level.go` (the rule from actions to levels, pure), `service.go`. `pg`, `rpc`, `catalogue` are its adapters ([practice.md](practice.md)) |
 | `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |
@@ -82,8 +85,9 @@ stateDiagram-v2
     solved --> solved: save, start over
 ```
 
-- **Solved comes from a run only.** `run` tells its port `Recorder`, and the
-  wiring leads that to `course`. The page cannot claim it.
+- **Solved comes from a run only.** `run` tells its port `Recorder` of every
+  run, and the wiring leads a success to `course` and every run of a member to
+  `practice`. The page cannot claim it.
 - **The version belongs to the source.** Noting a success does not raise it, so
   it never disturbs somebody who is typing.
 

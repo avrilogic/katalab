@@ -1,0 +1,26 @@
+# Privacy notice: the added sentence (FR-015)
+
+**Status**: draft, waits for Jean. The privacy notice is the operator's text
+(`KATALAB_LEGAL_DIR`, not in this repo); nothing here is published.
+
+Proposed addition to the section about what KataLab stores for members:
+
+> **Learning profile.** From what you do in the exercises (runs and whether
+> they passed, opened hints, and how many questions you asked the tutor, not
+> their text), KataLab derives how well you master each concept and shows it
+> to you on your concept map. Nobody else sees it, administrators included.
+> You can start it again at any time on the map; it is deleted with your
+> account. It is computed on our server only and sent to nobody.
+
+German, if the notice is in German:
+
+> **Lernprofil.** Aus dem, was du in den Übungen tust (Läufe und ob sie
+> bestanden haben, geöffnete Hinweise und wie viele Fragen du dem Tutor
+> gestellt hast, nicht deren Text), leitet KataLab ab, wie gut du jedes
+> Konzept beherrschst, und zeigt es dir auf deiner Konzeptkarte. Niemand sonst
+> sieht es, auch Administratoren nicht. Du kannst es auf der Karte jederzeit
+> neu beginnen; es wird mit deinem Konto gelöscht. Es wird nur auf unserem
+> Server berechnet und an niemanden übermittelt.
+
+Legal basis as for the rest of the account (performance of the contract,
+Art. 6 (1) (b) GDPR): the map is a function of the service the member uses.
