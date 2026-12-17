@@ -12,7 +12,7 @@
 - [X] T008 Problem page: language switch, examples, result per case
 - [X] T009 The first 18 problems, one per pattern, written for KataLab; check: reference passes, starter fails, in every language
 - [X] T010 API and browser tests for every acceptance scenario of stories 1 and 3
-- [ ] T011 Roll out the runner image (`deploy/runner/update.sh`), then Go and Python problems on the public instance
+- [X] T011 Roll out the runner image (`deploy/runner/update.sh`), then Go and Python problems on the public instance (sha-f078d39, 2026-12-17, Jean's word; hostile programs against the live runner passed)
 
 ## Step 2: roadmap, first wave, too slow (stories 4 and 2)
 
