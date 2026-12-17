@@ -1,0 +1,20 @@
+{
+  "title": "The Lone Label",
+  "difficulty": "medium",
+  "classic": "single number II (bit counting modulo 3)",
+  "concepts": [
+    "bits",
+    "numbers"
+  ],
+  "function": "lone_label",
+  "params": [
+    {
+      "name": "codes",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 codes, each between −2^31 and 2^31 − 1."
+}

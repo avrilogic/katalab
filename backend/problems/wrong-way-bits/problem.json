@@ -1,0 +1,20 @@
+{
+  "title": "Bits the Wrong Way Round",
+  "difficulty": "easy",
+  "classic": "reverse bits",
+  "concepts": [
+    "bits",
+    "numbers"
+  ],
+  "function": "reverse_bits",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ n < 2^32."
+}

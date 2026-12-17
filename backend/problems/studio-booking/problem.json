@@ -1,0 +1,23 @@
+{
+  "title": "Rehearsal Room Calendar",
+  "difficulty": "medium",
+  "classic": "insert interval",
+  "concepts": [
+    "collections"
+  ],
+  "function": "add_booking",
+  "params": [
+    {
+      "name": "blocks",
+      "type": "int[][]"
+    },
+    {
+      "name": "booking",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[][]"
+  },
+  "limits": "Up to 10,000 blocks; 0 ≤ start ≤ end ≤ 10^6 in every block and in the booking."
+}
