@@ -10,7 +10,8 @@
 	import { TodayKind, TodayState, type Today, type TodayEntry } from '#lib/gen/katalab/v1/practice_pb.js';
 	import { explainers } from '#lib/explain/explainers.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
-	import { answered, goals, languages, localDay, minuteChoices, whyWords, type Goal } from '#lib/practice/today.js';
+	import { answered, goals, hrefOf, languages, localDay, minuteChoices, streakWords, whyWords, type Goal } from '#lib/practice/today.js';
+	import Coach from '#lib/practice/Coach.svelte';
 	import { session } from '#lib/session.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -159,12 +160,15 @@
 {:else if today}
 	<p class="mt-2 max-w-2xl text-muted-foreground" data-testid="summary">
 		{#if finished}
-			Done for today.
+			Done for today. Well done.
 		{:else}
 			About {left} minutes left for today; you chose {today.minutes} a day.
 			<a href="/account#what-matters" class="underline underline-offset-4">What matters to you</a>
 		{/if}
 	</p>
+	{#if today.streak > 0}
+		<p class="mt-1 text-sm text-muted-foreground" data-testid="streak">{streakWords(today.streak, today.doneToday)}</p>
+	{/if}
 	{#if today.note}
 		<p class="mt-4 max-w-2xl rounded-lg bg-muted px-4 py-3 text-sm" data-testid="note">{today.note}</p>
 	{/if}
@@ -189,7 +193,7 @@
 									>{questions.get(e.target) ?? e.target}</button
 								>
 							{:else}
-								<a href="/{e.target}" class="font-semibold underline-offset-4 hover:underline"
+								<a href={hrefOf(e.target, e.reviewFor)} class="font-semibold underline-offset-4 hover:underline"
 									><span class="font-mono">{exercise?.name ?? e.target}</span>
 									<span class="font-normal text-muted-foreground">in {exercise?.course}</span></a
 								>
@@ -222,4 +226,5 @@
 	{#if finished || shown.length === 0}
 		<div class="mt-6"><Button variant="outline" onclick={more}>One more</Button></div>
 	{/if}
+	<Coach />
 {/if}

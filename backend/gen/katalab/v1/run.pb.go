@@ -149,7 +149,11 @@ type CheckSolutionRequest struct {
 	// For example "rustlings/variables1".
 	ExerciseId string `protobuf:"bytes,1,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
 	// Up to 64 KiB.
-	Source        string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Source string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	// Set for a review (spec 008): the exercise the review is for. Such a run
+	// solves nothing and saves nothing; it only counts for the concept map.
+	// Members only; a guest's run ignores it.
+	ReviewFor     string `protobuf:"bytes,3,opt,name=review_for,json=reviewFor,proto3" json:"review_for,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,6 +198,13 @@ func (x *CheckSolutionRequest) GetExerciseId() string {
 func (x *CheckSolutionRequest) GetSource() string {
 	if x != nil {
 		return x.Source
+	}
+	return ""
+}
+
+func (x *CheckSolutionRequest) GetReviewFor() string {
+	if x != nil {
+		return x.ReviewFor
 	}
 	return ""
 }
@@ -524,11 +535,13 @@ var File_katalab_v1_run_proto protoreflect.FileDescriptor
 const file_katalab_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"\x14katalab/v1/run.proto\x12\n" +
-	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"O\n" +
+	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"n\n" +
 	"\x14CheckSolutionRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12\x16\n" +
-	"\x06source\x18\x02 \x01(\tR\x06source\"\xb9\x01\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1d\n" +
+	"\n" +
+	"review_for\x18\x03 \x01(\tR\treviewFor\"\xb9\x01\n" +
 	"\x15CheckSolutionResponse\x122\n" +
 	"\awaiting\x18\x01 \x01(\v2\x16.katalab.v1.RunWaitingH\x00R\awaiting\x122\n" +
 	"\astarted\x18\x02 \x01(\v2\x16.katalab.v1.RunStartedH\x00R\astarted\x12/\n" +

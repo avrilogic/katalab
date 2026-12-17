@@ -92,6 +92,7 @@ describe('a hostile answer', () => {
 		expect(safeLink('https://doc.rust-lang.org/book/ch04-01.html')).toBe('https://doc.rust-lang.org/book/ch04-01.html');
 		expect(safeLink('/explained/ownership')).toBe('/explained/ownership');
 		expect(safeLink('/explained/ownership?language=rust&program=moved')).toBe('/explained/ownership?language=rust&program=moved');
+		for (const ok of ['/concepts/lifetimes', '/rustlings/move_semantics1', '/clings/11_pointers/deref']) expect(safeLink(ok)).toBe(ok);
 		for (const bad of [
 			'http://doc.rust-lang.org/',
 			'https://doc.rust-lang.org.evil.example/',
@@ -103,6 +104,9 @@ describe('a hostile answer', () => {
 			'/explained/a?b=<script>',
 			'/explained/a#b',
 			'/explained//evil.example',
+			'/rustlings//evil.example',
+			'/rustlings/a/b/c',
+			'/admin/accounts',
 			''
 		]) {
 			expect(safeLink(bad), bad).toBeUndefined();

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { errorText, practice } from '#lib/api.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
 	import { noFill } from '#lib/no-fill.js';
@@ -99,6 +100,14 @@
 				{/each}
 			</div>
 		</fieldset>
+
+		<div class="flex items-center gap-3">
+			<Switch id="streak" bind:checked={streak} />
+			<label for="streak" class="text-sm">
+				<span class="font-medium">Show my streak</span>
+				<span class="block text-xs text-muted-foreground">Days in a row with your list done, one free day a week. Never a mail or a message about it.</span>
+			</label>
+		</div>
 
 		<div class={cn('flex gap-2')}>
 			<Button type="submit" disabled={busy}>Save</Button>

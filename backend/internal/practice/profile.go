@@ -1,6 +1,9 @@
 package practice
 
 import (
+	"fmt"
+	"hash/fnv"
+	"maps"
 	"slices"
 
 	"katalab/internal/kernel"
@@ -41,6 +44,18 @@ func Fresh() Profile {
 
 // Saved tells whether the member has saved one.
 func (p Profile) Saved() bool { return p.Version > 0 }
+
+// Key stands for what today's list is chosen by: importance, minutes and
+// language. The streak is not part of it, so switching it changes no list.
+func (p Profile) Key() int64 {
+	h := fnv.New64a()
+	areas := slices.Sorted(maps.Keys(p.Importance))
+	for _, a := range areas {
+		fmt.Fprintf(h, "%s=%d;", a, p.Importance[a])
+	}
+	fmt.Fprintf(h, "%d;%s", p.Minutes, p.Language)
+	return int64(h.Sum64() >> 1)
+}
 
 // Of returns the importance of an area.
 func (p Profile) Of(area string) int {

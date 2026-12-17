@@ -2,14 +2,16 @@ package practice
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Exercise is what the list needs of one.
 type Exercise struct {
-	ID, Course, CourseName string
-	Language               Language
+	ID, Name, Course, CourseName string
+	Language                     Language
 	// Quiz exercises take longer.
 	Quiz bool
 	// Concepts, the main one first.
@@ -42,6 +44,7 @@ const (
 	Explain Why = "explain"
 	Stretch Why = "stretch"
 	More    Why = "more"
+	Again   Why = "review"
 )
 
 // State of an entry.
@@ -64,6 +67,8 @@ type Entry struct {
 	Concepts []string
 	Minutes  int
 	State    State
+	// For of a review: the exercise it counts for.
+	For string
 }
 
 // The minutes an entry is estimated at.
@@ -85,6 +90,9 @@ type Choice struct {
 	Exercises  []Exercise
 	Explainers []Explainer
 	Solved     map[string]bool
+	// Reviews of the solved exercises, and now to tell which are due.
+	Reviews map[string]Review
+	Now     time.Time
 }
 
 func (c Choice) area(concept string) string {
@@ -148,6 +156,11 @@ func Candidates(c Choice) []Entry {
 		}
 	}
 	courses := c.courses()
+
+	// Due reviews first: the most important area, then the longest due.
+	for _, e := range c.due() {
+		add(e)
+	}
 
 	// Nothing known yet: the first exercises and one explainer about them.
 	known := len(c.Levels) > 0 || slices.ContainsFunc(c.Exercises, func(e Exercise) bool { return c.Solved[e.ID] })
@@ -252,6 +265,52 @@ func Candidates(c Choice) []Entry {
 	return list
 }
 
+// due returns the review entries of today.
+func (c Choice) due() []Entry {
+	byID := map[string]Exercise{}
+	for _, e := range c.Exercises {
+		byID[e.ID] = e
+	}
+	list := Due(c.Reviews, c.Now)
+	list = slices.DeleteFunc(list, func(r Review) bool {
+		e, ok := byID[r.Exercise]
+		return !ok || len(e.Concepts) == 0 || c.Profile.Of(c.area(e.Concepts[0])) == 0 ||
+			(c.Profile.Language != Both && c.Profile.Language != e.Language)
+	})
+	slices.SortStableFunc(list, func(a, b Review) int {
+		return cmp.Compare(c.Profile.Of(c.area(byID[b.Exercise].Concepts[0])), c.Profile.Of(c.area(byID[a.Exercise].Concepts[0])))
+	})
+	var out []Entry
+	used := map[string]bool{}
+	for _, r := range list {
+		e := byID[r.Exercise]
+		if e.Name == "" {
+			e.Name = e.ID[strings.LastIndex(e.ID, "/")+1:]
+		}
+		since := r.Solved
+		if !r.Last.IsZero() {
+			since = r.Last
+		}
+		entry := exercise(e, Again, fmt.Sprintf("You solved %s %s; time to see whether it stays.", e.Name, ago(since, c.Now)))
+		// Once it was reviewed itself, a sibling of the same concept may come
+		// instead, so that nobody learns one answer by heart.
+		if r.Passed+r.Failed > 0 {
+			for _, s := range c.Exercises {
+				sr, solved := c.Reviews[s.ID]
+				if s.ID != e.ID && solved && !used[s.ID] && sr.Passed+sr.Failed == 0 && sr.Due.After(c.Now) &&
+					len(s.Concepts) > 0 && s.Concepts[0] == e.Concepts[0] && s.Language == e.Language {
+					entry = exercise(s, Again, fmt.Sprintf("Instead of %s once more, another one on %s.", e.Name, strings.ToLower(c.name(e.Concepts[0]))))
+					break
+				}
+			}
+		}
+		entry.For = e.ID
+		used[entry.Target] = true
+		out = append(out, entry)
+	}
+	return out
+}
+
 // why is the first reason of a concept's level, or nothing.
 func (c Choice) why(concept string) string {
 	for _, l := range c.Levels {
@@ -326,12 +385,15 @@ func Next(candidates []Entry, have []Entry) (Entry, bool) {
 // the sum stays within one entry of the minutes (FR-010).
 func Pick(candidates []Entry, minutes int, have []Entry) []Entry {
 	taken := map[string]bool{}
-	count, sum := 0, 0
+	count, sum, reviews := 0, 0, 0
 	for _, e := range have {
 		taken[e.Target] = true
 		if e.State == Open || e.State == Done {
 			count++
 			sum += e.Minutes
+			if e.Why == Again {
+				reviews += e.Minutes
+			}
 		}
 	}
 	var out []Entry
@@ -342,10 +404,17 @@ func Pick(candidates []Entry, minutes int, have []Entry) []Entry {
 		if taken[e.Target] || (count >= fewest && sum+e.Minutes > minutes) {
 			continue
 		}
+		// Reviews take half of the time at most (story 5, scenario 4).
+		if e.Why == Again && reviews+e.Minutes > max(minutes/2, exerciseMinutes) {
+			continue
+		}
 		taken[e.Target] = true
 		out = append(out, e)
 		count++
 		sum += e.Minutes
+		if e.Why == Again {
+			reviews += e.Minutes
+		}
 	}
 	return out
 }

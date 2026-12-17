@@ -23,3 +23,16 @@
 - [X] T016 `rpc` and wiring
 - [X] T017 Pages: For You with the three questions, sliders on the account page, navigation, start page after signing in
 - [X] T018 API tests for every acceptance scenario of stories 3 and 4; browser test of For You
+
+## Step 3: reviews, tutor, streak (stories 5, 6, 7)
+
+- [X] T019 Rules with tests: review schedule, decisive runs, too easy, siblings; reviews in the level rule; the streak with its free day
+- [X] T020 Contract: `review_for` on a run, review entries, streak, practice settings, place `for_you`
+- [X] T021 Migration: action kinds, the exercise a review counts for, the time a list was made, practice settings
+- [X] T022 Recording review runs without touching work or solved state (test: SC-005)
+- [X] T023 Today's list: due reviews first, at most half the time
+- [X] T024 Admin → Practice: review intervals
+- [X] T025 Tutor function "What should I work on?" with the map, the profile and the list; links to KataLab only
+- [X] T026 Pages: review mode of the exercise page, tutor and streak on For You, streak switch on the account page
+- [X] T027 API tests for every acceptance scenario of stories 5 to 7; browser tests
+- [X] T028 Privacy draft: the concept map goes to the tutor's provider when the learner asks it on For You

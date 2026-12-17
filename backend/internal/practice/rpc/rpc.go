@@ -97,6 +97,7 @@ var whys = map[practice.Why]pb.TodayWhy{
 	practice.Explain: pb.TodayWhy_TODAY_WHY_EXPLAIN,
 	practice.Stretch: pb.TodayWhy_TODAY_WHY_STRETCH,
 	practice.More:    pb.TodayWhy_TODAY_WHY_MORE,
+	practice.Again:   pb.TodayWhy_TODAY_WHY_REVIEW,
 }
 
 var states = map[practice.State]pb.TodayState{
@@ -108,11 +109,11 @@ var states = map[practice.State]pb.TodayState{
 
 func todayOf(l practice.Listed) *pb.Today {
 	d := l.Day.Data()
-	t := &pb.Today{Day: d.Day, Minutes: int32(l.Minutes), Note: d.Note, Version: d.Version}
+	t := &pb.Today{Day: d.Day, Minutes: int32(l.Minutes), Note: d.Note, Version: d.Version, Streak: int32(l.Streak), DoneToday: l.DoneToday}
 	for _, e := range d.Entries {
 		t.Entries = append(t.Entries, &pb.TodayEntry{
 			Kind: kinds[e.Kind], Target: e.Target, Why: whys[e.Why], Reason: e.Reason, Concepts: e.Concepts,
-			Minutes: int32(e.Minutes), State: states[e.State],
+			Minutes: int32(e.Minutes), State: states[e.State], ReviewFor: e.For,
 		})
 	}
 	return t
@@ -149,4 +150,26 @@ func (h Handler) AddTodayEntry(ctx context.Context, r *pb.AddTodayEntryRequest) 
 		return nil, err
 	}
 	return &pb.AddTodayEntryResponse{Today: todayOf(l)}, nil
+}
+
+// GetPracticeSettings implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) GetPracticeSettings(ctx context.Context, _ *pb.GetPracticeSettingsRequest) (*pb.GetPracticeSettingsResponse, error) {
+	list, err := h.Service.Intervals(ctx, rpcx.Actor(ctx))
+	if err != nil {
+		return nil, err
+	}
+	res := &pb.GetPracticeSettingsResponse{}
+	for _, n := range list {
+		res.Intervals = append(res.Intervals, int32(n))
+	}
+	return res, nil
+}
+
+// SavePracticeSettings implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) SavePracticeSettings(ctx context.Context, r *pb.SavePracticeSettingsRequest) (*pb.SavePracticeSettingsResponse, error) {
+	list := make([]int, len(r.Intervals))
+	for i, n := range r.Intervals {
+		list[i] = int(n)
+	}
+	return &pb.SavePracticeSettingsResponse{}, h.Service.SaveIntervals(ctx, rpcx.Actor(ctx), list)
 }

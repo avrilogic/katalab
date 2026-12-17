@@ -39,7 +39,7 @@ func Embedded() Catalogue {
 					c.tags[e.ID] = append(c.tags[e.ID], practice.Tag{Concept: k, Main: i == 0})
 				}
 				c.exercises = append(c.exercises, practice.Exercise{
-					ID: e.ID, Course: course.ID, CourseName: course.Name, Language: practice.Language(course.Language),
+					ID: e.ID, Name: e.Name, Course: course.ID, CourseName: course.Name, Language: practice.Language(course.Language),
 					Quiz: strings.HasPrefix(e.Name, "quiz"), Concepts: e.Concepts,
 				})
 			}

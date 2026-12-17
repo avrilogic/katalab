@@ -14,7 +14,7 @@ import (
 )
 
 const getDay = `-- name: GetDay :one
-SELECT entries, profile_version, note, version FROM practice_days WHERE account_id = $1 AND day = $2
+SELECT entries, profile_version, note, version, made_at FROM practice_days WHERE account_id = $1 AND day = $2
 `
 
 type GetDayParams struct {
@@ -27,6 +27,7 @@ type GetDayRow struct {
 	ProfileVersion int64
 	Note           string
 	Version        int64
+	MadeAt         time.Time
 }
 
 func (q *Queries) GetDay(ctx context.Context, arg GetDayParams) (GetDayRow, error) {
@@ -37,6 +38,7 @@ func (q *Queries) GetDay(ctx context.Context, arg GetDayParams) (GetDayRow, erro
 		&i.ProfileVersion,
 		&i.Note,
 		&i.Version,
+		&i.MadeAt,
 	)
 	return i, err
 }
@@ -66,17 +68,29 @@ func (q *Queries) GetProfile(ctx context.Context, accountID uuid.UUID) (GetProfi
 	return i, err
 }
 
+const getSettings = `-- name: GetSettings :one
+SELECT intervals FROM practice_settings
+`
+
+func (q *Queries) GetSettings(ctx context.Context) ([]int32, error) {
+	row := q.db.QueryRow(ctx, getSettings)
+	var intervals []int32
+	err := row.Scan(&intervals)
+	return intervals, err
+}
+
 const insertAction = `-- name: InsertAction :exec
-INSERT INTO practice_actions (account_id, at, exercise_id, kind, concept_id)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO practice_actions (account_id, at, exercise_id, kind, concept_id, for_exercise)
+VALUES ($1, $2, $3, $4, $5, $6)
 `
 
 type InsertActionParams struct {
-	AccountID  uuid.UUID
-	At         time.Time
-	ExerciseID string
-	Kind       string
-	ConceptID  string
+	AccountID   uuid.UUID
+	At          time.Time
+	ExerciseID  string
+	Kind        string
+	ConceptID   string
+	ForExercise string
 }
 
 func (q *Queries) InsertAction(ctx context.Context, arg InsertActionParams) error {
@@ -86,20 +100,22 @@ func (q *Queries) InsertAction(ctx context.Context, arg InsertActionParams) erro
 		arg.ExerciseID,
 		arg.Kind,
 		arg.ConceptID,
+		arg.ForExercise,
 	)
 	return err
 }
 
 const listActions = `-- name: ListActions :many
-SELECT at, exercise_id, kind, concept_id FROM practice_actions
+SELECT at, exercise_id, kind, concept_id, for_exercise FROM practice_actions
 WHERE account_id = $1 ORDER BY at, kind
 `
 
 type ListActionsRow struct {
-	At         time.Time
-	ExerciseID string
-	Kind       string
-	ConceptID  string
+	At          time.Time
+	ExerciseID  string
+	Kind        string
+	ConceptID   string
+	ForExercise string
 }
 
 func (q *Queries) ListActions(ctx context.Context, accountID uuid.UUID) ([]ListActionsRow, error) {
@@ -116,6 +132,7 @@ func (q *Queries) ListActions(ctx context.Context, accountID uuid.UUID) ([]ListA
 			&i.ExerciseID,
 			&i.Kind,
 			&i.ConceptID,
+			&i.ForExercise,
 		); err != nil {
 			return nil, err
 		}
@@ -127,12 +144,42 @@ func (q *Queries) ListActions(ctx context.Context, accountID uuid.UUID) ([]ListA
 	return items, nil
 }
 
+const listDays = `-- name: ListDays :many
+SELECT day, entries FROM practice_days WHERE account_id = $1 ORDER BY day
+`
+
+type ListDaysRow struct {
+	Day     pgtype.Date
+	Entries []byte
+}
+
+// What the streak needs: every list of the account.
+func (q *Queries) ListDays(ctx context.Context, accountID uuid.UUID) ([]ListDaysRow, error) {
+	rows, err := q.db.Query(ctx, listDays, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDaysRow
+	for rows.Next() {
+		var i ListDaysRow
+		if err := rows.Scan(&i.Day, &i.Entries); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const saveDay = `-- name: SaveDay :execrows
-INSERT INTO practice_days (account_id, day, entries, profile_version, note, version)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO practice_days (account_id, day, entries, profile_version, note, version, made_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (account_id, day) DO UPDATE
 SET entries = excluded.entries, profile_version = excluded.profile_version, note = excluded.note, version = excluded.version
-WHERE practice_days.version = $7
+WHERE practice_days.version = $8
 `
 
 type SaveDayParams struct {
@@ -142,6 +189,7 @@ type SaveDayParams struct {
 	ProfileVersion int64
 	Note           string
 	NextVersion    int64
+	MadeAt         time.Time
 	Version        int64
 }
 
@@ -153,6 +201,7 @@ func (q *Queries) SaveDay(ctx context.Context, arg SaveDayParams) (int64, error)
 		arg.ProfileVersion,
 		arg.Note,
 		arg.NextVersion,
+		arg.MadeAt,
 		arg.Version,
 	)
 	if err != nil {
@@ -196,4 +245,13 @@ func (q *Queries) SaveProfile(ctx context.Context, arg SaveProfileParams) (int64
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const saveSettings = `-- name: SaveSettings :exec
+UPDATE practice_settings SET intervals = $1
+`
+
+func (q *Queries) SaveSettings(ctx context.Context, intervals []int32) error {
+	_, err := q.db.Exec(ctx, saveSettings, intervals)
+	return err
 }

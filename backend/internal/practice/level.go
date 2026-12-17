@@ -35,6 +35,8 @@ type Action struct {
 	Kind     Kind
 	// Concept of a reset; empty for the whole map.
 	Concept string
+	// For of a review: the exercise it counts for.
+	For string
 }
 
 // Concept is what the rules need of one.
@@ -91,6 +93,8 @@ type Facts struct {
 	Tags map[string][]Tag
 	// Concepts in their order.
 	Concepts []Concept
+	// Intervals of the reviews in days; DefaultIntervals if empty.
+	Intervals []int
 }
 
 // The numbers of the rule; plan.md explains them.
@@ -118,6 +122,9 @@ type outcome struct {
 	touched     bool
 	scoredValue float64
 	weight      float64
+	// Decisive reviews and what one of them weighs here.
+	reviewsPassed, reviewsFailed int
+	reviewWeight                 float64
 }
 
 func (o *outcome) score() {
@@ -161,9 +168,10 @@ func Map(f Facts, now time.Time) []Level {
 			main[[2]string{e, t.Concept}] = t.Main
 		}
 	}
+	sched := schedule(f)
 	byExercise := map[string][]Action{}
 	for _, a := range f.Actions {
-		if a.Kind != Reset {
+		if a.Kind != Reset && a.Kind != ReviewPassed && a.Kind != ReviewFailed {
 			byExercise[a.Exercise] = append(byExercise[a.Exercise], a)
 		}
 	}
@@ -205,12 +213,28 @@ func Map(f Facts, now time.Time) []Level {
 					o.attempts, o.tooEasy = 1, true
 				}
 			}
+			for _, d := range sched[e].decisive {
+				if !d.at.After(from) {
+					continue
+				}
+				o.touched = true
+				if d.at.After(o.last) {
+					o.last = d.at
+				}
+				if d.passed {
+					o.reviewsPassed++
+				} else {
+					o.reviewsFailed++
+				}
+			}
 			if !o.touched {
 				continue
 			}
 			o.score()
+			o.reviewWeight = 1
 			if !main[[2]string{e, c.ID}] {
 				o.weight /= 2
+				o.reviewWeight = 0.5
 			}
 			list = append(list, o)
 		}
@@ -226,8 +250,8 @@ func level(concept string, list []outcome, reset, now time.Time) Level {
 	var sum, weight float64
 	evidence := 0
 	for _, o := range list {
-		sum += o.scoredValue * o.weight
-		weight += o.weight
+		sum += o.scoredValue*o.weight + float64(o.reviewsPassed)*o.reviewWeight
+		weight += o.weight + float64(o.reviewsPassed+o.reviewsFailed)*o.reviewWeight
 		if o.weight > 0 {
 			evidence++
 		}
@@ -267,8 +291,10 @@ func level(concept string, list []outcome, reset, now time.Time) Level {
 }
 
 func reasons(list []outcome, evidence int, l Level, reset, now time.Time) []string {
-	var solved, first, slow, unsolved, fails, earlier, hints, tutor, easy int
+	var solved, first, slow, unsolved, fails, earlier, hints, tutor, easy, passed, reviewed int
 	for _, o := range list {
+		passed += o.reviewsPassed
+		reviewed += o.reviewsPassed + o.reviewsFailed
 		switch {
 		case o.tooEasy:
 			easy++
@@ -310,6 +336,9 @@ func reasons(list []outcome, evidence int, l Level, reset, now time.Time) []stri
 	}
 	if earlier > 0 {
 		r = append(r, fmt.Sprintf("Solved %d before KataLab counted attempts.", earlier))
+	}
+	if reviewed > 0 {
+		r = append(r, fmt.Sprintf("Passed %d of %s.", passed, count(reviewed, "review")))
 	}
 	if hints > 0 {
 		r = append(r, fmt.Sprintf("Opened the hint on %s.", count(hints, "exercise")))

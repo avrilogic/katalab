@@ -73,6 +73,9 @@ enum TutorPlace {
   TUTOR_PLACE_QUESTION = 4;
   // Below the result that has solved the exercise.
   TUTOR_PLACE_SOLVED = 5;
+  // On For You, with the exercise id "for-you" (spec 008): takes a question
+  // like QUESTION, and gets the concept map instead of an exercise.
+  TUTOR_PLACE_FOR_YOU = 6;
 }
 
 message TutorOffer {

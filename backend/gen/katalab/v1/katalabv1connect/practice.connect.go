@@ -45,6 +45,12 @@ const (
 	// PracticeServiceAddTodayEntryProcedure is the procedure name of the PracticeService's
 	// AddTodayEntry RPC.
 	PracticeServiceAddTodayEntryProcedure = "/katalab.v1.PracticeService/AddTodayEntry"
+	// PracticeServiceGetPracticeSettingsProcedure is the procedure name of the PracticeService's
+	// GetPracticeSettings RPC.
+	PracticeServiceGetPracticeSettingsProcedure = "/katalab.v1.PracticeService/GetPracticeSettings"
+	// PracticeServiceSavePracticeSettingsProcedure is the procedure name of the PracticeService's
+	// SavePracticeSettings RPC.
+	PracticeServiceSavePracticeSettingsProcedure = "/katalab.v1.PracticeService/SavePracticeSettings"
 )
 
 var (
@@ -104,6 +110,20 @@ var (
 			Procedure:  PracticeServiceAddTodayEntryProcedure,
 		}
 	})
+	practiceServiceGetPracticeSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("GetPracticeSettings"),
+			Procedure:  PracticeServiceGetPracticeSettingsProcedure,
+		}
+	})
+	practiceServiceSavePracticeSettingsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("SavePracticeSettings"),
+			Procedure:  PracticeServiceSavePracticeSettingsProcedure,
+		}
+	})
 )
 
 // PracticeServiceClient is a client for the katalab.v1.PracticeService service.
@@ -130,6 +150,10 @@ type PracticeServiceClient interface {
 	// AddTodayEntry adds one more entry; `failed_precondition` if there is
 	// none left.
 	AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error)
+	// GetPracticeSettings and SavePracticeSettings are for admins: the review
+	// intervals (FR-012).
+	GetPracticeSettings(context.Context, *v1.GetPracticeSettingsRequest) (*v1.GetPracticeSettingsResponse, error)
+	SavePracticeSettings(context.Context, *v1.SavePracticeSettingsRequest) (*v1.SavePracticeSettingsResponse, error)
 }
 
 // NewPracticeServiceClient constructs a client for the katalab.v1.PracticeService service. Multiple
@@ -162,6 +186,10 @@ type PracticeServiceHandler interface {
 	// AddTodayEntry adds one more entry; `failed_precondition` if there is
 	// none left.
 	AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error)
+	// GetPracticeSettings and SavePracticeSettings are for admins: the review
+	// intervals (FR-012).
+	GetPracticeSettings(context.Context, *v1.GetPracticeSettingsRequest) (*v1.GetPracticeSettingsResponse, error)
+	SavePracticeSettings(context.Context, *v1.SavePracticeSettingsRequest) (*v1.SavePracticeSettingsResponse, error)
 }
 
 // RegisterPracticeServiceHandler registers svc as the katalab.v1.PracticeService implementation on
@@ -177,6 +205,8 @@ func RegisterPracticeServiceHandler(server *connect.Server, svc PracticeServiceH
 		connect.Method{Spec: practiceServiceGetTodaySpec(), Handler: adapter.getToday},
 		connect.Method{Spec: practiceServiceChangeTodayEntrySpec(), Handler: adapter.changeTodayEntry},
 		connect.Method{Spec: practiceServiceAddTodayEntrySpec(), Handler: adapter.addTodayEntry},
+		connect.Method{Spec: practiceServiceGetPracticeSettingsSpec(), Handler: adapter.getPracticeSettings},
+		connect.Method{Spec: practiceServiceSavePracticeSettingsSpec(), Handler: adapter.savePracticeSettings},
 	)
 }
 
@@ -213,6 +243,14 @@ func (UnimplementedPracticeServiceHandler) ChangeTodayEntry(context.Context, *v1
 
 func (UnimplementedPracticeServiceHandler) AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.AddTodayEntry is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) GetPracticeSettings(context.Context, *v1.GetPracticeSettingsRequest) (*v1.GetPracticeSettingsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.GetPracticeSettings is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) SavePracticeSettings(context.Context, *v1.SavePracticeSettingsRequest) (*v1.SavePracticeSettingsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.SavePracticeSettings is not implemented")
 }
 
 type practiceServiceClient struct {
@@ -278,6 +316,22 @@ func (c *practiceServiceClient) ChangeTodayEntry(ctx context.Context, req *v1.Ch
 func (c *practiceServiceClient) AddTodayEntry(ctx context.Context, req *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error) {
 	var res v1.AddTodayEntryResponse
 	if err := c.client.CallUnary(ctx, practiceServiceAddTodayEntrySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) GetPracticeSettings(ctx context.Context, req *v1.GetPracticeSettingsRequest) (*v1.GetPracticeSettingsResponse, error) {
+	var res v1.GetPracticeSettingsResponse
+	if err := c.client.CallUnary(ctx, practiceServiceGetPracticeSettingsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) SavePracticeSettings(ctx context.Context, req *v1.SavePracticeSettingsRequest) (*v1.SavePracticeSettingsResponse, error) {
+	var res v1.SavePracticeSettingsResponse
+	if err := c.client.CallUnary(ctx, practiceServiceSavePracticeSettingsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -375,6 +429,30 @@ func (h practiceServiceHandler) addTodayEntry(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.AddTodayEntry(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) getPracticeSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPracticeSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPracticeSettings(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) savePracticeSettings(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SavePracticeSettingsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SavePracticeSettings(ctx, &req)
 	if err != nil {
 		return err
 	}

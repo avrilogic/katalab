@@ -2,8 +2,8 @@
 
 What [spec 008](../specs/008-for-you/spec.md) has built so far: concepts on
 every exercise and explainer, a map of where a member stands, what matters to
-them, and a short list for each day. Reviews, the tutor on For You and the
-streak come next ([plan](../specs/008-for-you/plan.md)).
+them, a short list for each day with reviews, the tutor on For You and a quiet
+streak ([plan](../specs/008-for-you/plan.md)).
 
 ## Concepts and tags
 
@@ -68,3 +68,29 @@ table `practice_days`) is fixed once made: it changes when the profile does
 when the member asks for one more. "Too easy" records an action that counts like
 a solution at the first try. The page sends its own date; the service accepts
 one within a day of the server's.
+
+## Reviews
+
+`practice/review.go` computes from the actions when each solved exercise is
+due again; nothing about it is stored. The intervals (default 1, 3, 7, 16, 35
+days) are under Admin → Practice. A review entry opens
+`/<exercise>?review=<exercise it counts for>`: the page works on the original
+code in memory, and its runs carry `review_for`. The wiring then records
+`review_passed` or `review_failed` and does not tell `course`, so saved work
+and solved state stay as they are (FR-011). Only the first review run after a
+review fell due decides.
+
+## The tutor on For You
+
+The built-in function "What should I work on?" sits at the place `for_you`.
+Its questions go to `AskTutor` with the exercise id `for-you`; instead of an
+exercise the model gets `practice.Service.Coach`: the concept map, what
+matters and the latest list as text, with links to exercises, concepts and
+explainers. The page shows links to those addresses only
+(`webui/src/lib/tutor/text.ts`). Questions there do not count for the map.
+
+## The streak
+
+`practice/streak.go`: days in a row whose list was done (something done,
+nothing open), one free day per week from Monday, today never breaks it. Shown
+on For You unless switched off on the account page; never a mail.

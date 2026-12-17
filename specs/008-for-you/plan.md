@@ -185,3 +185,52 @@ one within a day of the server's.
 where signing in leads by default. A new member gets the three questions there
 first, and can skip them. The sliders are on the account page under "What
 matters to me". Guests see what For You is and an invitation.
+
+## Step 3: reviews, the tutor, the streak (stories 5, 6 and 7)
+
+**Reviews are computed, not stored** (`practice/review.go`). From the actions
+of an exercise the rule knows when it was solved and how, and what each review
+after that gave:
+
+| What happened | Next review after (with the default intervals 1, 3, 7, 16, 35 days) |
+|---|---|
+| solved with three runs or more, the hint or the tutor | step 1: 1 day |
+| solved at the second run | step 2: 3 days |
+| solved at the first run, or before attempts were counted | step 3: 7 days |
+| a review passed at its first run | one step further |
+| a review failed | step 1 again |
+
+Only the first review run after a review fell due decides; the runs after it on
+the same review do not count again. "Too easy" on a review counts as passed. The
+intervals are a setting an admin changes under Admin → Practice (FR-012).
+
+**The review copy** (FR-011). An entry of today's list opens the exercise with
+`?review=<exercise>`. The page then starts from the original code in memory,
+saves nothing and says so. Its runs carry `review_for`; the wiring then records
+`review_passed` or `review_failed` for that exercise and does not tell
+`course`, so saved work and solved state stay as they are. A review whose
+exercise has a sibling with the same main concept that is solved and was not
+reviewed before may send the learner to that one instead (story 5, scenario 3);
+the result counts for the exercise that was due.
+
+**In today's list** due reviews come first, the most important area and the
+longest overdue first, and take at most half of the minutes (story 5, scenario
+4). A review entry is done once a review run was made after the list.
+
+**Reviews in the level rule.** A decisive review counts like one more exercise:
+passed 1, failed 0, and it is practice, so the concept stops fading.
+
+**The tutor on For You** (story 6). A built-in function "What should I work
+on?" at a new place `for_you`. Its question goes to `AskTutor` with the
+exercise id `for-you`; instead of an exercise the model gets the concept map,
+what matters and today's list as text, which the wiring asks `practice` for
+(`tutor.Service.Coach`). Nothing else about the person. It may link to exercises,
+concepts and explainers of KataLab, and the page shows only such links; it
+cannot change the list or the map. Without the tutor, or without agreement,
+For You works as before.
+
+**The streak** (story 7). A day counts when its list has something done and
+nothing open. The streak counts those days back from today; one missed day per
+week (Monday to Sunday) does not break it, today does not break it while it is
+still going. It is shown on For You only if the member has not switched it off on
+the account page. No mail, no message.

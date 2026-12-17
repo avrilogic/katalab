@@ -23,6 +23,12 @@ type Store interface {
 	// SaveDay writes d if the stored version is still the one d was read
 	// with, and returns it with its new version; otherwise kernel.Conflict.
 	SaveDay(ctx context.Context, actor kernel.Actor, d *Day) (*Day, error)
+	// Days returns every list of the actor, oldest first, with day and
+	// entries only.
+	Days(ctx context.Context, actor kernel.Actor) ([]DayData, error)
+	// Intervals returns the review intervals in days.
+	Intervals(ctx context.Context) ([]int, error)
+	SaveIntervals(ctx context.Context, list []int) error
 }
 
 // Catalogue knows the concepts and which exercises train them.

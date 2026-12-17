@@ -2,7 +2,9 @@ package practice
 
 import (
 	"context"
+	"fmt"
 	"slices"
+	"strings"
 
 	"katalab/internal/kernel"
 )
@@ -78,8 +80,12 @@ func (s *Service) Map(ctx context.Context, actor kernel.Actor) (Overview, error)
 	if err != nil {
 		return Overview{}, err
 	}
+	intervals, err := s.Store.Intervals(ctx)
+	if err != nil {
+		return Overview{}, err
+	}
 	concepts := s.Catalogue.Concepts()
-	levels := Map(Facts{Actions: actions, Solved: solved, Tags: s.Catalogue.Tags(), Concepts: concepts}, s.Now())
+	levels := Map(Facts{Actions: actions, Solved: solved, Tags: s.Catalogue.Tags(), Concepts: concepts, Intervals: intervals}, s.Now())
 	return Overview{Levels: levels, Gains: Gains(levels, concepts, profile.Importance)}, nil
 }
 
@@ -106,31 +112,39 @@ func (s *Service) SaveProfile(ctx context.Context, actor kernel.Actor, p Profile
 type Listed struct {
 	Day     *Day
 	Minutes int
+	// Streak is 0 when the member has switched it off.
+	Streak    int
+	DoneToday bool
 }
 
-// choice gathers what a list is chosen from.
-func (s *Service) choice(ctx context.Context, actor kernel.Actor) (Choice, error) {
+// choice gathers what a list is chosen from, with the actions it came from.
+func (s *Service) choice(ctx context.Context, actor kernel.Actor) (Choice, []Action, error) {
 	actions, err := s.Store.Actions(ctx, actor)
 	if err != nil {
-		return Choice{}, err
+		return Choice{}, nil, err
 	}
 	at, err := s.Progress.Solved(ctx, actor)
 	if err != nil {
-		return Choice{}, err
+		return Choice{}, nil, err
 	}
 	profile, err := s.Store.Profile(ctx, actor)
 	if err != nil {
-		return Choice{}, err
+		return Choice{}, nil, err
+	}
+	intervals, err := s.Store.Intervals(ctx)
+	if err != nil {
+		return Choice{}, nil, err
 	}
 	concepts := s.Catalogue.Concepts()
 	solved := make(map[string]bool, len(at))
 	for id := range at {
 		solved[id] = true
 	}
+	facts := Facts{Actions: actions, Solved: at, Tags: s.Catalogue.Tags(), Concepts: concepts, Intervals: intervals}
 	return Choice{
 		Profile: profile, Concepts: concepts, Exercises: s.Catalogue.Exercises(), Explainers: s.Catalogue.Explainers(), Solved: solved,
-		Levels: Map(Facts{Actions: actions, Solved: at, Tags: s.Catalogue.Tags(), Concepts: concepts}, s.Now()),
-	}, nil
+		Levels: Map(facts, s.Now()), Reviews: Reviews(facts), Now: s.Now(),
+	}, actions, nil
 }
 
 // Today returns the actor's list of a day: chosen at the first look, then
@@ -145,7 +159,7 @@ func (s *Service) Today(ctx context.Context, actor kernel.Actor, day string) (Li
 	// Another device may make the same list at the same moment; then its
 	// list is read.
 	for try := 0; ; try++ {
-		c, err := s.choice(ctx, actor)
+		c, actions, err := s.choice(ctx, actor)
 		if err != nil {
 			return Listed{}, err
 		}
@@ -154,20 +168,41 @@ func (s *Service) Today(ctx context.Context, actor kernel.Actor, day string) (Li
 			return Listed{}, err
 		}
 		if d == nil {
-			d = NewDay(day, Pick(Candidates(c), c.Profile.Minutes, nil), c.Profile.Version)
+			d = NewDay(day, Pick(Candidates(c), c.Profile.Minutes, nil), c.Profile.Key(), s.Now())
 		} else {
-			d.Tick(c.Solved)
-			if d.Stale(c.Profile.Version) {
-				d.Refresh(Pick(Candidates(c), c.Profile.Minutes, d.Kept()), c.Profile.Version)
+			d.Tick(c.Solved, actions)
+			if d.Stale(c.Profile.Key()) {
+				d.Refresh(Pick(Candidates(c), c.Profile.Minutes, d.Kept()), c.Profile.Key())
 			}
 		}
 		if d.Changed() {
 			d, err = s.Store.SaveDay(ctx, actor, d)
 		}
 		if !kernel.Is(err, kernel.Conflict) || try == 4 {
-			return Listed{Day: d, Minutes: c.Profile.Minutes}, err
+			if err != nil {
+				return Listed{}, err
+			}
+			l := Listed{Day: d, Minutes: c.Profile.Minutes, DoneToday: d.Finished()}
+			if c.Profile.Streak {
+				l.Streak, err = s.streak(ctx, actor, d)
+			}
+			return l, err
 		}
 	}
+}
+
+// streak counts the days in a row with the list done, today's included.
+func (s *Service) streak(ctx context.Context, actor kernel.Actor, today *Day) (int, error) {
+	days, err := s.Store.Days(ctx, actor)
+	if err != nil {
+		return 0, err
+	}
+	done := map[string]bool{}
+	for _, d := range days {
+		done[d.Day] = RestoreDay(d).Finished()
+	}
+	done[today.Data().Day] = today.Finished()
+	return Streak(done, today.Data().Day), nil
 }
 
 // ChangeEntry takes entry i of a day's list off it, or ticks it as done.
@@ -183,8 +218,13 @@ func (s *Service) ChangeEntry(ctx context.Context, actor kernel.Actor, day strin
 	if l.Day, err = s.Store.SaveDay(ctx, actor, l.Day); err != nil {
 		return Listed{}, err
 	}
-	if to == Easy {
-		err = s.record(ctx, actor, Action{Exercise: l.Day.Data().Entries[i].Target, Kind: TooEasy})
+	l.DoneToday = l.Day.Finished()
+	switch e := l.Day.Data().Entries[i]; {
+	case to == Easy && e.Why == Again:
+		// A review that is too easy is a review passed.
+		err = s.record(ctx, actor, Action{Exercise: e.Target, Kind: ReviewPassed, For: e.For})
+	case to == Easy:
+		err = s.record(ctx, actor, Action{Exercise: e.Target, Kind: TooEasy})
 	}
 	return l, err
 }
@@ -195,7 +235,7 @@ func (s *Service) More(ctx context.Context, actor kernel.Actor, day string, vers
 	if err != nil {
 		return Listed{}, err
 	}
-	c, err := s.choice(ctx, actor)
+	c, _, err := s.choice(ctx, actor)
 	if err != nil {
 		return Listed{}, err
 	}
@@ -208,4 +248,97 @@ func (s *Service) More(ctx context.Context, actor kernel.Actor, day string, vers
 	}
 	l.Day, err = s.Store.SaveDay(ctx, actor, l.Day)
 	return l, err
+}
+
+// Reviewed notes a review run of exercise, made for the review of another
+// one or the same (story 5). It touches neither saved work nor what is
+// solved; that is the wiring's part.
+func (s *Service) Reviewed(ctx context.Context, actor kernel.Actor, exercise, reviewFor string, passed bool) error {
+	if !s.Catalogue.Exists(exercise) || !s.Catalogue.Exists(reviewFor) {
+		return kernel.Fail(kernel.NotFound, "there is no exercise %q to review", reviewFor)
+	}
+	kind := ReviewFailed
+	if passed {
+		kind = ReviewPassed
+	}
+	return s.record(ctx, actor, Action{Exercise: exercise, Kind: kind, For: reviewFor})
+}
+
+// Intervals returns the review intervals, for admins.
+func (s *Service) Intervals(ctx context.Context, actor kernel.Actor) ([]int, error) {
+	if !actor.Admin {
+		return nil, kernel.Fail(kernel.Forbidden, "only admins see the settings of practice")
+	}
+	return s.Store.Intervals(ctx)
+}
+
+// SaveIntervals changes the review intervals.
+func (s *Service) SaveIntervals(ctx context.Context, actor kernel.Actor, list []int) error {
+	if !actor.Admin {
+		return kernel.Fail(kernel.Forbidden, "only admins change the settings of practice")
+	}
+	if err := CheckIntervals(list); err != nil {
+		return err
+	}
+	return s.Store.SaveIntervals(ctx, list)
+}
+
+// Coach is what the tutor gets on For You (story 6): the concept map, what
+// matters and the latest list, as text. Nothing else about the person.
+func (s *Service) Coach(ctx context.Context, actor kernel.Actor) (string, error) {
+	o, err := s.Map(ctx, actor)
+	if err != nil {
+		return "", err
+	}
+	p, err := s.Store.Profile(ctx, actor)
+	if err != nil {
+		return "", err
+	}
+	days, err := s.Store.Days(ctx, actor)
+	if err != nil {
+		return "", err
+	}
+	names := map[string]string{}
+	for _, k := range s.Catalogue.Concepts() {
+		names[k.ID] = k.Name
+	}
+	var b strings.Builder
+	b.WriteString("What matters, from 0 (not at all) to 4 (very):")
+	for _, a := range s.Catalogue.Areas() {
+		fmt.Fprintf(&b, " %s %d;", a, p.Of(a))
+	}
+	fmt.Fprintf(&b, " %d minutes a day; language: %s.\n\nConcept map (touched concepts only):\n", p.Minutes, p.Language)
+	for _, l := range o.Levels {
+		fading := ""
+		if l.Fading {
+			fading = ", fading"
+		}
+		fmt.Fprintf(&b, "- [%s](/concepts/%s): %s, certainty %s%s. %s\n", names[l.Concept], l.Concept, l.Step, l.Certainty, fading, strings.Join(l.Reasons, " "))
+	}
+	if len(o.Levels) == 0 {
+		b.WriteString("- nothing yet\n")
+	}
+	b.WriteString("\nWhere to gain most:")
+	for _, g := range o.Gains {
+		fmt.Fprintf(&b, " %s;", names[g])
+	}
+	b.WriteString("\n\nToday's list:\n")
+	if len(days) > 0 {
+		ex := map[string]string{}
+		for _, e := range s.Catalogue.Exercises() {
+			ex[e.ID] = e.Name
+		}
+		last := days[len(days)-1]
+		for _, e := range last.Entries {
+			if e.State != Open && e.State != Done {
+				continue
+			}
+			link := fmt.Sprintf("[%s](/%s)", ex[e.Target], e.Target)
+			if e.Kind == ExplainerEntry {
+				link = fmt.Sprintf("[explainer %s](/explained/%s)", e.Target, e.Target)
+			}
+			fmt.Fprintf(&b, "- %s, %s, %s: %s\n", link, e.Why, e.State, e.Reason)
+		}
+	}
+	return b.String(), nil
 }

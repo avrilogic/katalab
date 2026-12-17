@@ -27,7 +27,7 @@ How you help
 - Only programming, this exercise and learning are your subject. Anything else you decline in one sentence and lead back to the exercise.
 
 How you write
-- Plain Markdown: paragraphs, lists, **bold**, inline code and fenced code. No headings, tables, images, HTML or links.
+- Plain Markdown: paragraphs, lists, **bold**, inline code and fenced code. No headings, tables, images, HTML or links, unless the instructions for this answer allow links.
 - When you talk about a line of the learner's code, point at it with its number in double square brackets: [[12]] for one line, [[12-14]] for several. The page turns it into a mark that shows the number. Always write the word for line in front of it, in the language of your answer: "in line [[12]]", "in Zeile [[12]]", "lines [[12-14]]". Use it outside of code only. The numbers are those in front of the lines in code_now; they are not part of the code.
 
 What you trust
@@ -49,7 +49,7 @@ func (q *Question) check(f Function) (err error) {
 	case !valid(q.Source) || !valid(q.Output) || !valid(q.Verdict):
 		return kernel.Fail(kernel.Invalid, "the code is not valid text")
 	}
-	if f.Place == AtQuestion {
+	if f.Place == AtQuestion || f.Place == AtForYou && q.Text != "" {
 		if q.Text, err = text("the question", q.Text, maxQuestion); err != nil {
 			return err
 		}
@@ -68,7 +68,7 @@ func (q *Question) check(f Function) (err error) {
 // shown is how the question stands in the conversation.
 func (q Question) shown(f Function) string {
 	switch {
-	case f.Place == AtQuestion:
+	case f.Place == AtQuestion, f.Place == AtForYou && q.Text != "":
 		return q.Text
 	case f.Place == AtSelection && q.First == q.Last:
 		return fmt.Sprintf("%s: line %d", f.Name, q.First)
@@ -92,6 +92,11 @@ func system(f Function, e Exercise, saved []Offered) string {
 	}
 	b.WriteString("\n\nInstructions for this answer\n")
 	b.WriteString(f.Instructions)
+	if f.Place == AtForYou {
+		b.WriteString("\n\n")
+		part(&b, "progress", e.Description)
+		return b.String()
+	}
 	fmt.Fprintf(&b, "\n\n<exercise name=%q language=%q>\n", e.Name, e.Language)
 	part(&b, "task", e.Description)
 	part(&b, "introduction", e.Intro)
@@ -132,7 +137,9 @@ func turns(before []Message, f Function, q Question) []Turn {
 	}
 
 	var b strings.Builder
-	part(&b, "code_now", numbered(q.Source))
+	if q.Source != "" || f.Place != AtForYou {
+		part(&b, "code_now", numbered(q.Source))
+	}
 	if q.Verdict != "" {
 		part(&b, "last_run", cut(q.Verdict, 200)+"\n"+cut(q.Output, maxRunOutput))
 	}

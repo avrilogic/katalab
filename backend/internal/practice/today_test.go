@@ -173,7 +173,7 @@ func TestDay(t *testing.T) {
 	if d.Finished() || !d.Changed() {
 		t.Error("finished with one open")
 	}
-	d.Tick(map[string]bool{"r/move1": true, "r/var1": true})
+	d.Tick(map[string]bool{"r/move1": true, "r/var1": true}, nil)
 	got := d.Data().Entries
 	if got[3].State != Done || got[0].State != NotNow || !d.Finished() {
 		t.Errorf("after solving: %+v", got)
@@ -234,5 +234,18 @@ func TestTooEasyCounts(t *testing.T) {
 	l := find(t, Map(Facts{Actions: h.actions, Tags: tags, Concepts: named}, h.at), "lifetimes")
 	if want := 1 / (1 + 1.0/3); abs(l.Value-want) > 1e-9 || !has(l, "Said 1 exercise was too easy.") {
 		t.Errorf("%+v", l)
+	}
+}
+
+func TestProfileKey(t *testing.T) {
+	a := Fresh()
+	b := Fresh()
+	b.Streak, b.Version = false, 9
+	if a.Key() != b.Key() {
+		t.Error("the streak or the version changed the key")
+	}
+	b.Importance = map[string]int{"memory": 0}
+	if a.Key() == b.Key() || a.Key() < 0 {
+		t.Error("importance did not change the key")
 	}
 }

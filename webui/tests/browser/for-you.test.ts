@@ -70,3 +70,18 @@ describe('For You', () => {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 	});
 });
+
+describe('a review', () => {
+	it('opens a copy of the original that saves nothing', async () => {
+		const who = await newPerson();
+		await who.browser.courses.saveWork({ exerciseId: 'rustlings/variables1', source: 'mine', version: 0n });
+		const page = await device(who, '/concepts');
+		await page.goto('/rustlings/variables1?review=rustlings%2Fvariables1');
+		await page.getByTestId('review').waitFor();
+		await expect.poll(() => page.getByTestId('editor').locator('.view-lines').innerText()).not.toContain('mine');
+		// The saved code is still there.
+		const { work } = await who.browser.courses.getExercise({ id: 'rustlings/variables1' });
+		expect(work?.source).toBe('mine');
+		expect(await faults(page)).toEqual([]);
+	});
+});

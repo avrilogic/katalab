@@ -30,6 +30,7 @@ var places = map[tutor.Place]pb.TutorPlace{
 	tutor.AtExercise:  pb.TutorPlace_TUTOR_PLACE_EXERCISE,
 	tutor.AtQuestion:  pb.TutorPlace_TUTOR_PLACE_QUESTION,
 	tutor.AtSolved:    pb.TutorPlace_TUTOR_PLACE_SOLVED,
+	tutor.AtForYou:    pb.TutorPlace_TUTOR_PLACE_FOR_YOU,
 }
 
 func message(m tutor.Message) *pb.TutorMessage {

@@ -107,11 +107,11 @@ func TestProfilesAndDays(t *testing.T) {
 		t.Fatalf("%+v %v", d, err)
 	}
 	entries := []practice.Entry{{Kind: practice.ExerciseEntry, Target: "rustlings/if1", Why: practice.Path, Reason: "r", Concepts: []string{"control-flow"}, Minutes: 4, State: practice.Open}}
-	d, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1))
+	d, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1, noon))
 	if err != nil || d.Data().Version != 1 {
 		t.Fatalf("%+v %v", d, err)
 	}
-	if _, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1)); !kernel.Is(err, kernel.Conflict) {
+	if _, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1, noon)); !kernel.Is(err, kernel.Conflict) {
 		t.Errorf("a second first list: %v", err)
 	}
 	again, err := s.Day(ctx, me, "2026-12-17")
@@ -122,5 +122,21 @@ func TestProfilesAndDays(t *testing.T) {
 	}
 	if theirs, err := s.Day(ctx, other, "2026-12-17"); err != nil || theirs != nil {
 		t.Errorf("another account sees %+v %v", theirs, err)
+	}
+
+	if days, err := s.Days(ctx, me); err != nil || len(days) != 1 || days[0].Day != "2026-12-17" || len(days[0].Entries) != 1 {
+		t.Errorf("days: %+v %v", days, err)
+	}
+	if days, err := s.Days(ctx, other); err != nil || len(days) != 0 {
+		t.Errorf("another account's days: %+v %v", days, err)
+	}
+	if list, err := s.Intervals(ctx); err != nil || !slices.Equal(list, practice.DefaultIntervals) {
+		t.Errorf("intervals: %v %v", list, err)
+	}
+	if err := s.SaveIntervals(ctx, []int{2, 5}); err != nil {
+		t.Fatal(err)
+	}
+	if list, _ := s.Intervals(ctx); !slices.Equal(list, []int{2, 5}) {
+		t.Errorf("saved intervals: %v", list)
 	}
 }

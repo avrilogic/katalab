@@ -25,7 +25,8 @@ export const placeNames: Record<TutorPlace, string> = {
 	[TutorPlace.SELECTION]: 'at selected code',
 	[TutorPlace.EXERCISE]: 'always, as a button',
 	[TutorPlace.QUESTION]: 'the field for questions',
-	[TutorPlace.SOLVED]: 'below a run that has solved it'
+	[TutorPlace.SOLVED]: 'below a run that has solved it',
+	[TutorPlace.FOR_YOU]: 'on For You, with the concept map'
 };
 
 /** Prices for a million tokens as of 2026-12-14, platform.claude.com/docs/en/about-claude/pricing. */

@@ -40,6 +40,8 @@
 	import { offersWanted, patience, refuseOffers, works } from '#lib/learn/tries.js';
 
 	const id = $derived(`${page.params.course}/${page.params.exercise}`);
+	/** A review from For You: a copy of the original that saves nothing (spec 008). */
+	const reviewFor = $derived(session.me ? (page.url.searchParams.get('review') ?? '') : '');
 	const course = $derived(learn.course(page.params.course));
 	const at = $derived(course?.all.findIndex((e) => e.id === id) ?? -1);
 	const here = $derived(course?.all[at]);
@@ -77,10 +79,11 @@
 	// Another exercise: the one before is saved, its run ends.
 	$effect(() => {
 		const wanted = id;
+		const review = reviewFor;
 		error = '';
-		learn.open(wanted).then(
+		(review ? learn.review(wanted, review) : learn.open(wanted)).then(
 			(d) => {
-				if (wanted !== id) return;
+				if (wanted !== id || review !== reviewFor) return;
 				const before = untrack(() => desk);
 				if (before && before !== d) {
 					before.stop();
@@ -207,6 +210,12 @@
 			</div>
 			{#if desk.hintOpen && desk.hint}
 				<div class="rounded-md bg-muted p-3" data-testid="hint"><Markdown text={desk.hint} /></div>
+			{/if}
+			{#if desk.reviewFor}
+				<p class="rounded-md border border-dashed p-3 text-sm" data-testid="review">
+					A review: this is the original code. Nothing here is saved, and your own code and solved state stay as they are.
+					<a href="/{desk.id}" class="underline underline-offset-4">Back to your code</a>
+				</p>
 			{/if}
 			{#if desk.description}<p class="text-sm">{desk.description}</p>{/if}
 			{#if concepts.length > 0}

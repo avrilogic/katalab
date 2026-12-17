@@ -94,7 +94,11 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	if err != nil {
 		return nil, err
 	}
+	ask.Coach = practise.Coach
 	ask.Counted = func(ctx context.Context, actor kernel.Actor, exercise string) {
+		if exercise == tutor.ForYou {
+			return
+		}
 		if err := practise.Asked(ctx, actor, exercise); err != nil {
 			slog.Error("noting a question for the concept map", "err", err)
 		}
@@ -154,7 +158,15 @@ type recorder struct {
 	practise *practice.Service
 }
 
-func (r recorder) Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool) error {
+func (r recorder) Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool, reviewFor string) error {
+	// A review runs on a copy: it counts for the map and solves nothing
+	// (FR-011). Guests have no reviews.
+	if reviewFor != "" && !actor.Guest {
+		if err := r.practise.Reviewed(ctx, actor, exercise, reviewFor, solved); err != nil {
+			slog.Error("noting a review for the concept map", "err", err)
+		}
+		return nil
+	}
 	if err := r.practise.Ran(ctx, actor, exercise, solved); err != nil {
 		slog.Error("noting a run for the concept map", "err", err)
 	}

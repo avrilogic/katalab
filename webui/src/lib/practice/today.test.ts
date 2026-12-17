@@ -11,3 +11,14 @@ describe("today's list", () => {
 		expect(answered(undefined, 'both', 20).importance).toEqual({});
 	});
 });
+
+describe('entries', () => {
+	it('open a review as a copy', async () => {
+		const { hrefOf, streakWords } = await import('./today.js');
+		expect(hrefOf('rustlings/move_semantics2', '')).toBe('/rustlings/move_semantics2');
+		expect(hrefOf('rustlings/move_semantics2', 'rustlings/move_semantics1')).toBe('/rustlings/move_semantics2?review=rustlings%2Fmove_semantics1');
+		expect(streakWords(0, false)).toBe('');
+		expect(streakWords(1, true)).toBe('1 day in a row, today included.');
+		expect(streakWords(4, false)).toBe('4 days in a row so far.');
+	});
+});

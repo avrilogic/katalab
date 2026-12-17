@@ -30,7 +30,7 @@ func (s Store) Record(ctx context.Context, actor kernel.Actor, a practice.Action
 		return errors.New("guests leave no actions")
 	}
 	return s.q.InsertAction(ctx, InsertActionParams{
-		AccountID: actor.ID, At: a.At, ExerciseID: a.Exercise, Kind: string(a.Kind), ConceptID: a.Concept,
+		AccountID: actor.ID, At: a.At, ExerciseID: a.Exercise, Kind: string(a.Kind), ConceptID: a.Concept, ForExercise: a.For,
 	})
 }
 
@@ -42,7 +42,7 @@ func (s Store) Actions(ctx context.Context, actor kernel.Actor) ([]practice.Acti
 	rows, err := s.q.ListActions(ctx, actor.ID)
 	list := make([]practice.Action, len(rows))
 	for i, r := range rows {
-		list[i] = practice.Action{At: r.At, Exercise: r.ExerciseID, Kind: practice.Kind(r.Kind), Concept: r.ConceptID}
+		list[i] = practice.Action{At: r.At, Exercise: r.ExerciseID, Kind: practice.Kind(r.Kind), Concept: r.ConceptID, For: r.ForExercise}
 	}
 	return list, err
 }
@@ -91,6 +91,22 @@ type entry struct {
 	Concepts []string `json:"concepts"`
 	Minutes  int      `json:"minutes"`
 	State    string   `json:"state"`
+	For      string   `json:"for,omitempty"`
+}
+
+func entriesOf(b []byte) ([]practice.Entry, error) {
+	var kept []entry
+	if err := json.Unmarshal(b, &kept); err != nil {
+		return nil, err
+	}
+	var list []practice.Entry
+	for _, e := range kept {
+		list = append(list, practice.Entry{
+			Kind: practice.EntryKind(e.Kind), Target: e.Target, Why: practice.Why(e.Why), Reason: e.Reason,
+			Concepts: e.Concepts, Minutes: e.Minutes, State: practice.State(e.State), For: e.For,
+		})
+	}
+	return list, nil
 }
 
 func date(day string) (pgtype.Date, error) {
@@ -111,16 +127,9 @@ func (s Store) Day(ctx context.Context, actor kernel.Actor, day string) (*practi
 	if err != nil {
 		return nil, err
 	}
-	var kept []entry
-	if err := json.Unmarshal(r.Entries, &kept); err != nil {
+	data := practice.DayData{Day: day, ProfileVersion: r.ProfileVersion, Note: r.Note, Version: r.Version, MadeAt: r.MadeAt}
+	if data.Entries, err = entriesOf(r.Entries); err != nil {
 		return nil, err
-	}
-	data := practice.DayData{Day: day, ProfileVersion: r.ProfileVersion, Note: r.Note, Version: r.Version}
-	for _, e := range kept {
-		data.Entries = append(data.Entries, practice.Entry{
-			Kind: practice.EntryKind(e.Kind), Target: e.Target, Why: practice.Why(e.Why), Reason: e.Reason,
-			Concepts: e.Concepts, Minutes: e.Minutes, State: practice.State(e.State),
-		})
 	}
 	return practice.RestoreDay(data), nil
 }
@@ -135,7 +144,7 @@ func (s Store) SaveDay(ctx context.Context, actor kernel.Actor, day *practice.Da
 	kept := make([]entry, 0, len(data.Entries))
 	for _, e := range data.Entries {
 		kept = append(kept, entry{
-			Kind: string(e.Kind), Target: e.Target, Why: string(e.Why), Reason: e.Reason, Concepts: e.Concepts, Minutes: e.Minutes, State: string(e.State),
+			Kind: string(e.Kind), Target: e.Target, Why: string(e.Why), Reason: e.Reason, Concepts: e.Concepts, Minutes: e.Minutes, State: string(e.State), For: e.For,
 		})
 	}
 	entries, err := json.Marshal(kept)
@@ -143,7 +152,7 @@ func (s Store) SaveDay(ctx context.Context, actor kernel.Actor, day *practice.Da
 		return nil, err
 	}
 	n, err := s.q.SaveDay(ctx, SaveDayParams{
-		AccountID: actor.ID, Day: d, Entries: entries, ProfileVersion: data.ProfileVersion, Note: data.Note,
+		AccountID: actor.ID, Day: d, Entries: entries, ProfileVersion: data.ProfileVersion, Note: data.Note, MadeAt: data.MadeAt,
 		Version: data.Version, NextVersion: saved.Data().Version,
 	})
 	if err != nil {
@@ -153,4 +162,40 @@ func (s Store) SaveDay(ctx context.Context, actor kernel.Actor, day *practice.Da
 		return nil, kernel.Fail(kernel.Conflict, "the list has changed in the meantime; please look at it again")
 	}
 	return saved, nil
+}
+
+// Days implements practice.Store.
+func (s Store) Days(ctx context.Context, actor kernel.Actor) ([]practice.DayData, error) {
+	rows, err := s.q.ListDays(ctx, actor.ID)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]practice.DayData, 0, len(rows))
+	for _, r := range rows {
+		d := practice.DayData{Day: r.Day.Time.Format(time.DateOnly)}
+		if d.Entries, err = entriesOf(r.Entries); err != nil {
+			return nil, err
+		}
+		list = append(list, d)
+	}
+	return list, nil
+}
+
+// Intervals implements practice.Store.
+func (s Store) Intervals(ctx context.Context) ([]int, error) {
+	rows, err := s.q.GetSettings(ctx)
+	list := make([]int, len(rows))
+	for i, n := range rows {
+		list[i] = int(n)
+	}
+	return list, err
+}
+
+// SaveIntervals implements practice.Store.
+func (s Store) SaveIntervals(ctx context.Context, list []int) error {
+	rows := make([]int32, len(list))
+	for i, n := range list {
+		rows[i] = int32(n)
+	}
+	return s.q.SaveSettings(ctx, rows)
 }

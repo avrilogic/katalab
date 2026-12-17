@@ -24,7 +24,9 @@ const marked = new Marked();
 const hosts = new Set(['doc.rust-lang.org', 'en.cppreference.com']);
 
 export function safeLink(href: string): string | undefined {
-	if (/^\/explained(\/[a-z0-9-]+)?(\?[a-z0-9=&-]+)?$/.test(href)) return href;
+	if (/^\/(explained|concepts)(\/[a-z0-9-]+)?(\?[a-z0-9=&-]+)?$/.test(href)) return href;
+	// Exercises, for the tutor on For You. A new course is one more name here.
+	if (/^\/(rustlings|clings)\/[a-z0-9_]+(\/[a-z0-9_]+)?$/.test(href)) return href;
 	try {
 		const url = new URL(href);
 		if (url.protocol === 'https:' && hosts.has(url.host) && !url.username && !url.password) return url.href;

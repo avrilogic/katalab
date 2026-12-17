@@ -37,6 +37,9 @@ const (
 	TutorPlace_TUTOR_PLACE_QUESTION TutorPlace = 4
 	// Below the result that has solved the exercise.
 	TutorPlace_TUTOR_PLACE_SOLVED TutorPlace = 5
+	// On For You, with the exercise id "for-you" (spec 008): takes a question
+	// like QUESTION, and gets the concept map instead of an exercise.
+	TutorPlace_TUTOR_PLACE_FOR_YOU TutorPlace = 6
 )
 
 // Enum value maps for TutorPlace.
@@ -48,6 +51,7 @@ var (
 		3: "TUTOR_PLACE_EXERCISE",
 		4: "TUTOR_PLACE_QUESTION",
 		5: "TUTOR_PLACE_SOLVED",
+		6: "TUTOR_PLACE_FOR_YOU",
 	}
 	TutorPlace_value = map[string]int32{
 		"TUTOR_PLACE_UNSPECIFIED": 0,
@@ -56,6 +60,7 @@ var (
 		"TUTOR_PLACE_EXERCISE":    3,
 		"TUTOR_PLACE_QUESTION":    4,
 		"TUTOR_PLACE_SOLVED":      5,
+		"TUTOR_PLACE_FOR_YOU":     6,
 	}
 )
 
@@ -4803,7 +4808,7 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x19DismissTutorReportRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\"\x1c\n" +
-	"\x1aDismissTutorReportResponse*\xa7\x01\n" +
+	"\x1aDismissTutorReportResponse*\xc0\x01\n" +
 	"\n" +
 	"TutorPlace\x12\x1b\n" +
 	"\x17TUTOR_PLACE_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -4811,7 +4816,8 @@ const file_katalab_v1_tutor_proto_rawDesc = "" +
 	"\x15TUTOR_PLACE_SELECTION\x10\x02\x12\x18\n" +
 	"\x14TUTOR_PLACE_EXERCISE\x10\x03\x12\x18\n" +
 	"\x14TUTOR_PLACE_QUESTION\x10\x04\x12\x16\n" +
-	"\x12TUTOR_PLACE_SOLVED\x10\x05*Y\n" +
+	"\x12TUTOR_PLACE_SOLVED\x10\x05\x12\x17\n" +
+	"\x13TUTOR_PLACE_FOR_YOU\x10\x06*Y\n" +
 	"\n" +
 	"TutorCheck\x12\x1b\n" +
 	"\x17TUTOR_CHECK_UNSPECIFIED\x10\x00\x12\x16\n" +

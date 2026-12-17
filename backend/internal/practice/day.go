@@ -12,11 +12,13 @@ type DayData struct {
 	// Day is YYYY-MM-DD in the member's time zone.
 	Day     string
 	Entries []Entry
-	// ProfileVersion is the profile the list was chosen for.
+	// ProfileVersion is the Key of the profile the list was chosen for.
 	ProfileVersion int64
 	// Note says why the list has changed; empty if it has not.
 	Note    string
 	Version int64
+	// MadeAt is when the list was made; a review after it ticks its entry.
+	MadeAt time.Time
 }
 
 // Day is a member's list of one day (story 4). It is the aggregate of the
@@ -27,8 +29,8 @@ type Day struct {
 }
 
 // NewDay returns the list as it is first chosen.
-func NewDay(day string, entries []Entry, profileVersion int64) *Day {
-	return &Day{d: DayData{Day: day, Entries: entries, ProfileVersion: profileVersion}, written: true}
+func NewDay(day string, entries []Entry, profileVersion int64, now time.Time) *Day {
+	return &Day{d: DayData{Day: day, Entries: entries, ProfileVersion: profileVersion, MadeAt: now}, written: true}
 }
 
 // RestoreDay is for stores.
@@ -51,10 +53,20 @@ func (d *Day) Saved() *Day {
 	return s
 }
 
-// Tick marks the exercises that are solved now as done.
-func (d *Day) Tick(solved map[string]bool) {
+// Tick marks the exercises that are solved now as done, and the reviews
+// that were made since the list.
+func (d *Day) Tick(solved map[string]bool, actions []Action) {
+	reviewed := map[string]bool{}
+	for _, a := range actions {
+		if (a.Kind == ReviewPassed || a.Kind == ReviewFailed) && a.At.After(d.d.MadeAt) {
+			reviewed[a.Exercise] = true
+		}
+	}
 	for i, e := range d.d.Entries {
-		if e.Kind == ExerciseEntry && e.State == Open && solved[e.Target] {
+		if e.Kind != ExerciseEntry || e.State != Open {
+			continue
+		}
+		if e.Why == Again && reviewed[e.Target] || e.Why != Again && solved[e.Target] {
 			d.d.Entries[i].State, d.written = Done, true
 		}
 	}

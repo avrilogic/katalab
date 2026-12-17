@@ -85,7 +85,9 @@ export class Desk {
 		readonly original: string,
 		readonly draft: Draft,
 		/** Concept ids, the main one first. */
-		readonly concepts: string[] = []
+		readonly concepts: string[] = [],
+		/** Set on a review copy: the exercise the review counts for (spec 008). */
+		readonly reviewFor = ''
 	) {}
 
 	get busy() {
@@ -110,7 +112,7 @@ export class Desk {
 		let before = learn.loaded ? learn.belt(this.id) : undefined;
 		void this.draft.flush();
 		try {
-			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source }, { signal: mine.signal })) {
+			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source, reviewFor: this.reviewFor }, { signal: mine.signal })) {
 				if (this.abort !== mine) return;
 				if (event.case === 'waiting') {
 					this.run = 'waiting';
@@ -132,7 +134,7 @@ export class Desk {
 						marks: marks(plain(steps.at(-1)?.output ?? ''))
 					};
 					this.tries = after(this.tries, verdict);
-					if (verdict === RunVerdict.SOLVED) {
+					if (verdict === RunVerdict.SOLVED && !this.reviewFor) {
 						before ??= learn.belt(this.id);
 						learn.note(this.id, WorkState.SOLVED);
 						const after = learn.belt(this.id);
@@ -268,6 +270,17 @@ class Learn {
 			draft = new Draft(w!, remote, storage(), `katalab:${this.owner}:${id}`);
 		}
 		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft, e!.concepts);
+	}
+
+	/**
+	 * A review copy: the original code, kept in memory only. Nothing is saved
+	 * and its runs solve nothing (FR-011).
+	 */
+	async review(id: string, reviewFor: string): Promise<Desk> {
+		const { exercise: e } = await api.getExercise({ id });
+		const original = { source: e!.source, version: 0n };
+		const remote = { load: async () => original, save: async (source: string, version: bigint) => ({ source, version: version + 1n }) };
+		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, new Draft(original, remote, undefined, '', 0), e!.concepts, reviewFor);
 	}
 
 	/** Fetches what is probably opened next. */

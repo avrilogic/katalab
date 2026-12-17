@@ -24,6 +24,10 @@ message CheckSolutionRequest {
   string exercise_id = 1;
   // Up to 64 KiB.
   string source = 2;
+  // Set for a review (spec 008): the exercise the review is for. Such a run
+  // solves nothing and saves nothing; it only counts for the concept map.
+  // Members only; a guest's run ignores it.
+  string review_for = 3;
 }
 
 // Any number of `waiting`, then `running`, then one `result`.

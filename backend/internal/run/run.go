@@ -73,9 +73,9 @@ type Catalogue interface {
 }
 
 // Recorder is told of every run that ended with a verdict, and whether it
-// solved the exercise.
+// solved the exercise. reviewFor is set for a review run (spec 008).
 type Recorder interface {
-	Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool) error
+	Ran(ctx context.Context, actor kernel.Actor, exercise string, solved bool, reviewFor string) error
 }
 
 // Progress of a run: the outlook while it waits, the zero one once it runs.
@@ -116,11 +116,12 @@ var (
 // Check runs a source text against an exercise and reports on the way where
 // it stands.
 // address is the caller's network address, for the limits of guests.
-func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source string, progress Progress) (Result, error) {
+// reviewFor is set for a review run: the exercise the review is for.
+func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source, reviewFor string, progress Progress) (Result, error) {
 	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, progress)
 	if err == nil {
 		// Also if the page was closed in the last moment.
-		err = s.recorder.Ran(context.WithoutCancel(ctx), actor, exercise, res.Verdict == Solved)
+		err = s.recorder.Ran(context.WithoutCancel(ctx), actor, exercise, res.Verdict == Solved, reviewFor)
 	}
 	return res, err
 }

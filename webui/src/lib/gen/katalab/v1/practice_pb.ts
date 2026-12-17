@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/practice.proto.
  */
 export const file_katalab_v1_practice: GenFile = /*@__PURE__*/
-  fileDesc("ChlrYXRhbGFiL3YxL3ByYWN0aWNlLnByb3RvEgprYXRhbGFiLnYxIhYKFEdldENvbmNlcHRNYXBSZXF1ZXN0IlAKFUdldENvbmNlcHRNYXBSZXNwb25zZRIoCgZsZXZlbHMYASADKAsyGC5rYXRhbGFiLnYxLkNvbmNlcHRMZXZlbBINCgVnYWlucxgCIAMoCSLWAQoMQ29uY2VwdExldmVsEhIKCmNvbmNlcHRfaWQYASABKAkSJQoEc3RlcBgCIAEoDjIXLmthdGFsYWIudjEuQ29uY2VwdFN0ZXASDQoFdmFsdWUYAyABKAESKAoJY2VydGFpbnR5GAQgASgOMhUua2F0YWxhYi52MS5DZXJ0YWludHkSMQoNbGFzdF9wcmFjdGljZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGZmFkaW5nGAYgASgIEg8KB3JlYXNvbnMYByADKAkiKQoTUmVzZXRDb25jZXB0UmVxdWVzdBISCgpjb25jZXB0X2lkGAEgASgJIhYKFFJlc2V0Q29uY2VwdFJlc3BvbnNlIiYKD05vdGVIaW50UmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSISChBOb3RlSGludFJlc3BvbnNlIqgBCgdQcm9maWxlEjcKCmltcG9ydGFuY2UYASADKAsyIy5rYXRhbGFiLnYxLlByb2ZpbGUuSW1wb3J0YW5jZUVudHJ5Eg8KB21pbnV0ZXMYAiABKAUSEAoIbGFuZ3VhZ2UYAyABKAkSDgoGc3RyZWFrGAQgASgIGjEKD0ltcG9ydGFuY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIhMKEUdldFByb2ZpbGVSZXF1ZXN0IloKEkdldFByb2ZpbGVSZXNwb25zZRIkCgdwcm9maWxlGAEgASgLMhMua2F0YWxhYi52MS5Qcm9maWxlEg0KBXNhdmVkGAIgASgIEg8KB3ZlcnNpb24YAyABKAMiSwoSU2F2ZVByb2ZpbGVSZXF1ZXN0EiQKB3Byb2ZpbGUYASABKAsyEy5rYXRhbGFiLnYxLlByb2ZpbGUSDwoHdmVyc2lvbhgCIAEoAyImChNTYXZlUHJvZmlsZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAMivgEKClRvZGF5RW50cnkSIwoEa2luZBgBIAEoDjIVLmthdGFsYWIudjEuVG9kYXlLaW5kEg4KBnRhcmdldBgCIAEoCRIhCgN3aHkYAyABKA4yFC5rYXRhbGFiLnYxLlRvZGF5V2h5Eg4KBnJlYXNvbhgEIAEoCRIQCghjb25jZXB0cxgFIAMoCRIPCgdtaW51dGVzGAYgASgFEiUKBXN0YXRlGAcgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlIm0KBVRvZGF5EgsKA2RheRgBIAEoCRInCgdlbnRyaWVzGAIgAygLMhYua2F0YWxhYi52MS5Ub2RheUVudHJ5Eg8KB21pbnV0ZXMYAyABKAUSDAoEbm90ZRgEIAEoCRIPCgd2ZXJzaW9uGAUgASgDIh4KD0dldFRvZGF5UmVxdWVzdBILCgNkYXkYASABKAkiNAoQR2V0VG9kYXlSZXNwb25zZRIgCgV0b2RheRgBIAEoCzIRLmthdGFsYWIudjEuVG9kYXkibQoXQ2hhbmdlVG9kYXlFbnRyeVJlcXVlc3QSCwoDZGF5GAEgASgJEg0KBWluZGV4GAIgASgFEiUKBXN0YXRlGAMgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlEg8KB3ZlcnNpb24YBCABKAMiPAoYQ2hhbmdlVG9kYXlFbnRyeVJlc3BvbnNlEiAKBXRvZGF5GAEgASgLMhEua2F0YWxhYi52MS5Ub2RheSI0ChRBZGRUb2RheUVudHJ5UmVxdWVzdBILCgNkYXkYASABKAkSDwoHdmVyc2lvbhgCIAEoAyI5ChVBZGRUb2RheUVudHJ5UmVzcG9uc2USIAoFdG9kYXkYASABKAsyES5rYXRhbGFiLnYxLlRvZGF5Ko8BCgtDb25jZXB0U3RlcBIcChhDT05DRVBUX1NURVBfVU5TUEVDSUZJRUQQABIUChBDT05DRVBUX1NURVBfTkVXEAESGQoVQ09OQ0VQVF9TVEVQX0xFQVJOSU5HEAISFgoSQ09OQ0VQVF9TVEVQX1NPTElEEAMSGQoVQ09OQ0VQVF9TVEVQX01BU1RFUkVEEAQqYwoJQ2VydGFpbnR5EhkKFUNFUlRBSU5UWV9VTlNQRUNJRklFRBAAEhEKDUNFUlRBSU5UWV9MT1cQARIUChBDRVJUQUlOVFlfTUVESVVNEAISEgoOQ0VSVEFJTlRZX0hJR0gQAypaCglUb2RheUtpbmQSGgoWVE9EQVlfS0lORF9VTlNQRUNJRklFRBAAEhcKE1RPREFZX0tJTkRfRVhFUkNJU0UQARIYChRUT0RBWV9LSU5EX0VYUExBSU5FUhACKqMBCghUb2RheVdoeRIZChVUT0RBWV9XSFlfVU5TUEVDSUZJRUQQABITCg9UT0RBWV9XSFlfU1RBUlQQARISCg5UT0RBWV9XSFlfUEFUSBACEhEKDVRPREFZX1dIWV9HQVAQAxIVChFUT0RBWV9XSFlfRVhQTEFJThAEEhUKEVRPREFZX1dIWV9TVFJFVENIEAUSEgoOVE9EQVlfV0hZX01PUkUQBiqIAQoKVG9kYXlTdGF0ZRIbChdUT0RBWV9TVEFURV9VTlNQRUNJRklFRBAAEhQKEFRPREFZX1NUQVRFX09QRU4QARIUChBUT0RBWV9TVEFURV9ET05FEAISFwoTVE9EQVlfU1RBVEVfTk9UX05PVxADEhgKFFRPREFZX1NUQVRFX1RPT19FQVNZEAQymgUKD1ByYWN0aWNlU2VydmljZRJUCg1HZXRDb25jZXB0TWFwEiAua2F0YWxhYi52MS5HZXRDb25jZXB0TWFwUmVxdWVzdBohLmthdGFsYWIudjEuR2V0Q29uY2VwdE1hcFJlc3BvbnNlElEKDFJlc2V0Q29uY2VwdBIfLmthdGFsYWIudjEuUmVzZXRDb25jZXB0UmVxdWVzdBogLmthdGFsYWIudjEuUmVzZXRDb25jZXB0UmVzcG9uc2USRQoITm90ZUhpbnQSGy5rYXRhbGFiLnYxLk5vdGVIaW50UmVxdWVzdBocLmthdGFsYWIudjEuTm90ZUhpbnRSZXNwb25zZRJLCgpHZXRQcm9maWxlEh0ua2F0YWxhYi52MS5HZXRQcm9maWxlUmVxdWVzdBoeLmthdGFsYWIudjEuR2V0UHJvZmlsZVJlc3BvbnNlEk4KC1NhdmVQcm9maWxlEh4ua2F0YWxhYi52MS5TYXZlUHJvZmlsZVJlcXVlc3QaHy5rYXRhbGFiLnYxLlNhdmVQcm9maWxlUmVzcG9uc2USRQoIR2V0VG9kYXkSGy5rYXRhbGFiLnYxLkdldFRvZGF5UmVxdWVzdBocLmthdGFsYWIudjEuR2V0VG9kYXlSZXNwb25zZRJdChBDaGFuZ2VUb2RheUVudHJ5EiMua2F0YWxhYi52MS5DaGFuZ2VUb2RheUVudHJ5UmVxdWVzdBokLmthdGFsYWIudjEuQ2hhbmdlVG9kYXlFbnRyeVJlc3BvbnNlElQKDUFkZFRvZGF5RW50cnkSIC5rYXRhbGFiLnYxLkFkZFRvZGF5RW50cnlSZXF1ZXN0GiEua2F0YWxhYi52MS5BZGRUb2RheUVudHJ5UmVzcG9uc2VCigEKDmNvbS5rYXRhbGFiLnYxQg1QcmFjdGljZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChlrYXRhbGFiL3YxL3ByYWN0aWNlLnByb3RvEgprYXRhbGFiLnYxIhYKFEdldENvbmNlcHRNYXBSZXF1ZXN0IlAKFUdldENvbmNlcHRNYXBSZXNwb25zZRIoCgZsZXZlbHMYASADKAsyGC5rYXRhbGFiLnYxLkNvbmNlcHRMZXZlbBINCgVnYWlucxgCIAMoCSLWAQoMQ29uY2VwdExldmVsEhIKCmNvbmNlcHRfaWQYASABKAkSJQoEc3RlcBgCIAEoDjIXLmthdGFsYWIudjEuQ29uY2VwdFN0ZXASDQoFdmFsdWUYAyABKAESKAoJY2VydGFpbnR5GAQgASgOMhUua2F0YWxhYi52MS5DZXJ0YWludHkSMQoNbGFzdF9wcmFjdGljZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGZmFkaW5nGAYgASgIEg8KB3JlYXNvbnMYByADKAkiKQoTUmVzZXRDb25jZXB0UmVxdWVzdBISCgpjb25jZXB0X2lkGAEgASgJIhYKFFJlc2V0Q29uY2VwdFJlc3BvbnNlIiYKD05vdGVIaW50UmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSISChBOb3RlSGludFJlc3BvbnNlIqgBCgdQcm9maWxlEjcKCmltcG9ydGFuY2UYASADKAsyIy5rYXRhbGFiLnYxLlByb2ZpbGUuSW1wb3J0YW5jZUVudHJ5Eg8KB21pbnV0ZXMYAiABKAUSEAoIbGFuZ3VhZ2UYAyABKAkSDgoGc3RyZWFrGAQgASgIGjEKD0ltcG9ydGFuY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIhMKEUdldFByb2ZpbGVSZXF1ZXN0IloKEkdldFByb2ZpbGVSZXNwb25zZRIkCgdwcm9maWxlGAEgASgLMhMua2F0YWxhYi52MS5Qcm9maWxlEg0KBXNhdmVkGAIgASgIEg8KB3ZlcnNpb24YAyABKAMiSwoSU2F2ZVByb2ZpbGVSZXF1ZXN0EiQKB3Byb2ZpbGUYASABKAsyEy5rYXRhbGFiLnYxLlByb2ZpbGUSDwoHdmVyc2lvbhgCIAEoAyImChNTYXZlUHJvZmlsZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAMi0gEKClRvZGF5RW50cnkSIwoEa2luZBgBIAEoDjIVLmthdGFsYWIudjEuVG9kYXlLaW5kEg4KBnRhcmdldBgCIAEoCRIhCgN3aHkYAyABKA4yFC5rYXRhbGFiLnYxLlRvZGF5V2h5Eg4KBnJlYXNvbhgEIAEoCRIQCghjb25jZXB0cxgFIAMoCRIPCgdtaW51dGVzGAYgASgFEiUKBXN0YXRlGAcgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlEhIKCnJldmlld19mb3IYCCABKAkikQEKBVRvZGF5EgsKA2RheRgBIAEoCRInCgdlbnRyaWVzGAIgAygLMhYua2F0YWxhYi52MS5Ub2RheUVudHJ5Eg8KB21pbnV0ZXMYAyABKAUSDAoEbm90ZRgEIAEoCRIPCgd2ZXJzaW9uGAUgASgDEg4KBnN0cmVhaxgGIAEoBRISCgpkb25lX3RvZGF5GAcgASgIIh4KD0dldFRvZGF5UmVxdWVzdBILCgNkYXkYASABKAkiNAoQR2V0VG9kYXlSZXNwb25zZRIgCgV0b2RheRgBIAEoCzIRLmthdGFsYWIudjEuVG9kYXkibQoXQ2hhbmdlVG9kYXlFbnRyeVJlcXVlc3QSCwoDZGF5GAEgASgJEg0KBWluZGV4GAIgASgFEiUKBXN0YXRlGAMgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlEg8KB3ZlcnNpb24YBCABKAMiPAoYQ2hhbmdlVG9kYXlFbnRyeVJlc3BvbnNlEiAKBXRvZGF5GAEgASgLMhEua2F0YWxhYi52MS5Ub2RheSI0ChRBZGRUb2RheUVudHJ5UmVxdWVzdBILCgNkYXkYASABKAkSDwoHdmVyc2lvbhgCIAEoAyI5ChVBZGRUb2RheUVudHJ5UmVzcG9uc2USIAoFdG9kYXkYASABKAsyES5rYXRhbGFiLnYxLlRvZGF5IhwKGkdldFByYWN0aWNlU2V0dGluZ3NSZXF1ZXN0IjAKG0dldFByYWN0aWNlU2V0dGluZ3NSZXNwb25zZRIRCglpbnRlcnZhbHMYASADKAUiMAobU2F2ZVByYWN0aWNlU2V0dGluZ3NSZXF1ZXN0EhEKCWludGVydmFscxgBIAMoBSIeChxTYXZlUHJhY3RpY2VTZXR0aW5nc1Jlc3BvbnNlKo8BCgtDb25jZXB0U3RlcBIcChhDT05DRVBUX1NURVBfVU5TUEVDSUZJRUQQABIUChBDT05DRVBUX1NURVBfTkVXEAESGQoVQ09OQ0VQVF9TVEVQX0xFQVJOSU5HEAISFgoSQ09OQ0VQVF9TVEVQX1NPTElEEAMSGQoVQ09OQ0VQVF9TVEVQX01BU1RFUkVEEAQqYwoJQ2VydGFpbnR5EhkKFUNFUlRBSU5UWV9VTlNQRUNJRklFRBAAEhEKDUNFUlRBSU5UWV9MT1cQARIUChBDRVJUQUlOVFlfTUVESVVNEAISEgoOQ0VSVEFJTlRZX0hJR0gQAypaCglUb2RheUtpbmQSGgoWVE9EQVlfS0lORF9VTlNQRUNJRklFRBAAEhcKE1RPREFZX0tJTkRfRVhFUkNJU0UQARIYChRUT0RBWV9LSU5EX0VYUExBSU5FUhACKrkBCghUb2RheVdoeRIZChVUT0RBWV9XSFlfVU5TUEVDSUZJRUQQABITCg9UT0RBWV9XSFlfU1RBUlQQARISCg5UT0RBWV9XSFlfUEFUSBACEhEKDVRPREFZX1dIWV9HQVAQAxIVChFUT0RBWV9XSFlfRVhQTEFJThAEEhUKEVRPREFZX1dIWV9TVFJFVENIEAUSEgoOVE9EQVlfV0hZX01PUkUQBhIUChBUT0RBWV9XSFlfUkVWSUVXEAcqiAEKClRvZGF5U3RhdGUSGwoXVE9EQVlfU1RBVEVfVU5TUEVDSUZJRUQQABIUChBUT0RBWV9TVEFURV9PUEVOEAESFAoQVE9EQVlfU1RBVEVfRE9ORRACEhcKE1RPREFZX1NUQVRFX05PVF9OT1cQAxIYChRUT0RBWV9TVEFURV9UT09fRUFTWRAEMu0GCg9QcmFjdGljZVNlcnZpY2USVAoNR2V0Q29uY2VwdE1hcBIgLmthdGFsYWIudjEuR2V0Q29uY2VwdE1hcFJlcXVlc3QaIS5rYXRhbGFiLnYxLkdldENvbmNlcHRNYXBSZXNwb25zZRJRCgxSZXNldENvbmNlcHQSHy5rYXRhbGFiLnYxLlJlc2V0Q29uY2VwdFJlcXVlc3QaIC5rYXRhbGFiLnYxLlJlc2V0Q29uY2VwdFJlc3BvbnNlEkUKCE5vdGVIaW50Ehsua2F0YWxhYi52MS5Ob3RlSGludFJlcXVlc3QaHC5rYXRhbGFiLnYxLk5vdGVIaW50UmVzcG9uc2USSwoKR2V0UHJvZmlsZRIdLmthdGFsYWIudjEuR2V0UHJvZmlsZVJlcXVlc3QaHi5rYXRhbGFiLnYxLkdldFByb2ZpbGVSZXNwb25zZRJOCgtTYXZlUHJvZmlsZRIeLmthdGFsYWIudjEuU2F2ZVByb2ZpbGVSZXF1ZXN0Gh8ua2F0YWxhYi52MS5TYXZlUHJvZmlsZVJlc3BvbnNlEkUKCEdldFRvZGF5Ehsua2F0YWxhYi52MS5HZXRUb2RheVJlcXVlc3QaHC5rYXRhbGFiLnYxLkdldFRvZGF5UmVzcG9uc2USXQoQQ2hhbmdlVG9kYXlFbnRyeRIjLmthdGFsYWIudjEuQ2hhbmdlVG9kYXlFbnRyeVJlcXVlc3QaJC5rYXRhbGFiLnYxLkNoYW5nZVRvZGF5RW50cnlSZXNwb25zZRJUCg1BZGRUb2RheUVudHJ5EiAua2F0YWxhYi52MS5BZGRUb2RheUVudHJ5UmVxdWVzdBohLmthdGFsYWIudjEuQWRkVG9kYXlFbnRyeVJlc3BvbnNlEmYKE0dldFByYWN0aWNlU2V0dGluZ3MSJi5rYXRhbGFiLnYxLkdldFByYWN0aWNlU2V0dGluZ3NSZXF1ZXN0Gicua2F0YWxhYi52MS5HZXRQcmFjdGljZVNldHRpbmdzUmVzcG9uc2USaQoUU2F2ZVByYWN0aWNlU2V0dGluZ3MSJy5rYXRhbGFiLnYxLlNhdmVQcmFjdGljZVNldHRpbmdzUmVxdWVzdBooLmthdGFsYWIudjEuU2F2ZVByYWN0aWNlU2V0dGluZ3NSZXNwb25zZUKKAQoOY29tLmthdGFsYWIudjFCDVByYWN0aWNlUHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.GetConceptMapRequest
@@ -336,6 +336,15 @@ export type TodayEntry = Message<"katalab.v1.TodayEntry"> & {
    * @generated from field: katalab.v1.TodayState state = 7;
    */
   state: TodayState;
+
+  /**
+   * For a review: the exercise it counts for; the same as target unless a
+   * sibling of the same concept comes instead. Open it as
+   * /<target>?review=<review_for>.
+   *
+   * @generated from field: string review_for = 8;
+   */
+  reviewFor: string;
 };
 
 /**
@@ -379,6 +388,21 @@ export type Today = Message<"katalab.v1.Today"> & {
    * @generated from field: int64 version = 5;
    */
   version: bigint;
+
+  /**
+   * Days in a row with the list done, one free day a week; 0 when the
+   * member has switched the streak off.
+   *
+   * @generated from field: int32 streak = 6;
+   */
+  streak: number;
+
+  /**
+   * Today's list is done.
+   *
+   * @generated from field: bool done_today = 7;
+   */
+  doneToday: boolean;
 };
 
 /**
@@ -515,6 +539,68 @@ export type AddTodayEntryResponse = Message<"katalab.v1.AddTodayEntryResponse"> 
  */
 export const AddTodayEntryResponseSchema: GenMessage<AddTodayEntryResponse> = /*@__PURE__*/
   messageDesc(file_katalab_v1_practice, 19);
+
+/**
+ * @generated from message katalab.v1.GetPracticeSettingsRequest
+ */
+export type GetPracticeSettingsRequest = Message<"katalab.v1.GetPracticeSettingsRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.GetPracticeSettingsRequest.
+ * Use `create(GetPracticeSettingsRequestSchema)` to create a new message.
+ */
+export const GetPracticeSettingsRequestSchema: GenMessage<GetPracticeSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 20);
+
+/**
+ * @generated from message katalab.v1.GetPracticeSettingsResponse
+ */
+export type GetPracticeSettingsResponse = Message<"katalab.v1.GetPracticeSettingsResponse"> & {
+  /**
+   * Days until the next review, one per step; 2 to 10 steps, rising.
+   *
+   * @generated from field: repeated int32 intervals = 1;
+   */
+  intervals: number[];
+};
+
+/**
+ * Describes the message katalab.v1.GetPracticeSettingsResponse.
+ * Use `create(GetPracticeSettingsResponseSchema)` to create a new message.
+ */
+export const GetPracticeSettingsResponseSchema: GenMessage<GetPracticeSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 21);
+
+/**
+ * @generated from message katalab.v1.SavePracticeSettingsRequest
+ */
+export type SavePracticeSettingsRequest = Message<"katalab.v1.SavePracticeSettingsRequest"> & {
+  /**
+   * @generated from field: repeated int32 intervals = 1;
+   */
+  intervals: number[];
+};
+
+/**
+ * Describes the message katalab.v1.SavePracticeSettingsRequest.
+ * Use `create(SavePracticeSettingsRequestSchema)` to create a new message.
+ */
+export const SavePracticeSettingsRequestSchema: GenMessage<SavePracticeSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 22);
+
+/**
+ * @generated from message katalab.v1.SavePracticeSettingsResponse
+ */
+export type SavePracticeSettingsResponse = Message<"katalab.v1.SavePracticeSettingsResponse"> & {
+};
+
+/**
+ * Describes the message katalab.v1.SavePracticeSettingsResponse.
+ * Use `create(SavePracticeSettingsResponseSchema)` to create a new message.
+ */
+export const SavePracticeSettingsResponseSchema: GenMessage<SavePracticeSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 23);
 
 /**
  * @generated from enum katalab.v1.ConceptStep
@@ -663,6 +749,13 @@ export enum TodayWhy {
    * @generated from enum value: TODAY_WHY_MORE = 6;
    */
   MORE = 6,
+
+  /**
+   * A solved exercise again, before it fades (story 5).
+   *
+   * @generated from enum value: TODAY_WHY_REVIEW = 7;
+   */
+  REVIEW = 7,
 }
 
 /**
@@ -803,6 +896,25 @@ export const PracticeService: GenService<{
     methodKind: "unary";
     input: typeof AddTodayEntryRequestSchema;
     output: typeof AddTodayEntryResponseSchema;
+  },
+  /**
+   * GetPracticeSettings and SavePracticeSettings are for admins: the review
+   * intervals (FR-012).
+   *
+   * @generated from rpc katalab.v1.PracticeService.GetPracticeSettings
+   */
+  getPracticeSettings: {
+    methodKind: "unary";
+    input: typeof GetPracticeSettingsRequestSchema;
+    output: typeof GetPracticeSettingsResponseSchema;
+  },
+  /**
+   * @generated from rpc katalab.v1.PracticeService.SavePracticeSettings
+   */
+  savePracticeSettings: {
+    methodKind: "unary";
+    input: typeof SavePracticeSettingsRequestSchema;
+    output: typeof SavePracticeSettingsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_katalab_v1_practice, 0);

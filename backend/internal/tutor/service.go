@@ -29,8 +29,11 @@ type Service struct {
 	// Counted may be nil. It is told of every question that was paid for,
 	// for the concept map; never of its text.
 	Counted func(ctx context.Context, actor kernel.Actor, exercise string)
-	Now     kernel.Clock
-	NewID   kernel.IDs
+	// Coach may be nil; then nothing is offered on For You. It returns the
+	// learner's progress as text: concept map, what matters, today's list.
+	Coach func(ctx context.Context, actor kernel.Actor) (string, error)
+	Now   kernel.Clock
+	NewID kernel.IDs
 
 	mu sync.Mutex
 	// asking are the accounts that are being answered.
@@ -40,6 +43,9 @@ type Service struct {
 	addresses map[string]int
 	cleaned   time.Time
 }
+
+// ForYou is the exercise id of questions on the For You page.
+const ForYou = "for-you"
 
 var (
 	errNone    = kernel.Fail(kernel.Precondition, "there is no tutor here; the operator has to set KATALAB_SECRET_KEY")
@@ -143,6 +149,9 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 		return Message{}, errNone
 	}
 	e, ok := s.Catalogue.Exercise(exercise)
+	if exercise == ForYou {
+		e, ok = Exercise{ID: ForYou, Name: "For You"}, s.Coach != nil && !actor.Guest
+	}
 	if !ok {
 		return Message{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
 	}
@@ -156,6 +165,14 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 		return Message{}, kernel.Fail(kernel.Precondition, "the tutor does not offer this at the moment; please reload the page")
 	}
 	f := offers[i]
+	if (exercise == ForYou) != (f.Place == AtForYou) {
+		return Message{}, kernel.Fail(kernel.Invalid, "this function belongs to another page")
+	}
+	if exercise == ForYou {
+		if e.Description, err = s.Coach(ctx, actor); err != nil {
+			return Message{}, err
+		}
+	}
 	if err := q.check(f); err != nil {
 		return Message{}, err
 	}

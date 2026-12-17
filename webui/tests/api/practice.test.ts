@@ -5,7 +5,8 @@ import { describe, expect, inject, it } from 'vitest';
 import { WorkState } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { Certainty, ConceptStep, TodayKind, TodayState, TodayWhy } from '../../src/lib/gen/katalab/v1/practice_pb.js';
 import { RunVerdict } from '../../src/lib/gen/katalab/v1/run_pb.js';
-import { agree, ask, Browser, check, newPerson, refused, withTutor } from './client.js';
+import { agree, ask, Browser, check, newPerson, refused, signedIn, withTutor } from './client.js';
+import { TutorPlace } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
 
 const file = (path: string) => readFileSync(new URL(`../../../backend/exercises/${path}`, import.meta.url), 'utf8');
 
@@ -247,3 +248,96 @@ describe.runIf(inject('hasRunner'))("today's list after runs", () => {
 		expect(seen.entries.map((e) => e.target)).toEqual(t.entries.map((e) => e.target));
 	});
 });
+
+describe('reviews', () => {
+	it('change neither saved work nor what is solved, and need an account', async () => {
+		const p = await newPerson();
+		const me = p.browser;
+		const id = 'rustlings/variables1';
+		await me.courses.saveWork({ exerciseId: id, source: 'mine', version: 0n });
+		if (inject('hasRunner')) {
+			// A review run of an unsolved exercise solves nothing, even when it passes (SC-005).
+			const passed = await checkReview(me, id, file('rustlings/01_variables/variables1.solution.rs'), id);
+			expect(passed).toBe(RunVerdict.SOLVED);
+			const { work } = await me.courses.getExercise({ id });
+			expect(work).toMatchObject({ source: 'mine', version: 1n, state: WorkState.STARTED });
+			// It is noted for the concept map, as a review and not as a solution.
+			const map = await me.practice.getConceptMap({});
+			expect(map.levels.find((l) => l.conceptId === 'variables')?.reasons.join(' ') ?? '').not.toContain('Solved');
+		}
+	});
+
+	it('have intervals that only admins change', async () => {
+		const me = (await newPerson()).browser;
+		await refused(me.practice.getPracticeSettings({}), Code.PermissionDenied);
+		await refused(me.practice.savePracticeSettings({ intervals: [1, 2] }), Code.PermissionDenied);
+		const admin = await signedIn();
+		expect((await admin.practice.getPracticeSettings({})).intervals).toEqual([1, 3, 7, 16, 35]);
+		await refused(admin.practice.savePracticeSettings({ intervals: [3, 2] }), Code.InvalidArgument);
+		await refused(admin.practice.savePracticeSettings({ intervals: [5] }), Code.InvalidArgument);
+		await admin.practice.savePracticeSettings({ intervals: [2, 4, 8] });
+		expect((await admin.practice.getPracticeSettings({})).intervals).toEqual([2, 4, 8]);
+		await admin.practice.savePracticeSettings({ intervals: [1, 3, 7, 16, 35] });
+	});
+	// When reviews fall due, which come, and that they take half of the time at
+	// most needs days to pass: practice/review_test.go.
+});
+
+describe('the tutor on For You', () => {
+	it('gets the concept map, what matters and the list, and nothing else about the person', async () => {
+		await withTutor();
+		const p = await newPerson();
+		const me = p.browser;
+		await me.practice.saveProfile({ profile: { importance: { concurrency: 4 }, minutes: 20, language: 'rust', streak: true }, version: 0n });
+		await me.practice.getToday({ day: today() });
+		const { offers, askFor } = await me.tutor.getTutor({ exerciseId: 'for-you' });
+		const coach = offers.find((o) => o.place === TutorPlace.FOR_YOU)!;
+		expect(coach.name).toBe('What should I work on?');
+		await me.tutor.agreeToTutor({ providerIds: askFor.map((a) => a.providerId) });
+		let answer = '';
+		for await (const { event } of me.tutor.askTutor({ exerciseId: 'for-you', functionId: coach.functionId, question: 'What next?' })) {
+			if (event.case === 'answer') answer = event.value.text;
+		}
+		expect(answer).toContain('What next?');
+		const sent = JSON.stringify(((await (await fetch(inject('model') + '/asked')).json()) as { body: unknown }[]).at(-1)!.body);
+		expect(sent).toContain('<progress>');
+		expect(sent).toContain('concurrency 4');
+		expect(sent).toContain('/rustlings/intro1');
+		expect(sent).not.toContain(p.email);
+		expect(sent).not.toContain('<code_now>');
+		// Only on For You, and not about exercises; questions there do not count for the map.
+		await refused(collect(me.tutor.askTutor({ exerciseId: 'rustlings/if1', functionId: coach.functionId, question: 'x' })), Code.InvalidArgument);
+		expect((await me.practice.getConceptMap({})).levels).toEqual([]);
+		await refused(collect(new Browser().tutor.askTutor({ exerciseId: 'for-you', functionId: coach.functionId, question: 'x' })), Code.Unauthenticated);
+	});
+});
+
+describe('the streak', () => {
+	it('counts a day once its list is done, and is gone when switched off', async () => {
+		const me = (await newPerson()).browser;
+		await me.practice.saveProfile({ profile: { importance: {}, minutes: 10, language: 'rust', streak: true }, version: 0n });
+		let t = (await me.practice.getToday({ day: today() })).today!;
+		expect([t.streak, t.doneToday]).toEqual([0, false]);
+		const explainer = t.entries.findIndex((e) => e.kind === TodayKind.EXPLAINER);
+		t = (await me.practice.changeTodayEntry({ day: t.day, index: explainer, state: TodayState.DONE, version: t.version })).today!;
+		for (const [i, e] of t.entries.entries()) {
+			if (e.state === TodayState.OPEN) t = (await me.practice.changeTodayEntry({ day: t.day, index: i, state: TodayState.NOT_NOW, version: t.version })).today!;
+		}
+		t = (await me.practice.getToday({ day: today() })).today!;
+		expect([t.streak, t.doneToday]).toEqual([1, true]);
+		const { version } = await me.practice.getProfile({});
+		await me.practice.saveProfile({ profile: { importance: {}, minutes: 10, language: 'rust', streak: false }, version });
+		t = (await me.practice.getToday({ day: today() })).today!;
+		expect([t.streak, t.doneToday]).toEqual([0, true]);
+	});
+});
+
+async function collect(stream: AsyncIterable<unknown>) {
+	for await (const _ of stream) void _;
+}
+
+async function checkReview(b: Browser, exerciseId: string, source: string, reviewFor: string) {
+	for await (const { event } of b.runs.checkSolution({ exerciseId, source, reviewFor })) {
+		if (event.case === 'result') return event.value.verdict;
+	}
+}

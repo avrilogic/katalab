@@ -48,7 +48,7 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 		info.ResponseHeader().Set("X-Accel-Buffering", "no")
 	}
 	arrived, started := time.Now(), time.Time{}
-	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, func(o run.Outlook) error {
+	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, r.ReviewFor, func(o run.Outlook) error {
 		if o.Position == 0 {
 			started = time.Now()
 			return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Started{Started: &pb.RunStarted{}}})

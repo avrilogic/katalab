@@ -34,6 +34,11 @@ service PracticeService {
   // AddTodayEntry adds one more entry; `failed_precondition` if there is
   // none left.
   rpc AddTodayEntry(AddTodayEntryRequest) returns (AddTodayEntryResponse);
+
+  // GetPracticeSettings and SavePracticeSettings are for admins: the review
+  // intervals (FR-012).
+  rpc GetPracticeSettings(GetPracticeSettingsRequest) returns (GetPracticeSettingsResponse);
+  rpc SavePracticeSettings(SavePracticeSettingsRequest) returns (SavePracticeSettingsResponse);
 }
 
 enum ConceptStep {
@@ -141,6 +146,8 @@ enum TodayWhy {
   TODAY_WHY_STRETCH = 5;
   // Asked for one more.
   TODAY_WHY_MORE = 6;
+  // A solved exercise again, before it fades (story 5).
+  TODAY_WHY_REVIEW = 7;
 }
 
 enum TodayState {
@@ -161,6 +168,10 @@ message TodayEntry {
   repeated string concepts = 5;
   int32 minutes = 6;
   TodayState state = 7;
+  // For a review: the exercise it counts for; the same as target unless a
+  // sibling of the same concept comes instead. Open it as
+  // /<target>?review=<review_for>.
+  string review_for = 8;
 }
 
 message Today {
@@ -172,6 +183,11 @@ message Today {
   // Set when the list has changed because the profile has; empty otherwise.
   string note = 4;
   int64 version = 5;
+  // Days in a row with the list done, one free day a week; 0 when the
+  // member has switched the streak off.
+  int32 streak = 6;
+  // Today's list is done.
+  bool done_today = 7;
 }
 
 message GetTodayRequest {
@@ -204,3 +220,16 @@ message AddTodayEntryRequest {
 message AddTodayEntryResponse {
   Today today = 1;
 }
+
+message GetPracticeSettingsRequest {}
+
+message GetPracticeSettingsResponse {
+  // Days until the next review, one per step; 2 to 10 steps, rising.
+  repeated int32 intervals = 1;
+}
+
+message SavePracticeSettingsRequest {
+  repeated int32 intervals = 1;
+}
+
+message SavePracticeSettingsResponse {}

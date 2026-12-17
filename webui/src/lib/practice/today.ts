@@ -25,8 +25,21 @@ export const whyWords: Record<TodayWhy, string> = {
 	[TodayWhy.GAP]: 'Catch up',
 	[TodayWhy.EXPLAIN]: 'Explained',
 	[TodayWhy.STRETCH]: 'Stretch',
-	[TodayWhy.MORE]: 'One more'
+	[TodayWhy.MORE]: 'One more',
+	[TodayWhy.REVIEW]: 'Review'
 };
+
+/** Where an entry of an exercise leads: a review opens a copy. */
+export function hrefOf(target: string, reviewFor: string): string {
+	return reviewFor ? `/${target}?review=${encodeURIComponent(reviewFor)}` : `/${target}`;
+}
+
+/** The streak in words; empty when there is none. */
+export function streakWords(days: number, doneToday: boolean): string {
+	if (days === 0) return '';
+	const n = days === 1 ? '1 day' : `${days} days`;
+	return doneToday ? `${n} in a row, today included.` : `${n} in a row so far.`;
+}
 
 /** The first question of a new member: what they want. */
 export const goals = [
