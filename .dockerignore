@@ -12,5 +12,7 @@ webui/.svelte-kit
 **/*.md
 # The introductions of the lessons are built into the binary.
 !backend/exercises/**/*.md
+# And the texts of the problems (spec 009).
+!backend/problems/**/*.md
 # The legal texts are served from the image.
 !legal/*.md
