@@ -350,7 +350,8 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 			continue
 		}
 		res.Verdict = st.failure
-		oom, err := box.OutOfMemory(ctx, out.ExitCode == 137 || out.ExitCode == -1)
+		// 128: under gVisor the sandbox itself may end with the program.
+		oom, err := box.OutOfMemory(ctx, out.ExitCode == 137 || out.ExitCode == 128 || out.ExitCode == -1)
 		if err != nil {
 			return Result{}, err
 		}
