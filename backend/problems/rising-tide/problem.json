@@ -1,0 +1,20 @@
+{
+  "title": "Rising Tide",
+  "difficulty": "hard",
+  "classic": "swim in rising water (Dijkstra on the highest step)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "earliest_crossing",
+  "params": [
+    {
+      "name": "flat",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "From 1 × 1 up to 100 × 100 squares, heights between 0 and 10^6."
+}

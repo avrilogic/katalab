@@ -1,0 +1,21 @@
+{
+  "title": "Bracket Worksheet",
+  "difficulty": "medium",
+  "classic": "generate parentheses (backtracking)",
+  "concepts": [
+    "strings",
+    "control-flow"
+  ],
+  "function": "nested_strings",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "string[]"
+  },
+  "limits": "0 ≤ n ≤ 7.",
+  "any_order": true
+}

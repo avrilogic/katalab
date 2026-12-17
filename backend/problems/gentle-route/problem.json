@@ -1,0 +1,20 @@
+{
+  "title": "Gentle Route",
+  "difficulty": "medium",
+  "classic": "path with minimum effort (Dijkstra on the largest step)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "least_steepness",
+  "params": [
+    {
+      "name": "heights",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "From 1 × 1 up to 100 × 100 squares, heights between 0 and 10^6."
+}

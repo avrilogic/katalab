@@ -1,0 +1,28 @@
+{
+  "title": "Letter by Letter",
+  "difficulty": "hard",
+  "classic": "word ladder (breadth-first search)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "fewest_moves",
+  "params": [
+    {
+      "name": "start",
+      "type": "string"
+    },
+    {
+      "name": "goal",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 2,000 words; start, goal and every word have the same length, 1 to 8 lowercase letters."
+}

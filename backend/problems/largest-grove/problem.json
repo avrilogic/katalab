@@ -1,0 +1,19 @@
+{
+  "title": "Largest Grove",
+  "difficulty": "medium",
+  "classic": "max area of island (flood fill)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "largest_grove",
+  "params": [
+    {
+      "name": "survey",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 200 × 200 squares, each 0 or 1."
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Unknown Alphabet",
+  "difficulty": "hard",
+  "classic": "alien dictionary (topological sort)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "letter_order",
+  "params": [
+    {
+      "name": "words",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Up to 1,000 words of 1 to 20 lowercase letters a to z."
+}

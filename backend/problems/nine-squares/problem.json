@@ -1,0 +1,20 @@
+{
+  "title": "Nine by Nine",
+  "difficulty": "hard",
+  "classic": "sudoku solver (backtracking)",
+  "concepts": [
+    "collections",
+    "bits"
+  ],
+  "function": "fill_grid",
+  "params": [
+    {
+      "name": "grid",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int[][]"
+  },
+  "limits": "Always 9 × 9 cells with digits 1 to 9, or 0 for an empty cell; every puzzle has exactly one solution."
+}

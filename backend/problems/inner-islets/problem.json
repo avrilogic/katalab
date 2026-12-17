@@ -1,0 +1,19 @@
+{
+  "title": "Inner Islets",
+  "difficulty": "medium",
+  "classic": "number of closed islands (flood fill from the border)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "inner_islets",
+  "params": [
+    {
+      "name": "photo",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 200 × 200 squares, each 0 or 1."
+}

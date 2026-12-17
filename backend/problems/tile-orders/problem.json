@@ -1,0 +1,21 @@
+{
+  "title": "Tile Shuffle",
+  "difficulty": "medium",
+  "classic": "permutations (backtracking)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "all_orders",
+  "params": [
+    {
+      "name": "letters",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string[]"
+  },
+  "limits": "Up to 6 different lowercase letters.",
+  "any_order": true
+}
