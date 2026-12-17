@@ -1,0 +1,19 @@
+{
+  "title": "Rest After Selling",
+  "difficulty": "medium",
+  "classic": "best time to buy and sell a stock with cooldown (state machine DP)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "best_with_rest",
+  "params": [
+    {
+      "name": "prices",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 days with prices between 0 and 10,000."
+}

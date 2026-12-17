@@ -1,0 +1,19 @@
+{
+  "title": "Even Loads",
+  "difficulty": "medium",
+  "classic": "partition equal subset sum (subset sum)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "even_loads",
+  "params": [
+    {
+      "name": "crates",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 200 crates of 1 to 100 kg each."
+}

@@ -156,7 +156,13 @@
       "problems": [
         "stair-ways",
         "house-robber",
-        "coin-change"
+        "coin-change",
+        "toll-stairs",
+        "lake-benches",
+        "camp-cipher",
+        "rising-form",
+        "glued-words",
+        "even-loads"
       ]
     },
     {
@@ -168,7 +174,13 @@
       "problems": [
         "grid-paths",
         "common-subsequence",
-        "edit-distance"
+        "edit-distance",
+        "back-forth",
+        "crossed-signals",
+        "uphill-trail",
+        "painted-over",
+        "rest-trade",
+        "catalogue-search"
       ]
     },
     {
@@ -180,7 +192,12 @@
       "problems": [
         "best-stretch",
         "jump-game",
-        "gas-station"
+        "gas-station",
+        "tile-runs",
+        "preset-mixer",
+        "train-cuts",
+        "smudged-brackets",
+        "sticker-row"
       ]
     },
     {

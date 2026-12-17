@@ -1,0 +1,24 @@
+{
+  "title": "Catalogue Search",
+  "difficulty": "hard",
+  "classic": "regular expression matching ('.' and '*')",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "matches",
+  "params": [
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "pattern",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Codes of up to 30 characters (letters, digits, '-'); patterns of up to 30, which may also hold '.' and '*'."
+}

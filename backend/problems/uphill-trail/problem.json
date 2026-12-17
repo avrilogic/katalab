@@ -1,0 +1,19 @@
+{
+  "title": "Uphill Trail",
+  "difficulty": "hard",
+  "classic": "longest increasing path in a matrix (DFS with memo)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "longest_trail",
+  "params": [
+    {
+      "name": "heights",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 200 × 200 squares with heights between 0 and 10^9."
+}

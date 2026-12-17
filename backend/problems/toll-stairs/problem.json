@@ -1,0 +1,27 @@
+{
+  "title": "Toll Stairs",
+  "difficulty": "easy",
+  "classic": "min cost climbing stairs",
+  "concepts": [
+    "collections"
+  ],
+  "function": "cheapest_climb",
+  "params": [
+    {
+      "name": "tolls",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 steps with tolls between 0 and 1,000.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 250,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

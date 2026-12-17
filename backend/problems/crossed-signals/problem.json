@@ -1,0 +1,28 @@
+{
+  "title": "Crossed Signals",
+  "difficulty": "medium",
+  "classic": "interleaving strings",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "is_mix",
+  "params": [
+    {
+      "name": "first",
+      "type": "string"
+    },
+    {
+      "name": "second",
+      "type": "string"
+    },
+    {
+      "name": "heard",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Each message has up to 200 lowercase letters; heard up to 400."
+}

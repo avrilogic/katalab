@@ -1,0 +1,23 @@
+{
+  "title": "Preset Mixer",
+  "difficulty": "medium",
+  "classic": "merge triplets to form a target (greedy filter)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "can_reach",
+  "params": [
+    {
+      "name": "presets",
+      "type": "int[][]"
+    },
+    {
+      "name": "goal",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 presets of three levels between 0 and 1,000; goal has three levels in the same range."
+}
