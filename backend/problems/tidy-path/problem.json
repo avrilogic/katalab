@@ -1,0 +1,20 @@
+{
+  "title": "Tidy Paths",
+  "difficulty": "medium",
+  "classic": "simplify path (stack of directory names)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "tidy_path",
+  "params": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Up to 3,000 characters: letters, digits, '.', '_', '-' and '/'; the path starts with '/'."
+}

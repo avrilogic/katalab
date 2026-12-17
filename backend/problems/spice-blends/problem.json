@@ -1,0 +1,20 @@
+{
+  "title": "Spice Blends",
+  "difficulty": "medium",
+  "classic": "group anagrams (hash map with a sorted key)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "count_blends",
+  "params": [
+    {
+      "name": "labels",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 labels, each 1 to 100 lowercase letters a to z."
+}

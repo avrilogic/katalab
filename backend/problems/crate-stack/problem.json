@@ -1,0 +1,24 @@
+{
+  "title": "Lightest Crate on the Stack",
+  "difficulty": "medium",
+  "classic": "min stack (stack of minimums)",
+  "concepts": [
+    "collections",
+    "strings"
+  ],
+  "function": "stack_log",
+  "params": [
+    {
+      "name": "ops",
+      "type": "string[]"
+    },
+    {
+      "name": "weights",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 operations; weights between -10^9 and 10^9."
+}

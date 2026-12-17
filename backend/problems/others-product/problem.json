@@ -1,0 +1,27 @@
+{
+  "title": "Bypass One Stage",
+  "difficulty": "medium",
+  "classic": "product of array except self (prefix and suffix products)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "best_bypass",
+  "params": [
+    {
+      "name": "gains",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 gains between -100 and 100; at most nine of them are larger than 1 or smaller than -1, so every product fits in 64 bits.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 620,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

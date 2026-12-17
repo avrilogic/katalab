@@ -1,0 +1,19 @@
+{
+  "title": "Bumper Carts",
+  "difficulty": "medium",
+  "classic": "asteroid collision (stack)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "remaining_carts",
+  "params": [
+    {
+      "name": "carts",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 carts; each value between -10^9 and 10^9, never 0."
+}
