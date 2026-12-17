@@ -75,7 +75,7 @@ func TestComplete(t *testing.T) {
 			}
 		}
 	}
-	if count != 54 || len(all) != count || !exists("course.json") {
+	if count < 54 || len(all) != count || !exists("course.json") {
 		t.Errorf("%d problems", count)
 	}
 }

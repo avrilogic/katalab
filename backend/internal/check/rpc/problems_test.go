@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -359,15 +360,20 @@ func TestHarnesses(t *testing.T) {
 }
 
 // FR-004: for every problem and language, the reference solution passes
-// every case and the starter does not.
+// every case and the starter does not. KATALAB_TEST_PROBLEMS, a list of ids
+// separated by commas, checks only those, while problems are written.
 func TestProblems(t *testing.T) {
 	r := problemRunner(t)
 	course, all := problems.Load()
 	c := catalogue.Embedded()
+	only := strings.Split(os.Getenv("KATALAB_TEST_PROBLEMS"), ",")
 	var wg sync.WaitGroup
 	places := make(chan struct{}, 4)
 	for _, pt := range course.Patterns {
 		for _, id := range pt.Problems {
+			if only[0] != "" && !slices.Contains(only, id) {
+				continue
+			}
 			for _, lang := range all[id].Langs {
 				l := struct{ ID string }{lang}
 				e, ok := c.Exercise(catalogue.ProblemExercise(course.ID, id, l.ID))
