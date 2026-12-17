@@ -1,0 +1,23 @@
+{
+  "title": "Back and Forth",
+  "difficulty": "medium",
+  "classic": "target sum (counting sign choices)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "count_endings",
+  "params": [
+    {
+      "name": "moves",
+      "type": "int[]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 40 moves of length 0 to 100; −4,000 ≤ target ≤ 4,000."
+}

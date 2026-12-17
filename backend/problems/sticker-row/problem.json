@@ -1,0 +1,27 @@
+{
+  "title": "Sticker Row",
+  "difficulty": "hard",
+  "classic": "candy (two passes)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "fewest_stickers",
+  "params": [
+    {
+      "name": "points",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 children with 0 to 10^9 points each.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 270,
+    "python": 610,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

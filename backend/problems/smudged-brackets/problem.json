@@ -1,0 +1,19 @@
+{
+  "title": "Smudged Brackets",
+  "difficulty": "medium",
+  "classic": "valid parenthesis string with wildcards (greedy range)",
+  "concepts": [
+    "strings"
+  ],
+  "function": "could_balance",
+  "params": [
+    {
+      "name": "line",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 signs, each '(', ')' or '*'."
+}

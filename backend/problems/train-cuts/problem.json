@@ -1,0 +1,20 @@
+{
+  "title": "Cutting the Train",
+  "difficulty": "medium",
+  "classic": "partition labels (greedy by last occurrence)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "cut_train",
+  "params": [
+    {
+      "name": "wagons",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 wagons labelled with lowercase letters."
+}

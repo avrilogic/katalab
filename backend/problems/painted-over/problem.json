@@ -1,0 +1,24 @@
+{
+  "title": "Painted Over",
+  "difficulty": "hard",
+  "classic": "distinct subsequences",
+  "concepts": [
+    "strings",
+    "numbers"
+  ],
+  "function": "count_keepings",
+  "params": [
+    {
+      "name": "banner",
+      "type": "string"
+    },
+    {
+      "name": "word",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "A banner of up to 1,000 lowercase letters and a word of up to 1,000; the count modulo 1,000,000,007."
+}
