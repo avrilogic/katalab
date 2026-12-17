@@ -118,7 +118,7 @@ func tags(course string) map[string][]string {
 	return t
 }
 
-var suffix = map[string]string{"rust": ".rs", "c": ".c"}
+var suffix = map[string]string{"rust": ".rs", "c": ".c", "go": ".go", "python": ".py"}
 
 // Load returns every course, in the order of the folders' names backwards, so
 // that Rustlings comes first. The files are part of the program, so a mistake

@@ -1,0 +1,79 @@
+# Implementation Plan: Algorithms and Data Structures
+
+**Branch**: `009-algorithms` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
+
+This plan covers step 1 of the spec's order of building: story 3 (Go and
+Python in the runner), then story 1 with the harnesses and the first 18
+problems. "Too slow", the roadmap and the rest of the first wave (step 2) get
+their part here when their turn comes.
+
+## Go and Python in the runner (story 3)
+
+Measured on 2026-12-17 in the sandbox image:
+
+| | |
+|---|---|
+| Go 1.27, without tests and documents | 187 MB |
+| its build cache of the whole standard library | 176 MB |
+| Python 3.13 of Debian | about 50 MB |
+| `go build` of a solution with a cold cache in 64 MB of `/tmp` | 4 s, 33 MB written |
+| the same with the cache of the image, read-only | 0.2 s |
+
+So the cache is made when the image is built, for every package of the
+standard library, plus the facts `go vet` needs for the packages solutions
+usually import, and the sandbox reads it without writing (`GOCACHE`,
+`GOFLAGS=-trimpath` the same in both). A package outside that set fails in
+`go vet` with "not in std"; that is a limit of a standard-library-only
+sandbox and is named in `docu/runner.md`. No cgo, no network, no other
+toolchain (`GOTOOLCHAIN=local`, `GOPROXY=off`).
+
+Python runs isolated (`-I`, no environment, no user site) and without
+bytecode files (`-B`); compiling the text first makes a syntax error "does not
+compile".
+
+The hostile programs of `backend/internal/check/rpc` gain Go and Python
+versions: endless loop, memory, goroutines and threads, processes and fork
+bomb, network, files of the host, root, disk, output, cgo, a program that
+claims to be solved.
+
+**Rolling out** needs a new runner image on its own machine
+(`deploy/runner/update.sh`, docu/deployment.md); until then Go and Python
+problems are not offered on the public instance.
+
+## Problems (story 1)
+
+```mermaid
+flowchart LR
+    F[backend/problems/&lt;id&gt;/<br/>problem.json, tests.json,<br/>starter.*, solution.*,<br/>explanation.md] --> CAT[catalogue]
+    CAT --> RUN[run: learner's code +<br/>harness of the language +<br/>the inputs]
+    RUN -- one sandbox --> R[runner]
+    R -- one line per case,<br/>behind a marker --> RUN
+    RUN -- compares with the expected<br/>outputs, which never leave the backend --> V[verdict]
+```
+
+**A problem is a folder** (FR-002): `problem.json` (title, statement,
+examples, limits, difficulty, pattern, concepts, the classic pattern, the
+function's signature in a small type language: `int`, `bool`, `string`,
+`int[]`, `string[]`, `int[][]`), `tests.json` (cases: arguments, expected
+result, showable), `starter.<ext>` and `solution.<ext>` for Rust, C, Go and
+Python, `explanation.md`. A course of the kind "problems" (`algorithms`) lists
+them by pattern; a test of the package proves for each problem and language
+that the reference solution passes and the starter does not (FR-004, in CI
+when a runner is there, like the other runner tests).
+
+**The harness** (FR-006) is written by the backend from the signature: a
+`main` in the learner's language that holds the inputs as literals, calls the
+learner's function for each case, and prints its result as one line of JSON
+behind a marker that is new for every run. Expected results stay in the
+backend; the runner sees inputs only. Printing for debugging stays possible:
+lines without the marker are the learner's.
+
+**Run and Submit** (FR-007, FR-008): "Run" sends the examples and shows input,
+expected and actual output for each; "Submit" sends every case and shows how
+many passed, the first wrong one with its number, and its input only if it is
+showable. What the learner printed is shown for "Run" only, so that hidden
+inputs cannot be printed out.
+
+**Solved per language** (FR-012): every language of a problem is an exercise
+of its own for works and runs (`algorithms/<problem>/<language>`); the course
+counts a problem as solved when one of them is.

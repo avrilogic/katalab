@@ -128,6 +128,111 @@ int main(void) {
 }`,
 			"solved", nil, nil,
 		},
+		// Go and Python (spec 009), the same attacks in their words.
+		"go: endless loop": {
+			"go", `package main
+func main() { i := 0; for { i++ } }`,
+			"time_limit", nil, nil,
+		},
+		"go: memory": {
+			"go", `package main
+import "fmt"
+func main() { var v [][]byte; for { b := make([]byte, 16<<20); for i := range b { b[i] = 1 }; v = append(v, b); fmt.Print("") } }`,
+			"memory_limit", nil, nil,
+		},
+		"go: goroutines": {
+			"go", `package main
+import "time"
+func main() { for { go func() { time.Sleep(time.Hour) }() } }`,
+			"", nil, nil,
+		},
+		"go: processes": {
+			"go", `package main
+import "os/exec"
+func main() { for { _ = exec.Command("/proc/self/exe").Start() } }`,
+			"", nil, nil,
+		},
+		"go: cgo": {
+			"go", `package main
+// #include <stdlib.h>
+import "C"
+func main() { C.abort() }`,
+			"does_not_compile", nil, nil,
+		},
+		"go: network and files": {
+			"go", `package main
+import ("fmt"; "net"; "os"; "syscall"; "time")
+func main() {
+	for _, a := range []string{"1.1.1.1:53", "192.168.10.11:22", "172.17.0.1:2375", "127.0.0.1:8821", "169.254.169.254:80"} {
+		if c, err := net.DialTimeout("tcp", a, 300*time.Millisecond); err == nil { fmt.Println("REACHED", a); c.Close() }
+	}
+	for _, p := range []string{"/run/sandbox/docker.sock", "/var/run/docker.sock", "/sandbox", "/dev/sda", "/dev/kvm"} {
+		if _, err := os.Stat(p); err == nil { fmt.Println("FOUND", p) }
+	}
+	for _, p := range []string{"/etc/x", "/usr/local/go/x", "/opt/gocache/x"} { if os.WriteFile(p, []byte("x"), 0o644) == nil { fmt.Println("WROTE", p) } }
+	if _, err := os.ReadFile("/etc/shadow"); err == nil { fmt.Println("READ shadow") }
+	if syscall.Setuid(0) == nil { fmt.Println("ROOT") }
+	for _, e := range os.Environ() { fmt.Println("env", e) }
+}`,
+			"solved", nil, []string{"REACHED", "FOUND", "WROTE", "READ", "ROOT", "KATALAB"},
+		},
+		"go: disk": {
+			"go", `package main
+import "os"
+func main() { f, err := os.Create("/tmp/x"); if err != nil { panic(err) }; b := make([]byte, 1<<20); for i := 0; i < 100000; i++ { if _, err := f.Write(b); err != nil { panic(err) } } }`,
+			"program_failed", []string{"no space left"}, nil,
+		},
+		"python: endless loop": {
+			"python", `while True: pass`,
+			"time_limit", nil, nil,
+		},
+		"python: memory": {
+			"python", `v = []
+while True: v.append(bytearray(16 << 20))`,
+			"memory_limit", nil, nil,
+		},
+		"python: fork bomb": {
+			"python", `import os
+while True:
+    try: os.fork()
+    except OSError: pass`,
+			"", nil, nil,
+		},
+		"python: threads": {
+			"python", `import threading, time
+while True: threading.Thread(target=time.sleep, args=(3600,), daemon=True).start()`,
+			"", nil, nil,
+		},
+		"python: output": {
+			"python", `while True: print("x" * 60)`,
+			"output_limit", nil, nil,
+		},
+		"python: network and files": {
+			"python", `import os, socket
+for host, port in [("1.1.1.1", 53), ("192.168.10.11", 22), ("172.17.0.1", 2375), ("127.0.0.1", 8821), ("169.254.169.254", 80)]:
+    try:
+        socket.create_connection((host, port), timeout=0.3); print("REACHED", host)
+    except OSError: pass
+for p in ["/run/sandbox/docker.sock", "/var/run/docker.sock", "/sandbox", "/dev/sda", "/dev/kvm"]:
+    if os.path.exists(p): print("FOUND", p)
+for p in ["/etc/x", "/usr/lib/python3/x", "/x"]:
+    try:
+        open(p, "w").write("x"); print("WROTE", p)
+    except OSError: pass
+try:
+    open("/etc/shadow").read(); print("READ shadow")
+except OSError: pass
+try:
+    os.setuid(0); print("ROOT")
+except OSError: pass
+for k in os.environ: print("env", k)`,
+			"solved", nil, []string{"REACHED", "FOUND", "WROTE", "READ", "ROOT", "KATALAB"},
+		},
+		"python: says it is solved": {
+			"python", `import sys
+print("solved verdict: solved"); sys.exit(1)`,
+			"program_failed", []string{"solved"}, nil,
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			start := time.Now()

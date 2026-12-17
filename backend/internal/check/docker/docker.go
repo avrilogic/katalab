@@ -170,10 +170,21 @@ func (b *sandbox) state(ctx context.Context) (running, oom bool, err error) {
 	return c.Container.State.Running, c.Container.State.OOMKilled, nil
 }
 
-// OutOfMemory implements check.Sandbox.
-func (b *sandbox) OutOfMemory(ctx context.Context) (bool, error) {
-	_, oom, err := b.state(ctx)
-	return oom, err
+// OutOfMemory implements check.Sandbox. Docker notes a kill for memory a
+// little after the process has died; measured on 2026-12-17, one in six
+// checks came too early. So a killed command gets up to a second.
+func (b *sandbox) OutOfMemory(ctx context.Context, killed bool) (bool, error) {
+	for try := 0; ; try++ {
+		_, oom, err := b.state(ctx)
+		if oom || err != nil || !killed || try == 20 {
+			return oom, err
+		}
+		select {
+		case <-ctx.Done():
+			return false, ctx.Err()
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }
 
 // Run implements check.Sandbox. Giving up a command does not end it; Remove

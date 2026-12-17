@@ -23,7 +23,7 @@ mkdir -p /sys/fs/cgroup/docker
 if ! docker image inspect "katalab-sandbox:$version" >/dev/null 2>&1; then
 	echo "importing the sandbox image"
 	tar -C /sandbox --exclude=./proc --exclude=./sys --exclude=./dev -c . | docker import \
-		--change 'ENV PATH=/opt/rust/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
+		--change 'ENV PATH=/opt/rust/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
 		- "katalab-sandbox:$version" >/dev/null
 fi
 docker tag "katalab-sandbox:$version" katalab-sandbox:current

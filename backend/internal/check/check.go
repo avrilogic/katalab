@@ -27,8 +27,10 @@ type Language string
 
 // The languages the sandbox has a compiler for.
 const (
-	Rust Language = "rust"
-	C    Language = "c"
+	Rust   Language = "rust"
+	C      Language = "c"
+	Go     Language = "go"
+	Python Language = "python"
 )
 
 // Job is one source text and how strictly to check it.
@@ -122,8 +124,10 @@ type Sandbox interface {
 	// Run returns when the command has ended, has written too much, or ctx
 	// is done; then the error is the context's.
 	Run(ctx context.Context, c Command) (Outcome, error)
-	// OutOfMemory reports whether the memory limit was hit.
-	OutOfMemory(ctx context.Context) (bool, error)
+	// OutOfMemory reports whether the memory limit was hit. killed says that
+	// the last command died of SIGKILL, as it does when the kernel takes the
+	// memory back; the sandbox may then wait a moment for its own word.
+	OutOfMemory(ctx context.Context, killed bool) (bool, error)
 	// Remove ends everything in the sandbox and leaves nothing. It works
 	// after ctx of Run is done.
 	Remove() error
@@ -152,7 +156,11 @@ type step struct {
 }
 
 // File is the name compilers show in their messages.
-var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c"}
+var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py"}
+
+// goEnv is the environment of the go command: the read-only build cache of
+// the image, made with the same flags, no network and no other toolchain.
+var goEnv = []string{"env", "HOME=/tmp", "GOCACHE=/opt/gocache", "GOTOOLCHAIN=local", "GOPROXY=off", "GOFLAGS=-trimpath", "CGO_ENABLED=0"}
 
 // Rustlings' own lint settings (dev/Cargo.toml of version 6.5).
 var (
@@ -174,6 +182,20 @@ var plainName = regexp.MustCompile(`^[a-z0-9_]+\.[a-z]+$`)
 // caller.
 func steps(j Job) []step {
 	src := file[j.Language]
+	switch j.Language {
+	case Go:
+		return []step{
+			{Build, append(slices.Clone(goEnv), "go", "build", "-o", "program", src), DoesNotCompile},
+			{Lint, append(slices.Clone(goEnv), "go", "vet", src), LintFailed},
+			{Run, []string{"./program"}, ProgramFailed},
+		}
+	case Python:
+		// Isolated: no environment, no user site, no bytecode files.
+		return []step{
+			{Build, []string{"python3", "-I", "-B", "-c", "import sys; compile(open(sys.argv[1]).read(), sys.argv[1], 'exec')", src}, DoesNotCompile},
+			{Run, []string{"python3", "-I", "-B", src}, ProgramFailed},
+		}
+	}
 	if j.Language == C {
 		gcc := append([]string{"gcc"}, cFlags...)
 		for _, w := range j.Relax {
@@ -307,7 +329,7 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 			continue
 		}
 		res.Verdict = st.failure
-		oom, err := box.OutOfMemory(ctx)
+		oom, err := box.OutOfMemory(ctx, out.ExitCode == 137 || out.ExitCode == -1)
 		if err != nil {
 			return Result{}, err
 		}

@@ -21,10 +21,10 @@ type script struct {
 	removed  int
 }
 
-func (s *script) Start(context.Context) (Sandbox, error)    { return s, nil }
-func (s *script) Count(context.Context) (int, error)        { return 0, nil }
-func (s *script) OutOfMemory(context.Context) (bool, error) { return s.oom, nil }
-func (s *script) Remove() error                             { s.removed++; return nil }
+func (s *script) Start(context.Context) (Sandbox, error)          { return s, nil }
+func (s *script) Count(context.Context) (int, error)              { return 0, nil }
+func (s *script) OutOfMemory(context.Context, bool) (bool, error) { return s.oom, nil }
+func (s *script) Remove() error                                   { s.removed++; return nil }
 func (s *script) Run(ctx context.Context, c Command) (Outcome, error) {
 	s.commands = append(s.commands, c)
 	if s.hang {

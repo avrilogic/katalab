@@ -4,6 +4,9 @@
 # sandbox's root file system inside. It needs no network and no registry:
 # what is in this image is all there is. See docu/runner.md.
 
+# --- Go, for the sandbox (spec 009) ---------------------------------------------
+FROM golang:1.27-bookworm AS go
+
 # --- What a sandbox sees -------------------------------------------------------
 FROM rust:1.100.1-slim AS sandbox
 # rustup's proxies cost time in every call, so the toolchain itself goes onto
@@ -23,6 +26,25 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs \
     && rm -rf /build /usr/local/cargo/registry
 WORKDIR /
 COPY clings.h /opt/clings/include/clings.h
+# Python 3 with its standard library only.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+    && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
+# Go without its tests and documents. The sandbox has 64 MB to write and no
+# network, so the build cache is made here, for the whole standard library,
+# and is read-only there: building then takes a fifth of a second. go vet
+# finds the facts of the packages a solution usually imports in it as well.
+COPY --from=go /usr/local/go /usr/local/go
+RUN set -eu; export PATH=/usr/local/go/bin:$PATH GOCACHE=/opt/gocache GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-trimpath; \
+    rm -rf /usr/local/go/test /usr/local/go/doc /usr/local/go/api /usr/local/go/misc; \
+    find /usr/local/go/src -name '*_test.go' -delete; \
+    find /usr/local/go/src -type d -name testdata -prune -exec rm -rf {} +; \
+    go build std; \
+    cd /tmp; { echo 'package main'; echo 'import ('; \
+      for p in bufio bytes cmp container/heap container/list container/ring errors fmt iter maps math math/big math/bits \
+               math/rand/v2 os regexp slices sort strconv strings sync sync/atomic time unicode unicode/utf8 encoding/json; do \
+        echo "_ \"$p\""; done; echo ')'; echo 'func main() {}'; } > warm.go; \
+    go vet warm.go && go build -o warm warm.go && rm -f warm warm.go; \
+    chmod -R a-w /opt/gocache
 # Nobody, and no way to become somebody.
 RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 

@@ -24,6 +24,9 @@ import 'monaco-editor/features/wordHighlighter/register.js';
 import 'monaco-editor/features/wordOperations/register.js';
 import 'monaco-editor/languages/definitions/cpp/register.js';
 import 'monaco-editor/languages/definitions/rust/register.js';
+// Go and Python, for the problems of spec 009; their ids are the languages' names.
+import 'monaco-editor/languages/definitions/go/register.js';
+import 'monaco-editor/languages/definitions/python/register.js';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 

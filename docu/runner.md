@@ -25,6 +25,14 @@ flowchart LR
      `cargo`, which would take ten times as long.
    - **C**, like a-hariti/clings: `gcc` with its warnings as errors and with
      the address and undefined-behaviour sanitizers, then run.
+   - **Go** (spec 009): `go build`, `go vet`, run. The sandbox can write only
+     64 MB and has no network, so the image brings a build cache of the whole
+     standard library, read-only; building takes a fifth of a second. `go vet`
+     has the facts of the packages solutions usually import; an unusual
+     import fails there with "not in std". No cgo.
+   - **Python** (spec 009): Python 3 of Debian with its standard library only,
+     isolated (`-I`), no bytecode files. Compiling the text first turns a
+     syntax error into "does not compile".
    Input files of an exercise go in together with the source, and a few C
    exercises name warnings that do not count. `tokio` is prebuilt.
 3. The first command that fails decides the verdict. Time and output are
@@ -64,7 +72,8 @@ registration strangers run code, so the stack stands on a machine of its own.
   `docker/sandbox-host/Dockerfile`. Rebuild, then run the hostile programs.
   Look for a new gVisor every month; it is what everything rests on.
 - The sandbox host brings its file system along and needs no registry. It
-  takes about 3 GB of disk.
+  takes about 3 GB of disk; Go and its cache add about 360 MB, Python about
+  50 MB (2026-12-17).
 
 ## Measured
 
