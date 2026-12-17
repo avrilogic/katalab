@@ -47,12 +47,19 @@ func ProblemExercise(course, problem, language string) string {
 
 // Problem is how run checks a problem.
 func Problem(p problems.Problem) run.Problem {
-	out := run.Problem{Function: p.Function, Result: run.Param{Name: p.Result.Name, Type: p.Result.Type}, AnyOrder: p.AnyOrder}
+	out := run.Problem{
+		Function: p.Function, Result: run.Param{Name: p.Result.Name, Type: p.Result.Type}, AnyOrder: p.AnyOrder,
+		LimitsMs: p.LimitsMs, Complexity: p.Complexity,
+	}
 	for _, a := range p.Params {
 		out.Params = append(out.Params, run.Param{Name: a.Name, Type: a.Type})
 	}
 	for _, k := range p.Cases {
-		out.Cases = append(out.Cases, run.Case{Args: k.Args, Expected: k.Expected, Example: k.Example, Showable: k.Showable})
+		c := run.Case{Args: k.Args, Expected: k.Expected, Example: k.Example, Showable: k.Showable, Size: k.Size}
+		for _, g := range k.Generate {
+			c.Generate = append(c.Generate, run.Gen{Value: g.Value, Ints: g.Ints, Text: g.Text, Min: g.Min, Max: g.Max, Alphabet: g.Alphabet, Seed: g.Seed})
+		}
+		out.Cases = append(out.Cases, c)
 	}
 	return out
 }

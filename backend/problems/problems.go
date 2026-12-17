@@ -51,6 +51,20 @@ type Case struct {
 	Example, Showable bool
 	// Explanation of an example; empty otherwise.
 	Explanation string
+	// Generate makes a large case in the program instead of Args, one per
+	// parameter; Size says how large it is ("n = 100,000").
+	Generate []Gen
+	Size     string
+}
+
+// Gen is an argument of a large case: a plain value, or ints or a text made
+// by splitmix64 from a seed.
+type Gen struct {
+	Value      json.RawMessage
+	Ints, Text int
+	Min, Max   int64
+	Alphabet   string
+	Seed       uint64
 }
 
 // Problem is problem.json with what it names.
@@ -67,6 +81,13 @@ type Problem struct {
 	Result   Param
 	// AnyOrder: a list result may come in any order.
 	AnyOrder bool `json:"any_order"`
+	// Complexity the problem expects; LimitsMs is the time a large case may
+	// take per language, measured from the reference (FR-010).
+	Complexity string
+	LimitsMs   map[string]int `json:"limits_ms"`
+	// Naive is a solution that is right but too slow, per language; empty
+	// for a problem without large cases.
+	Naive map[string]string `json:"-"`
 	// Statement, Limits and Explanation are Markdown.
 	Statement   string `json:"-"`
 	Limits      string
@@ -111,8 +132,11 @@ var Load = sync.OnceValues(func() (Course, map[string]Problem) {
 			}
 			p.ID, p.Pattern = id, pt.ID
 			p.Statement, p.Explanation = string(read(id, "statement.md")), string(read(id, "explanation.md"))
-			p.Starter, p.Solution = map[string]string{}, map[string]string{}
+			p.Starter, p.Solution, p.Naive = map[string]string{}, map[string]string{}, map[string]string{}
 			for _, l := range Languages {
+				if exists(path.Join(id, "naive"+l.Suffix)) {
+					p.Naive[l.ID] = strings.TrimPrefix(string(read(id, "naive"+l.Suffix)), goIgnore)
+				}
 				p.Starter[l.ID] = strings.TrimPrefix(string(read(id, "starter"+l.Suffix)), goIgnore)
 				p.Solution[l.ID] = strings.TrimPrefix(string(read(id, "solution"+l.Suffix)), goIgnore)
 			}

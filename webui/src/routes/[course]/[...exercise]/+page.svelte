@@ -22,7 +22,7 @@
 	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 	import Compare from '#lib/learn/Compare.svelte';
 	import Editor from '#lib/learn/Editor.svelte';
-	import { languageNames, learn, nextUnsolved, preferredLanguage, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
+	import { languageNames, learn, nextUnsolved, preferredLanguage, slowWords, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
 	import Markdown from '#lib/learn/Markdown.svelte';
 	import Output from '#lib/learn/Output.svelte';
 	import Search from '#lib/learn/Search.svelte';
@@ -402,6 +402,7 @@
 							{/if}
 						{/if}
 					</div>
+					{#if slowWords(r)}<p class="mt-2 text-sm" data-testid="too-slow">{slowWords(r)}</p>{/if}
 					{#if r.total > 0}
 						<p class="mt-2 text-sm" data-testid="cases-summary">
 							{r.passed} of {r.total}

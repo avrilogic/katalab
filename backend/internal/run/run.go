@@ -51,6 +51,8 @@ type Result struct {
 	Cases         []CaseResult
 	Passed, Total int
 	Failed        int
+	// Complexity the problem expects, for "too slow".
+	Complexity string
 }
 
 // Step is one command the runner ran.
@@ -262,7 +264,7 @@ func (s *Service) problem(ctx context.Context, t *Ticket, r Runner, e Exercise, 
 	if err != nil {
 		return Result{}, err
 	}
-	return judge(*e.Problem, cases, res, marker, submit), nil
+	return judge(*e.Problem, e.Language, cases, res, marker, submit), nil
 }
 
 // Waiting is the length of the line, for the log.

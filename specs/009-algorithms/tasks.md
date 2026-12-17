@@ -19,4 +19,4 @@
 - [X] T012 The other 36 problems of the first wave, three per pattern; reference passes and starter fails in every language
 - [X] T013 Prerequisites and introductions of the patterns in the contract
 - [X] T014 Roadmap on the course page: rows by prerequisites, progress rings, "next", the pattern's problems by difficulty; browser test
-- [ ] T015 Too slow: generated large cases in the harnesses, time per case, limits from the reference per language, naive solutions proven too slow
+- [X] T015 Too slow: generated large cases in the harnesses, time per case, limits from the reference per language, naive solutions proven too slow

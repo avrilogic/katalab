@@ -33,7 +33,7 @@ func judge(ctx context.Context, r krun.Runner, e krun.Exercise, source string, c
 	if err != nil {
 		return krun.Result{}, err
 	}
-	return krun.Judged(*e.Problem, cases, res, "KATALAB-test", true), nil
+	return krun.Judged(*e.Problem, e.Language, cases, res, "KATALAB-test", true), nil
 }
 
 // Every type through every harness, on the runner.
@@ -299,7 +299,7 @@ func TestHarnesses(t *testing.T) {
 				if res.Verdict != krun.Solved {
 					t.Fatalf("%s\n%s\n%s", res.Verdict, out, src)
 				}
-				judged := krun.Judged(c.p, []int{0, 1}, res, "KATALAB-7f3a", false)
+				judged := krun.Judged(c.p, language, []int{0, 1}, res, "KATALAB-7f3a", false)
 				if judged.Verdict != krun.Solved || judged.Passed != 2 {
 					t.Errorf("%s, %d passed: %+v", judged.Verdict, judged.Passed, judged.Cases)
 				}
@@ -330,10 +330,17 @@ func TestProblems(t *testing.T) {
 				for i := range e.Problem.Cases {
 					cases = append(cases, i)
 				}
-				for _, which := range []string{"solution", "starter"} {
+				kinds := []string{"solution", "starter"}
+				if all[id].Naive[l.ID] != "" {
+					kinds = append(kinds, "naive")
+				}
+				for _, which := range kinds {
 					source := all[id].Solution[l.ID]
-					if which == "starter" {
+					switch which {
+					case "starter":
 						source = all[id].Starter[l.ID]
+					case "naive":
+						source = all[id].Naive[l.ID]
 					}
 					wg.Go(func() {
 						places <- struct{}{}
@@ -344,6 +351,10 @@ func TestProblems(t *testing.T) {
 							t.Errorf("%s %s in %s: %v", id, which, l.ID, err)
 						case which == "solution" && (res.Verdict != krun.Solved || res.Passed != res.Total):
 							t.Errorf("%s solution in %s: %s, %d of %d\n%s", id, l.ID, res.Verdict, res.Passed, res.Total, output(res))
+						case which == "naive" && res.Verdict != krun.TooSlow:
+							// FR-004: a naive solution is right, but too slow.
+							t.Errorf("%s naive in %s: %s, %d of %d, want too slow", id, l.ID, res.Verdict, res.Passed, res.Total)
+						case which == "naive":
 						case which == "starter" && res.Verdict == krun.Solved:
 							t.Errorf("%s starter in %s passes", id, l.ID)
 						case which == "starter" && res.Verdict != krun.WrongAnswer && res.Verdict != "program_failed":

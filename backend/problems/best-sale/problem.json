@@ -15,5 +15,12 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 days with prices between 0 and 10^6."
+  "limits": "Up to 100,000 days with prices between 0 and 10^6.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 250,
+    "go": 250,
+    "c": 250
+  }
 }

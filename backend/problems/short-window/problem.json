@@ -19,5 +19,12 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 hours with 1 to 10^4 loaves each; 1 ≤ target ≤ 10^9."
+  "limits": "Up to 100,000 hours with 1 to 10^4 loaves each; 1 ≤ target ≤ 10^9.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 250,
+    "go": 250,
+    "c": 250
+  }
 }

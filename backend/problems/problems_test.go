@@ -49,7 +49,11 @@ func TestComplete(t *testing.T) {
 			}
 			examples := 0
 			for i, k := range p.Cases {
-				if len(k.Args) != len(p.Params) || !json.Valid(k.Expected) {
+				args := len(k.Args)
+				if len(k.Generate) > 0 {
+					args = len(k.Generate)
+				}
+				if args != len(p.Params) || !json.Valid(k.Expected) || (len(k.Generate) > 0) != (k.Size != "") {
 					t.Errorf("%s case %d does not fit the signature", id, i)
 				}
 				if k.Example {

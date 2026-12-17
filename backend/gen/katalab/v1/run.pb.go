@@ -36,21 +36,24 @@ const (
 	RunVerdict_RUN_VERDICT_OUTPUT_LIMIT     RunVerdict = 8
 	// A problem's function returned something else (spec 009).
 	RunVerdict_RUN_VERDICT_WRONG_ANSWER RunVerdict = 9
+	// A problem's function was too slow on a large case (spec 009, story 2).
+	RunVerdict_RUN_VERDICT_TOO_SLOW RunVerdict = 10
 )
 
 // Enum value maps for RunVerdict.
 var (
 	RunVerdict_name = map[int32]string{
-		0: "RUN_VERDICT_UNSPECIFIED",
-		1: "RUN_VERDICT_SOLVED",
-		2: "RUN_VERDICT_DOES_NOT_COMPILE",
-		3: "RUN_VERDICT_TESTS_FAILED",
-		4: "RUN_VERDICT_LINT_FAILED",
-		5: "RUN_VERDICT_PROGRAM_FAILED",
-		6: "RUN_VERDICT_TIME_LIMIT",
-		7: "RUN_VERDICT_MEMORY_LIMIT",
-		8: "RUN_VERDICT_OUTPUT_LIMIT",
-		9: "RUN_VERDICT_WRONG_ANSWER",
+		0:  "RUN_VERDICT_UNSPECIFIED",
+		1:  "RUN_VERDICT_SOLVED",
+		2:  "RUN_VERDICT_DOES_NOT_COMPILE",
+		3:  "RUN_VERDICT_TESTS_FAILED",
+		4:  "RUN_VERDICT_LINT_FAILED",
+		5:  "RUN_VERDICT_PROGRAM_FAILED",
+		6:  "RUN_VERDICT_TIME_LIMIT",
+		7:  "RUN_VERDICT_MEMORY_LIMIT",
+		8:  "RUN_VERDICT_OUTPUT_LIMIT",
+		9:  "RUN_VERDICT_WRONG_ANSWER",
+		10: "RUN_VERDICT_TOO_SLOW",
 	}
 	RunVerdict_value = map[string]int32{
 		"RUN_VERDICT_UNSPECIFIED":      0,
@@ -63,6 +66,7 @@ var (
 		"RUN_VERDICT_MEMORY_LIMIT":     7,
 		"RUN_VERDICT_OUTPUT_LIMIT":     8,
 		"RUN_VERDICT_WRONG_ANSWER":     9,
+		"RUN_VERDICT_TOO_SLOW":         10,
 	}
 )
 
@@ -420,10 +424,12 @@ type RunResult struct {
 	Steps []*RunStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
 	// For a problem: the cases that ran, how many passed of how many, and the
 	// index of the first that failed (when the verdict is not SOLVED).
-	Cases         []*RunCase `protobuf:"bytes,4,rep,name=cases,proto3" json:"cases,omitempty"`
-	Passed        int32      `protobuf:"varint,5,opt,name=passed,proto3" json:"passed,omitempty"`
-	Total         int32      `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
-	Failed        int32      `protobuf:"varint,7,opt,name=failed,proto3" json:"failed,omitempty"`
+	Cases  []*RunCase `protobuf:"bytes,4,rep,name=cases,proto3" json:"cases,omitempty"`
+	Passed int32      `protobuf:"varint,5,opt,name=passed,proto3" json:"passed,omitempty"`
+	Total  int32      `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
+	Failed int32      `protobuf:"varint,7,opt,name=failed,proto3" json:"failed,omitempty"`
+	// What the problem expects when the verdict is TOO_SLOW: "O(n)".
+	Complexity    string `protobuf:"bytes,8,opt,name=complexity,proto3" json:"complexity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -507,6 +513,13 @@ func (x *RunResult) GetFailed() int32 {
 	return 0
 }
 
+func (x *RunResult) GetComplexity() string {
+	if x != nil {
+		return x.Complexity
+	}
+	return ""
+}
+
 type RunCase struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Index   int32                  `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
@@ -514,10 +527,16 @@ type RunCase struct {
 	Passed  bool                   `protobuf:"varint,3,opt,name=passed,proto3" json:"passed,omitempty"`
 	// Input, expected and actual result are given for examples, and for a
 	// case marked as showable that failed; otherwise they are empty.
-	Shown         bool   `protobuf:"varint,4,opt,name=shown,proto3" json:"shown,omitempty"`
-	Input         string `protobuf:"bytes,5,opt,name=input,proto3" json:"input,omitempty"`
-	Expected      string `protobuf:"bytes,6,opt,name=expected,proto3" json:"expected,omitempty"`
-	Actual        string `protobuf:"bytes,7,opt,name=actual,proto3" json:"actual,omitempty"`
+	Shown    bool   `protobuf:"varint,4,opt,name=shown,proto3" json:"shown,omitempty"`
+	Input    string `protobuf:"bytes,5,opt,name=input,proto3" json:"input,omitempty"`
+	Expected string `protobuf:"bytes,6,opt,name=expected,proto3" json:"expected,omitempty"`
+	Actual   string `protobuf:"bytes,7,opt,name=actual,proto3" json:"actual,omitempty"`
+	// For a large case: its size ("n = 100,000"), how long the call took,
+	// whether that was too long, and whether the answer was right.
+	Size          string `protobuf:"bytes,8,opt,name=size,proto3" json:"size,omitempty"`
+	Ms            int32  `protobuf:"varint,9,opt,name=ms,proto3" json:"ms,omitempty"`
+	Slow          bool   `protobuf:"varint,10,opt,name=slow,proto3" json:"slow,omitempty"`
+	Correct       bool   `protobuf:"varint,11,opt,name=correct,proto3" json:"correct,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -599,6 +618,34 @@ func (x *RunCase) GetActual() string {
 		return x.Actual
 	}
 	return ""
+}
+
+func (x *RunCase) GetSize() string {
+	if x != nil {
+		return x.Size
+	}
+	return ""
+}
+
+func (x *RunCase) GetMs() int32 {
+	if x != nil {
+		return x.Ms
+	}
+	return 0
+}
+
+func (x *RunCase) GetSlow() bool {
+	if x != nil {
+		return x.Slow
+	}
+	return false
+}
+
+func (x *RunCase) GetCorrect() bool {
+	if x != nil {
+		return x.Correct
+	}
+	return false
 }
 
 type RunStep struct {
@@ -695,7 +742,7 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\bposition\x18\x01 \x01(\x05R\bposition\x125\n" +
 	"\bestimate\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\bestimate\"\f\n" +
 	"\n" +
-	"RunStarted\"\xef\x01\n" +
+	"RunStarted\"\x8f\x02\n" +
 	"\tRunResult\x120\n" +
 	"\averdict\x18\x01 \x01(\x0e2\x16.katalab.v1.RunVerdictR\averdict\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\tR\x05limit\x12)\n" +
@@ -703,7 +750,10 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\x05cases\x18\x04 \x03(\v2\x13.katalab.v1.RunCaseR\x05cases\x12\x16\n" +
 	"\x06passed\x18\x05 \x01(\x05R\x06passed\x12\x14\n" +
 	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x16\n" +
-	"\x06failed\x18\a \x01(\x05R\x06failed\"\xb1\x01\n" +
+	"\x06failed\x18\a \x01(\x05R\x06failed\x12\x1e\n" +
+	"\n" +
+	"complexity\x18\b \x01(\tR\n" +
+	"complexity\"\x83\x02\n" +
 	"\aRunCase\x12\x14\n" +
 	"\x05index\x18\x01 \x01(\x05R\x05index\x12\x18\n" +
 	"\aexample\x18\x02 \x01(\bR\aexample\x12\x16\n" +
@@ -711,12 +761,17 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\x05shown\x18\x04 \x01(\bR\x05shown\x12\x14\n" +
 	"\x05input\x18\x05 \x01(\tR\x05input\x12\x1a\n" +
 	"\bexpected\x18\x06 \x01(\tR\bexpected\x12\x16\n" +
-	"\x06actual\x18\a \x01(\tR\x06actual\"\xa3\x01\n" +
+	"\x06actual\x18\a \x01(\tR\x06actual\x12\x12\n" +
+	"\x04size\x18\b \x01(\tR\x04size\x12\x0e\n" +
+	"\x02ms\x18\t \x01(\x05R\x02ms\x12\x12\n" +
+	"\x04slow\x18\n" +
+	" \x01(\bR\x04slow\x12\x18\n" +
+	"\acorrect\x18\v \x01(\bR\acorrect\"\xa3\x01\n" +
 	"\aRunStep\x12+\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x17.katalab.v1.RunStepKindR\x04kind\x12\x16\n" +
 	"\x06output\x18\x02 \x01(\tR\x06output\x12\x1c\n" +
 	"\ttruncated\x18\x03 \x01(\bR\ttruncated\x125\n" +
-	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\bduration*\xb4\x02\n" +
+	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\bduration*\xce\x02\n" +
 	"\n" +
 	"RunVerdict\x12\x1b\n" +
 	"\x17RUN_VERDICT_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -728,7 +783,9 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\x16RUN_VERDICT_TIME_LIMIT\x10\x06\x12\x1c\n" +
 	"\x18RUN_VERDICT_MEMORY_LIMIT\x10\a\x12\x1c\n" +
 	"\x18RUN_VERDICT_OUTPUT_LIMIT\x10\b\x12\x1c\n" +
-	"\x18RUN_VERDICT_WRONG_ANSWER\x10\t*\x8c\x01\n" +
+	"\x18RUN_VERDICT_WRONG_ANSWER\x10\t\x12\x18\n" +
+	"\x14RUN_VERDICT_TOO_SLOW\x10\n" +
+	"*\x8c\x01\n" +
 	"\vRunStepKind\x12\x1d\n" +
 	"\x19RUN_STEP_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13RUN_STEP_KIND_BUILD\x10\x01\x12\x16\n" +

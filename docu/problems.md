@@ -39,6 +39,24 @@ A problem in one language is an exercise of its own for works and runs
 any language. Languages are offered as far as a runner that is ready names
 them, so Go and Python appear by themselves once the runners have them.
 
+## Too slow
+
+A large case in `tests.json` has `generate` instead of `args`: one entry per
+parameter, either `{"value": …}` or `{"ints": n, "min": …, "max": …, "seed": …}`
+or `{"text": n, "alphabet": …, "seed": …}`, plus its `size` ("n = 100,000").
+The harness makes the input in the program with splitmix64, the same in all
+four languages and in the authoring script that computed `expected`, so no
+megabytes travel. Each call is timed by the harness, without the making of
+the input.
+
+`problem.json` names the `complexity` it expects and `limits_ms` per language:
+ten times what the reference took on the runner, at least 250 ms (FR-010,
+measured 2026-12-17). Slower than that on a large case, or not done when the
+run's time runs out, is "too slow", with the case, its size and the expected
+complexity. `naive.*` are right but slow solutions; the runner test proves they
+are too slow in every language (FR-004). Large results are kept small (a
+number), as the output of a run is limited to 64 KiB.
+
 ## Tests
 
 - `backend/problems`: every problem is complete and fits its signature.

@@ -62,6 +62,8 @@ message RunResult {
   int32 passed = 5;
   int32 total = 6;
   int32 failed = 7;
+  // What the problem expects when the verdict is TOO_SLOW: "O(n)".
+  string complexity = 8;
 }
 
 message RunCase {
@@ -74,6 +76,12 @@ message RunCase {
   string input = 5;
   string expected = 6;
   string actual = 7;
+  // For a large case: its size ("n = 100,000"), how long the call took,
+  // whether that was too long, and whether the answer was right.
+  string size = 8;
+  int32 ms = 9;
+  bool slow = 10;
+  bool correct = 11;
 }
 
 enum RunVerdict {
@@ -88,6 +96,8 @@ enum RunVerdict {
   RUN_VERDICT_OUTPUT_LIMIT = 8;
   // A problem's function returned something else (spec 009).
   RUN_VERDICT_WRONG_ANSWER = 9;
+  // A problem's function was too slow on a large case (spec 009, story 2).
+  RUN_VERDICT_TOO_SLOW = 10;
 }
 
 message RunStep {

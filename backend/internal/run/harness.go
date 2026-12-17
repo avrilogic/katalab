@@ -20,17 +20,38 @@ type Problem struct {
 	// AnyOrder: a list result may come in any order.
 	AnyOrder bool
 	Cases    []Case
+	// LimitsMs is the time a large case may take, per language, measured
+	// from the reference (FR-010); Complexity is what the problem expects.
+	LimitsMs   map[string]int
+	Complexity string
 }
 
 // Param is an argument or the result: its name and one of the types int,
 // bool, string, int[], string[], int[][], list, tree.
 type Param struct{ Name, Type string }
 
-// Case is one test, as JSON.
+// Case is one test, as JSON. A large case has Generate instead of Args.
 type Case struct {
 	Args              []json.RawMessage
 	Expected          json.RawMessage
 	Example, Showable bool
+	// Generate makes the arguments in the program from a fixed seed, so that
+	// megabytes of input never travel (FR-003); one per parameter.
+	Generate []Gen
+	// Size names how large it is, for "too slow": "n = 100,000".
+	Size string
+}
+
+// Gen is one argument of a large case: a plain value, or ints or a text
+// made by splitmix64 from a seed.
+type Gen struct {
+	Value json.RawMessage
+	// Ints and Text are the length; Min and Max bound the ints, Alphabet
+	// gives the letters of the text.
+	Ints, Text int
+	Min, Max   int64
+	Alphabet   string
+	Seed       uint64
 }
 
 // harnessed is a program ready for the runner: the learner's text with the
@@ -56,6 +77,23 @@ func compose(language, source string, p Problem, cases []int, marker string) (ha
 	args := make([][]any, len(cases))
 	for i, n := range cases {
 		c := p.Cases[n]
+		if len(c.Generate) > 0 {
+			if len(c.Generate) != len(p.Params) {
+				return harnessed{}, fmt.Errorf("case %d generates %d arguments for %d parameters", n, len(c.Generate), len(p.Params))
+			}
+			for _, g := range c.Generate {
+				if g.Ints == 0 && g.Text == 0 {
+					v, err := value(g.Value)
+					if err != nil {
+						return harnessed{}, fmt.Errorf("case %d: %w", n, err)
+					}
+					args[i] = append(args[i], v)
+				} else {
+					args[i] = append(args[i], g)
+				}
+			}
+			continue
+		}
 		if len(c.Args) != len(p.Params) {
 			return harnessed{}, fmt.Errorf("case %d has %d arguments for %d parameters", n, len(c.Args), len(p.Params))
 		}
@@ -86,6 +124,30 @@ type harness struct {
 	cases  []int
 	args   [][]any
 	marker string
+}
+
+// genKind tells whether some case makes a text (true) or ints (false).
+func (h harness) genKind(text bool) bool {
+	for _, a := range h.args {
+		for _, v := range a {
+			if g, ok := v.(Gen); ok && (g.Text > 0) == text {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// generates tells whether some case makes its arguments.
+func (h harness) generates() bool {
+	for _, a := range h.args {
+		for _, v := range a {
+			if _, ok := v.(Gen); ok {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (h harness) uses(t string) bool {
@@ -130,7 +192,28 @@ func boolean(v any) bool { b, _ := v.(bool); return b }
 func (h harness) python() string {
 	var b strings.Builder
 	b.WriteString("\n\n# --- KataLab's harness: it calls your function. ---\n")
-	b.WriteString("import json as _katalab_json\n")
+	b.WriteString("import json as _katalab_json\nimport time as _katalab_time\n")
+	if h.generates() {
+		b.WriteString(`def _katalab_next(state):
+    state = (state + 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF
+    z = state
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & 0xFFFFFFFFFFFFFFFF
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & 0xFFFFFFFFFFFFFFFF
+    return state, z ^ (z >> 31)
+def _katalab_ints(n, lo, hi, seed):
+    out, state = [], seed
+    for _ in range(n):
+        state, z = _katalab_next(state)
+        out.append(lo + z % (hi - lo + 1))
+    return out
+def _katalab_text(n, alphabet, seed):
+    out, state = [], seed
+    for _ in range(n):
+        state, z = _katalab_next(state)
+        out.append(alphabet[z % len(alphabet)])
+    return "".join(out)
+`)
+	}
 	if h.uses("list") {
 		b.WriteString(`def _katalab_list(a):
     head = None
@@ -177,13 +260,19 @@ def _katalab_from_list(node):
 		b.WriteString("_katalab_a = _katalab_json.loads(" + string(lit) + ")\n")
 		var call []string
 		for k, p := range h.p.Params {
-			call = append(call, conv(p.Type, fmt.Sprintf("_katalab_a[%d]", k)))
+			expr := fmt.Sprintf("_katalab_a[%d]", k)
+			if g, ok := h.args[i][k].(Gen); ok {
+				expr = pyGen(g)
+			}
+			call = append(call, conv(p.Type, expr))
 		}
-		res := h.p.Function + "(" + strings.Join(call, ", ") + ")"
+		fmt.Fprintf(&b, "_katalab_c = [%s]\n_katalab_t = _katalab_time.perf_counter()\n", strings.Join(call, ", "))
+		res := h.p.Function + "(*_katalab_c)"
 		if h.p.Result.Type == "list" {
 			res = "_katalab_from_list(" + res + ")"
 		}
-		fmt.Fprintf(&b, "print(%q + _katalab_json.dumps([%d, %s], separators=(',', ':')), flush=True)\n", h.marker, n, res)
+		fmt.Fprintf(&b, "_katalab_r = %s\n_katalab_ms = int((_katalab_time.perf_counter() - _katalab_t) * 1000)\n", res)
+		fmt.Fprintf(&b, "print(%q + _katalab_json.dumps([%d, _katalab_r, _katalab_ms], separators=(',', ':')), flush=True)\n", h.marker, n)
 	}
 	return b.String()
 }
@@ -193,6 +282,12 @@ def _katalab_from_list(node):
 func goString(s string) string { return strconv.Quote(s) }
 
 func (h harness) goValue(t string, v any) string {
+	if g, ok := v.(Gen); ok {
+		if g.Text > 0 {
+			return fmt.Sprintf("katalabText(%d, %s, %d)", g.Text, goString(g.Alphabet), g.Seed)
+		}
+		return fmt.Sprintf("katalabInts(%d, %d, %d, %d)", g.Ints, g.Min, g.Max, g.Seed)
+	}
 	switch t {
 	case "int":
 		return num(v)
@@ -221,7 +316,34 @@ func (h harness) goValue(t string, v any) string {
 
 func (h harness) golang() string {
 	var b strings.Builder
-	b.WriteString("// KataLab's harness: it calls your function.\n\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\n")
+	b.WriteString("// KataLab's harness: it calls your function.\n\npackage main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"time\"\n)\n\n")
+	if h.generates() {
+		b.WriteString(`func katalabNext(state *uint64) uint64 {
+	*state += 0x9E3779B97F4A7C15
+	z := *state
+	z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
+	z = (z ^ (z >> 27)) * 0x94D049BB133111EB
+	return z ^ (z >> 31)
+}
+
+func katalabInts(n int, lo, hi int64, seed uint64) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = int(lo + int64(katalabNext(&seed)%uint64(hi-lo+1)))
+	}
+	return out
+}
+
+func katalabText(n int, alphabet string, seed uint64) string {
+	out := make([]byte, n)
+	for i := range out {
+		out[i] = alphabet[katalabNext(&seed)%uint64(len(alphabet))]
+	}
+	return string(out)
+}
+
+`)
+	}
 	if h.uses("list") {
 		b.WriteString(`func katalabList(a []int) *ListNode {
 	var head *ListNode
@@ -270,17 +392,22 @@ func katalabTree(a []*int) *TreeNode {
 
 `)
 	}
-	fmt.Fprintf(&b, "func katalabOut(i int, r any) {\n\tb, err := json.Marshal([]any{i, r})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(%s + string(b))\n}\n\nfunc main() {\n", goString(h.marker))
+	fmt.Fprintf(&b, "func katalabOut(i int, r any, since time.Time) {\n\tms := time.Since(since).Milliseconds()\n\tb, err := json.Marshal([]any{i, r, ms})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tfmt.Println(%s + string(b))\n}\n\nfunc main() {\n", goString(h.marker))
 	for i, n := range h.cases {
 		var call []string
 		for k, p := range h.p.Params {
 			call = append(call, h.goValue(p.Type, h.args[i][k]))
 		}
-		res := camel(h.p.Function) + "(" + strings.Join(call, ", ") + ")"
+		var names []string
+		for k, c := range call {
+			fmt.Fprintf(&b, "\ta%d_%d := %s\n", i, k, c)
+			names = append(names, fmt.Sprintf("a%d_%d", i, k))
+		}
+		res := camel(h.p.Function) + "(" + strings.Join(names, ", ") + ")"
 		if h.p.Result.Type == "list" {
 			res = "katalabFromList(" + res + ")"
 		}
-		fmt.Fprintf(&b, "\tkatalabOut(%d, %s)\n", n, res)
+		fmt.Fprintf(&b, "\tt%d := time.Now()\n\tr%d := %s\n\tkatalabOut(%d, r%d, t%d)\n", i, i, res, n, i, i)
 	}
 	b.WriteString("}\n")
 	return b.String()
@@ -313,6 +440,12 @@ func rustString(s string) string {
 }
 
 func (h harness) rustValue(t string, v any) string {
+	if g, ok := v.(Gen); ok {
+		if g.Text > 0 {
+			return fmt.Sprintf("katalab_text(%d, %s, %du64)", g.Text, rustString(g.Alphabet), g.Seed)
+		}
+		return fmt.Sprintf("katalab_ints(%d, %di64, %di64, %du64)", g.Ints, g.Min, g.Max, g.Seed)
+	}
 	ints := func(x any) string {
 		a := list(x, num)
 		if len(a) == 0 {
@@ -358,6 +491,26 @@ func (h harness) rustValue(t string, v any) string {
 func (h harness) rust() string {
 	var b strings.Builder
 	b.WriteString("\n// --- KataLab's harness: it calls your function. ---\n")
+	if h.generates() {
+		b.WriteString(`fn katalab_next(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+#[allow(dead_code)]
+fn katalab_ints(n: usize, lo: i64, hi: i64, mut seed: u64) -> Vec<i64> {
+    let span = (hi - lo + 1) as u64;
+    (0..n).map(|_| lo + (katalab_next(&mut seed) % span) as i64).collect()
+}
+#[allow(dead_code)]
+fn katalab_text(n: usize, alphabet: &str, mut seed: u64) -> String {
+    let a = alphabet.as_bytes();
+    (0..n).map(|_| a[(katalab_next(&mut seed) % a.len() as u64) as usize] as char).collect()
+}
+`)
+	}
 	b.WriteString(`trait KatalabJson {
     fn katalab_json(&self) -> String;
 }
@@ -450,7 +603,17 @@ fn katalab_from_list(mut node: Option<Box<ListNode>>) -> Vec<i64> {
 		if h.p.Result.Type == "list" {
 			res = "katalab_from_list(" + res + ")"
 		}
-		fmt.Fprintf(&b, "    println!(\"{}[%d,{}]\", %s, %s.katalab_json());\n", n, rustString(h.marker), res)
+		b.WriteString("    {\n")
+		for k, c := range call {
+			fmt.Fprintf(&b, "        let a%d = %s;\n", k, c)
+		}
+		var names []string
+		for k := range call {
+			names = append(names, fmt.Sprintf("a%d", k))
+		}
+		res = strings.Replace(res, "("+strings.Join(call, ", ")+")", "("+strings.Join(names, ", ")+")", 1)
+		fmt.Fprintf(&b, "        let t = std::time::Instant::now();\n        let r = %s;\n        let ms = t.elapsed().as_millis();\n", res)
+		fmt.Fprintf(&b, "        println!(\"{}[%d,{},{}]\", %s, r.katalab_json(), ms);\n    }\n", n, rustString(h.marker))
 	}
 	b.WriteString("}\n")
 	return b.String()
@@ -497,7 +660,52 @@ func (h harness) c() string {
 #include <stdbool.h>
 const char *__asan_default_options(void);
 const char *__asan_default_options(void) { return "detect_leaks=0"; }
+#include <time.h>
+static int64_t katalab_ms(const struct timespec *since) {
+	struct timespec now;
+	timespec_get(&now, TIME_UTC);
+	return (int64_t)(now.tv_sec - since->tv_sec) * 1000 + (int64_t)(now.tv_nsec - since->tv_nsec) / 1000000;
+}
 `)
+	if h.generates() {
+		b.WriteString(`static uint64_t katalab_next(uint64_t *state) {
+	*state += UINT64_C(0x9E3779B97F4A7C15);
+	uint64_t z = *state;
+	z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+	z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
+	return z ^ (z >> 31);
+}
+`)
+		if h.genKind(false) {
+			b.WriteString(`static int64_t *katalab_ints(size_t n, int64_t lo, int64_t hi, uint64_t seed) {
+	int64_t *out = malloc((n + 1) * sizeof *out);
+	if (out == NULL) {
+		abort();
+	}
+	uint64_t span = (uint64_t)(hi - lo) + 1;
+	for (size_t i = 0; i < n; i++) {
+		out[i] = lo + (int64_t)(katalab_next(&seed) % span);
+	}
+	return out;
+}
+`)
+		}
+		if h.genKind(true) {
+			b.WriteString(`static char *katalab_text(size_t n, const char *alphabet, uint64_t seed) {
+	char *out = malloc(n + 1);
+	if (out == NULL) {
+		abort();
+	}
+	size_t len = strlen(alphabet);
+	for (size_t i = 0; i < n; i++) {
+		out[i] = alphabet[katalab_next(&seed) % len];
+	}
+	out[n] = '\0';
+	return out;
+}
+`)
+		}
+	}
 	if h.p.Result.Type == "string" {
 		b.WriteString(`static void katalab_string(const char *s) {
 	putchar('"');
@@ -582,6 +790,16 @@ const char *__asan_default_options(void) { return "detect_leaks=0"; }
 		for k, p := range h.p.Params {
 			v := h.args[i][k]
 			name := fmt.Sprintf("a%d", k)
+			if g, ok := v.(Gen); ok {
+				if g.Text > 0 {
+					fmt.Fprintf(&b, "\t\tchar *%s = katalab_text(%d, %s, UINT64_C(%d));\n", name, g.Text, cString(g.Alphabet), g.Seed)
+					call = append(call, name)
+				} else {
+					fmt.Fprintf(&b, "\t\tint64_t *%s = katalab_ints(%d, INT64_C(%d), INT64_C(%d), UINT64_C(%d));\n", name, g.Ints, g.Min, g.Max, g.Seed)
+					call = append(call, name, fmt.Sprintf("%d", g.Ints))
+				}
+				continue
+			}
 			switch p.Type {
 			case "int":
 				call = append(call, cInt(v))
@@ -642,21 +860,36 @@ const char *__asan_default_options(void) { return "detect_leaks=0"; }
 				}
 			}
 		}
+		// The call is timed alone; printing comes after it.
+		b.WriteString("\t\tstruct timespec t;\n\t\ttimespec_get(&t, TIME_UTC);\n")
+		args := strings.Join(call, ", ")
+		switch h.p.Result.Type {
+		case "int":
+			fmt.Fprintf(&b, "\t\tint64_t r = %s(%s);\n", h.p.Function, args)
+		case "bool":
+			fmt.Fprintf(&b, "\t\tbool r = %s(%s);\n", h.p.Function, args)
+		case "string":
+			fmt.Fprintf(&b, "\t\tchar *r = %s(%s);\n", h.p.Function, args)
+		case "int[]":
+			fmt.Fprintf(&b, "\t\tsize_t n = 0;\n\t\tint64_t *r = %s(%s);\n", h.p.Function, strings.Join(append(call, "&n"), ", "))
+		case "list":
+			fmt.Fprintf(&b, "\t\tstruct ListNode *r = %s(%s);\n", h.p.Function, args)
+		}
+		b.WriteString("\t\tint64_t ms = katalab_ms(&t);\n")
 		fmt.Fprintf(&b, "\t\tprintf(\"%%s[%d,\", %s);\n", n, cString(h.marker))
 		switch h.p.Result.Type {
 		case "int":
-			fmt.Fprintf(&b, "\t\tprintf(\"%%lld\", (long long)%s(%s));\n", h.p.Function, strings.Join(call, ", "))
+			b.WriteString("\t\tprintf(\"%lld\", (long long)r);\n")
 		case "bool":
-			fmt.Fprintf(&b, "\t\tfputs(%s(%s) ? \"true\" : \"false\", stdout);\n", h.p.Function, strings.Join(call, ", "))
+			b.WriteString("\t\tfputs(r ? \"true\" : \"false\", stdout);\n")
 		case "string":
-			fmt.Fprintf(&b, "\t\tchar *r = %s(%s);\n\t\tkatalab_string(r);\n\t\tfree(r);\n", h.p.Function, strings.Join(call, ", "))
+			b.WriteString("\t\tkatalab_string(r);\n\t\tfree(r);\n")
 		case "int[]":
-			fmt.Fprintf(&b, "\t\tsize_t n = 0;\n\t\tint64_t *r = %s(%s);\n", h.p.Function, strings.Join(append(call, "&n"), ", "))
 			b.WriteString("\t\tputchar('[');\n\t\tfor (size_t i = 0; r != NULL && i < n; i++) {\n\t\t\tprintf(i ? \",%lld\" : \"%lld\", (long long)r[i]);\n\t\t}\n\t\tputchar(']');\n\t\tfree(r);\n")
 		case "list":
-			fmt.Fprintf(&b, "\t\tkatalab_print_list(%s(%s));\n", h.p.Function, strings.Join(call, ", "))
+			b.WriteString("\t\tkatalab_print_list(r);\n")
 		}
-		b.WriteString("\t\tputs(\"]\");\n\t\tfflush(stdout);\n\t}\n")
+		b.WriteString("\t\tprintf(\",%lld]\\n\", (long long)ms);\n\t\tfflush(stdout);\n\t}\n")
 	}
 	b.WriteString("\treturn 0;\n}\n")
 	return b.String()
@@ -668,12 +901,14 @@ const char *__asan_default_options(void) { return "detect_leaks=0"; }
 // the learner's program printed besides.
 type returned struct {
 	results map[int]json.RawMessage
+	// ms is how long each call took, measured by the harness.
+	ms      map[int]int
 	printed string
 }
 
 // read takes the lines behind the marker out of the output.
 func read(output, marker string) returned {
-	r := returned{results: map[int]json.RawMessage{}}
+	r := returned{results: map[int]json.RawMessage{}, ms: map[int]int{}}
 	var other []string
 	for _, line := range strings.Split(output, "\n") {
 		at := strings.Index(line, marker)
@@ -685,12 +920,17 @@ func read(output, marker string) returned {
 			other = append(other, line[:at])
 		}
 		var pair []json.RawMessage
-		if json.Unmarshal([]byte(strings.TrimSpace(line[at+len(marker):])), &pair) != nil || len(pair) != 2 {
+		if json.Unmarshal([]byte(strings.TrimSpace(line[at+len(marker):])), &pair) != nil || len(pair) < 2 || len(pair) > 3 {
 			continue
 		}
 		var n int
 		if json.Unmarshal(pair[0], &n) == nil {
 			r.results[n] = pair[1]
+			if len(pair) == 3 {
+				var ms int
+				_ = json.Unmarshal(pair[2], &ms)
+				r.ms[n] = ms
+			}
 		}
 	}
 	r.printed = strings.TrimRight(strings.Join(other, "\n"), "\n")
@@ -766,6 +1006,14 @@ func Harnessed(language, source string, p Problem, cases []int, marker string) (
 }
 
 // Judged is the verdict of a problem from what a runner answered.
-func Judged(p Problem, cases []int, res Result, marker string, submit bool) Result {
-	return judge(p, cases, res, marker, submit)
+func Judged(p Problem, language string, cases []int, res Result, marker string, submit bool) Result {
+	return judge(p, language, cases, res, marker, submit)
+}
+
+func pyGen(g Gen) string {
+	if g.Text > 0 {
+		lit, _ := json.Marshal(g.Alphabet)
+		return fmt.Sprintf("_katalab_text(%d, %s, %d)", g.Text, lit, g.Seed)
+	}
+	return fmt.Sprintf("_katalab_ints(%d, %d, %d, %d)", g.Ints, g.Min, g.Max, g.Seed)
 }

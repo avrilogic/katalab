@@ -116,6 +116,22 @@ describe.runIf(inject('hasRunner'))('a problem', () => {
 		expect(await stateOf(g, 'algorithms/stair-ways')).toBe(WorkState.SOLVED);
 	});
 
+	it('says "too slow" for a right but slow solution, with the size and the complexity expected', async () => {
+		const me = (await newPerson()).browser;
+		const naive = read('best-sale/naive.c');
+		const r = await submit(me, 'algorithms/best-sale/c', naive);
+		expect(r.verdict).toBe(RunVerdict.TOO_SLOW);
+		expect(r.complexity).toBe('O(n)');
+		const slow = r.cases.find((c) => c.index === r.failed)!;
+		// Either it answered too late, or the time of the run ran out on it.
+		expect(slow).toMatchObject({ size: 'n = 100,000', shown: false, input: '' });
+		if (slow.slow) expect(slow.ms).toBeGreaterThan(250);
+		// Every small case passed.
+		expect(r.passed).toBe(r.total - 1);
+		// The same idea done right passes.
+		expect((await submit(me, 'algorithms/best-sale/c', solution('best-sale', 'c'))).verdict).toBe(RunVerdict.SOLVED);
+	});
+
 	it('says when the code crashes, and on which case', async () => {
 		const me = (await newPerson()).browser;
 		const r = await submit(me, 'algorithms/best-stretch/go', 'package main\n\nfunc bestStretch(changes []int) int {\n\treturn changes[len(changes)]\n}\n');

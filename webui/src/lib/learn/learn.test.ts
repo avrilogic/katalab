@@ -337,3 +337,16 @@ describe('the language of a problem', async () => {
 		expect(preferredLanguage(undefined, [])).toBe('python');
 	});
 });
+
+describe('too slow', async () => {
+	const { slowWords } = await import('./learn.svelte.js');
+	const { RunVerdict } = await import('#lib/gen/katalab/v1/run_pb.js');
+	const c = { index: 11, example: false, passed: false, shown: false, input: '', expected: '', actual: '', size: 'n = 100,000', ms: 1840, slow: true, correct: true };
+	it('names the case, its size and the complexity expected', () => {
+		expect(slowWords({ verdict: RunVerdict.TOO_SLOW, cases: [c], failed: 11, complexity: 'O(n)' })).toBe(
+			'Correct, but too slow on case 12 (n = 100,000): 1840 ms. This problem expects O(n).'
+		);
+		expect(slowWords({ verdict: RunVerdict.TOO_SLOW, cases: [{ ...c, slow: false, correct: false }], failed: 11, complexity: '' })).toBe('Too slow on case 12 (n = 100,000).');
+		expect(slowWords({ verdict: RunVerdict.SOLVED, cases: [], failed: 0, complexity: 'O(n)' })).toBe('');
+	});
+});

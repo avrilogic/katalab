@@ -75,10 +75,24 @@ export interface Result {
 	/** The text that was checked. */
 	source: string;
 	/** For a problem: the cases, how many passed of how many, and the first that failed. */
-	cases: { index: number; example: boolean; passed: boolean; shown: boolean; input: string; expected: string; actual: string }[];
+	cases: {
+		index: number;
+		example: boolean;
+		passed: boolean;
+		shown: boolean;
+		input: string;
+		expected: string;
+		actual: string;
+		size: string;
+		ms: number;
+		slow: boolean;
+		correct: boolean;
+	}[];
 	passed: number;
 	total: number;
 	failed: number;
+	/** What the problem expects, for "too slow". */
+	complexity: string;
 	/** Every case ran, not only the examples. */
 	submitted: boolean;
 }
@@ -151,7 +165,7 @@ export class Desk {
 					this.estimate = Number(event.value.estimate?.seconds ?? 0n);
 				} else if (event.case === 'started') this.run = 'running';
 				else if (event.case === 'result') {
-					const { verdict, limit, steps, cases, passed, total, failed } = event.value;
+					const { verdict, limit, steps, cases, passed, total, failed, complexity } = event.value;
 					this.result = {
 						verdict,
 						limit,
@@ -160,6 +174,7 @@ export class Desk {
 						passed,
 						total,
 						failed,
+						complexity,
 						submitted: submit,
 						steps: steps.map((s) => ({
 							kind: s.kind,
@@ -421,8 +436,18 @@ export const verdicts: Record<RunVerdict, string> = {
 	[RunVerdict.TIME_LIMIT]: 'Took too long',
 	[RunVerdict.MEMORY_LIMIT]: 'Needed too much memory',
 	[RunVerdict.OUTPUT_LIMIT]: 'Wrote too much',
-	[RunVerdict.WRONG_ANSWER]: 'Wrong answer'
+	[RunVerdict.WRONG_ANSWER]: 'Wrong answer',
+	[RunVerdict.TOO_SLOW]: 'Too slow'
 };
+
+/** Why a problem was too slow, in words; empty for any other verdict. */
+export function slowWords(r: Pick<Result, 'verdict' | 'cases' | 'failed' | 'complexity'>): string {
+	if (r.verdict !== RunVerdict.TOO_SLOW) return '';
+	const c = r.cases.find((x) => x.index === r.failed);
+	const where = `case ${r.failed + 1}${c?.size ? ` (${c.size})` : ''}`;
+	const how = c?.slow && c.correct ? `Correct, but too slow on ${where}: ${c.ms} ms.` : `Too slow on ${where}.`;
+	return r.complexity ? `${how} This problem expects ${r.complexity}.` : how;
+}
 
 /** The languages of problems, as their names are written. */
 export const languageNames: Record<string, string> = { rust: 'Rust', c: 'C', go: 'Go', python: 'Python' };
