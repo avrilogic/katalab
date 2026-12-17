@@ -39,7 +39,9 @@ describe('the algorithms course', () => {
 		const { exercise, work } = await g.courses.getExercise({ id: 'algorithms/fresh-streak/python' });
 		expect(exercise).toMatchObject({ language: 'python', name: 'Fresh Streak' });
 		expect(exercise!.intro).toContain('longest_fresh');
-		expect(exercise!.problem).toMatchObject({ id: 'fresh-streak', difficulty: 'medium', languages: ['rust', 'c', 'go', 'python'], solvedIn: [] });
+		// Its languages are those the runners check; without a runner, none.
+		expect(exercise!.problem).toMatchObject({ id: 'fresh-streak', difficulty: 'medium', solvedIn: [] });
+		expect(exercise!.problem!.languages).toEqual(inject('hasRunner') ? ['rust', 'c', 'go', 'python'] : []);
 		expect(exercise!.problem!.examples.length).toBeGreaterThanOrEqual(2);
 		expect(exercise!.problem!.examples[0]).toMatchObject({ input: 'log = "abcab"', expected: '3' });
 		expect(exercise!.problem!.limits).not.toBe('');
