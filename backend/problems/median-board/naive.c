@@ -3,23 +3,21 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include <string.h>
-
-static int by_value(const void *a, const void *b) {
-	int64_t x = *(const int64_t *)a, y = *(const int64_t *)b;
-	return (x > y) - (x < y);
-}
-
 int64_t median_total(const int64_t *guesses, size_t guesses_len) {
 	int64_t *sorted = malloc((guesses_len + 1) * sizeof *sorted);
 	if (sorted == NULL) {
 		abort();
 	}
 	int64_t total = 0;
-	for (size_t m = 1; m <= guesses_len; m++) {
-		memcpy(sorted, guesses, m * sizeof *sorted);
-		qsort(sorted, m, sizeof *sorted, by_value);
-		total += sorted[(m - 1) / 2];
+	for (size_t m = 0; m < guesses_len; m++) {
+		/* Keep the guesses so far sorted: move the larger ones up by one. */
+		size_t i = m;
+		while (i > 0 && sorted[i - 1] > guesses[m]) {
+			sorted[i] = sorted[i - 1];
+			i--;
+		}
+		sorted[i] = guesses[m];
+		total += sorted[m / 2];
 	}
 	free(sorted);
 	return total;
