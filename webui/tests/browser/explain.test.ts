@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700', '/two-pointers', '/sliding-window?step=6', '/binary-search?step=2', '/heap?step=9', '/graph-search?step=12', '/graph-search?algorithm=dfs&step=40', '/dp-table?step=14'].map(
 	(p) => '/explained' + p
 );
 
@@ -222,5 +222,58 @@ describe('the explainers', () => {
 		await page.getByPlaceholder('Name of an exercise').fill('how big');
 		await page.keyboard.press('Enter');
 		await page.getByRole('heading', { name: 'How big is a long?' }).waitFor();
+	});
+	it('walk through an algorithm on an input of their own, without the server', async () => {
+		const page = await visitor('/explained/two-pointers');
+		await page.getByTestId('says').getByText('Sorted: 3, 5, 8, 9, 12, 17, 21.').waitFor();
+		await page.context().setOffline(true);
+		await page.getByLabel('Values', { exact: true }).fill('1, 4, 6, 10');
+		await page.getByLabel('Target', { exact: true }).fill('13');
+		await page.getByTestId('says').getByText('Sorted: 1, 4, 6, 10.').waitFor();
+		await page.getByRole('button', { name: 'Next step' }).click();
+		await expect.poll(() => page.getByTestId('best').textContent()).toBe('11');
+		await page.getByRole('button', { name: 'Last step' }).click();
+		await expect.poll(() => page.getByTestId('best').textContent()).toBe('14');
+		expect(page.url()).toContain('values=1');
+		// Nonsense is refused, and what was there stays.
+		await page.getByLabel('Values', { exact: true }).fill('1, x');
+		await page.getByText('Up to 12 whole numbers from -99 to 99.').waitFor();
+		expect(await page.getByLabel('Values', { exact: true }).getAttribute('aria-invalid')).toBe('true');
+		await expect.poll(() => page.getByTestId('best').textContent()).toBe('14');
+		await page.context().setOffline(false);
+
+		await page.goto('/explained/dp-table');
+		await page.getByRole('button', { name: 'Last step' }).click();
+		await page.getByTestId('says').getByText('6 ways to pay 7.', { exact: false }).waitFor();
+		await page.getByLabel('Amount', { exact: true }).fill('3');
+		await page.getByTestId('says').getByText('2 ways to pay 3.', { exact: false }).waitFor();
+	});
+
+	it('let a queue find a short way and walls cut it off', async () => {
+		const page = await visitor('/explained/graph-search');
+		const last = page.getByRole('button', { name: 'Last step' });
+		await last.click();
+		await page.getByTestId('says').getByText('breadth first finds a shortest way', { exact: false }).waitFor();
+		const shortest = await page.getByTestId('path').count();
+		await page.getByRole('radio', { name: /Depth first/ }).check({ force: true });
+		await page.getByTestId('step').getByText('Step 1 of').waitFor();
+		await last.click();
+		await page.getByTestId('says').getByText('depth first finds a way', { exact: false }).waitFor();
+		expect(await page.getByTestId('path').count()).toBeGreaterThanOrEqual(shortest);
+		await page.getByRole('button', { name: /^A2\b/ }).click();
+		await page.getByRole('button', { name: /^B1\b/ }).click();
+		// The step stays where it was, as far as the new search goes.
+		if (await last.isEnabled()) await last.click();
+		await page.getByTestId('says').getByText('the walls cut it off', { exact: false }).waitFor();
+	});
+
+	it('are reached from a pattern and its problems', async () => {
+		const page = await visitor('/algorithms?pattern=heap');
+		await page.getByRole('link', { name: 'See it step by step: How does a heap keep the smallest on top?' }).click();
+		await page.getByRole('heading', { name: 'How does a heap keep the smallest on top?' }).waitFor();
+		await page.getByRole('link', { name: /Heap and priority queue.*Algorithms/ }).click();
+		await page.getByTestId('pattern').getByRole('heading', { name: 'Heap and priority queue' }).waitFor();
+		await page.goto('/algorithms/kth-loudest/python');
+		await page.getByRole('link', { name: 'Explained: How does a heap keep the smallest on top?' }).waitFor();
 	});
 });

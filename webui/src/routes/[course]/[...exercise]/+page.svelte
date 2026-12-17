@@ -51,7 +51,8 @@
 	const at = $derived(course?.all.findIndex((e) => e.id === entry) ?? -1);
 	const here = $derived(course?.all[at]);
 	const explained = $derived.by(() => {
-		const lesson = course?.lessons.find((l) => l.exercises.some((e) => e.id === id));
+		// A problem's entry has no language; its pattern is the lesson.
+		const lesson = course?.lessons.find((l) => l.exercises.some((e) => e.id === entry));
 		return course && lesson ? explainersOf(course.id, lesson.id) : [];
 	});
 	const following = $derived(course ? nextUnsolved(course.all, at) : undefined);

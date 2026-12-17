@@ -133,7 +133,8 @@ export const explainers: Explainer[] = [
 	{
 		id: 'deadlock',
 		question: 'Why does nobody move on?',
-		summary: 'Get two threads stuck with a spoon and a knife, and see how the most important task of a Mars probe had to wait for an unimportant one.',
+		summary:
+			'Get two threads stuck with a spoon and a knife, and see how the most important task of a Mars probe had to wait for an unimportant one.',
 		rule: 'Take locks always in the same order, hold them briefly, and let the one who holds a lock inherit the priority of those who wait for it.',
 		tools: `ThreadSanitizer of gcc ${recorded.tools.gcc} on 64-bit x86 Linux. The picture of Mars is a simulation of one processor with three tasks.`,
 		lessons: [
@@ -165,6 +166,71 @@ export const explainers: Explainer[] = [
 			['clings', '03_fixed_width_ints'],
 			['clings', '28_undefined_behavior'],
 			['clings', '18_memory_layout']
+		]
+	},
+	{
+		id: 'two-pointers',
+		question: 'How do two pointers find a pair?',
+		summary: 'Close in on a sorted list from both ends and see why one pass is enough where trying every pair takes n².',
+		rule: 'Sort first, then let each step rule out a whole row of pairs: move the pointer whose value can no longer help.',
+		tools: 'The steps are computed in your browser from the Python program beside them.',
+		lessons: [
+			['algorithms', 'two-pointers'],
+			['algorithms', 'sliding-window']
+		]
+	},
+	{
+		id: 'sliding-window',
+		question: 'How does a window slide?',
+		summary: 'Grow a window on the right, shrink it on the left, and find the longest run within a budget in one pass.',
+		rule: 'Each value enters the window once and leaves it once. Grow while it fits, shrink while it does not.',
+		tools: 'The steps are computed in your browser from the Python program beside them.',
+		lessons: [
+			['algorithms', 'sliding-window'],
+			['algorithms', 'two-pointers']
+		]
+	},
+	{
+		id: 'binary-search',
+		question: 'How does binary search halve the work?',
+		summary: 'Look in the middle, throw away the half that cannot hold the answer, and count how few looks a sorted list needs.',
+		rule: 'Keep a range the answer must be in and halve it each step. Decide once whether hi is inside or after the end, and stick to it.',
+		tools: 'The steps are computed in your browser from the Python program beside them.',
+		lessons: [['algorithms', 'binary-search']]
+	},
+	{
+		id: 'heap',
+		question: 'How does a heap keep the smallest on top?',
+		summary: 'Push values into a heap and pop them again: a value climbs or sinks along one branch, and the list stays a tree.',
+		rule: 'A parent is never larger than its children. Push and pop repair that along one branch: log n steps.',
+		tools: 'The steps are computed in your browser from the Python program beside them.',
+		lessons: [
+			['algorithms', 'heap'],
+			['algorithms', 'advanced-graphs'],
+			['algorithms', 'intervals']
+		]
+	},
+	{
+		id: 'graph-search',
+		question: 'How do breadth first and depth first search differ?',
+		summary: 'Build walls in a maze and watch a queue spread out in rings while a stack runs down one corridor.',
+		rule: 'A queue finds shortest ways, a stack goes deep. Mark a cell when it starts to wait, so it waits only once.',
+		tools: 'The steps are computed in your browser from the Python programs beside them.',
+		lessons: [
+			['algorithms', 'graphs'],
+			['algorithms', 'advanced-graphs'],
+			['algorithms', 'trees']
+		]
+	},
+	{
+		id: 'dp-table',
+		question: 'How does a table of dynamic programming fill?',
+		summary: 'Count the ways to pay an amount with coins, cell by cell, each from two cells that are already there.',
+		rule: 'Give each small question one cell, answer it once, and fill the cells in an order where what a cell needs is already there.',
+		tools: 'The steps are computed in your browser from the Python program beside them.',
+		lessons: [
+			['algorithms', 'dp-1d'],
+			['algorithms', 'dp-2d']
 		]
 	}
 ];

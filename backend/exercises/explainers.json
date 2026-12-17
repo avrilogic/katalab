@@ -10,5 +10,11 @@
   {"id": "threads", "concepts": ["threads", "undefined-behaviour"]},
   {"id": "deadlock", "concepts": ["threads"]},
   {"id": "linking", "concepts": ["linkage", "macros", "modules"]},
-  {"id": "embedded", "concepts": ["bits", "undefined-behaviour", "memory-layout"]}
+  {"id": "embedded", "concepts": ["bits", "undefined-behaviour", "memory-layout"]},
+  {"id": "two-pointers", "concepts": ["collections", "control-flow"]},
+  {"id": "sliding-window", "concepts": ["collections", "control-flow"]},
+  {"id": "binary-search", "concepts": ["collections", "control-flow"]},
+  {"id": "heap", "concepts": ["collections"]},
+  {"id": "graph-search", "concepts": ["collections"]},
+  {"id": "dp-table", "concepts": ["collections"]}
 ]

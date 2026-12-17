@@ -21,5 +21,12 @@
 	{ "id": "deadlock", "href": "/explained/deadlock", "title": "Why does nobody move on?", "about": "two threads that wait for each other's locks" },
 	{ "id": "linking", "href": "/explained/linking", "title": "How does a file become a program?", "about": "preprocessor, compiler, linker, static and dynamic libraries" },
 	{ "id": "linking-undefined", "href": "/explained/linking?view=failures&failure=undefined", "title": "How does a file become a program?", "about": "undefined reference and other mistakes of the linker" },
-	{ "id": "embedded", "href": "/explained/embedded", "title": "What is different in C on a microcontroller?", "about": "interrupts, volatile registers, small int, little memory" }
+	{ "id": "embedded", "href": "/explained/embedded", "title": "What is different in C on a microcontroller?", "about": "interrupts, volatile registers, small int, little memory" },
+	{ "id": "two-pointers", "href": "/explained/two-pointers", "title": "How do two pointers find a pair?", "about": "two pointers closing in on a sorted list, step by step" },
+	{ "id": "sliding-window", "href": "/explained/sliding-window", "title": "How does a window slide?", "about": "a sliding window that grows on the right and shrinks on the left, step by step" },
+	{ "id": "binary-search", "href": "/explained/binary-search", "title": "How does binary search halve the work?", "about": "binary search for the first value at least a target, lo, hi and mid step by step" },
+	{ "id": "heap", "href": "/explained/heap", "title": "How does a heap keep the smallest on top?", "about": "pushing into and popping from a min-heap, as a tree and as a list" },
+	{ "id": "graph-search-bfs", "href": "/explained/graph-search?algorithm=bfs", "title": "How do breadth first and depth first search differ?", "about": "breadth first search with a queue in a maze, shortest way" },
+	{ "id": "graph-search-dfs", "href": "/explained/graph-search?algorithm=dfs", "title": "How do breadth first and depth first search differ?", "about": "depth first search with a stack in a maze" },
+	{ "id": "dp-table", "href": "/explained/dp-table", "title": "How does a table of dynamic programming fill?", "about": "a table of dynamic programming filled cell by cell: ways to pay with coins" }
 ]

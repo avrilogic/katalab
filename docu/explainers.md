@@ -33,6 +33,19 @@ answers differently, the test fails and the text needs a look.
 
 What no tool says (history, promises of a language) has its source on the page.
 
+## The patterns of the algorithms course
+
+Six explainers show a pattern of spec 009 step by step on an input the
+learner types: two pointers, sliding window, binary search, heap, breadth
+and depth first search in a maze, and a table of dynamic programming. No tool
+records anything for them: `algorithms.ts` runs each algorithm in the
+browser and keeps every step (the line of the Python program beside it, what
+it looks at, one sentence), and `algorithms.test.ts` checks the results
+against trying everything. `Steps.svelte` walks through the steps,
+`ValuesField.svelte` takes the input; both keep their state in the address.
+Their `lessons` are patterns (`['algorithms', '<pattern>']`); the pattern on
+the course page and every problem of it link to them.
+
 ## Adding one
 
 1. An entry in `explainers.ts`: question, summary, the rule to remember, tools,

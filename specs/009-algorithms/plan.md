@@ -105,3 +105,14 @@ types of the starter by value. A problem offers the languages it has files
 for; Rust, C, Go and Python are required, C++ comes wave by wave, starting
 with the 18 problems of the first wave. Limits per language as before; with the
 sanitizers C++ measured 4 to 306 ms on the large cases.
+
+**Explainers** (story 5). One page per central pattern in `/explained`:
+two pointers, sliding window, binary search, heap, graph search (breadth and
+depth first on one maze) and a table of dynamic programming. The algorithm
+runs in the browser on the learner's input and records its steps, so a
+changed input changes the steps at once and needs no run (scenario 1). The
+examples are not problems of the course (the pair closest to a target, the
+longest stretch within a budget, the first place at least a value, a maze,
+the ways to pay with coins), so that a page never shows the solution of a
+problem it leads to. The pattern's box below the roadmap and each of its
+problems link to them; the tutor knows them from `pages.json` (scenario 2).

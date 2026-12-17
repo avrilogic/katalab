@@ -12,6 +12,8 @@
 	import Roadmap from '#lib/learn/Roadmap.svelte';
 	import { byDifficulty } from '#lib/learn/roadmap.js';
 	import { goto } from '$app/navigation';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 
 	let error = $state('');
 	onMount(() => {
@@ -49,6 +51,12 @@
 			<section class="surface mt-6 grid gap-3 p-5" data-testid="pattern" aria-labelledby="pattern-name">
 				<h2 id="pattern-name" class="text-xl font-semibold">{pattern.name}</h2>
 				<div class="max-w-3xl text-sm"><Markdown text={pattern.intro} /></div>
+				{#each explainersOf(course.id, pattern.id) as e (e.id)}
+					<a href={hrefOf(e)} class="flex max-w-3xl items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-sm hover:bg-accent" data-testid="explained">
+						<BookOpen class="size-4 shrink-0" />
+						<span><span class="text-muted-foreground">See it step by step:</span> <span class="font-semibold">{e.question}</span></span>
+					</a>
+				{/each}
 				<ul class="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
 					{#each byDifficulty(pattern.exercises) as e (e.id)}
 						<li>

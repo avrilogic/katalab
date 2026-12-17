@@ -15,7 +15,9 @@
 		e.lessons.flatMap(([c, l]) => {
 			const course = learn.course(c);
 			const lesson = course?.lessons.find((x) => x.id === l);
-			return course && lesson ? [{ key: `${c}/${l}`, name: lesson.name, course: course.name, href: `/${entryOf(lesson)}` }] : [];
+			// A pattern of the problems course opens on the course's page.
+			const href = course?.kind === 'problems' ? `/${c}?pattern=${l}` : lesson && `/${entryOf(lesson)}`;
+			return course && lesson ? [{ key: `${c}/${l}`, name: lesson.name, course: course.name, href }] : [];
 		})
 	);
 </script>

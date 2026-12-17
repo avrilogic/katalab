@@ -27,5 +27,5 @@
 - [X] T017 C++ harness; problems name the languages they have files for
 - [X] T018 C++ starters and solutions for the 18 problems of wave 1, naive ones where there are large cases; limits measured
 - [X] T019 Runner image with C++ on VM 103 (sha-ce67dbe, 2026-12-17)
-- [ ] T020 Step-by-step explainers for the central patterns (two pointers, sliding window, heap, graph search, dynamic programming)
+- [X] T020 Step-by-step explainers for the central patterns: two pointers, sliding window, binary search, heap, graph search, a DP table; linked from the pattern and its problems
 - [ ] T021 Further waves of problems toward about 150

@@ -19,3 +19,8 @@ export function choose(choices: Record<string, string>) {
 	for (const [key, id] of Object.entries(choices)) url.searchParams.set(key, id);
 	void goto(url, { replace: true, reset: false });
 }
+
+/** The text in the address, or `otherwise`. */
+export function chosenText(key: string, otherwise: string): string {
+	return page.url.searchParams.get(key)?.slice(0, 200) ?? otherwise;
+}

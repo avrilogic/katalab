@@ -87,11 +87,15 @@ describe('lifetimes', () => {
 });
 
 describe('the list', () => {
+	// The algorithms course is a course of problems: its lessons are its patterns.
 	const lessonIds = (course: string) =>
-		(JSON.parse(readFileSync(`../backend/exercises/${course}/course.json`, 'utf8')) as { lessons: { id: string }[] }).lessons.map((l) => l.id);
+		course === 'algorithms'
+			? (JSON.parse(readFileSync('../backend/problems/course.json', 'utf8')) as { patterns: { id: string }[] }).patterns.map((p) => p.id)
+			: (JSON.parse(readFileSync(`../backend/exercises/${course}/course.json`, 'utf8')) as { lessons: { id: string }[] }).lessons.map((l) => l.id);
 	it('names lessons that exist', () => {
 		for (const e of explainers) for (const [course, lesson] of e.lessons) expect(lessonIds(course)).toContain(lesson);
 		expect(explainersOf('rustlings', '16_lifetimes').map((e) => e.id)).toEqual(['lifetimes']);
+		expect(explainersOf('algorithms', 'heap').map((e) => e.id)).toEqual(['heap']);
 	});
 });
 

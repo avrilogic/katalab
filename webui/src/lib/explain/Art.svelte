@@ -73,5 +73,38 @@
 				style:fill={bit ? 'var(--silk-core)' : 'none'}
 			/>
 		{/each}
+	{:else if id === 'two-pointers'}
+		{#each [0, 1, 2, 3, 4, 5, 6, 7] as i (i)}
+			<rect x={22 + i * 36} y="46" width="28" height="40" rx="9" style:fill={i === 2 || i === 5 ? 'var(--silk-core)' : i < 2 || i > 5 ? tone(70) : tone(20)} />
+		{/each}
+		<path d="M36 104C60 116 70 104 90 100M268 104C244 116 234 104 214 100" stroke-width="5" style:stroke="var(--silk-mid)" />
+	{:else if id === 'sliding-window'}
+		{#each [0, 1, 2, 3, 4, 5, 6, 7] as i (i)}
+			<rect x={22 + i * 36} y="50" width="28" height="32" rx="8" style:fill={i >= 2 && i <= 5 ? 'var(--silk-core)' : tone(40)} />
+		{/each}
+		<rect x="88" y="38" width="144" height="56" rx="14" stroke-width="4" style:stroke="var(--silk-mid)" />
+	{:else if id === 'binary-search'}
+		{#each [0, 1, 2, 3] as i (i)}
+			<rect x={22 + (i * 276) / 8} y={20 + i * 24} width={276 / 2 ** i} height="16" rx="8" style:fill={i === 3 ? 'var(--silk-core)' : tone(15 + i * 15)} />
+		{/each}
+	{:else if id === 'heap'}
+		<path d="M160 28L100 66M160 28L220 66M100 66L70 104M100 66L130 104M220 66L190 104" stroke-width="4" style:stroke="var(--silk-mid)" />
+		{#each [[160, 28], [100, 66], [220, 66], [70, 104], [130, 104], [190, 104]] as [x, y], i (i)}
+			<circle cx={x} cy={y} r="14" style:fill={i === 0 ? 'var(--silk-core)' : tone(25 + i * 8)} />
+		{/each}
+	{:else if id === 'graph-search'}
+		{#each [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as c (c)}
+			{#each [0, 1, 2, 3] as r (r)}
+				{@const d = c + r}
+				<rect x={30 + c * 27} y={14 + r * 27} width="22" height="22" rx="6" style:fill={d < 3 ? 'var(--silk-core)' : d < 6 ? tone(30) : tone(75)} />
+			{/each}
+		{/each}
+	{:else if id === 'dp-table'}
+		{#each [0, 1, 2, 3] as r (r)}
+			{#each [0, 1, 2, 3, 4, 5, 6, 7] as c (c)}
+				{@const filled = r * 8 + c <= 19}
+				<rect x={34 + c * 32} y={16 + r * 26} width="26" height="20" rx="6" style:fill={r * 8 + c === 19 ? 'var(--silk-core)' : filled ? tone(30) : tone(85)} />
+			{/each}
+		{/each}
 	{/if}
 </svg>
