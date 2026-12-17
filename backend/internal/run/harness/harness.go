@@ -589,7 +589,12 @@ fn katalab_from_list(mut node: Option<Box<ListNode>>) -> Vec<i64> {
 		}
 		res = strings.Replace(res, "("+strings.Join(call, ", ")+")", "("+strings.Join(names, ", ")+")", 1)
 		fmt.Fprintf(&b, "        let t = std::time::Instant::now();\n        let r = %s;\n        let ms = t.elapsed().as_millis();\n", res)
-		fmt.Fprintf(&b, "        println!(\"{}[%d,{},{}]\", %s, r.katalab_json(), ms);\n    }\n", n, rustString(h.marker))
+		// The marker is part of the format string: as an argument, clippy
+		// warns of a literal for every case, and its warnings count against
+		// the limit of the output.
+		lit := rustString(h.marker)
+		lit = strings.NewReplacer("{", "{{", "}", "}}").Replace(lit[1 : len(lit)-1])
+		fmt.Fprintf(&b, "        println!(\"%s[%d,{},{}]\", r.katalab_json(), ms);\n    }\n", lit, n)
 	}
 	b.WriteString("}\n")
 	return b.String()
