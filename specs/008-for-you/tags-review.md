@@ -1,5 +1,7 @@
 # Tags for review
 
+**Status**: reviewed by Jean on 2026-12-17: nothing to change.
+
 Proposed by Claude on 2026-12-17 (FR-002). Jean or an admin checks them once;
 a change goes into `backend/exercises/tags/<course>.json` (the first concept is the
 main one) and this table is written again from those files. Explainers name
