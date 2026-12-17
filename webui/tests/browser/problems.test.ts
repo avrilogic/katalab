@@ -49,16 +49,21 @@ describe('the roadmap', () => {
 	it.each(modes)('shows the patterns and the problems of one, for %s', async (colorScheme) => {
 		const page = await visitor('/algorithms', { colorScheme });
 		const map = page.getByTestId('roadmap');
-		await map.getByRole('link', { name: /Arrays and hashing.*0 of 3.*next/ }).waitFor();
-		await map.getByRole('link', { name: /Two pointers.*0 of 3.*open/ }).waitFor();
+		await map.getByRole('link', { name: /Arrays and hashing.*0 of 9.*next/ }).waitFor();
+		await map.getByRole('link', { name: /Two pointers.*0 of 8.*open/ }).waitFor();
 		await map.getByRole('link', { name: /Sliding window/ }).click();
 		await page.waitForURL('**/algorithms?pattern=sliding-window');
 		const pattern = page.getByTestId('pattern');
 		await expect.poll(() => pattern.getByRole('heading').textContent()).toBe('Sliding window');
 		expect(await pattern.getByRole('listitem').allTextContents()).toEqual([
 			expect.stringContaining('Buy Low, Sell High'),
+			expect.stringContaining('Best Market Days'),
 			expect.stringContaining('Fresh Streak'),
-			expect.stringContaining('Shortest Shift')
+			expect.stringContaining('Shortest Shift'),
+			expect.stringContaining('Hidden Shuffle'),
+			expect.stringContaining('Repaint the Fence'),
+			expect.stringContaining('Cut From the Banner'),
+			expect.stringContaining('Highest Wave')
 		]);
 		expect(await faults(page)).toEqual([]);
 		await shot(page, `roadmap-${colorScheme}`);
