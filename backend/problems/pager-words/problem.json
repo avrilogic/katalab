@@ -1,0 +1,21 @@
+{
+  "title": "Pager Words",
+  "difficulty": "medium",
+  "classic": "letter combinations of a phone number (backtracking)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "pager_words",
+  "params": [
+    {
+      "name": "digits",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string[]"
+  },
+  "limits": "Up to 4 digits, each from 1 to 9.",
+  "any_order": true
+}

@@ -119,7 +119,12 @@
       "problems": [
         "exact-change",
         "queens-count",
-        "word-in-grid"
+        "word-in-grid",
+        "tile-orders",
+        "pager-words",
+        "mirror-cuts",
+        "bracket-pairs",
+        "nine-squares"
       ]
     },
     {
@@ -131,7 +136,13 @@
       "problems": [
         "island-count",
         "rotting-fruit",
-        "course-order"
+        "course-order",
+        "largest-grove",
+        "two-rivers",
+        "inner-islets",
+        "radio-groups",
+        "pipe-tree",
+        "word-steps"
       ]
     },
     {
@@ -144,7 +155,12 @@
       "problems": [
         "slowest-signal",
         "cheapest-cable",
-        "flight-hops"
+        "flight-hops",
+        "drone-log",
+        "rising-tide",
+        "gentle-route",
+        "unknown-alphabet",
+        "street-cables"
       ]
     },
     {

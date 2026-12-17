@@ -1,0 +1,20 @@
+{
+  "title": "Drone Logbook",
+  "difficulty": "hard",
+  "classic": "reconstruct itinerary (Eulerian path, Hierholzer)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "flight_log",
+  "params": [
+    {
+      "name": "tickets",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "string[]"
+  },
+  "limits": "Up to 2,000 tickets; docks are three capital letters; the same hop may appear on several tickets."
+}

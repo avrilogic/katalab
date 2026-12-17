@@ -1,0 +1,20 @@
+{
+  "title": "Mirror Ribbon",
+  "difficulty": "medium",
+  "classic": "palindrome partitioning (backtracking)",
+  "concepts": [
+    "strings",
+    "control-flow"
+  ],
+  "function": "mirror_cuts",
+  "params": [
+    {
+      "name": "ribbon",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 16 lowercase letters."
+}
