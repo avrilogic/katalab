@@ -41,6 +41,7 @@ import (
 	practicerpc "katalab/internal/practice/rpc"
 	"katalab/internal/run"
 	"katalab/internal/run/catalogue"
+	"katalab/internal/run/harness"
 	runrpc "katalab/internal/run/rpc"
 	"katalab/internal/tutor"
 	tutorpg "katalab/internal/tutor/pg"
@@ -92,6 +93,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	practise := &practice.Service{Store: practicepg.NewStore(db), Catalogue: practicecatalogue.Embedded(), Progress: progress{courses}, Now: now}
 	checks := run.New(catalogue.Embedded(), recorder{courses, practise}, runners, now)
 	courses.Languages = checks.Languages
+	checks.Harness = harness.Writer{}
 	// The marker of a harness's lines: random, not from the clock.
 	checks.Nonce = func() string { return strings.ReplaceAll(uuid.New().String(), "-", "") }
 	ask, err := tutors(cfg, db, people, courses.Catalogue, checks)

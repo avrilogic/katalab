@@ -84,6 +84,12 @@ type Catalogue interface {
 	Exercise(id string) (Exercise, bool)
 }
 
+// Harness writes the program that checks cases of a problem in a language:
+// the learner's source and files beside it.
+type Harness interface {
+	Compose(language, source string, p Problem, cases []int, marker string) (string, map[string]string, error)
+}
+
 // Recorder is told of every run that ended with a verdict, and whether it
 // solved the exercise. reviewFor is set for a review run (spec 008).
 type Recorder interface {
@@ -99,6 +105,8 @@ type Service struct {
 	// Nonce makes the marker of a harness's lines; it must not be guessable
 	// from the source. Set by the wiring.
 	Nonce func() string
+	// Harness writes the programs of problems; set by the wiring.
+	Harness Harness
 
 	catalogue Catalogue
 	recorder  Recorder
@@ -254,13 +262,16 @@ func (s *Service) problem(ctx context.Context, t *Ticket, r Runner, e Exercise, 
 		}
 	}
 	marker := "KATALAB-" + s.nonce()
-	h, err := compose(e.Language, source, *e.Problem, cases, marker)
+	if s.Harness == nil {
+		return Result{}, kernel.Fail(kernel.Unavailable, "problems cannot be checked here")
+	}
+	src, files, err := s.Harness.Compose(e.Language, source, *e.Problem, cases, marker)
 	if err != nil {
 		return Result{}, err
 	}
 	job := e
-	job.Files = h.files
-	res, err := s.run(ctx, t, r, Job{Exercise: job, Source: h.source})
+	job.Files = files
+	res, err := s.run(ctx, t, r, Job{Exercise: job, Source: src})
 	if err != nil {
 		return Result{}, err
 	}

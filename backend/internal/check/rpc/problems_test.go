@@ -15,6 +15,7 @@ import (
 
 	krun "katalab/internal/run"
 	"katalab/internal/run/catalogue"
+	"katalab/internal/run/harness"
 	runrpc "katalab/internal/run/rpc"
 	"katalab/problems"
 )
@@ -23,7 +24,7 @@ func raw(s string) json.RawMessage { return json.RawMessage(s) }
 
 // judge composes, runs and judges a problem, without a line or a service.
 func judge(ctx context.Context, r krun.Runner, e krun.Exercise, source string, cases []int) (krun.Result, error) {
-	src, files, err := krun.Harnessed(e.Language, source, *e.Problem, cases, "KATALAB-test")
+	src, files, err := harness.Writer{}.Compose(e.Language, source, *e.Problem, cases, "KATALAB-test")
 	if err != nil {
 		return krun.Result{}, err
 	}
@@ -287,7 +288,7 @@ func TestHarnesses(t *testing.T) {
 	}{{everything, combine}, {walking, walk}} {
 		for language, source := range c.sources {
 			t.Run(c.p.Function+" in "+language, func(t *testing.T) {
-				src, files, err := krun.Harnessed(language, source, c.p, []int{0, 1}, "KATALAB-7f3a")
+				src, files, err := harness.Writer{}.Compose(language, source, c.p, []int{0, 1}, "KATALAB-7f3a")
 				if err != nil {
 					t.Fatal(err)
 				}

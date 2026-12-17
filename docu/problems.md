@@ -27,7 +27,7 @@ pattern is named, its usual wording and data are not used.
 
 ## Checking
 
-The backend writes a harness from the signature (`backend/internal/run/harness.go`):
+The backend writes a harness from the signature (`backend/internal/run/harness`, an adapter of `run`):
 the learner's function, the inputs as literals of the language, and one line
 per case behind a marker that is new for every run. Expected results never go
 to the runner; `judge.go` compares them in the backend, numbers by value and

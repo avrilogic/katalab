@@ -1,12 +1,6 @@
 package run
 
-// Compose and Read are the harness, for the tests outside the package.
-func Compose(language, source string, p Problem, cases []int, marker string) (string, map[string]string, error) {
-	h, err := compose(language, source, p, cases, marker)
-	return h.source, h.files, err
-}
-
-// Read is read.
+// Read is read, for the tests outside the package.
 func Read(output, marker string) (map[int]string, string) {
 	r := read(output, marker)
 	out := map[int]string{}
