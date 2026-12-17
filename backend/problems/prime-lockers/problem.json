@@ -1,0 +1,28 @@
+{
+  "title": "Prime Lockers",
+  "difficulty": "easy",
+  "classic": "count primes (sieve of Eratosthenes)",
+  "concepts": [
+    "numbers",
+    "collections"
+  ],
+  "function": "prime_lockers",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ n ≤ 5,000,000.",
+  "complexity": "O(n log log n)",
+  "limits_ms": {
+    "rust": 2260,
+    "python": 810,
+    "go": 250,
+    "c": 690,
+    "cpp": 740
+  }
+}

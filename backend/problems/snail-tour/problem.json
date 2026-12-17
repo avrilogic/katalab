@@ -1,0 +1,20 @@
+{
+  "title": "The Snail Tour",
+  "difficulty": "medium",
+  "classic": "spiral matrix",
+  "concepts": [
+    "collections",
+    "control-flow"
+  ],
+  "function": "tour_order",
+  "params": [
+    {
+      "name": "cases",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100 × 100 display cases, every row equally long and not empty; numbers between −10^6 and 10^6."
+}

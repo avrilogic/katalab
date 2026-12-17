@@ -1,0 +1,20 @@
+{
+  "title": "The Prank Ticket Printer",
+  "difficulty": "medium",
+  "classic": "reverse integer (32-bit overflow)",
+  "concepts": [
+    "numbers",
+    "control-flow"
+  ],
+  "function": "reverse_digits",
+  "params": [
+    {
+      "name": "x",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "−2^31 ≤ x ≤ 2^31 − 1."
+}

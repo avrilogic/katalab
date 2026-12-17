@@ -1,0 +1,31 @@
+{
+  "title": "One Telescope",
+  "difficulty": "easy",
+  "classic": "meeting rooms: can attend all meetings (sort intervals)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "all_fit",
+  "params": [
+    {
+      "name": "starts",
+      "type": "int[]"
+    },
+    {
+      "name": "lengths",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 observations; 0 ≤ start ≤ 10^15, 1 ≤ length ≤ 10^4.",
+  "complexity": "O(n log n)",
+  "limits_ms": {
+    "rust": 1020,
+    "python": 2020,
+    "go": 250,
+    "c": 700,
+    "cpp": 3710
+  }
+}

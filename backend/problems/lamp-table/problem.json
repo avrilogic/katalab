@@ -1,0 +1,20 @@
+{
+  "title": "Binary Clock Table",
+  "difficulty": "easy",
+  "classic": "counting bits (dynamic programming on bits)",
+  "concepts": [
+    "bits",
+    "collections"
+  ],
+  "function": "lamp_table",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "0 ≤ n ≤ 10,000."
+}

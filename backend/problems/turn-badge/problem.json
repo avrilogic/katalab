@@ -1,0 +1,20 @@
+{
+  "title": "Turn the Badge",
+  "difficulty": "medium",
+  "classic": "rotate image (matrix)",
+  "concepts": [
+    "collections",
+    "control-flow"
+  ],
+  "function": "turn_right",
+  "params": [
+    {
+      "name": "picture",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int[][]"
+  },
+  "limits": "A square picture of up to 200 × 200 brightness values between 0 and 255."
+}

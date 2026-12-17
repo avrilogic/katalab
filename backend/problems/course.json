@@ -273,7 +273,12 @@
       "problems": [
         "rooms-needed",
         "fewest-cancels",
-        "covered-length"
+        "covered-length",
+        "studio-booking",
+        "telescope-plan",
+        "lifeguard-zones",
+        "common-hours",
+        "shuttle-seats"
       ]
     },
     {
@@ -286,7 +291,12 @@
       "problems": [
         "digit-loop",
         "power-mod",
-        "plus-one"
+        "plus-one",
+        "turn-badge",
+        "snail-tour",
+        "flooded-tray",
+        "long-product",
+        "prime-lockers"
       ]
     },
     {
@@ -299,7 +309,12 @@
       "problems": [
         "count-ones",
         "lonely-sock",
-        "missing-ticket"
+        "missing-ticket",
+        "wrong-way-bits",
+        "lamp-table",
+        "gate-adder",
+        "digit-mirror",
+        "lone-label"
       ]
     }
   ]

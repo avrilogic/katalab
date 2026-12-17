@@ -1,0 +1,24 @@
+{
+  "title": "Multiplying on Paper",
+  "difficulty": "medium",
+  "classic": "multiply strings",
+  "concepts": [
+    "strings",
+    "numbers"
+  ],
+  "function": "paper_multiply",
+  "params": [
+    {
+      "name": "a",
+      "type": "string"
+    },
+    {
+      "name": "b",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Each number has 1 to 200 digits, without leading zeros except the number 0 itself."
+}

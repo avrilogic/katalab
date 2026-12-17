@@ -1,0 +1,23 @@
+{
+  "title": "Cleaning Day at the Shelter",
+  "difficulty": "medium",
+  "classic": "interval list intersections (two pointers)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "shared_minutes",
+  "params": [
+    {
+      "name": "first",
+      "type": "int[][]"
+    },
+    {
+      "name": "second",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 blocks per volunteer; 0 ≤ start < end ≤ 10,080."
+}

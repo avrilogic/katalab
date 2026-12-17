@@ -1,0 +1,36 @@
+{
+  "title": "Lifeguard Zones",
+  "difficulty": "hard",
+  "classic": "minimum interval to include each query (sweep with a heap)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "narrowest_total",
+  "params": [
+    {
+      "name": "starts",
+      "type": "int[]"
+    },
+    {
+      "name": "widths",
+      "type": "int[]"
+    },
+    {
+      "name": "swimmers",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 zones and 100,000 swimmers; 0 ≤ start, position ≤ 10^9; 1 ≤ width ≤ 10^5.",
+  "complexity": "O((n + q) log n)",
+  "limits_ms": {
+    "rust": 1170,
+    "python": 1910,
+    "go": 920,
+    "c": 1000,
+    "cpp": 9450
+  }
+}
