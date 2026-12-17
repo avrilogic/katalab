@@ -450,7 +450,7 @@ export function slowWords(r: Pick<Result, 'verdict' | 'cases' | 'failed' | 'comp
 }
 
 /** The languages of problems, as their names are written. */
-export const languageNames: Record<string, string> = { rust: 'Rust', c: 'C', go: 'Go', python: 'Python' };
+export const languageNames: Record<string, string> = { rust: 'Rust', c: 'C', go: 'Go', python: 'Python', cpp: 'C++' };
 
 /** The language a problem opens in: the one used last, or Python, if it can run now; else the first that can. */
 export function preferredLanguage(store: Pick<Storage, 'getItem'> | undefined, available: string[]): string {

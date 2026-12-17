@@ -51,6 +51,18 @@ var everything = krun.Problem{
 }
 
 var combine = map[string]string{
+	"cpp": `#include <string>
+#include <vector>
+
+std::vector<long long> combine(std::vector<long long> nums, std::vector<std::string> words, std::vector<std::vector<long long>> grid, bool flag,
+                               std::string text, long long k) {
+	long long s = k;
+	for (long long n : nums) {
+		s += n;
+	}
+	return {s, static_cast<long long>(words.size()), grid.empty() ? -1 : grid[0][0], flag ? 1 : 0, static_cast<long long>(text.size())};
+}
+`,
 	"python": `def combine(nums, words, grid, flag, text, k):
     print("debugging")
     return [sum(nums) + k, len(words), grid[0][0] if grid else -1, 1 if flag else 0, len(text.encode())]
@@ -119,6 +131,40 @@ var walking = krun.Problem{
 }
 
 var walk = map[string]string{
+	"cpp": `#include <vector>
+
+struct ListNode {
+	long long val;
+	ListNode *next;
+};
+
+struct TreeNode {
+	long long val;
+	TreeNode *left;
+	TreeNode *right;
+};
+
+static void pre(const TreeNode *n, std::vector<long long> &out) {
+	if (n != nullptr) {
+		out.push_back(n->val);
+		pre(n->left, out);
+		pre(n->right, out);
+	}
+}
+
+ListNode *walk(ListNode *head, TreeNode *root) {
+	std::vector<long long> out;
+	for (; head != nullptr; head = head->next) {
+		out.push_back(head->val);
+	}
+	pre(root, out);
+	ListNode *first = nullptr;
+	for (auto it = out.rbegin(); it != out.rend(); ++it) {
+		first = new ListNode{*it, first};
+	}
+	return first;
+}
+`,
 	"python": `class ListNode:
     def __init__(self, val=0, next=None):
         self.val = val
@@ -322,7 +368,8 @@ func TestProblems(t *testing.T) {
 	places := make(chan struct{}, 4)
 	for _, pt := range course.Patterns {
 		for _, id := range pt.Problems {
-			for _, l := range problems.Languages {
+			for _, lang := range all[id].Langs {
+				l := struct{ ID string }{lang}
 				e, ok := c.Exercise(catalogue.ProblemExercise(course.ID, id, l.ID))
 				if !ok {
 					t.Fatalf("%s in %s is not in the catalogue", id, l.ID)
@@ -352,6 +399,13 @@ func TestProblems(t *testing.T) {
 							t.Errorf("%s %s in %s: %v", id, which, l.ID, err)
 						case which == "solution" && (res.Verdict != krun.Solved || res.Passed != res.Total):
 							t.Errorf("%s solution in %s: %s, %d of %d\n%s", id, l.ID, res.Verdict, res.Passed, res.Total, output(res))
+						case which == "solution":
+							// The time of the large cases, to set the limits (FR-010).
+							for _, c := range res.Cases {
+								if c.Size != "" {
+									t.Logf("measured %s %s: %d ms", id, l.ID, c.Ms)
+								}
+							}
 						case which == "naive" && res.Verdict != krun.TooSlow:
 							// FR-004: a naive solution is right, but too slow.
 							t.Errorf("%s naive in %s: %s, %d of %d, want too slow", id, l.ID, res.Verdict, res.Passed, res.Total)

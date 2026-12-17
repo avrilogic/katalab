@@ -83,10 +83,7 @@ func (c Catalogue) problems() course.Course {
 		lesson := course.Lesson{ID: pt.ID, Name: pt.Name, Intro: pt.Intro, Requires: pt.Requires}
 		for _, id := range pt.Problems {
 			p := all[id]
-			info := &course.Problem{ID: id, Title: p.Title, Difficulty: p.Difficulty, Classic: p.Classic, Limits: p.Limits, Explanation: p.Explanation}
-			for _, l := range problems.Languages {
-				info.Languages = append(info.Languages, l.ID)
-			}
+			info := &course.Problem{ID: id, Title: p.Title, Difficulty: p.Difficulty, Classic: p.Classic, Limits: p.Limits, Explanation: p.Explanation, Languages: p.Langs}
 			for _, k := range p.Cases {
 				if !k.Example {
 					continue
@@ -100,11 +97,11 @@ func (c Catalogue) problems() course.Course {
 			lesson.Exercises = append(lesson.Exercises, course.Exercise{
 				ID: pc.ID + "/" + id, Name: p.Title, Description: p.Classic, Intro: p.Statement, Concepts: p.Concepts, Problem: info,
 			})
-			for _, l := range problems.Languages {
-				v := info.Variant(pc.ID, l.ID)
+			for _, l := range p.Langs {
+				v := info.Variant(pc.ID, l)
 				c.byID[v] = course.Exercise{
-					ID: v, Name: p.Title, Language: l.ID, Intro: p.Statement,
-					Source: p.Starter[l.ID], Solution: p.Solution[l.ID], Concepts: p.Concepts, Problem: info,
+					ID: v, Name: p.Title, Language: l, Intro: p.Statement,
+					Source: p.Starter[l], Solution: p.Solution[l], Concepts: p.Concepts, Problem: info,
 				}
 			}
 		}

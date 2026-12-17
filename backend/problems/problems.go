@@ -16,7 +16,10 @@ import (
 var files embed.FS
 
 // Languages a problem is offered in, with the suffix of their files.
-var Languages = []struct{ ID, Suffix string }{{"rust", ".rs"}, {"c", ".c"}, {"go", ".go"}, {"python", ".py"}}
+var Languages = []struct{ ID, Suffix string }{{"rust", ".rs"}, {"c", ".c"}, {"go", ".go"}, {"python", ".py"}, {"cpp", ".cpp"}}
+
+// Required are the languages every problem has; C++ comes problem by problem.
+var Required = []string{"rust", "c", "go", "python"}
 
 // Course is course.json: the course and its patterns in order.
 type Course struct {
@@ -93,6 +96,8 @@ type Problem struct {
 	Limits      string
 	Explanation string `json:"-"`
 	Cases       []Case `json:"-"`
+	// Langs are the languages it has, in the order of Languages.
+	Langs []string `json:"-"`
 	// Starter and Solution by language.
 	Starter  map[string]string `json:"-"`
 	Solution map[string]string `json:"-"`
@@ -134,6 +139,10 @@ var Load = sync.OnceValues(func() (Course, map[string]Problem) {
 			p.Statement, p.Explanation = string(read(id, "statement.md")), string(read(id, "explanation.md"))
 			p.Starter, p.Solution, p.Naive = map[string]string{}, map[string]string{}, map[string]string{}
 			for _, l := range Languages {
+				if !exists(path.Join(id, "starter"+l.Suffix)) {
+					continue
+				}
+				p.Langs = append(p.Langs, l.ID)
 				if exists(path.Join(id, "naive"+l.Suffix)) {
 					p.Naive[l.ID] = strings.TrimPrefix(string(read(id, "naive"+l.Suffix)), goIgnore)
 				}

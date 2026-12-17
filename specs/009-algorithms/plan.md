@@ -94,3 +94,14 @@ shows its introduction and its problems, easy first, below the map
 **Too slow** follows as its own part: large cases made by a generator with a
 fixed seed inside the harness, so that megabytes of input never travel, and a
 time limit per case and language measured from the reference.
+
+## Step 3: C++, explainers, further waves (stories 6 and 5)
+
+**C++** (story 6). Measured 2026-12-17: `g++` 14 of the same Debian suite as
+`gcc` adds about 60 MB to the sandbox image, well under the 300 MB of the
+decision, so it comes in: C++23, warnings as errors, the sanitizers, like C.
+The harness passes `std::vector`, `std::string`, `long long` and the node
+types of the starter by value. A problem offers the languages it has files
+for; Rust, C, Go and Python are required, C++ comes wave by wave, starting
+with the 18 problems of the first wave. Limits per language as before; with the
+sanitizers C++ measured 4 to 306 ms on the large cases.

@@ -87,6 +87,8 @@ func compose(language, source string, p run.Problem, cases []int, marker string)
 		return harnessed{source: source, files: map[string]string{"harness.go": h.golang()}}, nil
 	case "rust":
 		return harnessed{source: source + h.rust()}, nil
+	case "cpp":
+		return harnessed{source: source + h.cpp()}, nil
 	case "c":
 		return harnessed{source: source + h.c()}, nil
 	}
@@ -875,4 +877,173 @@ func pyGen(g run.Gen) string {
 		return fmt.Sprintf("_katalab_text(%d, %s, %d)", g.Text, lit, g.Seed)
 	}
 	return fmt.Sprintf("_katalab_ints(%d, %d, %d, %d)", g.Ints, g.Min, g.Max, g.Seed)
+}
+
+// --- C++ --------------------------------------------------------------------
+
+func (h harness) cppValue(t string, v any) string {
+	if g, ok := v.(run.Gen); ok {
+		if g.Text > 0 {
+			return fmt.Sprintf("katalab_text(%d, %s, UINT64_C(%d))", g.Text, cString(g.Alphabet), g.Seed)
+		}
+		return fmt.Sprintf("katalab_ints(%d, %dLL, %dLL, UINT64_C(%d))", g.Ints, g.Min, g.Max, g.Seed)
+	}
+	ints := func(x any) string {
+		return "std::vector<long long>{" + strings.Join(list(x, func(y any) string { return num(y) + "LL" }), ", ") + "}"
+	}
+	switch t {
+	case "int":
+		return num(v) + "LL"
+	case "bool":
+		return strconv.FormatBool(boolean(v))
+	case "string":
+		return "std::string(" + cString(str(v)) + ")"
+	case "int[]":
+		return ints(v)
+	case "string[]":
+		return "std::vector<std::string>{" + strings.Join(list(v, func(x any) string { return "std::string(" + cString(str(x)) + ")" }), ", ") + "}"
+	case "int[][]":
+		return "std::vector<std::vector<long long>>{" + strings.Join(list(v, ints), ", ") + "}"
+	case "list":
+		return "katalab_list(" + ints(v) + ")"
+	case "tree":
+		vals := list(v, func(x any) string {
+			if x == nil {
+				return "0LL"
+			}
+			return num(x) + "LL"
+		})
+		present := list(v, func(x any) string { return strconv.FormatBool(x != nil) })
+		return "katalab_tree(std::vector<long long>{" + strings.Join(vals, ", ") + "}, std::vector<bool>{" + strings.Join(present, ", ") + "})"
+	}
+	return "{}"
+}
+
+func (h harness) cpp() string {
+	var b strings.Builder
+	b.WriteString(`
+// --- KataLab's harness: it calls your function. ---
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+#include <string>
+#include <vector>
+extern "C" const char *__asan_default_options();
+extern "C" const char *__asan_default_options() { return "detect_leaks=0"; }
+inline std::string katalab_json(long long v) { return std::to_string(v); }
+inline std::string katalab_json(bool v) { return v ? "true" : "false"; }
+inline std::string katalab_json(const std::string &s) {
+	std::string out = "\"";
+	for (unsigned char c : s) {
+		if (c == '"' || c == '\\') {
+			out += '\\';
+			out += static_cast<char>(c);
+		} else if (c < 0x20) {
+			const char *hex = "0123456789abcdef";
+			out += "\\u00";
+			out += hex[c >> 4];
+			out += hex[c & 15];
+		} else {
+			out += static_cast<char>(c);
+		}
+	}
+	return out + "\"";
+}
+template <typename T> std::string katalab_json(const std::vector<T> &v) {
+	std::string out = "[";
+	for (std::size_t i = 0; i < v.size(); i++) {
+		if (i > 0) {
+			out += ",";
+		}
+		out += katalab_json(v[i]);
+	}
+	return out + "]";
+}
+`)
+	if h.generates() {
+		b.WriteString(`inline std::uint64_t katalab_next(std::uint64_t &state) {
+	state += UINT64_C(0x9E3779B97F4A7C15);
+	std::uint64_t z = state;
+	z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+	z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
+	return z ^ (z >> 31);
+}
+inline std::vector<long long> katalab_ints(std::size_t n, long long lo, long long hi, std::uint64_t seed) {
+	std::vector<long long> out(n);
+	std::uint64_t span = static_cast<std::uint64_t>(hi - lo) + 1;
+	for (auto &x : out) {
+		x = lo + static_cast<long long>(katalab_next(seed) % span);
+	}
+	return out;
+}
+inline std::string katalab_text(std::size_t n, const std::string &alphabet, std::uint64_t seed) {
+	std::string out(n, ' ');
+	for (auto &c : out) {
+		c = alphabet[katalab_next(seed) % alphabet.size()];
+	}
+	return out;
+}
+`)
+	}
+	if h.uses("list") {
+		b.WriteString(`inline ListNode *katalab_list(const std::vector<long long> &a) {
+	ListNode *head = nullptr;
+	for (std::size_t i = a.size(); i > 0; i--) {
+		head = new ListNode{a[i - 1], head};
+	}
+	return head;
+}
+inline std::vector<long long> katalab_from_list(const ListNode *n) {
+	std::vector<long long> out;
+	for (; n != nullptr && out.size() <= 100000; n = n->next) {
+		out.push_back(n->val);
+	}
+	return out;
+}
+`)
+	}
+	if h.uses("tree") {
+		b.WriteString(`inline TreeNode *katalab_tree(const std::vector<long long> &v, const std::vector<bool> &present) {
+	if (v.empty() || !present[0]) {
+		return nullptr;
+	}
+	std::vector<TreeNode *> nodes(v.size(), nullptr);
+	for (std::size_t i = 0; i < v.size(); i++) {
+		if (present[i]) {
+			nodes[i] = new TreeNode{v[i], nullptr, nullptr};
+		}
+	}
+	std::size_t next = 1;
+	for (std::size_t i = 0; i < v.size() && next < v.size(); i++) {
+		if (nodes[i] == nullptr) {
+			continue;
+		}
+		nodes[i]->left = nodes[next++];
+		if (next < v.size()) {
+			nodes[i]->right = nodes[next++];
+		}
+	}
+	return nodes[0];
+}
+`)
+	}
+	b.WriteString("int main() {\n")
+	for i, n := range h.cases {
+		b.WriteString("\t{\n")
+		var names []string
+		for k, p := range h.p.Params {
+			fmt.Fprintf(&b, "\t\tauto a%d = %s;\n", k, h.cppValue(p.Type, h.args[i][k]))
+			names = append(names, fmt.Sprintf("a%d", k))
+		}
+		res := h.p.Function + "(" + strings.Join(names, ", ") + ")"
+		if h.p.Result.Type == "list" {
+			res = "katalab_from_list(" + res + ")"
+		}
+		b.WriteString("\t\tauto t = std::chrono::steady_clock::now();\n")
+		fmt.Fprintf(&b, "\t\tauto r = %s;\n", res)
+		b.WriteString("\t\tlong long ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t).count();\n")
+		fmt.Fprintf(&b, "\t\tstd::cout << %s << \"[%d,\" << katalab_json(r) << \",\" << ms << \"]\" << std::endl;\n\t}\n", cString(h.marker), n)
+	}
+	b.WriteString("\treturn 0;\n}\n")
+	return b.String()
 }

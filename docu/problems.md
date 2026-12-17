@@ -1,7 +1,8 @@
 # Problems
 
 The algorithms course of [spec 009](../specs/009-algorithms/spec.md): problems
-solved by writing one function, in Rust, C, Go or Python.
+solved by writing one function, in Rust, C, Go or Python, and for more and
+more of them in C++.
 
 ## A problem is a folder
 
@@ -13,7 +14,7 @@ solved by writing one function, in Rust, C, Go or Python.
 | `problem.json` | title, difficulty, the classic pattern, concepts, the function's name (snake_case; Go uses camelCase), parameters and result, limits |
 | `statement.md`, `explanation.md` | the story and the task; the idea and its cost, shown with the solution |
 | `tests.json` | cases: arguments and expected result as JSON; `example` cases are shown and run by "Run examples", `showable` ones may show their input after they failed |
-| `starter.*`, `solution.*` | for each language; the Go files begin with `//go:build ignore`, which the loader removes, so that the go command does not take them for a package |
+| `starter.*`, `solution.*` | for each language (C++ only where it is written yet; the others are required); the Go files begin with `//go:build ignore`, which the loader removes, so that the go command does not take them for a package |
 
 Types: `int` (64 bits), `bool`, `string`, `int[]`, `string[]`, `int[][]`
 (rectangular), `list` and `tree` (as level order with `null`). In C an array

@@ -7,7 +7,7 @@ import { RunVerdict } from '../../src/lib/gen/katalab/v1/run_pb.js';
 import { Browser, newPerson, refused } from './client.js';
 
 const read = (path: string) => readFileSync(new URL(`../../../backend/problems/${path}`, import.meta.url), 'utf8').replace('//go:build ignore\n\n', '');
-const suffix: Record<string, string> = { rust: 'rs', c: 'c', go: 'go', python: 'py' };
+const suffix: Record<string, string> = { rust: 'rs', c: 'c', go: 'go', python: 'py', cpp: 'cpp' };
 const solution = (problem: string, language: string) => read(`${problem}/solution.${suffix[language]}`);
 
 async function submit(b: Browser, exerciseId: string, source: string, submit = true) {
@@ -41,7 +41,7 @@ describe('the algorithms course', () => {
 		expect(exercise!.intro).toContain('longest_fresh');
 		// Its languages are those the runners check; without a runner, none.
 		expect(exercise!.problem).toMatchObject({ id: 'fresh-streak', difficulty: 'medium', solvedIn: [] });
-		expect(exercise!.problem!.languages).toEqual(inject('hasRunner') ? ['rust', 'c', 'go', 'python'] : []);
+		expect(exercise!.problem!.languages).toEqual(inject('hasRunner') ? ['rust', 'c', 'go', 'python', 'cpp'] : []);
 		expect(exercise!.problem!.examples.length).toBeGreaterThanOrEqual(2);
 		expect(exercise!.problem!.examples[0]).toMatchObject({ input: 'log = "abcab"', expected: '3' });
 		expect(exercise!.problem!.limits).not.toBe('');
@@ -55,7 +55,7 @@ describe.runIf(inject('hasRunner'))('a problem', () => {
 
 	it('is offered in the languages the runners check', async () => {
 		const { courses } = await new Browser().courses.listCourses({});
-		expect(courses.find((c) => c.id === 'algorithms')!.languages).toEqual(['rust', 'c', 'go', 'python']);
+		expect(courses.find((c) => c.id === 'algorithms')!.languages).toEqual(['rust', 'c', 'go', 'python', 'cpp']);
 		expect(courses.find((c) => c.id === 'rustlings')!.languages).toEqual([]);
 	});
 
@@ -92,7 +92,7 @@ describe.runIf(inject('hasRunner'))('a problem', () => {
 
 	it('is solved in any of four languages, counts once, and shows the solution of that language', async () => {
 		const me = (await newPerson()).browser;
-		for (const language of ['rust', 'c', 'go', 'python']) {
+		for (const language of ['rust', 'c', 'go', 'python', 'cpp']) {
 			const r = await submit(me, `${id}/${language}`, solution('fresh-streak', language));
 			expect([language, r.verdict, r.passed]).toEqual([language, RunVerdict.SOLVED, r.total]);
 			if (language === 'rust') {
@@ -106,7 +106,7 @@ describe.runIf(inject('hasRunner'))('a problem', () => {
 				expect(s.explanation).toContain('window');
 			}
 		}
-		expect((await me.courses.getExercise({ id: `${id}/go` })).exercise!.problem!.solvedIn).toEqual(['rust', 'c', 'go', 'python']);
+		expect((await me.courses.getExercise({ id: `${id}/go` })).exercise!.problem!.solvedIn).toEqual(['rust', 'c', 'go', 'python', 'cpp']);
 	});
 
 	it('can be solved by a guest', async () => {

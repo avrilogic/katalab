@@ -20,3 +20,12 @@
 - [X] T013 Prerequisites and introductions of the patterns in the contract
 - [X] T014 Roadmap on the course page: rows by prerequisites, progress rings, "next", the pattern's problems by difficulty; browser test
 - [X] T015 Too slow: generated large cases in the harnesses, time per case, limits from the reference per language, naive solutions proven too slow
+
+## Step 3: C++, explainers, further waves (stories 6, 5)
+
+- [X] T016 Measure g++ in the image (about 60 MB: in); C++ in `check`, hostile programs in C++
+- [X] T017 C++ harness; problems name the languages they have files for
+- [X] T018 C++ starters and solutions for the 18 problems of wave 1, naive ones where there are large cases; limits measured
+- [ ] T019 Runner image with C++ on VM 103 (Jean's word)
+- [ ] T020 Step-by-step explainers for the central patterns (two pointers, sliding window, heap, graph search, dynamic programming)
+- [ ] T021 Further waves of problems toward about 150

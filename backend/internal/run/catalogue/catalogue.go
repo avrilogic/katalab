@@ -30,9 +30,9 @@ func Embedded() Catalogue {
 	for _, pt := range course.Patterns {
 		for _, id := range pt.Problems {
 			p := Problem(all[id])
-			for _, l := range problems.Languages {
-				full := ProblemExercise(course.ID, id, l.ID)
-				c[full] = run.Exercise{ID: full, Language: l.ID, Problem: &p}
+			for _, l := range all[id].Langs {
+				full := ProblemExercise(course.ID, id, l)
+				c[full] = run.Exercise{ID: full, Language: l, Problem: &p}
 			}
 		}
 	}

@@ -76,7 +76,7 @@ func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, e
 	o.Languages = map[string][]string{}
 	for _, c := range o.Courses {
 		if c.Kind == "problems" {
-			o.Languages[c.ID] = s.available(ctx, []string{"rust", "c", "go", "python"})
+			o.Languages[c.ID] = s.available(ctx, []string{"rust", "c", "go", "python", "cpp"})
 		}
 	}
 	var latest time.Time

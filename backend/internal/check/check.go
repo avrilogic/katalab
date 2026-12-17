@@ -31,6 +31,7 @@ const (
 	C      Language = "c"
 	Go     Language = "go"
 	Python Language = "python"
+	Cpp    Language = "cpp"
 )
 
 // Job is one source text and how strictly to check it.
@@ -157,9 +158,14 @@ type step struct {
 
 // File is the name compilers show in their messages.
 // Languages are those the sandbox has, as the runner names them.
-var Languages = []Language{Rust, C, Go, Python}
+var Languages = []Language{Rust, C, Go, Python, Cpp}
 
-var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py"}
+var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py", Cpp: "exercise.cpp"}
+
+// Flags of g++, like those of gcc: the current standard, warnings as errors,
+// the sanitizers.
+var cppFlags = strings.Fields(`-std=c++23 -Wall -Wextra -Werror -Wpedantic -Wshadow -Wformat=2 -Wundef -Wconversion -g
+	-fsanitize=address,undefined -fdiagnostics-color=always`)
 
 // goEnv is the environment of the go command: the read-only build cache of
 // the image, made with the same flags, no network and no other toolchain.
@@ -197,6 +203,11 @@ func steps(j Job) []step {
 		return []step{
 			{Build, slices.Concat(goEnv, []string{"go", "build", "-o", "program"}, srcs), DoesNotCompile},
 			{Lint, slices.Concat(goEnv, []string{"go", "vet"}, srcs), LintFailed},
+			{Run, []string{"./program"}, ProgramFailed},
+		}
+	case Cpp:
+		return []step{
+			{Build, slices.Concat([]string{"g++"}, cppFlags, []string{src, "-o", "program"}), DoesNotCompile},
 			{Run, []string{"./program"}, ProgramFailed},
 		}
 	case Python:

@@ -63,9 +63,14 @@ func TestComplete(t *testing.T) {
 			if examples < 2 || examples > 3 || len(p.Cases) < 7 {
 				t.Errorf("%s: %d examples of %d cases", id, examples, len(p.Cases))
 			}
-			for _, l := range Languages {
-				if p.Starter[l.ID] == "" || p.Solution[l.ID] == "" {
-					t.Errorf("%s: no starter or solution in %s", id, l.ID)
+			for _, l := range Required {
+				if !slices.Contains(p.Langs, l) {
+					t.Errorf("%s: no %s", id, l)
+				}
+			}
+			for _, l := range p.Langs {
+				if p.Starter[l] == "" || p.Solution[l] == "" {
+					t.Errorf("%s: no starter or solution in %s", id, l)
 				}
 			}
 		}

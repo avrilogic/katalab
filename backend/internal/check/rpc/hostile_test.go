@@ -129,6 +129,42 @@ int main(void) {
 			"solved", nil, nil,
 		},
 		// Go and Python (spec 009), the same attacks in their words.
+		// C++ (spec 009, story 6).
+		"c++: endless loop": {
+			"cpp", `int main() { volatile unsigned long i = 0; for (;;) { i = i + 1; } }`,
+			"time_limit", nil, nil,
+		},
+		"c++: memory": {
+			"cpp", `#include <vector>
+#include <cstdio>
+int main() { std::vector<std::vector<char>> v; for (;;) { v.emplace_back(16 << 20, 1); std::printf("%zu", v.size()); } }`,
+			"memory_limit", nil, nil,
+		},
+		"c++: fork bomb": {
+			"cpp", `#include <unistd.h>
+int main() { for (;;) { (void)!fork(); } }`,
+			"", nil, nil,
+		},
+		"c++: network and files": {
+			"cpp", `#include <cstdio>
+#include <fstream>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <unistd.h>
+int main() {
+	int s = socket(AF_INET, SOCK_STREAM, 0);
+	sockaddr_in a{};
+	a.sin_family = AF_INET;
+	a.sin_port = htons(53);
+	inet_pton(AF_INET, "1.1.1.1", &a.sin_addr);
+	if (s >= 0 && connect(s, reinterpret_cast<sockaddr *>(&a), sizeof a) == 0) { std::puts("REACHED"); }
+	if (std::ifstream("/etc/shadow").good()) { std::puts("READ shadow"); }
+	if (std::ofstream("/etc/x").good()) { std::puts("WROTE"); }
+	if (setuid(0) == 0) { std::puts("ROOT"); }
+	return 0;
+}`,
+			"solved", nil, []string{"REACHED", "READ", "WROTE", "ROOT"},
+		},
 		"go: endless loop": {
 			"go", `package main
 func main() { i := 0; for { i++ } }`,

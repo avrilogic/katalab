@@ -26,8 +26,9 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs \
     && rm -rf /build /usr/local/cargo/registry
 WORKDIR /
 COPY clings.h /opt/clings/include/clings.h
-# Python 3 with its standard library only.
-RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+# Python 3 with its standard library only, and g++ of the same suite as gcc
+# (spec 009, story 6: about 60 MB, measured 2026-12-17).
+RUN apt-get update && apt-get install -y --no-install-recommends python3 g++ \
     && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
 # Go without its tests and documents. The sandbox has 64 MB to write and no
 # network, so the build cache is made here, for the whole standard library,

@@ -30,6 +30,9 @@ flowchart LR
      standard library, read-only; building takes a fifth of a second. `go vet`
      has the facts of the packages solutions usually import; an unusual
      import fails there with "not in std". No cgo.
+   - **C++** (spec 009): `g++` of the same suite as gcc, C++23, warnings as
+     errors, the address and undefined-behaviour sanitizers, then run. It adds
+     about 60 MB to the image.
    - **Python** (spec 009): Python 3 of Debian with its standard library only,
      isolated (`-I`), no bytecode files. Compiling the text first turns a
      syntax error into "does not compile".
