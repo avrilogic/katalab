@@ -18,8 +18,8 @@ var files embed.FS
 // Languages a problem is offered in, with the suffix of their files.
 var Languages = []struct{ ID, Suffix string }{{"rust", ".rs"}, {"c", ".c"}, {"go", ".go"}, {"python", ".py"}, {"cpp", ".cpp"}}
 
-// Required are the languages every problem has; C++ comes problem by problem.
-var Required = []string{"rust", "c", "go", "python"}
+// Required are the languages every problem has: all five.
+var Required = []string{"rust", "c", "go", "python", "cpp"}
 
 // Course is course.json: the course and its patterns in order.
 type Course struct {
