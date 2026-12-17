@@ -19,7 +19,7 @@ function course(id: string, tags: string[][]): Course {
 		concepts,
 		difficulty: ''
 	}));
-	return { id, name: id, description: '', origin: '', license: '', credits: '', next: '', kind: 'exercises', languages: [], lessons: [{ id: 'l', name: 'l', exercises: all }], all };
+	return { id, name: id, description: '', origin: '', license: '', credits: '', next: '', kind: 'exercises', languages: [], lessons: [{ id: 'l', name: 'l', exercises: all, requires: [], intro: '' }], all };
 }
 
 describe('concepts', () => {

@@ -1,0 +1,24 @@
+{
+  "title": "Village Network",
+  "difficulty": "medium",
+  "classic": "minimum spanning tree (Kruskal with union-find)",
+  "concepts": [
+    "collections",
+    "structs-enums"
+  ],
+  "function": "cheapest_network",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "cables",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 1,000 villages and 10,000 offers; costs between 1 and 10^6."
+}

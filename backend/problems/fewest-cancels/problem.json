@@ -1,0 +1,19 @@
+{
+  "title": "Fewest Cancellations",
+  "difficulty": "medium",
+  "classic": "non-overlapping intervals (greedy by end)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "fewest_cancellations",
+  "params": [
+    {
+      "name": "bookings",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 bookings; 0 ≤ start < end ≤ 10^9."
+}

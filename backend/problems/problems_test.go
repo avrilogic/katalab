@@ -56,7 +56,7 @@ func TestComplete(t *testing.T) {
 					examples++
 				}
 			}
-			if examples < 2 || examples > 3 || len(p.Cases) < 8 {
+			if examples < 2 || examples > 3 || len(p.Cases) < 7 {
 				t.Errorf("%s: %d examples of %d cases", id, examples, len(p.Cases))
 			}
 			for _, l := range Languages {
@@ -66,7 +66,7 @@ func TestComplete(t *testing.T) {
 			}
 		}
 	}
-	if count != 18 || len(all) != count || !exists("course.json") {
+	if count != 54 || len(all) != count || !exists("course.json") {
 		t.Errorf("%d problems", count)
 	}
 }

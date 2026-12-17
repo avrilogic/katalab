@@ -1,0 +1,24 @@
+{
+  "title": "Slowest Steady Pace",
+  "difficulty": "medium",
+  "classic": "binary search on the answer (Koko eating bananas)",
+  "concepts": [
+    "numbers",
+    "collections"
+  ],
+  "function": "slowest_pace",
+  "params": [
+    {
+      "name": "piles",
+      "type": "int[]"
+    },
+    {
+      "name": "hours",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 piles of 1 to 10^9 letters; the number of piles ≤ hours ≤ 10^9."
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Missing Ticket",
+  "difficulty": "easy",
+  "classic": "missing number",
+  "concepts": [
+    "bits",
+    "numbers"
+  ],
+  "function": "missing_ticket",
+  "params": [
+    {
+      "name": "tickets",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 to 100,000 stubs; the numbers are 0 to n without one, n being the number of stubs."
+}

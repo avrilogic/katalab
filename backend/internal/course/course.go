@@ -26,6 +26,8 @@ type Course struct {
 type Lesson struct {
 	ID, Name, Intro string
 	Exercises       []Exercise
+	// Requires are the lessons before it on a roadmap (spec 009).
+	Requires []string
 }
 
 // Exercise is one source text to work on.

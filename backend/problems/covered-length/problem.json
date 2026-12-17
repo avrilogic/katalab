@@ -1,0 +1,19 @@
+{
+  "title": "Painted Fence",
+  "difficulty": "medium",
+  "classic": "merge intervals",
+  "concepts": [
+    "collections"
+  ],
+  "function": "painted_length",
+  "params": [
+    {
+      "name": "strokes",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 strokes; 0 ≤ start < end ≤ 10^9."
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Clock Arithmetic",
+  "difficulty": "medium",
+  "classic": "fast exponentiation (modular power)",
+  "concepts": [
+    "numbers",
+    "bits"
+  ],
+  "function": "power_mod",
+  "params": [
+    {
+      "name": "base",
+      "type": "int"
+    },
+    {
+      "name": "exponent",
+      "type": "int"
+    },
+    {
+      "name": "modulus",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ base ≤ 10^9; 0 ≤ exponent ≤ 10^18; 1 ≤ modulus ≤ 10^9."
+}

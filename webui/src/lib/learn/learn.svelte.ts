@@ -36,6 +36,9 @@ export interface Lesson {
 	id: string;
 	name: string;
 	exercises: Summary[];
+	/** For a pattern: the patterns before it, and its introduction (spec 009). */
+	requires: string[];
+	intro: string;
 }
 export interface Course {
 	id: string;
@@ -217,6 +220,8 @@ class Learn {
 			const lessons = c.lessons.map((l) => ({
 				id: l.id,
 				name: l.name,
+				requires: l.requires,
+				intro: l.intro,
 				exercises: l.exercises.map((e) => ({
 					id: e.id,
 					name: e.name,

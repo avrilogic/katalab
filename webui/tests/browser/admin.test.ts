@@ -50,7 +50,10 @@ describe('the administration', () => {
 		const perDay = page.getByLabel('Per person and day');
 		const before = await perDay.inputValue();
 		await perDay.fill('77');
+		// The answer of the server, not only the toast, before the page goes.
+		const saved = page.waitForResponse((r) => r.url().endsWith('/SaveTutorSettings') && r.ok());
 		await page.getByRole('button', { name: 'Save limits' }).click();
+		await saved;
 		await page.getByText('Saved').waitFor();
 		await page.reload();
 		await expect.poll(() => perDay.inputValue()).toBe('77');

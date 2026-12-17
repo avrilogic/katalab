@@ -1,0 +1,19 @@
+{
+  "title": "Shared Beginning",
+  "difficulty": "easy",
+  "classic": "longest common prefix",
+  "concepts": [
+    "strings"
+  ],
+  "function": "shared_prefix",
+  "params": [
+    {
+      "name": "words",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Up to 1,000 words of up to 200 characters of ASCII."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Shared Melody",
+  "difficulty": "medium",
+  "classic": "longest common subsequence",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "shared_notes",
+  "params": [
+    {
+      "name": "first",
+      "type": "string"
+    },
+    {
+      "name": "second",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 1,000 characters in each, letters a to g."
+}

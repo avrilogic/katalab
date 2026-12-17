@@ -1,0 +1,19 @@
+{
+  "title": "Stepping Stones",
+  "difficulty": "medium",
+  "classic": "jump game",
+  "concepts": [
+    "collections"
+  ],
+  "function": "can_cross",
+  "params": [
+    {
+      "name": "stones",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "1 to 100,000 stones, each allowing 0 to 10^5."
+}

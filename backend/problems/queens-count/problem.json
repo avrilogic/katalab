@@ -1,0 +1,20 @@
+{
+  "title": "Peaceful Queens",
+  "difficulty": "hard",
+  "classic": "n-queens (counting)",
+  "concepts": [
+    "functions",
+    "control-flow"
+  ],
+  "function": "peaceful_boards",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "1 ≤ n ≤ 10."
+}

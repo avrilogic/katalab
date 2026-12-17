@@ -1,0 +1,23 @@
+{
+  "title": "Turned Carousel",
+  "difficulty": "medium",
+  "classic": "search in a rotated sorted array",
+  "concepts": [
+    "collections"
+  ],
+  "function": "find_seat",
+  "params": [
+    {
+      "name": "seats",
+      "type": "int[]"
+    },
+    {
+      "name": "wanted",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 seats; numbers between -10^9 and 10^9, all different."
+}

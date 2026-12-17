@@ -1,0 +1,23 @@
+{
+  "title": "Workshop Plan",
+  "difficulty": "medium",
+  "classic": "course schedule (cycle detection, topological order)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "can_plan",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "needs",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 2,000 workshops and 5,000 rules."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Merge Two Queues",
+  "difficulty": "easy",
+  "classic": "merge two sorted lists",
+  "concepts": [
+    "pointers",
+    "ownership"
+  ],
+  "function": "merge_queues",
+  "params": [
+    {
+      "name": "first",
+      "type": "list"
+    },
+    {
+      "name": "second",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "Up to 5,000 people in each queue; numbers between -10^9 and 10^9."
+}

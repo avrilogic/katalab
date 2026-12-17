@@ -8,7 +8,9 @@
       "name": "Arrays and hashing",
       "requires": [],
       "problems": [
-        "badge-reuse"
+        "badge-reuse",
+        "anagram-tags",
+        "parcel-pair"
       ]
     },
     {
@@ -18,7 +20,9 @@
         "arrays-hashing"
       ],
       "problems": [
-        "mirror-sign"
+        "mirror-sign",
+        "sorted-pair",
+        "widest-tank"
       ]
     },
     {
@@ -28,7 +32,9 @@
         "arrays-hashing"
       ],
       "problems": [
-        "bracket-check"
+        "bracket-check",
+        "rpn-calc",
+        "warmer-days"
       ]
     },
     {
@@ -38,7 +44,9 @@
         "two-pointers"
       ],
       "problems": [
-        "fresh-streak"
+        "fresh-streak",
+        "best-sale",
+        "short-window"
       ]
     },
     {
@@ -48,7 +56,9 @@
         "two-pointers"
       ],
       "problems": [
-        "shelf-finder"
+        "shelf-finder",
+        "rotated-search",
+        "min-speed"
       ]
     },
     {
@@ -58,7 +68,9 @@
         "two-pointers"
       ],
       "problems": [
-        "reverse-train"
+        "reverse-train",
+        "merge-trains",
+        "drop-nth"
       ]
     },
     {
@@ -69,7 +81,9 @@
         "linked-list"
       ],
       "problems": [
-        "tree-height"
+        "tree-height",
+        "same-shape",
+        "level-sums"
       ]
     },
     {
@@ -79,7 +93,9 @@
         "trees"
       ],
       "problems": [
-        "prefix-count"
+        "prefix-count",
+        "common-prefix",
+        "root-words"
       ]
     },
     {
@@ -89,7 +105,9 @@
         "trees"
       ],
       "problems": [
-        "kth-loudest"
+        "kth-loudest",
+        "last-stone",
+        "top-k-frequent"
       ]
     },
     {
@@ -99,7 +117,9 @@
         "trees"
       ],
       "problems": [
-        "exact-change"
+        "exact-change",
+        "queens-count",
+        "word-in-grid"
       ]
     },
     {
@@ -109,7 +129,9 @@
         "backtracking"
       ],
       "problems": [
-        "island-count"
+        "island-count",
+        "rotting-fruit",
+        "course-order"
       ]
     },
     {
@@ -120,7 +142,9 @@
         "heap"
       ],
       "problems": [
-        "slowest-signal"
+        "slowest-signal",
+        "cheapest-cable",
+        "flight-hops"
       ]
     },
     {
@@ -130,7 +154,9 @@
         "backtracking"
       ],
       "problems": [
-        "stair-ways"
+        "stair-ways",
+        "house-robber",
+        "coin-change"
       ]
     },
     {
@@ -140,7 +166,9 @@
         "dp-1d"
       ],
       "problems": [
-        "grid-paths"
+        "grid-paths",
+        "common-subsequence",
+        "edit-distance"
       ]
     },
     {
@@ -150,7 +178,9 @@
         "dp-1d"
       ],
       "problems": [
-        "best-stretch"
+        "best-stretch",
+        "jump-game",
+        "gas-station"
       ]
     },
     {
@@ -160,7 +190,9 @@
         "heap"
       ],
       "problems": [
-        "rooms-needed"
+        "rooms-needed",
+        "fewest-cancels",
+        "covered-length"
       ]
     },
     {
@@ -171,7 +203,9 @@
         "dp-2d"
       ],
       "problems": [
-        "digit-loop"
+        "digit-loop",
+        "power-mod",
+        "plus-one"
       ]
     },
     {
@@ -182,7 +216,9 @@
         "math-geometry"
       ],
       "problems": [
-        "count-ones"
+        "count-ones",
+        "lonely-sock",
+        "missing-ticket"
       ]
     }
   ]

@@ -1,0 +1,24 @@
+{
+  "title": "Shortest Stems",
+  "difficulty": "medium",
+  "classic": "replace words (trie of roots)",
+  "concepts": [
+    "strings",
+    "structs-enums"
+  ],
+  "function": "shorten",
+  "params": [
+    {
+      "name": "stems",
+      "type": "string[]"
+    },
+    {
+      "name": "sentence",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "string"
+  },
+  "limits": "Up to 1,000 stems of up to 100 letters; a sentence of up to 10^5 characters."
+}

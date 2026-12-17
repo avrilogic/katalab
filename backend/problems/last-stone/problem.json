@@ -1,0 +1,19 @@
+{
+  "title": "Ice Block Duel",
+  "difficulty": "easy",
+  "classic": "last stone weight (max-heap)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "last_block",
+  "params": [
+    {
+      "name": "blocks",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 blocks weighing 1 to 1,000."
+}

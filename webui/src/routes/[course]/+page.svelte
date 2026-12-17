@@ -8,6 +8,10 @@
 	import { beltOf } from '#lib/learn/belt.js';
 	import { learn, solvedOf } from '#lib/learn/learn.svelte.js';
 	import StateMark from '#lib/learn/StateMark.svelte';
+	import Markdown from '#lib/learn/Markdown.svelte';
+	import Roadmap from '#lib/learn/Roadmap.svelte';
+	import { byDifficulty } from '#lib/learn/roadmap.js';
+	import { goto } from '$app/navigation';
 
 	let error = $state('');
 	onMount(() => {
@@ -17,6 +21,9 @@
 		return () => clearTimeout(ahead);
 	});
 	const course = $derived(learn.course(page.params.course));
+	/** The pattern shown below the roadmap of a problems course. */
+	const pattern = $derived(course?.lessons.find((l) => l.id === page.url.searchParams.get('pattern')) ?? course?.lessons.find((l) => l.exercises.some((e) => e.id === course?.next)) ?? course?.lessons[0]);
+	const choose = (id: string) => goto(`?pattern=${id}`, { replaceState: true });
 </script>
 
 <svelte:head><title>{course?.name ?? 'Course'} · KataLab</title></svelte:head>
@@ -36,6 +43,26 @@
 		<Progress value={solved} max={course.all.length} aria-label="Solved exercises" />
 		<p class="text-sm text-muted-foreground tabular-nums">{solved} of {course.all.length} solved, {beltOf(solved, course.all.length).name.toLowerCase()}</p>
 	</div>
+	{#if course.kind === 'problems'}
+		<Roadmap lessons={course.lessons} selected={pattern?.id ?? ''} onselect={choose} />
+		{#if pattern}
+			<section class="surface mt-6 grid gap-3 p-5" data-testid="pattern" aria-labelledby="pattern-name">
+				<h2 id="pattern-name" class="text-xl font-semibold">{pattern.name}</h2>
+				<div class="max-w-3xl text-sm"><Markdown text={pattern.intro} /></div>
+				<ul class="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+					{#each byDifficulty(pattern.exercises) as e (e.id)}
+						<li>
+							<a href="/{e.id}" class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-accent">
+								<StateMark state={e.state} />
+								<span class="truncate" title={e.description || undefined}>{e.name}</span>
+								<span class="ml-auto text-xs text-muted-foreground">{e.difficulty}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+	{:else}
 	<div class="grid gap-4 md:grid-cols-2">
 		{#each course.lessons as l (l.id)}
 			<section class="surface p-5">
@@ -57,6 +84,7 @@
 			</section>
 		{/each}
 	</div>
+	{/if}
 	{#if course.kind === 'problems'}
 		<p class="mt-8 text-sm text-muted-foreground">
 			Every problem can be solved in Rust, C, Go and Python; it counts once, in whichever you solve it. The texts and tests are written for KataLab.

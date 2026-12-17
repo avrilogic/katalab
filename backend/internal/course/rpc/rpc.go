@@ -47,7 +47,10 @@ func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb
 			Languages: o.Languages[c.ID],
 		}
 		for _, l := range c.Lessons {
-			pl := &pb.Lesson{Id: l.ID, Name: l.Name}
+			pl := &pb.Lesson{Id: l.ID, Name: l.Name, Requires: l.Requires}
+			if c.Kind == "problems" {
+				pl.Intro = l.Intro
+			}
 			for _, e := range l.Exercises {
 				pl.Exercises = append(pl.Exercises, &pb.ExerciseSummary{
 					Id: e.ID, Name: e.Name, Description: e.Description, State: states[o.States[e.ID]], Concepts: e.Concepts,

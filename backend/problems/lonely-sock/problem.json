@@ -1,0 +1,19 @@
+{
+  "title": "The Lonely Sock",
+  "difficulty": "easy",
+  "classic": "single number (xor)",
+  "concepts": [
+    "bits"
+  ],
+  "function": "lonely_sock",
+  "params": [
+    {
+      "name": "socks",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "1 to 100,000 socks; numbers between -10^9 and 10^9; exactly one appears once, all others exactly twice."
+}

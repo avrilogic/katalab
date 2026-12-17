@@ -1,0 +1,20 @@
+{
+  "title": "Floor Totals",
+  "difficulty": "medium",
+  "classic": "binary tree level order traversal",
+  "concepts": [
+    "collections",
+    "structs-enums"
+  ],
+  "function": "level_totals",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 2,000 nodes, at most 40 levels; values between -10^4 and 10^4."
+}

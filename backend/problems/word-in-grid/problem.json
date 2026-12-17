@@ -1,0 +1,24 @@
+{
+  "title": "Letter Grid Hunt",
+  "difficulty": "medium",
+  "classic": "word search (backtracking on a grid)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "hidden_word",
+  "params": [
+    {
+      "name": "board",
+      "type": "string[]"
+    },
+    {
+      "name": "word",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 6 × 6 letters; words of up to 15 letters."
+}

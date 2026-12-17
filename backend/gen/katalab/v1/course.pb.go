@@ -509,10 +509,14 @@ func (x *Course) GetLanguages() []string {
 }
 
 type Lesson struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Exercises     []*ExerciseSummary     `protobuf:"bytes,3,rep,name=exercises,proto3" json:"exercises,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name      string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Exercises []*ExerciseSummary     `protobuf:"bytes,3,rep,name=exercises,proto3" json:"exercises,omitempty"`
+	// For a pattern of the algorithms course: the patterns before it on the
+	// roadmap, and its introduction in Markdown.
+	Requires      []string `protobuf:"bytes,4,rep,name=requires,proto3" json:"requires,omitempty"`
+	Intro         string   `protobuf:"bytes,5,opt,name=intro,proto3" json:"intro,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -566,6 +570,20 @@ func (x *Lesson) GetExercises() []*ExerciseSummary {
 		return x.Exercises
 	}
 	return nil
+}
+
+func (x *Lesson) GetRequires() []string {
+	if x != nil {
+		return x.Requires
+	}
+	return nil
+}
+
+func (x *Lesson) GetIntro() string {
+	if x != nil {
+		return x.Intro
+	}
+	return ""
 }
 
 type ExerciseSummary struct {
@@ -1415,11 +1433,13 @@ const file_katalab_v1_course_proto_rawDesc = "" +
 	"\x14continue_exercise_id\x18\t \x01(\tR\x12continueExerciseId\x12\x12\n" +
 	"\x04kind\x18\n" +
 	" \x01(\tR\x04kind\x12\x1c\n" +
-	"\tlanguages\x18\v \x03(\tR\tlanguages\"g\n" +
+	"\tlanguages\x18\v \x03(\tR\tlanguages\"\x99\x01\n" +
 	"\x06Lesson\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
-	"\texercises\x18\x03 \x03(\v2\x1b.katalab.v1.ExerciseSummaryR\texercises\"\xc0\x01\n" +
+	"\texercises\x18\x03 \x03(\v2\x1b.katalab.v1.ExerciseSummaryR\texercises\x12\x1a\n" +
+	"\brequires\x18\x04 \x03(\tR\brequires\x12\x14\n" +
+	"\x05intro\x18\x05 \x01(\tR\x05intro\"\xc0\x01\n" +
 	"\x0fExerciseSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +

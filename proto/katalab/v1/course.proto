@@ -98,6 +98,10 @@ message Lesson {
   string id = 1;
   string name = 2;
   repeated ExerciseSummary exercises = 3;
+  // For a pattern of the algorithms course: the patterns before it on the
+  // roadmap, and its introduction in Markdown.
+  repeated string requires = 4;
+  string intro = 5;
 }
 
 message ExerciseSummary {

@@ -1,0 +1,23 @@
+{
+  "title": "Gift for Two",
+  "difficulty": "medium",
+  "classic": "two sum on a sorted array (two pointers)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "sorted_pair",
+  "params": [
+    {
+      "name": "prices",
+      "type": "int[]"
+    },
+    {
+      "name": "budget",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 prices between -10^9 and 10^9, sorted ascending; at most one pair fits."
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Drop From the End",
+  "difficulty": "medium",
+  "classic": "remove the n-th node from the end",
+  "concepts": [
+    "pointers"
+  ],
+  "function": "drop_from_end",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    },
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "1 to 5,000 songs; 1 ≤ n ≤ the number of songs."
+}

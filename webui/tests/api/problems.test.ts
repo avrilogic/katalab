@@ -30,7 +30,7 @@ describe('the algorithms course', () => {
 		expect(c.lessons).toHaveLength(18);
 		expect(c.lessons[0]!.name).toBe('Arrays and hashing');
 		const all = c.lessons.flatMap((l) => l.exercises);
-		expect(all).toHaveLength(18);
+		expect(all).toHaveLength(54);
 		for (const e of all) expect(['easy', 'medium', 'hard']).toContain(e.difficulty);
 	});
 

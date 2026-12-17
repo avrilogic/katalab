@@ -13,3 +13,10 @@
 - [X] T009 The first 18 problems, one per pattern, written for KataLab; check: reference passes, starter fails, in every language
 - [X] T010 API and browser tests for every acceptance scenario of stories 1 and 3
 - [ ] T011 Roll out the runner image (`deploy/runner/update.sh`), then Go and Python problems on the public instance
+
+## Step 2: roadmap, first wave, too slow (stories 4 and 2)
+
+- [X] T012 The other 36 problems of the first wave, three per pattern; reference passes and starter fails in every language
+- [X] T013 Prerequisites and introductions of the patterns in the contract
+- [X] T014 Roadmap on the course page: rows by prerequisites, progress rings, "next", the pattern's problems by difficulty; browser test
+- [ ] T015 Too slow: generated large cases in the harnesses, time per case, limits from the reference per language, naive solutions proven too slow

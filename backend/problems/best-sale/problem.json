@@ -1,0 +1,19 @@
+{
+  "title": "Buy Low, Sell High",
+  "difficulty": "easy",
+  "classic": "best time to buy and sell a stock",
+  "concepts": [
+    "collections"
+  ],
+  "function": "best_profit",
+  "params": [
+    {
+      "name": "prices",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 days with prices between 0 and 10^6."
+}

@@ -80,7 +80,7 @@ func (c Catalogue) problems() course.Course {
 	pc, all := problems.Load()
 	to := course.Course{ID: pc.ID, Name: pc.Name, Description: pc.Description, Kind: "problems", License: "AGPL-3.0-or-later", Credits: "Written for KataLab"}
 	for _, pt := range pc.Patterns {
-		lesson := course.Lesson{ID: pt.ID, Name: pt.Name, Intro: pt.Intro}
+		lesson := course.Lesson{ID: pt.ID, Name: pt.Name, Intro: pt.Intro, Requires: pt.Requires}
 		for _, id := range pt.Problems {
 			p := all[id]
 			info := &course.Problem{ID: id, Title: p.Title, Difficulty: p.Difficulty, Classic: p.Classic, Limits: p.Limits, Explanation: p.Explanation}

@@ -1,0 +1,24 @@
+{
+  "title": "Shuffled Name Tags",
+  "difficulty": "easy",
+  "classic": "valid anagram (counting)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "is_rearrangement",
+  "params": [
+    {
+      "name": "written",
+      "type": "string"
+    },
+    {
+      "name": "printed",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 lowercase letters a to z in each."
+}

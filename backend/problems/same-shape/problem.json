@@ -1,0 +1,23 @@
+{
+  "title": "Twin Hedges",
+  "difficulty": "easy",
+  "classic": "same tree",
+  "concepts": [
+    "structs-enums"
+  ],
+  "function": "same_tree",
+  "params": [
+    {
+      "name": "left",
+      "type": "tree"
+    },
+    {
+      "name": "right",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 2,000 nodes per tree, at most 40 levels deep."
+}

@@ -44,3 +44,29 @@ describe.runIf(inject('hasRunner'))('a problem, run and submitted', () => {
 		await page.getByTestId('explanation').getByText('window', { exact: false }).first().waitFor();
 	});
 });
+
+describe('the roadmap', () => {
+	it.each(modes)('shows the patterns and the problems of one, for %s', async (colorScheme) => {
+		const page = await visitor('/algorithms', { colorScheme });
+		const map = page.getByTestId('roadmap');
+		await map.getByRole('link', { name: /Arrays and hashing.*0 of 3.*next/ }).waitFor();
+		await map.getByRole('link', { name: /Two pointers.*0 of 3.*open/ }).waitFor();
+		await map.getByRole('link', { name: /Sliding window/ }).click();
+		await page.waitForURL('**/algorithms?pattern=sliding-window');
+		const pattern = page.getByTestId('pattern');
+		await expect.poll(() => pattern.getByRole('heading').textContent()).toBe('Sliding window');
+		expect(await pattern.getByRole('listitem').allTextContents()).toEqual([
+			expect.stringContaining('Buy Low, Sell High'),
+			expect.stringContaining('Fresh Streak'),
+			expect.stringContaining('Shortest Shift')
+		]);
+		expect(await faults(page)).toEqual([]);
+		await shot(page, `roadmap-${colorScheme}`);
+	});
+
+	it('fits a phone', async () => {
+		const page = await visitor('/algorithms', { viewport: { width: 360, height: 740 } });
+		await page.getByTestId('roadmap').waitFor();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	});
+});

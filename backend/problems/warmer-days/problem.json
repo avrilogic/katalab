@@ -1,0 +1,19 @@
+{
+  "title": "Wait for Warmth",
+  "difficulty": "medium",
+  "classic": "daily temperatures (monotonic stack)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "days_until_warmer",
+  "params": [
+    {
+      "name": "temps",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 days with temperatures between -50 and 50."
+}

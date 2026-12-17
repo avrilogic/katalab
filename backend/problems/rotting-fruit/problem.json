@@ -1,0 +1,19 @@
+{
+  "title": "Spreading Mould",
+  "difficulty": "medium",
+  "classic": "rotting oranges (multi-source BFS)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "minutes_to_mould",
+  "params": [
+    {
+      "name": "tray",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100 × 100 spots."
+}

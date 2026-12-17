@@ -1,0 +1,23 @@
+{
+  "title": "Parcel Pair",
+  "difficulty": "easy",
+  "classic": "two sum (hash map)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "parcel_pair",
+  "params": [
+    {
+      "name": "weights",
+      "type": "int[]"
+    },
+    {
+      "name": "limit",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 parcels; weights and limit between -10^9 and 10^9."
+}

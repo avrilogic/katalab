@@ -1,0 +1,24 @@
+{
+  "title": "Most Requested Songs",
+  "difficulty": "medium",
+  "classic": "top k frequent elements",
+  "concepts": [
+    "collections"
+  ],
+  "function": "most_requested",
+  "params": [
+    {
+      "name": "requests",
+      "type": "int[]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 requests; 1 ≤ k ≤ the number of different songs.",
+  "any_order": true
+}

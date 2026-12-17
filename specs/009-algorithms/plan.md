@@ -77,3 +77,20 @@ inputs cannot be printed out.
 **Solved per language** (FR-012): every language of a problem is an exercise
 of its own for works and runs (`algorithms/<problem>/<language>`); the course
 counts a problem as solved when one of them is.
+
+## Step 2: the roadmap, the rest of the first wave, too slow (stories 4 and 2)
+
+**The first wave** has three problems per pattern, 54 in all (SC-001), written
+like the first 18 and proven the same way: every reference passes in every
+language, every starter fails.
+
+**The roadmap** is the course page of a problems course: the patterns in rows
+by the length of their chain of prerequisites (`requires` in `course.json`),
+each a rounded box with a ring of its progress. A pattern whose prerequisites
+are finished is "next" and glows softly; nothing is locked. Choosing a pattern
+shows its introduction and its problems, easy first, below the map
+(`?pattern=<id>`). The course has its own belt, and a problem counts once.
+
+**Too slow** follows as its own part: large cases made by a generator with a
+fixed seed inside the harness, so that megabytes of input never travel, and a
+time limit per case and language measured from the reference.

@@ -1,0 +1,19 @@
+{
+  "title": "Rain Tank",
+  "difficulty": "medium",
+  "classic": "container with most water",
+  "concepts": [
+    "collections"
+  ],
+  "function": "widest_tank",
+  "params": [
+    {
+      "name": "walls",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 boards with heights between 0 and 10^4."
+}

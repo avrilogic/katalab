@@ -1,0 +1,20 @@
+{
+  "title": "Pocket Calculator",
+  "difficulty": "medium",
+  "classic": "evaluate reverse Polish notation",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "evaluate",
+  "params": [
+    {
+      "name": "tokens",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 tokens; numbers and every intermediate result fit into 32 bits."
+}

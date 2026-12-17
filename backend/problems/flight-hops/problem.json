@@ -1,0 +1,35 @@
+{
+  "title": "Cheap Flight, Few Stops",
+  "difficulty": "medium",
+  "classic": "cheapest flights within k stops (Bellman-Ford rounds)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "cheapest_trip",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "flights",
+      "type": "int[][]"
+    },
+    {
+      "name": "origin",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    },
+    {
+      "name": "stops",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100 airports and 5,000 flights; prices between 1 and 10^4; 0 ≤ stops < n."
+}
