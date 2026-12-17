@@ -44,6 +44,12 @@ type Area struct{ ID, Name, About string }
 // Concept is an idea that exercises train.
 type Concept struct{ ID, Name, Area, Explanation string }
 
+// Explainer is a page of the web app and the concepts it explains.
+type Explainer struct {
+	ID       string
+	Concepts []string
+}
+
 // State of a work.
 type State string
 

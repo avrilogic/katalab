@@ -8,10 +8,11 @@ import (
 
 // Catalogue implements course.Catalogue.
 type Catalogue struct {
-	courses  []course.Course
-	byID     map[string]course.Exercise
-	areas    []course.Area
-	concepts []course.Concept
+	courses    []course.Course
+	byID       map[string]course.Exercise
+	areas      []course.Area
+	concepts   []course.Concept
+	explainers []course.Explainer
 }
 
 var _ course.Catalogue = Catalogue{}
@@ -21,6 +22,9 @@ func (c Catalogue) Courses() []course.Course { return c.courses }
 
 // Concepts implements course.Catalogue.
 func (c Catalogue) Concepts() ([]course.Area, []course.Concept) { return c.areas, c.concepts }
+
+// Explainers implements course.Catalogue.
+func (c Catalogue) Explainers() []course.Explainer { return c.explainers }
 
 // Exercise implements course.Catalogue.
 func (c Catalogue) Exercise(id string) (course.Exercise, bool) {
@@ -56,6 +60,9 @@ func Embedded() Catalogue {
 	}
 	for _, k := range all.Concepts {
 		c.concepts = append(c.concepts, course.Concept{ID: k.ID, Name: k.Name, Area: k.Area, Explanation: k.Explanation})
+	}
+	for _, x := range exercises.LoadExplainers() {
+		c.explainers = append(c.explainers, course.Explainer{ID: x.ID, Concepts: x.Concepts})
 	}
 	return c
 }

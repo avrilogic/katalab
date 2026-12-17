@@ -37,6 +37,9 @@ func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb
 	for _, k := range o.Concepts {
 		res.Concepts = append(res.Concepts, &pb.Concept{Id: k.ID, Name: k.Name, AreaId: k.Area, Explanation: k.Explanation})
 	}
+	for _, x := range o.Explainers {
+		res.Explainers = append(res.Explainers, &pb.ExplainerTags{Id: x.ID, Concepts: x.Concepts})
+	}
 	for _, c := range o.Courses {
 		pc := &pb.Course{
 			Id: c.ID, Name: c.Name, Description: c.Description, Language: c.Language,

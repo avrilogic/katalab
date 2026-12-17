@@ -46,7 +46,7 @@
 	const concept = $derived(learn.concepts.find((c) => c.id === id));
 	const area = $derived(learn.areas.find((a) => a.id === concept?.area));
 	const courses = $derived(exercisesOf(id, learn.courses));
-	const explained = $derived(explainersAbout(id));
+	const explained = $derived(explainersAbout(id, learn.explainerConcepts));
 </script>
 
 <svelte:head><title>{concept?.name ?? 'Concept'} · KataLab</title></svelte:head>

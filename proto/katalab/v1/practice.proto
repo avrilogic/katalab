@@ -18,6 +18,22 @@ service PracticeService {
   rpc ResetConcept(ResetConceptRequest) returns (ResetConceptResponse);
   // NoteHint notes that the hint of an exercise was opened.
   rpc NoteHint(NoteHintRequest) returns (NoteHintResponse);
+
+  // GetProfile returns what matters to the member; a default one until they
+  // have saved one.
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+  // SaveProfile keeps it, if it is still the version it is based on;
+  // otherwise `aborted`. Today's list follows at its next reading.
+  rpc SaveProfile(SaveProfileRequest) returns (SaveProfileResponse);
+  // GetToday returns the list of a day, made at the first reading and then
+  // the same on every device.
+  rpc GetToday(GetTodayRequest) returns (GetTodayResponse);
+  // ChangeTodayEntry takes an open entry off the list (not now, too easy) or
+  // ticks an explainer as done. Exercises are done when they are solved.
+  rpc ChangeTodayEntry(ChangeTodayEntryRequest) returns (ChangeTodayEntryResponse);
+  // AddTodayEntry adds one more entry; `failed_precondition` if there is
+  // none left.
+  rpc AddTodayEntry(AddTodayEntryRequest) returns (AddTodayEntryResponse);
 }
 
 enum ConceptStep {
@@ -72,3 +88,119 @@ message NoteHintRequest {
 }
 
 message NoteHintResponse {}
+
+message Profile {
+  // Area id to importance, from 0 (not at all) to 4 (very). A missing area is
+  // in the middle (2).
+  map<string, int32> importance = 1;
+  // 10, 20 or 40.
+  int32 minutes = 2;
+  // "rust", "c" or "both".
+  string language = 3;
+  // The streak of story 7; not used yet.
+  bool streak = 4;
+}
+
+message GetProfileRequest {}
+
+message GetProfileResponse {
+  Profile profile = 1;
+  // False until the member has saved one: then For You asks three questions.
+  bool saved = 2;
+  // 0 if none was saved.
+  int64 version = 3;
+}
+
+message SaveProfileRequest {
+  Profile profile = 1;
+  int64 version = 2;
+}
+
+message SaveProfileResponse {
+  int64 version = 1;
+}
+
+enum TodayKind {
+  TODAY_KIND_UNSPECIFIED = 0;
+  TODAY_KIND_EXERCISE = 1;
+  TODAY_KIND_EXPLAINER = 2;
+}
+
+// Why an entry is on the list.
+enum TodayWhy {
+  TODAY_WHY_UNSPECIFIED = 0;
+  // Nothing known yet: a beginning.
+  TODAY_WHY_START = 1;
+  // The next step in a course.
+  TODAY_WHY_PATH = 2;
+  // Where the member can gain most.
+  TODAY_WHY_GAP = 3;
+  // An explainer about a weak concept.
+  TODAY_WHY_EXPLAIN = 4;
+  // A step beyond the member's level.
+  TODAY_WHY_STRETCH = 5;
+  // Asked for one more.
+  TODAY_WHY_MORE = 6;
+}
+
+enum TodayState {
+  TODAY_STATE_UNSPECIFIED = 0;
+  TODAY_STATE_OPEN = 1;
+  TODAY_STATE_DONE = 2;
+  TODAY_STATE_NOT_NOW = 3;
+  TODAY_STATE_TOO_EASY = 4;
+}
+
+message TodayEntry {
+  TodayKind kind = 1;
+  // An exercise id, or an explainer id (/explained/<id>).
+  string target = 2;
+  TodayWhy why = 3;
+  // One sentence.
+  string reason = 4;
+  repeated string concepts = 5;
+  int32 minutes = 6;
+  TodayState state = 7;
+}
+
+message Today {
+  // YYYY-MM-DD in the member's time zone.
+  string day = 1;
+  repeated TodayEntry entries = 2;
+  // What the list was sized for.
+  int32 minutes = 3;
+  // Set when the list has changed because the profile has; empty otherwise.
+  string note = 4;
+  int64 version = 5;
+}
+
+message GetTodayRequest {
+  // The member's date, YYYY-MM-DD; within a day of the server's.
+  string day = 1;
+}
+
+message GetTodayResponse {
+  Today today = 1;
+}
+
+message ChangeTodayEntryRequest {
+  string day = 1;
+  // Its place in the list.
+  int32 index = 2;
+  // NOT_NOW, TOO_EASY, or DONE for an explainer.
+  TodayState state = 3;
+  int64 version = 4;
+}
+
+message ChangeTodayEntryResponse {
+  Today today = 1;
+}
+
+message AddTodayEntryRequest {
+  string day = 1;
+  int64 version = 2;
+}
+
+message AddTodayEntryResponse {
+  Today today = 1;
+}

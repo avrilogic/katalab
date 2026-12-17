@@ -51,3 +51,102 @@ func (h Handler) ResetConcept(ctx context.Context, r *pb.ResetConceptRequest) (*
 func (h Handler) NoteHint(ctx context.Context, r *pb.NoteHintRequest) (*pb.NoteHintResponse, error) {
 	return &pb.NoteHintResponse{}, h.Service.Hinted(ctx, rpcx.Actor(ctx), r.ExerciseId)
 }
+
+func profileOf(p practice.Profile) *pb.Profile {
+	importance := map[string]int32{}
+	for a, i := range p.Importance {
+		importance[a] = int32(i)
+	}
+	return &pb.Profile{Importance: importance, Minutes: int32(p.Minutes), Language: string(p.Language), Streak: p.Streak}
+}
+
+// GetProfile implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) GetProfile(ctx context.Context, _ *pb.GetProfileRequest) (*pb.GetProfileResponse, error) {
+	p, err := h.Service.Profile(ctx, rpcx.Actor(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetProfileResponse{Profile: profileOf(p), Saved: p.Saved(), Version: p.Version}, nil
+}
+
+// SaveProfile implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) SaveProfile(ctx context.Context, r *pb.SaveProfileRequest) (*pb.SaveProfileResponse, error) {
+	p := practice.Profile{Importance: map[string]int{}, Version: r.Version}
+	if in := r.Profile; in != nil {
+		for a, i := range in.Importance {
+			p.Importance[a] = int(i)
+		}
+		p.Minutes, p.Language, p.Streak = int(in.Minutes), practice.Language(in.Language), in.Streak
+	}
+	v, err := h.Service.SaveProfile(ctx, rpcx.Actor(ctx), p)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.SaveProfileResponse{Version: v}, nil
+}
+
+var kinds = map[practice.EntryKind]pb.TodayKind{
+	practice.ExerciseEntry:  pb.TodayKind_TODAY_KIND_EXERCISE,
+	practice.ExplainerEntry: pb.TodayKind_TODAY_KIND_EXPLAINER,
+}
+
+var whys = map[practice.Why]pb.TodayWhy{
+	practice.Start:   pb.TodayWhy_TODAY_WHY_START,
+	practice.Path:    pb.TodayWhy_TODAY_WHY_PATH,
+	practice.Gap:     pb.TodayWhy_TODAY_WHY_GAP,
+	practice.Explain: pb.TodayWhy_TODAY_WHY_EXPLAIN,
+	practice.Stretch: pb.TodayWhy_TODAY_WHY_STRETCH,
+	practice.More:    pb.TodayWhy_TODAY_WHY_MORE,
+}
+
+var states = map[practice.State]pb.TodayState{
+	practice.Open:   pb.TodayState_TODAY_STATE_OPEN,
+	practice.Done:   pb.TodayState_TODAY_STATE_DONE,
+	practice.NotNow: pb.TodayState_TODAY_STATE_NOT_NOW,
+	practice.Easy:   pb.TodayState_TODAY_STATE_TOO_EASY,
+}
+
+func todayOf(l practice.Listed) *pb.Today {
+	d := l.Day.Data()
+	t := &pb.Today{Day: d.Day, Minutes: int32(l.Minutes), Note: d.Note, Version: d.Version}
+	for _, e := range d.Entries {
+		t.Entries = append(t.Entries, &pb.TodayEntry{
+			Kind: kinds[e.Kind], Target: e.Target, Why: whys[e.Why], Reason: e.Reason, Concepts: e.Concepts,
+			Minutes: int32(e.Minutes), State: states[e.State],
+		})
+	}
+	return t
+}
+
+// GetToday implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) GetToday(ctx context.Context, r *pb.GetTodayRequest) (*pb.GetTodayResponse, error) {
+	l, err := h.Service.Today(ctx, rpcx.Actor(ctx), r.Day)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetTodayResponse{Today: todayOf(l)}, nil
+}
+
+// ChangeTodayEntry implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) ChangeTodayEntry(ctx context.Context, r *pb.ChangeTodayEntryRequest) (*pb.ChangeTodayEntryResponse, error) {
+	to := practice.State("")
+	for s, p := range states {
+		if p == r.State {
+			to = s
+		}
+	}
+	l, err := h.Service.ChangeEntry(ctx, rpcx.Actor(ctx), r.Day, int(r.Index), to, r.Version)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.ChangeTodayEntryResponse{Today: todayOf(l)}, nil
+}
+
+// AddTodayEntry implements katalabv1connect.PracticeServiceHandler.
+func (h Handler) AddTodayEntry(ctx context.Context, r *pb.AddTodayEntryRequest) (*pb.AddTodayEntryResponse, error) {
+	l, err := h.Service.More(ctx, rpcx.Actor(ctx), r.Day, r.Version)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.AddTodayEntryResponse{Today: todayOf(l)}, nil
+}

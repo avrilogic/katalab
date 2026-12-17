@@ -130,6 +130,178 @@ func (Certainty) EnumDescriptor() ([]byte, []int) {
 	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{1}
 }
 
+type TodayKind int32
+
+const (
+	TodayKind_TODAY_KIND_UNSPECIFIED TodayKind = 0
+	TodayKind_TODAY_KIND_EXERCISE    TodayKind = 1
+	TodayKind_TODAY_KIND_EXPLAINER   TodayKind = 2
+)
+
+// Enum value maps for TodayKind.
+var (
+	TodayKind_name = map[int32]string{
+		0: "TODAY_KIND_UNSPECIFIED",
+		1: "TODAY_KIND_EXERCISE",
+		2: "TODAY_KIND_EXPLAINER",
+	}
+	TodayKind_value = map[string]int32{
+		"TODAY_KIND_UNSPECIFIED": 0,
+		"TODAY_KIND_EXERCISE":    1,
+		"TODAY_KIND_EXPLAINER":   2,
+	}
+)
+
+func (x TodayKind) Enum() *TodayKind {
+	p := new(TodayKind)
+	*p = x
+	return p
+}
+
+func (x TodayKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TodayKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_katalab_v1_practice_proto_enumTypes[2].Descriptor()
+}
+
+func (TodayKind) Type() protoreflect.EnumType {
+	return &file_katalab_v1_practice_proto_enumTypes[2]
+}
+
+func (x TodayKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TodayKind.Descriptor instead.
+func (TodayKind) EnumDescriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{2}
+}
+
+// Why an entry is on the list.
+type TodayWhy int32
+
+const (
+	TodayWhy_TODAY_WHY_UNSPECIFIED TodayWhy = 0
+	// Nothing known yet: a beginning.
+	TodayWhy_TODAY_WHY_START TodayWhy = 1
+	// The next step in a course.
+	TodayWhy_TODAY_WHY_PATH TodayWhy = 2
+	// Where the member can gain most.
+	TodayWhy_TODAY_WHY_GAP TodayWhy = 3
+	// An explainer about a weak concept.
+	TodayWhy_TODAY_WHY_EXPLAIN TodayWhy = 4
+	// A step beyond the member's level.
+	TodayWhy_TODAY_WHY_STRETCH TodayWhy = 5
+	// Asked for one more.
+	TodayWhy_TODAY_WHY_MORE TodayWhy = 6
+)
+
+// Enum value maps for TodayWhy.
+var (
+	TodayWhy_name = map[int32]string{
+		0: "TODAY_WHY_UNSPECIFIED",
+		1: "TODAY_WHY_START",
+		2: "TODAY_WHY_PATH",
+		3: "TODAY_WHY_GAP",
+		4: "TODAY_WHY_EXPLAIN",
+		5: "TODAY_WHY_STRETCH",
+		6: "TODAY_WHY_MORE",
+	}
+	TodayWhy_value = map[string]int32{
+		"TODAY_WHY_UNSPECIFIED": 0,
+		"TODAY_WHY_START":       1,
+		"TODAY_WHY_PATH":        2,
+		"TODAY_WHY_GAP":         3,
+		"TODAY_WHY_EXPLAIN":     4,
+		"TODAY_WHY_STRETCH":     5,
+		"TODAY_WHY_MORE":        6,
+	}
+)
+
+func (x TodayWhy) Enum() *TodayWhy {
+	p := new(TodayWhy)
+	*p = x
+	return p
+}
+
+func (x TodayWhy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TodayWhy) Descriptor() protoreflect.EnumDescriptor {
+	return file_katalab_v1_practice_proto_enumTypes[3].Descriptor()
+}
+
+func (TodayWhy) Type() protoreflect.EnumType {
+	return &file_katalab_v1_practice_proto_enumTypes[3]
+}
+
+func (x TodayWhy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TodayWhy.Descriptor instead.
+func (TodayWhy) EnumDescriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{3}
+}
+
+type TodayState int32
+
+const (
+	TodayState_TODAY_STATE_UNSPECIFIED TodayState = 0
+	TodayState_TODAY_STATE_OPEN        TodayState = 1
+	TodayState_TODAY_STATE_DONE        TodayState = 2
+	TodayState_TODAY_STATE_NOT_NOW     TodayState = 3
+	TodayState_TODAY_STATE_TOO_EASY    TodayState = 4
+)
+
+// Enum value maps for TodayState.
+var (
+	TodayState_name = map[int32]string{
+		0: "TODAY_STATE_UNSPECIFIED",
+		1: "TODAY_STATE_OPEN",
+		2: "TODAY_STATE_DONE",
+		3: "TODAY_STATE_NOT_NOW",
+		4: "TODAY_STATE_TOO_EASY",
+	}
+	TodayState_value = map[string]int32{
+		"TODAY_STATE_UNSPECIFIED": 0,
+		"TODAY_STATE_OPEN":        1,
+		"TODAY_STATE_DONE":        2,
+		"TODAY_STATE_NOT_NOW":     3,
+		"TODAY_STATE_TOO_EASY":    4,
+	}
+)
+
+func (x TodayState) Enum() *TodayState {
+	p := new(TodayState)
+	*p = x
+	return p
+}
+
+func (x TodayState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TodayState) Descriptor() protoreflect.EnumDescriptor {
+	return file_katalab_v1_practice_proto_enumTypes[4].Descriptor()
+}
+
+func (TodayState) Type() protoreflect.EnumType {
+	return &file_katalab_v1_practice_proto_enumTypes[4]
+}
+
+func (x TodayState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TodayState.Descriptor instead.
+func (TodayState) EnumDescriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{4}
+}
+
 type GetConceptMapRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -478,6 +650,745 @@ func (*NoteHintResponse) Descriptor() ([]byte, []int) {
 	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{6}
 }
 
+type Profile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Area id to importance, from 0 (not at all) to 4 (very). A missing area is
+	// in the middle (2).
+	Importance map[string]int32 `protobuf:"bytes,1,rep,name=importance,proto3" json:"importance,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	// 10, 20 or 40.
+	Minutes int32 `protobuf:"varint,2,opt,name=minutes,proto3" json:"minutes,omitempty"`
+	// "rust", "c" or "both".
+	Language string `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
+	// The streak of story 7; not used yet.
+	Streak        bool `protobuf:"varint,4,opt,name=streak,proto3" json:"streak,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Profile) Reset() {
+	*x = Profile{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Profile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Profile) ProtoMessage() {}
+
+func (x *Profile) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Profile.ProtoReflect.Descriptor instead.
+func (*Profile) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Profile) GetImportance() map[string]int32 {
+	if x != nil {
+		return x.Importance
+	}
+	return nil
+}
+
+func (x *Profile) GetMinutes() int32 {
+	if x != nil {
+		return x.Minutes
+	}
+	return 0
+}
+
+func (x *Profile) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *Profile) GetStreak() bool {
+	if x != nil {
+		return x.Streak
+	}
+	return false
+}
+
+type GetProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileRequest) Reset() {
+	*x = GetProfileRequest{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileRequest) ProtoMessage() {}
+
+func (x *GetProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{8}
+}
+
+type GetProfileResponse struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Profile *Profile               `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	// False until the member has saved one: then For You asks three questions.
+	Saved bool `protobuf:"varint,2,opt,name=saved,proto3" json:"saved,omitempty"`
+	// 0 if none was saved.
+	Version       int64 `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileResponse) Reset() {
+	*x = GetProfileResponse{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileResponse) ProtoMessage() {}
+
+func (x *GetProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileResponse.ProtoReflect.Descriptor instead.
+func (*GetProfileResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetProfileResponse) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+func (x *GetProfileResponse) GetSaved() bool {
+	if x != nil {
+		return x.Saved
+	}
+	return false
+}
+
+func (x *GetProfileResponse) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type SaveProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       *Profile               `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveProfileRequest) Reset() {
+	*x = SaveProfileRequest{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveProfileRequest) ProtoMessage() {}
+
+func (x *SaveProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveProfileRequest.ProtoReflect.Descriptor instead.
+func (*SaveProfileRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SaveProfileRequest) GetProfile() *Profile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+func (x *SaveProfileRequest) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type SaveProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Version       int64                  `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveProfileResponse) Reset() {
+	*x = SaveProfileResponse{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveProfileResponse) ProtoMessage() {}
+
+func (x *SaveProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveProfileResponse.ProtoReflect.Descriptor instead.
+func (*SaveProfileResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *SaveProfileResponse) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type TodayEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  TodayKind              `protobuf:"varint,1,opt,name=kind,proto3,enum=katalab.v1.TodayKind" json:"kind,omitempty"`
+	// An exercise id, or an explainer id (/explained/<id>).
+	Target string   `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	Why    TodayWhy `protobuf:"varint,3,opt,name=why,proto3,enum=katalab.v1.TodayWhy" json:"why,omitempty"`
+	// One sentence.
+	Reason        string     `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	Concepts      []string   `protobuf:"bytes,5,rep,name=concepts,proto3" json:"concepts,omitempty"`
+	Minutes       int32      `protobuf:"varint,6,opt,name=minutes,proto3" json:"minutes,omitempty"`
+	State         TodayState `protobuf:"varint,7,opt,name=state,proto3,enum=katalab.v1.TodayState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TodayEntry) Reset() {
+	*x = TodayEntry{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TodayEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TodayEntry) ProtoMessage() {}
+
+func (x *TodayEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TodayEntry.ProtoReflect.Descriptor instead.
+func (*TodayEntry) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *TodayEntry) GetKind() TodayKind {
+	if x != nil {
+		return x.Kind
+	}
+	return TodayKind_TODAY_KIND_UNSPECIFIED
+}
+
+func (x *TodayEntry) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *TodayEntry) GetWhy() TodayWhy {
+	if x != nil {
+		return x.Why
+	}
+	return TodayWhy_TODAY_WHY_UNSPECIFIED
+}
+
+func (x *TodayEntry) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *TodayEntry) GetConcepts() []string {
+	if x != nil {
+		return x.Concepts
+	}
+	return nil
+}
+
+func (x *TodayEntry) GetMinutes() int32 {
+	if x != nil {
+		return x.Minutes
+	}
+	return 0
+}
+
+func (x *TodayEntry) GetState() TodayState {
+	if x != nil {
+		return x.State
+	}
+	return TodayState_TODAY_STATE_UNSPECIFIED
+}
+
+type Today struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// YYYY-MM-DD in the member's time zone.
+	Day     string        `protobuf:"bytes,1,opt,name=day,proto3" json:"day,omitempty"`
+	Entries []*TodayEntry `protobuf:"bytes,2,rep,name=entries,proto3" json:"entries,omitempty"`
+	// What the list was sized for.
+	Minutes int32 `protobuf:"varint,3,opt,name=minutes,proto3" json:"minutes,omitempty"`
+	// Set when the list has changed because the profile has; empty otherwise.
+	Note          string `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	Version       int64  `protobuf:"varint,5,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Today) Reset() {
+	*x = Today{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Today) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Today) ProtoMessage() {}
+
+func (x *Today) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Today.ProtoReflect.Descriptor instead.
+func (*Today) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *Today) GetDay() string {
+	if x != nil {
+		return x.Day
+	}
+	return ""
+}
+
+func (x *Today) GetEntries() []*TodayEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *Today) GetMinutes() int32 {
+	if x != nil {
+		return x.Minutes
+	}
+	return 0
+}
+
+func (x *Today) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *Today) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type GetTodayRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The member's date, YYYY-MM-DD; within a day of the server's.
+	Day           string `protobuf:"bytes,1,opt,name=day,proto3" json:"day,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTodayRequest) Reset() {
+	*x = GetTodayRequest{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTodayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTodayRequest) ProtoMessage() {}
+
+func (x *GetTodayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTodayRequest.ProtoReflect.Descriptor instead.
+func (*GetTodayRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetTodayRequest) GetDay() string {
+	if x != nil {
+		return x.Day
+	}
+	return ""
+}
+
+type GetTodayResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Today         *Today                 `protobuf:"bytes,1,opt,name=today,proto3" json:"today,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTodayResponse) Reset() {
+	*x = GetTodayResponse{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTodayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTodayResponse) ProtoMessage() {}
+
+func (x *GetTodayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTodayResponse.ProtoReflect.Descriptor instead.
+func (*GetTodayResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetTodayResponse) GetToday() *Today {
+	if x != nil {
+		return x.Today
+	}
+	return nil
+}
+
+type ChangeTodayEntryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Day   string                 `protobuf:"bytes,1,opt,name=day,proto3" json:"day,omitempty"`
+	// Its place in the list.
+	Index int32 `protobuf:"varint,2,opt,name=index,proto3" json:"index,omitempty"`
+	// NOT_NOW, TOO_EASY, or DONE for an explainer.
+	State         TodayState `protobuf:"varint,3,opt,name=state,proto3,enum=katalab.v1.TodayState" json:"state,omitempty"`
+	Version       int64      `protobuf:"varint,4,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeTodayEntryRequest) Reset() {
+	*x = ChangeTodayEntryRequest{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeTodayEntryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeTodayEntryRequest) ProtoMessage() {}
+
+func (x *ChangeTodayEntryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeTodayEntryRequest.ProtoReflect.Descriptor instead.
+func (*ChangeTodayEntryRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ChangeTodayEntryRequest) GetDay() string {
+	if x != nil {
+		return x.Day
+	}
+	return ""
+}
+
+func (x *ChangeTodayEntryRequest) GetIndex() int32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ChangeTodayEntryRequest) GetState() TodayState {
+	if x != nil {
+		return x.State
+	}
+	return TodayState_TODAY_STATE_UNSPECIFIED
+}
+
+func (x *ChangeTodayEntryRequest) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type ChangeTodayEntryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Today         *Today                 `protobuf:"bytes,1,opt,name=today,proto3" json:"today,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeTodayEntryResponse) Reset() {
+	*x = ChangeTodayEntryResponse{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeTodayEntryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeTodayEntryResponse) ProtoMessage() {}
+
+func (x *ChangeTodayEntryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeTodayEntryResponse.ProtoReflect.Descriptor instead.
+func (*ChangeTodayEntryResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ChangeTodayEntryResponse) GetToday() *Today {
+	if x != nil {
+		return x.Today
+	}
+	return nil
+}
+
+type AddTodayEntryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Day           string                 `protobuf:"bytes,1,opt,name=day,proto3" json:"day,omitempty"`
+	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddTodayEntryRequest) Reset() {
+	*x = AddTodayEntryRequest{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddTodayEntryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddTodayEntryRequest) ProtoMessage() {}
+
+func (x *AddTodayEntryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddTodayEntryRequest.ProtoReflect.Descriptor instead.
+func (*AddTodayEntryRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *AddTodayEntryRequest) GetDay() string {
+	if x != nil {
+		return x.Day
+	}
+	return ""
+}
+
+func (x *AddTodayEntryRequest) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+type AddTodayEntryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Today         *Today                 `protobuf:"bytes,1,opt,name=today,proto3" json:"today,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddTodayEntryResponse) Reset() {
+	*x = AddTodayEntryResponse{}
+	mi := &file_katalab_v1_practice_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddTodayEntryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddTodayEntryResponse) ProtoMessage() {}
+
+func (x *AddTodayEntryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_practice_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddTodayEntryResponse.ProtoReflect.Descriptor instead.
+func (*AddTodayEntryResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_practice_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *AddTodayEntryResponse) GetToday() *Today {
+	if x != nil {
+		return x.Today
+	}
+	return nil
+}
+
 var File_katalab_v1_practice_proto protoreflect.FileDescriptor
 
 const file_katalab_v1_practice_proto_rawDesc = "" +
@@ -504,7 +1415,58 @@ const file_katalab_v1_practice_proto_rawDesc = "" +
 	"\x0fNoteHintRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\"\x12\n" +
-	"\x10NoteHintResponse*\x8f\x01\n" +
+	"\x10NoteHintResponse\"\xdb\x01\n" +
+	"\aProfile\x12C\n" +
+	"\n" +
+	"importance\x18\x01 \x03(\v2#.katalab.v1.Profile.ImportanceEntryR\n" +
+	"importance\x12\x18\n" +
+	"\aminutes\x18\x02 \x01(\x05R\aminutes\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x16\n" +
+	"\x06streak\x18\x04 \x01(\bR\x06streak\x1a=\n" +
+	"\x0fImportanceEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\x13\n" +
+	"\x11GetProfileRequest\"s\n" +
+	"\x12GetProfileResponse\x12-\n" +
+	"\aprofile\x18\x01 \x01(\v2\x13.katalab.v1.ProfileR\aprofile\x12\x14\n" +
+	"\x05saved\x18\x02 \x01(\bR\x05saved\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\x03R\aversion\"]\n" +
+	"\x12SaveProfileRequest\x12-\n" +
+	"\aprofile\x18\x01 \x01(\v2\x13.katalab.v1.ProfileR\aprofile\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\x03R\aversion\"/\n" +
+	"\x13SaveProfileResponse\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\x03R\aversion\"\xf3\x01\n" +
+	"\n" +
+	"TodayEntry\x12)\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x15.katalab.v1.TodayKindR\x04kind\x12\x16\n" +
+	"\x06target\x18\x02 \x01(\tR\x06target\x12&\n" +
+	"\x03why\x18\x03 \x01(\x0e2\x14.katalab.v1.TodayWhyR\x03why\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1a\n" +
+	"\bconcepts\x18\x05 \x03(\tR\bconcepts\x12\x18\n" +
+	"\aminutes\x18\x06 \x01(\x05R\aminutes\x12,\n" +
+	"\x05state\x18\a \x01(\x0e2\x16.katalab.v1.TodayStateR\x05state\"\x93\x01\n" +
+	"\x05Today\x12\x10\n" +
+	"\x03day\x18\x01 \x01(\tR\x03day\x120\n" +
+	"\aentries\x18\x02 \x03(\v2\x16.katalab.v1.TodayEntryR\aentries\x12\x18\n" +
+	"\aminutes\x18\x03 \x01(\x05R\aminutes\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x12\x18\n" +
+	"\aversion\x18\x05 \x01(\x03R\aversion\"#\n" +
+	"\x0fGetTodayRequest\x12\x10\n" +
+	"\x03day\x18\x01 \x01(\tR\x03day\";\n" +
+	"\x10GetTodayResponse\x12'\n" +
+	"\x05today\x18\x01 \x01(\v2\x11.katalab.v1.TodayR\x05today\"\x89\x01\n" +
+	"\x17ChangeTodayEntryRequest\x12\x10\n" +
+	"\x03day\x18\x01 \x01(\tR\x03day\x12\x14\n" +
+	"\x05index\x18\x02 \x01(\x05R\x05index\x12,\n" +
+	"\x05state\x18\x03 \x01(\x0e2\x16.katalab.v1.TodayStateR\x05state\x12\x18\n" +
+	"\aversion\x18\x04 \x01(\x03R\aversion\"C\n" +
+	"\x18ChangeTodayEntryResponse\x12'\n" +
+	"\x05today\x18\x01 \x01(\v2\x11.katalab.v1.TodayR\x05today\"B\n" +
+	"\x14AddTodayEntryRequest\x12\x10\n" +
+	"\x03day\x18\x01 \x01(\tR\x03day\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\x03R\aversion\"@\n" +
+	"\x15AddTodayEntryResponse\x12'\n" +
+	"\x05today\x18\x01 \x01(\v2\x11.katalab.v1.TodayR\x05today*\x8f\x01\n" +
 	"\vConceptStep\x12\x1c\n" +
 	"\x18CONCEPT_STEP_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10CONCEPT_STEP_NEW\x10\x01\x12\x19\n" +
@@ -515,11 +1477,36 @@ const file_katalab_v1_practice_proto_rawDesc = "" +
 	"\x15CERTAINTY_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rCERTAINTY_LOW\x10\x01\x12\x14\n" +
 	"\x10CERTAINTY_MEDIUM\x10\x02\x12\x12\n" +
-	"\x0eCERTAINTY_HIGH\x10\x032\x81\x02\n" +
+	"\x0eCERTAINTY_HIGH\x10\x03*Z\n" +
+	"\tTodayKind\x12\x1a\n" +
+	"\x16TODAY_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13TODAY_KIND_EXERCISE\x10\x01\x12\x18\n" +
+	"\x14TODAY_KIND_EXPLAINER\x10\x02*\xa3\x01\n" +
+	"\bTodayWhy\x12\x19\n" +
+	"\x15TODAY_WHY_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fTODAY_WHY_START\x10\x01\x12\x12\n" +
+	"\x0eTODAY_WHY_PATH\x10\x02\x12\x11\n" +
+	"\rTODAY_WHY_GAP\x10\x03\x12\x15\n" +
+	"\x11TODAY_WHY_EXPLAIN\x10\x04\x12\x15\n" +
+	"\x11TODAY_WHY_STRETCH\x10\x05\x12\x12\n" +
+	"\x0eTODAY_WHY_MORE\x10\x06*\x88\x01\n" +
+	"\n" +
+	"TodayState\x12\x1b\n" +
+	"\x17TODAY_STATE_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10TODAY_STATE_OPEN\x10\x01\x12\x14\n" +
+	"\x10TODAY_STATE_DONE\x10\x02\x12\x17\n" +
+	"\x13TODAY_STATE_NOT_NOW\x10\x03\x12\x18\n" +
+	"\x14TODAY_STATE_TOO_EASY\x10\x042\x9a\x05\n" +
 	"\x0fPracticeService\x12T\n" +
 	"\rGetConceptMap\x12 .katalab.v1.GetConceptMapRequest\x1a!.katalab.v1.GetConceptMapResponse\x12Q\n" +
 	"\fResetConcept\x12\x1f.katalab.v1.ResetConceptRequest\x1a .katalab.v1.ResetConceptResponse\x12E\n" +
-	"\bNoteHint\x12\x1b.katalab.v1.NoteHintRequest\x1a\x1c.katalab.v1.NoteHintResponseB\x8a\x01\n" +
+	"\bNoteHint\x12\x1b.katalab.v1.NoteHintRequest\x1a\x1c.katalab.v1.NoteHintResponse\x12K\n" +
+	"\n" +
+	"GetProfile\x12\x1d.katalab.v1.GetProfileRequest\x1a\x1e.katalab.v1.GetProfileResponse\x12N\n" +
+	"\vSaveProfile\x12\x1e.katalab.v1.SaveProfileRequest\x1a\x1f.katalab.v1.SaveProfileResponse\x12E\n" +
+	"\bGetToday\x12\x1b.katalab.v1.GetTodayRequest\x1a\x1c.katalab.v1.GetTodayResponse\x12]\n" +
+	"\x10ChangeTodayEntry\x12#.katalab.v1.ChangeTodayEntryRequest\x1a$.katalab.v1.ChangeTodayEntryResponse\x12T\n" +
+	"\rAddTodayEntry\x12 .katalab.v1.AddTodayEntryRequest\x1a!.katalab.v1.AddTodayEntryResponseB\x8a\x01\n" +
 	"\x0ecom.katalab.v1B\rPracticeProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +
 	"Katalab.V1\xca\x02\n" +
 	"Katalab\\V1\xe2\x02\x16Katalab\\V1\\GPBMetadata\xea\x02\vKatalab::V1b\x06proto3"
@@ -536,36 +1523,74 @@ func file_katalab_v1_practice_proto_rawDescGZIP() []byte {
 	return file_katalab_v1_practice_proto_rawDescData
 }
 
-var file_katalab_v1_practice_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_katalab_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_katalab_v1_practice_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_katalab_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_katalab_v1_practice_proto_goTypes = []any{
-	(ConceptStep)(0),              // 0: katalab.v1.ConceptStep
-	(Certainty)(0),                // 1: katalab.v1.Certainty
-	(*GetConceptMapRequest)(nil),  // 2: katalab.v1.GetConceptMapRequest
-	(*GetConceptMapResponse)(nil), // 3: katalab.v1.GetConceptMapResponse
-	(*ConceptLevel)(nil),          // 4: katalab.v1.ConceptLevel
-	(*ResetConceptRequest)(nil),   // 5: katalab.v1.ResetConceptRequest
-	(*ResetConceptResponse)(nil),  // 6: katalab.v1.ResetConceptResponse
-	(*NoteHintRequest)(nil),       // 7: katalab.v1.NoteHintRequest
-	(*NoteHintResponse)(nil),      // 8: katalab.v1.NoteHintResponse
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(ConceptStep)(0),                 // 0: katalab.v1.ConceptStep
+	(Certainty)(0),                   // 1: katalab.v1.Certainty
+	(TodayKind)(0),                   // 2: katalab.v1.TodayKind
+	(TodayWhy)(0),                    // 3: katalab.v1.TodayWhy
+	(TodayState)(0),                  // 4: katalab.v1.TodayState
+	(*GetConceptMapRequest)(nil),     // 5: katalab.v1.GetConceptMapRequest
+	(*GetConceptMapResponse)(nil),    // 6: katalab.v1.GetConceptMapResponse
+	(*ConceptLevel)(nil),             // 7: katalab.v1.ConceptLevel
+	(*ResetConceptRequest)(nil),      // 8: katalab.v1.ResetConceptRequest
+	(*ResetConceptResponse)(nil),     // 9: katalab.v1.ResetConceptResponse
+	(*NoteHintRequest)(nil),          // 10: katalab.v1.NoteHintRequest
+	(*NoteHintResponse)(nil),         // 11: katalab.v1.NoteHintResponse
+	(*Profile)(nil),                  // 12: katalab.v1.Profile
+	(*GetProfileRequest)(nil),        // 13: katalab.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),       // 14: katalab.v1.GetProfileResponse
+	(*SaveProfileRequest)(nil),       // 15: katalab.v1.SaveProfileRequest
+	(*SaveProfileResponse)(nil),      // 16: katalab.v1.SaveProfileResponse
+	(*TodayEntry)(nil),               // 17: katalab.v1.TodayEntry
+	(*Today)(nil),                    // 18: katalab.v1.Today
+	(*GetTodayRequest)(nil),          // 19: katalab.v1.GetTodayRequest
+	(*GetTodayResponse)(nil),         // 20: katalab.v1.GetTodayResponse
+	(*ChangeTodayEntryRequest)(nil),  // 21: katalab.v1.ChangeTodayEntryRequest
+	(*ChangeTodayEntryResponse)(nil), // 22: katalab.v1.ChangeTodayEntryResponse
+	(*AddTodayEntryRequest)(nil),     // 23: katalab.v1.AddTodayEntryRequest
+	(*AddTodayEntryResponse)(nil),    // 24: katalab.v1.AddTodayEntryResponse
+	nil,                              // 25: katalab.v1.Profile.ImportanceEntry
+	(*timestamppb.Timestamp)(nil),    // 26: google.protobuf.Timestamp
 }
 var file_katalab_v1_practice_proto_depIdxs = []int32{
-	4, // 0: katalab.v1.GetConceptMapResponse.levels:type_name -> katalab.v1.ConceptLevel
-	0, // 1: katalab.v1.ConceptLevel.step:type_name -> katalab.v1.ConceptStep
-	1, // 2: katalab.v1.ConceptLevel.certainty:type_name -> katalab.v1.Certainty
-	9, // 3: katalab.v1.ConceptLevel.last_practice:type_name -> google.protobuf.Timestamp
-	2, // 4: katalab.v1.PracticeService.GetConceptMap:input_type -> katalab.v1.GetConceptMapRequest
-	5, // 5: katalab.v1.PracticeService.ResetConcept:input_type -> katalab.v1.ResetConceptRequest
-	7, // 6: katalab.v1.PracticeService.NoteHint:input_type -> katalab.v1.NoteHintRequest
-	3, // 7: katalab.v1.PracticeService.GetConceptMap:output_type -> katalab.v1.GetConceptMapResponse
-	6, // 8: katalab.v1.PracticeService.ResetConcept:output_type -> katalab.v1.ResetConceptResponse
-	8, // 9: katalab.v1.PracticeService.NoteHint:output_type -> katalab.v1.NoteHintResponse
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	7,  // 0: katalab.v1.GetConceptMapResponse.levels:type_name -> katalab.v1.ConceptLevel
+	0,  // 1: katalab.v1.ConceptLevel.step:type_name -> katalab.v1.ConceptStep
+	1,  // 2: katalab.v1.ConceptLevel.certainty:type_name -> katalab.v1.Certainty
+	26, // 3: katalab.v1.ConceptLevel.last_practice:type_name -> google.protobuf.Timestamp
+	25, // 4: katalab.v1.Profile.importance:type_name -> katalab.v1.Profile.ImportanceEntry
+	12, // 5: katalab.v1.GetProfileResponse.profile:type_name -> katalab.v1.Profile
+	12, // 6: katalab.v1.SaveProfileRequest.profile:type_name -> katalab.v1.Profile
+	2,  // 7: katalab.v1.TodayEntry.kind:type_name -> katalab.v1.TodayKind
+	3,  // 8: katalab.v1.TodayEntry.why:type_name -> katalab.v1.TodayWhy
+	4,  // 9: katalab.v1.TodayEntry.state:type_name -> katalab.v1.TodayState
+	17, // 10: katalab.v1.Today.entries:type_name -> katalab.v1.TodayEntry
+	18, // 11: katalab.v1.GetTodayResponse.today:type_name -> katalab.v1.Today
+	4,  // 12: katalab.v1.ChangeTodayEntryRequest.state:type_name -> katalab.v1.TodayState
+	18, // 13: katalab.v1.ChangeTodayEntryResponse.today:type_name -> katalab.v1.Today
+	18, // 14: katalab.v1.AddTodayEntryResponse.today:type_name -> katalab.v1.Today
+	5,  // 15: katalab.v1.PracticeService.GetConceptMap:input_type -> katalab.v1.GetConceptMapRequest
+	8,  // 16: katalab.v1.PracticeService.ResetConcept:input_type -> katalab.v1.ResetConceptRequest
+	10, // 17: katalab.v1.PracticeService.NoteHint:input_type -> katalab.v1.NoteHintRequest
+	13, // 18: katalab.v1.PracticeService.GetProfile:input_type -> katalab.v1.GetProfileRequest
+	15, // 19: katalab.v1.PracticeService.SaveProfile:input_type -> katalab.v1.SaveProfileRequest
+	19, // 20: katalab.v1.PracticeService.GetToday:input_type -> katalab.v1.GetTodayRequest
+	21, // 21: katalab.v1.PracticeService.ChangeTodayEntry:input_type -> katalab.v1.ChangeTodayEntryRequest
+	23, // 22: katalab.v1.PracticeService.AddTodayEntry:input_type -> katalab.v1.AddTodayEntryRequest
+	6,  // 23: katalab.v1.PracticeService.GetConceptMap:output_type -> katalab.v1.GetConceptMapResponse
+	9,  // 24: katalab.v1.PracticeService.ResetConcept:output_type -> katalab.v1.ResetConceptResponse
+	11, // 25: katalab.v1.PracticeService.NoteHint:output_type -> katalab.v1.NoteHintResponse
+	14, // 26: katalab.v1.PracticeService.GetProfile:output_type -> katalab.v1.GetProfileResponse
+	16, // 27: katalab.v1.PracticeService.SaveProfile:output_type -> katalab.v1.SaveProfileResponse
+	20, // 28: katalab.v1.PracticeService.GetToday:output_type -> katalab.v1.GetTodayResponse
+	22, // 29: katalab.v1.PracticeService.ChangeTodayEntry:output_type -> katalab.v1.ChangeTodayEntryResponse
+	24, // 30: katalab.v1.PracticeService.AddTodayEntry:output_type -> katalab.v1.AddTodayEntryResponse
+	23, // [23:31] is the sub-list for method output_type
+	15, // [15:23] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_practice_proto_init() }
@@ -578,8 +1603,8 @@ func file_katalab_v1_practice_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_practice_proto_rawDesc), len(file_katalab_v1_practice_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   7,
+			NumEnums:      5,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

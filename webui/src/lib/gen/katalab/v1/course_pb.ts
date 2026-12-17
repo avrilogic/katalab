@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/course.proto.
  */
 export const file_katalab_v1_course: GenFile = /*@__PURE__*/
-  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QinAEKE0xpc3RDb3Vyc2VzUmVzcG9uc2USIwoHY291cnNlcxgBIAMoCzISLmthdGFsYWIudjEuQ291cnNlEhgKEGxhdGVzdF9jb3Vyc2VfaWQYAiABKAkSHwoFYXJlYXMYAyADKAsyEC5rYXRhbGFiLnYxLkFyZWESJQoIY29uY2VwdHMYBCADKAsyEy5rYXRhbGFiLnYxLkNvbmNlcHQiLwoEQXJlYRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBWFib3V0GAMgASgJIkkKB0NvbmNlcHQSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhcmVhX2lkGAMgASgJEhMKC2V4cGxhbmF0aW9uGAQgASgJIr4BCgZDb3Vyc2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghsYW5ndWFnZRgEIAEoCRIOCgZvcmlnaW4YBSABKAkSDwoHbGljZW5zZRgGIAEoCRIPCgdjcmVkaXRzGAcgASgJEiMKB2xlc3NvbnMYCCADKAsyEi5rYXRhbGFiLnYxLkxlc3NvbhIcChRjb250aW51ZV9leGVyY2lzZV9pZBgJIAEoCSJSCgZMZXNzb24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIuCglleGVyY2lzZXMYAyADKAsyGy5rYXRhbGFiLnYxLkV4ZXJjaXNlU3VtbWFyeSJ4Cg9FeGVyY2lzZVN1bW1hcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIkCgVzdGF0ZRgEIAEoDjIVLmthdGFsYWIudjEuV29ya1N0YXRlEhAKCGNvbmNlcHRzGAUgAygJIiAKEkdldEV4ZXJjaXNlUmVxdWVzdBIKCgJpZBgBIAEoCSJdChNHZXRFeGVyY2lzZVJlc3BvbnNlEiYKCGV4ZXJjaXNlGAEgASgLMhQua2F0YWxhYi52MS5FeGVyY2lzZRIeCgR3b3JrGAIgASgLMhAua2F0YWxhYi52MS5Xb3JrIooBCghFeGVyY2lzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGxhbmd1YWdlGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEgwKBGhpbnQYBSABKAkSDQoFaW50cm8YBiABKAkSDgoGc291cmNlGAcgASgJEhAKCGNvbmNlcHRzGAggAygJIn0KBFdvcmsSDgoGc291cmNlGAEgASgJEg8KB3ZlcnNpb24YAiABKAMSJAoFc3RhdGUYAyABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZRIuCgpjaGFuZ2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJHCg9TYXZlV29ya1JlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSDgoGc291cmNlGAIgASgJEg8KB3ZlcnNpb24YAyABKAMiMgoQU2F2ZVdvcmtSZXNwb25zZRIeCgR3b3JrGAEgASgLMhAua2F0YWxhYi52MS5Xb3JrIhMKEUFkb3B0R3Vlc3RSZXF1ZXN0IiQKEkFkb3B0R3Vlc3RSZXNwb25zZRIOCgZzb2x2ZWQYASABKAUiKQoSR2V0U29sdXRpb25SZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJIiUKE0dldFNvbHV0aW9uUmVzcG9uc2USDgoGc291cmNlGAEgASgJKnAKCVdvcmtTdGF0ZRIaChZXT1JLX1NUQVRFX1VOU1BFQ0lGSUVEEAASGAoUV09SS19TVEFURV9VTlRPVUNIRUQQARIWChJXT1JLX1NUQVRFX1NUQVJURUQQAhIVChFXT1JLX1NUQVRFX1NPTFZFRBADMpMDCg1Db3Vyc2VTZXJ2aWNlEk4KC0xpc3RDb3Vyc2VzEh4ua2F0YWxhYi52MS5MaXN0Q291cnNlc1JlcXVlc3QaHy5rYXRhbGFiLnYxLkxpc3RDb3Vyc2VzUmVzcG9uc2USTgoLR2V0RXhlcmNpc2USHi5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVxdWVzdBofLmthdGFsYWIudjEuR2V0RXhlcmNpc2VSZXNwb25zZRJFCghTYXZlV29yaxIbLmthdGFsYWIudjEuU2F2ZVdvcmtSZXF1ZXN0Ghwua2F0YWxhYi52MS5TYXZlV29ya1Jlc3BvbnNlEksKCkFkb3B0R3Vlc3QSHS5rYXRhbGFiLnYxLkFkb3B0R3Vlc3RSZXF1ZXN0Gh4ua2F0YWxhYi52MS5BZG9wdEd1ZXN0UmVzcG9uc2USTgoLR2V0U29sdXRpb24SHi5rYXRhbGFiLnYxLkdldFNvbHV0aW9uUmVxdWVzdBofLmthdGFsYWIudjEuR2V0U29sdXRpb25SZXNwb25zZUKIAQoOY29tLmthdGFsYWIudjFCC0NvdXJzZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QiywEKE0xpc3RDb3Vyc2VzUmVzcG9uc2USIwoHY291cnNlcxgBIAMoCzISLmthdGFsYWIudjEuQ291cnNlEhgKEGxhdGVzdF9jb3Vyc2VfaWQYAiABKAkSHwoFYXJlYXMYAyADKAsyEC5rYXRhbGFiLnYxLkFyZWESJQoIY29uY2VwdHMYBCADKAsyEy5rYXRhbGFiLnYxLkNvbmNlcHQSLQoKZXhwbGFpbmVycxgFIAMoCzIZLmthdGFsYWIudjEuRXhwbGFpbmVyVGFncyItCg1FeHBsYWluZXJUYWdzEgoKAmlkGAEgASgJEhAKCGNvbmNlcHRzGAIgAygJIi8KBEFyZWESCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVhYm91dBgDIAEoCSJJCgdDb25jZXB0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHYXJlYV9pZBgDIAEoCRITCgtleHBsYW5hdGlvbhgEIAEoCSK+AQoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIbGFuZ3VhZ2UYBCABKAkSDgoGb3JpZ2luGAUgASgJEg8KB2xpY2Vuc2UYBiABKAkSDwoHY3JlZGl0cxgHIAEoCRIjCgdsZXNzb25zGAggAygLMhIua2F0YWxhYi52MS5MZXNzb24SHAoUY29udGludWVfZXhlcmNpc2VfaWQYCSABKAkiUgoGTGVzc29uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSLgoJZXhlcmNpc2VzGAMgAygLMhsua2F0YWxhYi52MS5FeGVyY2lzZVN1bW1hcnkieAoPRXhlcmNpc2VTdW1tYXJ5EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSJAoFc3RhdGUYBCABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZRIQCghjb25jZXB0cxgFIAMoCSIgChJHZXRFeGVyY2lzZVJlcXVlc3QSCgoCaWQYASABKAkiXQoTR2V0RXhlcmNpc2VSZXNwb25zZRImCghleGVyY2lzZRgBIAEoCzIULmthdGFsYWIudjEuRXhlcmNpc2USHgoEd29yaxgCIAEoCzIQLmthdGFsYWIudjEuV29yayKKAQoIRXhlcmNpc2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghsYW5ndWFnZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIMCgRoaW50GAUgASgJEg0KBWludHJvGAYgASgJEg4KBnNvdXJjZRgHIAEoCRIQCghjb25jZXB0cxgIIAMoCSJ9CgRXb3JrEg4KBnNvdXJjZRgBIAEoCRIPCgd2ZXJzaW9uGAIgASgDEiQKBXN0YXRlGAMgASgOMhUua2F0YWxhYi52MS5Xb3JrU3RhdGUSLgoKY2hhbmdlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRwoPU2F2ZVdvcmtSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgDIjIKEFNhdmVXb3JrUmVzcG9uc2USHgoEd29yaxgBIAEoCzIQLmthdGFsYWIudjEuV29yayITChFBZG9wdEd1ZXN0UmVxdWVzdCIkChJBZG9wdEd1ZXN0UmVzcG9uc2USDgoGc29sdmVkGAEgASgFIikKEkdldFNvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSIlChNHZXRTb2x1dGlvblJlc3BvbnNlEg4KBnNvdXJjZRgBIAEoCSpwCglXb3JrU3RhdGUSGgoWV09SS19TVEFURV9VTlNQRUNJRklFRBAAEhgKFFdPUktfU1RBVEVfVU5UT1VDSEVEEAESFgoSV09SS19TVEFURV9TVEFSVEVEEAISFQoRV09SS19TVEFURV9TT0xWRUQQAzKTAwoNQ291cnNlU2VydmljZRJOCgtMaXN0Q291cnNlcxIeLmthdGFsYWIudjEuTGlzdENvdXJzZXNSZXF1ZXN0Gh8ua2F0YWxhYi52MS5MaXN0Q291cnNlc1Jlc3BvbnNlEk4KC0dldEV4ZXJjaXNlEh4ua2F0YWxhYi52MS5HZXRFeGVyY2lzZVJlcXVlc3QaHy5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVzcG9uc2USRQoIU2F2ZVdvcmsSGy5rYXRhbGFiLnYxLlNhdmVXb3JrUmVxdWVzdBocLmthdGFsYWIudjEuU2F2ZVdvcmtSZXNwb25zZRJLCgpBZG9wdEd1ZXN0Eh0ua2F0YWxhYi52MS5BZG9wdEd1ZXN0UmVxdWVzdBoeLmthdGFsYWIudjEuQWRvcHRHdWVzdFJlc3BvbnNlEk4KC0dldFNvbHV0aW9uEh4ua2F0YWxhYi52MS5HZXRTb2x1dGlvblJlcXVlc3QaHy5rYXRhbGFiLnYxLkdldFNvbHV0aW9uUmVzcG9uc2VCiAEKDmNvbS5rYXRhbGFiLnYxQgtDb3Vyc2VQcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.ListCoursesRequest
@@ -54,6 +54,13 @@ export type ListCoursesResponse = Message<"katalab.v1.ListCoursesResponse"> & {
    * @generated from field: repeated katalab.v1.Concept concepts = 4;
    */
   concepts: Concept[];
+
+  /**
+   * The explainers of the web app with their concepts.
+   *
+   * @generated from field: repeated katalab.v1.ExplainerTags explainers = 5;
+   */
+  explainers: ExplainerTags[];
 };
 
 /**
@@ -62,6 +69,32 @@ export type ListCoursesResponse = Message<"katalab.v1.ListCoursesResponse"> & {
  */
 export const ListCoursesResponseSchema: GenMessage<ListCoursesResponse> = /*@__PURE__*/
   messageDesc(file_katalab_v1_course, 1);
+
+/**
+ * @generated from message katalab.v1.ExplainerTags
+ */
+export type ExplainerTags = Message<"katalab.v1.ExplainerTags"> & {
+  /**
+   * Its place in the address: /explained/<id>.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Concept ids, the main one first.
+   *
+   * @generated from field: repeated string concepts = 2;
+   */
+  concepts: string[];
+};
+
+/**
+ * Describes the message katalab.v1.ExplainerTags.
+ * Use `create(ExplainerTagsSchema)` to create a new message.
+ */
+export const ExplainerTagsSchema: GenMessage<ExplainerTags> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 2);
 
 /**
  * A group of concepts.
@@ -92,7 +125,7 @@ export type Area = Message<"katalab.v1.Area"> & {
  * Use `create(AreaSchema)` to create a new message.
  */
 export const AreaSchema: GenMessage<Area> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 2);
+  messageDesc(file_katalab_v1_course, 3);
 
 /**
  * An idea that exercises train. Its id never changes.
@@ -128,7 +161,7 @@ export type Concept = Message<"katalab.v1.Concept"> & {
  * Use `create(ConceptSchema)` to create a new message.
  */
 export const ConceptSchema: GenMessage<Concept> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 3);
+  messageDesc(file_katalab_v1_course, 4);
 
 /**
  * @generated from message katalab.v1.Course
@@ -191,7 +224,7 @@ export type Course = Message<"katalab.v1.Course"> & {
  * Use `create(CourseSchema)` to create a new message.
  */
 export const CourseSchema: GenMessage<Course> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 4);
+  messageDesc(file_katalab_v1_course, 5);
 
 /**
  * @generated from message katalab.v1.Lesson
@@ -218,7 +251,7 @@ export type Lesson = Message<"katalab.v1.Lesson"> & {
  * Use `create(LessonSchema)` to create a new message.
  */
 export const LessonSchema: GenMessage<Lesson> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 5);
+  messageDesc(file_katalab_v1_course, 6);
 
 /**
  * @generated from message katalab.v1.ExerciseSummary
@@ -261,7 +294,7 @@ export type ExerciseSummary = Message<"katalab.v1.ExerciseSummary"> & {
  * Use `create(ExerciseSummarySchema)` to create a new message.
  */
 export const ExerciseSummarySchema: GenMessage<ExerciseSummary> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 6);
+  messageDesc(file_katalab_v1_course, 7);
 
 /**
  * @generated from message katalab.v1.GetExerciseRequest
@@ -278,7 +311,7 @@ export type GetExerciseRequest = Message<"katalab.v1.GetExerciseRequest"> & {
  * Use `create(GetExerciseRequestSchema)` to create a new message.
  */
 export const GetExerciseRequestSchema: GenMessage<GetExerciseRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 7);
+  messageDesc(file_katalab_v1_course, 8);
 
 /**
  * @generated from message katalab.v1.GetExerciseResponse
@@ -300,7 +333,7 @@ export type GetExerciseResponse = Message<"katalab.v1.GetExerciseResponse"> & {
  * Use `create(GetExerciseResponseSchema)` to create a new message.
  */
 export const GetExerciseResponseSchema: GenMessage<GetExerciseResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 8);
+  messageDesc(file_katalab_v1_course, 9);
 
 /**
  * @generated from message katalab.v1.Exercise
@@ -360,7 +393,7 @@ export type Exercise = Message<"katalab.v1.Exercise"> & {
  * Use `create(ExerciseSchema)` to create a new message.
  */
 export const ExerciseSchema: GenMessage<Exercise> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 9);
+  messageDesc(file_katalab_v1_course, 10);
 
 /**
  * @generated from message katalab.v1.Work
@@ -396,7 +429,7 @@ export type Work = Message<"katalab.v1.Work"> & {
  * Use `create(WorkSchema)` to create a new message.
  */
 export const WorkSchema: GenMessage<Work> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 10);
+  messageDesc(file_katalab_v1_course, 11);
 
 /**
  * @generated from message katalab.v1.SaveWorkRequest
@@ -427,7 +460,7 @@ export type SaveWorkRequest = Message<"katalab.v1.SaveWorkRequest"> & {
  * Use `create(SaveWorkRequestSchema)` to create a new message.
  */
 export const SaveWorkRequestSchema: GenMessage<SaveWorkRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 11);
+  messageDesc(file_katalab_v1_course, 12);
 
 /**
  * @generated from message katalab.v1.SaveWorkResponse
@@ -444,7 +477,7 @@ export type SaveWorkResponse = Message<"katalab.v1.SaveWorkResponse"> & {
  * Use `create(SaveWorkResponseSchema)` to create a new message.
  */
 export const SaveWorkResponseSchema: GenMessage<SaveWorkResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 12);
+  messageDesc(file_katalab_v1_course, 13);
 
 /**
  * @generated from message katalab.v1.AdoptGuestRequest
@@ -457,7 +490,7 @@ export type AdoptGuestRequest = Message<"katalab.v1.AdoptGuestRequest"> & {
  * Use `create(AdoptGuestRequestSchema)` to create a new message.
  */
 export const AdoptGuestRequestSchema: GenMessage<AdoptGuestRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 13);
+  messageDesc(file_katalab_v1_course, 14);
 
 /**
  * @generated from message katalab.v1.AdoptGuestResponse
@@ -476,7 +509,7 @@ export type AdoptGuestResponse = Message<"katalab.v1.AdoptGuestResponse"> & {
  * Use `create(AdoptGuestResponseSchema)` to create a new message.
  */
 export const AdoptGuestResponseSchema: GenMessage<AdoptGuestResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 14);
+  messageDesc(file_katalab_v1_course, 15);
 
 /**
  * @generated from message katalab.v1.GetSolutionRequest
@@ -493,7 +526,7 @@ export type GetSolutionRequest = Message<"katalab.v1.GetSolutionRequest"> & {
  * Use `create(GetSolutionRequestSchema)` to create a new message.
  */
 export const GetSolutionRequestSchema: GenMessage<GetSolutionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 15);
+  messageDesc(file_katalab_v1_course, 16);
 
 /**
  * @generated from message katalab.v1.GetSolutionResponse
@@ -510,7 +543,7 @@ export type GetSolutionResponse = Message<"katalab.v1.GetSolutionResponse"> & {
  * Use `create(GetSolutionResponseSchema)` to create a new message.
  */
 export const GetSolutionResponseSchema: GenMessage<GetSolutionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 16);
+  messageDesc(file_katalab_v1_course, 17);
 
 /**
  * @generated from enum katalab.v1.WorkState

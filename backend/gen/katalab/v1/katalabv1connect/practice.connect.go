@@ -32,6 +32,19 @@ const (
 	PracticeServiceResetConceptProcedure = "/katalab.v1.PracticeService/ResetConcept"
 	// PracticeServiceNoteHintProcedure is the procedure name of the PracticeService's NoteHint RPC.
 	PracticeServiceNoteHintProcedure = "/katalab.v1.PracticeService/NoteHint"
+	// PracticeServiceGetProfileProcedure is the procedure name of the PracticeService's GetProfile RPC.
+	PracticeServiceGetProfileProcedure = "/katalab.v1.PracticeService/GetProfile"
+	// PracticeServiceSaveProfileProcedure is the procedure name of the PracticeService's SaveProfile
+	// RPC.
+	PracticeServiceSaveProfileProcedure = "/katalab.v1.PracticeService/SaveProfile"
+	// PracticeServiceGetTodayProcedure is the procedure name of the PracticeService's GetToday RPC.
+	PracticeServiceGetTodayProcedure = "/katalab.v1.PracticeService/GetToday"
+	// PracticeServiceChangeTodayEntryProcedure is the procedure name of the PracticeService's
+	// ChangeTodayEntry RPC.
+	PracticeServiceChangeTodayEntryProcedure = "/katalab.v1.PracticeService/ChangeTodayEntry"
+	// PracticeServiceAddTodayEntryProcedure is the procedure name of the PracticeService's
+	// AddTodayEntry RPC.
+	PracticeServiceAddTodayEntryProcedure = "/katalab.v1.PracticeService/AddTodayEntry"
 )
 
 var (
@@ -56,6 +69,41 @@ var (
 			Procedure:  PracticeServiceNoteHintProcedure,
 		}
 	})
+	practiceServiceGetProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("GetProfile"),
+			Procedure:  PracticeServiceGetProfileProcedure,
+		}
+	})
+	practiceServiceSaveProfileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("SaveProfile"),
+			Procedure:  PracticeServiceSaveProfileProcedure,
+		}
+	})
+	practiceServiceGetTodaySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("GetToday"),
+			Procedure:  PracticeServiceGetTodayProcedure,
+		}
+	})
+	practiceServiceChangeTodayEntrySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("ChangeTodayEntry"),
+			Procedure:  PracticeServiceChangeTodayEntryProcedure,
+		}
+	})
+	practiceServiceAddTodayEntrySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_practice_proto.Services().ByName("PracticeService").Methods().ByName("AddTodayEntry"),
+			Procedure:  PracticeServiceAddTodayEntryProcedure,
+		}
+	})
 )
 
 // PracticeServiceClient is a client for the katalab.v1.PracticeService service.
@@ -67,6 +115,21 @@ type PracticeServiceClient interface {
 	ResetConcept(context.Context, *v1.ResetConceptRequest) (*v1.ResetConceptResponse, error)
 	// NoteHint notes that the hint of an exercise was opened.
 	NoteHint(context.Context, *v1.NoteHintRequest) (*v1.NoteHintResponse, error)
+	// GetProfile returns what matters to the member; a default one until they
+	// have saved one.
+	GetProfile(context.Context, *v1.GetProfileRequest) (*v1.GetProfileResponse, error)
+	// SaveProfile keeps it, if it is still the version it is based on;
+	// otherwise `aborted`. Today's list follows at its next reading.
+	SaveProfile(context.Context, *v1.SaveProfileRequest) (*v1.SaveProfileResponse, error)
+	// GetToday returns the list of a day, made at the first reading and then
+	// the same on every device.
+	GetToday(context.Context, *v1.GetTodayRequest) (*v1.GetTodayResponse, error)
+	// ChangeTodayEntry takes an open entry off the list (not now, too easy) or
+	// ticks an explainer as done. Exercises are done when they are solved.
+	ChangeTodayEntry(context.Context, *v1.ChangeTodayEntryRequest) (*v1.ChangeTodayEntryResponse, error)
+	// AddTodayEntry adds one more entry; `failed_precondition` if there is
+	// none left.
+	AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error)
 }
 
 // NewPracticeServiceClient constructs a client for the katalab.v1.PracticeService service. Multiple
@@ -84,6 +147,21 @@ type PracticeServiceHandler interface {
 	ResetConcept(context.Context, *v1.ResetConceptRequest) (*v1.ResetConceptResponse, error)
 	// NoteHint notes that the hint of an exercise was opened.
 	NoteHint(context.Context, *v1.NoteHintRequest) (*v1.NoteHintResponse, error)
+	// GetProfile returns what matters to the member; a default one until they
+	// have saved one.
+	GetProfile(context.Context, *v1.GetProfileRequest) (*v1.GetProfileResponse, error)
+	// SaveProfile keeps it, if it is still the version it is based on;
+	// otherwise `aborted`. Today's list follows at its next reading.
+	SaveProfile(context.Context, *v1.SaveProfileRequest) (*v1.SaveProfileResponse, error)
+	// GetToday returns the list of a day, made at the first reading and then
+	// the same on every device.
+	GetToday(context.Context, *v1.GetTodayRequest) (*v1.GetTodayResponse, error)
+	// ChangeTodayEntry takes an open entry off the list (not now, too easy) or
+	// ticks an explainer as done. Exercises are done when they are solved.
+	ChangeTodayEntry(context.Context, *v1.ChangeTodayEntryRequest) (*v1.ChangeTodayEntryResponse, error)
+	// AddTodayEntry adds one more entry; `failed_precondition` if there is
+	// none left.
+	AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error)
 }
 
 // RegisterPracticeServiceHandler registers svc as the katalab.v1.PracticeService implementation on
@@ -94,6 +172,11 @@ func RegisterPracticeServiceHandler(server *connect.Server, svc PracticeServiceH
 		connect.Method{Spec: practiceServiceGetConceptMapSpec(), Handler: adapter.getConceptMap},
 		connect.Method{Spec: practiceServiceResetConceptSpec(), Handler: adapter.resetConcept},
 		connect.Method{Spec: practiceServiceNoteHintSpec(), Handler: adapter.noteHint},
+		connect.Method{Spec: practiceServiceGetProfileSpec(), Handler: adapter.getProfile},
+		connect.Method{Spec: practiceServiceSaveProfileSpec(), Handler: adapter.saveProfile},
+		connect.Method{Spec: practiceServiceGetTodaySpec(), Handler: adapter.getToday},
+		connect.Method{Spec: practiceServiceChangeTodayEntrySpec(), Handler: adapter.changeTodayEntry},
+		connect.Method{Spec: practiceServiceAddTodayEntrySpec(), Handler: adapter.addTodayEntry},
 	)
 }
 
@@ -110,6 +193,26 @@ func (UnimplementedPracticeServiceHandler) ResetConcept(context.Context, *v1.Res
 
 func (UnimplementedPracticeServiceHandler) NoteHint(context.Context, *v1.NoteHintRequest) (*v1.NoteHintResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.NoteHint is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) GetProfile(context.Context, *v1.GetProfileRequest) (*v1.GetProfileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.GetProfile is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) SaveProfile(context.Context, *v1.SaveProfileRequest) (*v1.SaveProfileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.SaveProfile is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) GetToday(context.Context, *v1.GetTodayRequest) (*v1.GetTodayResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.GetToday is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) ChangeTodayEntry(context.Context, *v1.ChangeTodayEntryRequest) (*v1.ChangeTodayEntryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.ChangeTodayEntry is not implemented")
+}
+
+func (UnimplementedPracticeServiceHandler) AddTodayEntry(context.Context, *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.PracticeService.AddTodayEntry is not implemented")
 }
 
 type practiceServiceClient struct {
@@ -135,6 +238,46 @@ func (c *practiceServiceClient) ResetConcept(ctx context.Context, req *v1.ResetC
 func (c *practiceServiceClient) NoteHint(ctx context.Context, req *v1.NoteHintRequest) (*v1.NoteHintResponse, error) {
 	var res v1.NoteHintResponse
 	if err := c.client.CallUnary(ctx, practiceServiceNoteHintSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) GetProfile(ctx context.Context, req *v1.GetProfileRequest) (*v1.GetProfileResponse, error) {
+	var res v1.GetProfileResponse
+	if err := c.client.CallUnary(ctx, practiceServiceGetProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) SaveProfile(ctx context.Context, req *v1.SaveProfileRequest) (*v1.SaveProfileResponse, error) {
+	var res v1.SaveProfileResponse
+	if err := c.client.CallUnary(ctx, practiceServiceSaveProfileSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) GetToday(ctx context.Context, req *v1.GetTodayRequest) (*v1.GetTodayResponse, error) {
+	var res v1.GetTodayResponse
+	if err := c.client.CallUnary(ctx, practiceServiceGetTodaySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) ChangeTodayEntry(ctx context.Context, req *v1.ChangeTodayEntryRequest) (*v1.ChangeTodayEntryResponse, error) {
+	var res v1.ChangeTodayEntryResponse
+	if err := c.client.CallUnary(ctx, practiceServiceChangeTodayEntrySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *practiceServiceClient) AddTodayEntry(ctx context.Context, req *v1.AddTodayEntryRequest) (*v1.AddTodayEntryResponse, error) {
+	var res v1.AddTodayEntryResponse
+	if err := c.client.CallUnary(ctx, practiceServiceAddTodayEntrySpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -172,6 +315,66 @@ func (h practiceServiceHandler) noteHint(ctx context.Context, _ connect.Spec, st
 		return err
 	}
 	res, err := h.svc.NoteHint(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) getProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) saveProfile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SaveProfileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SaveProfile(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) getToday(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTodayRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetToday(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) changeTodayEntry(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ChangeTodayEntryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ChangeTodayEntry(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h practiceServiceHandler) addTodayEntry(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AddTodayEntryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddTodayEntry(ctx, &req)
 	if err != nil {
 		return err
 	}

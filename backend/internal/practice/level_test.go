@@ -9,7 +9,7 @@ import (
 
 var (
 	start    = time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
-	concepts = []Concept{{"ownership", "memory"}, {"lifetimes", "memory"}, {"threads", "concurrency"}, {"testing", "errors"}}
+	concepts = []Concept{{"ownership", "Ownership", "memory"}, {"lifetimes", "Lifetimes", "memory"}, {"threads", "Threads", "concurrency"}, {"testing", "Testing", "errors"}}
 )
 
 // history builds actions one minute apart.

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/practice.proto.
  */
 export const file_katalab_v1_practice: GenFile = /*@__PURE__*/
-  fileDesc("ChlrYXRhbGFiL3YxL3ByYWN0aWNlLnByb3RvEgprYXRhbGFiLnYxIhYKFEdldENvbmNlcHRNYXBSZXF1ZXN0IlAKFUdldENvbmNlcHRNYXBSZXNwb25zZRIoCgZsZXZlbHMYASADKAsyGC5rYXRhbGFiLnYxLkNvbmNlcHRMZXZlbBINCgVnYWlucxgCIAMoCSLWAQoMQ29uY2VwdExldmVsEhIKCmNvbmNlcHRfaWQYASABKAkSJQoEc3RlcBgCIAEoDjIXLmthdGFsYWIudjEuQ29uY2VwdFN0ZXASDQoFdmFsdWUYAyABKAESKAoJY2VydGFpbnR5GAQgASgOMhUua2F0YWxhYi52MS5DZXJ0YWludHkSMQoNbGFzdF9wcmFjdGljZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGZmFkaW5nGAYgASgIEg8KB3JlYXNvbnMYByADKAkiKQoTUmVzZXRDb25jZXB0UmVxdWVzdBISCgpjb25jZXB0X2lkGAEgASgJIhYKFFJlc2V0Q29uY2VwdFJlc3BvbnNlIiYKD05vdGVIaW50UmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSISChBOb3RlSGludFJlc3BvbnNlKo8BCgtDb25jZXB0U3RlcBIcChhDT05DRVBUX1NURVBfVU5TUEVDSUZJRUQQABIUChBDT05DRVBUX1NURVBfTkVXEAESGQoVQ09OQ0VQVF9TVEVQX0xFQVJOSU5HEAISFgoSQ09OQ0VQVF9TVEVQX1NPTElEEAMSGQoVQ09OQ0VQVF9TVEVQX01BU1RFUkVEEAQqYwoJQ2VydGFpbnR5EhkKFUNFUlRBSU5UWV9VTlNQRUNJRklFRBAAEhEKDUNFUlRBSU5UWV9MT1cQARIUChBDRVJUQUlOVFlfTUVESVVNEAISEgoOQ0VSVEFJTlRZX0hJR0gQAzKBAgoPUHJhY3RpY2VTZXJ2aWNlElQKDUdldENvbmNlcHRNYXASIC5rYXRhbGFiLnYxLkdldENvbmNlcHRNYXBSZXF1ZXN0GiEua2F0YWxhYi52MS5HZXRDb25jZXB0TWFwUmVzcG9uc2USUQoMUmVzZXRDb25jZXB0Eh8ua2F0YWxhYi52MS5SZXNldENvbmNlcHRSZXF1ZXN0GiAua2F0YWxhYi52MS5SZXNldENvbmNlcHRSZXNwb25zZRJFCghOb3RlSGludBIbLmthdGFsYWIudjEuTm90ZUhpbnRSZXF1ZXN0Ghwua2F0YWxhYi52MS5Ob3RlSGludFJlc3BvbnNlQooBCg5jb20ua2F0YWxhYi52MUINUHJhY3RpY2VQcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChlrYXRhbGFiL3YxL3ByYWN0aWNlLnByb3RvEgprYXRhbGFiLnYxIhYKFEdldENvbmNlcHRNYXBSZXF1ZXN0IlAKFUdldENvbmNlcHRNYXBSZXNwb25zZRIoCgZsZXZlbHMYASADKAsyGC5rYXRhbGFiLnYxLkNvbmNlcHRMZXZlbBINCgVnYWlucxgCIAMoCSLWAQoMQ29uY2VwdExldmVsEhIKCmNvbmNlcHRfaWQYASABKAkSJQoEc3RlcBgCIAEoDjIXLmthdGFsYWIudjEuQ29uY2VwdFN0ZXASDQoFdmFsdWUYAyABKAESKAoJY2VydGFpbnR5GAQgASgOMhUua2F0YWxhYi52MS5DZXJ0YWludHkSMQoNbGFzdF9wcmFjdGljZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGZmFkaW5nGAYgASgIEg8KB3JlYXNvbnMYByADKAkiKQoTUmVzZXRDb25jZXB0UmVxdWVzdBISCgpjb25jZXB0X2lkGAEgASgJIhYKFFJlc2V0Q29uY2VwdFJlc3BvbnNlIiYKD05vdGVIaW50UmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSISChBOb3RlSGludFJlc3BvbnNlIqgBCgdQcm9maWxlEjcKCmltcG9ydGFuY2UYASADKAsyIy5rYXRhbGFiLnYxLlByb2ZpbGUuSW1wb3J0YW5jZUVudHJ5Eg8KB21pbnV0ZXMYAiABKAUSEAoIbGFuZ3VhZ2UYAyABKAkSDgoGc3RyZWFrGAQgASgIGjEKD0ltcG9ydGFuY2VFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAU6AjgBIhMKEUdldFByb2ZpbGVSZXF1ZXN0IloKEkdldFByb2ZpbGVSZXNwb25zZRIkCgdwcm9maWxlGAEgASgLMhMua2F0YWxhYi52MS5Qcm9maWxlEg0KBXNhdmVkGAIgASgIEg8KB3ZlcnNpb24YAyABKAMiSwoSU2F2ZVByb2ZpbGVSZXF1ZXN0EiQKB3Byb2ZpbGUYASABKAsyEy5rYXRhbGFiLnYxLlByb2ZpbGUSDwoHdmVyc2lvbhgCIAEoAyImChNTYXZlUHJvZmlsZVJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAMivgEKClRvZGF5RW50cnkSIwoEa2luZBgBIAEoDjIVLmthdGFsYWIudjEuVG9kYXlLaW5kEg4KBnRhcmdldBgCIAEoCRIhCgN3aHkYAyABKA4yFC5rYXRhbGFiLnYxLlRvZGF5V2h5Eg4KBnJlYXNvbhgEIAEoCRIQCghjb25jZXB0cxgFIAMoCRIPCgdtaW51dGVzGAYgASgFEiUKBXN0YXRlGAcgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlIm0KBVRvZGF5EgsKA2RheRgBIAEoCRInCgdlbnRyaWVzGAIgAygLMhYua2F0YWxhYi52MS5Ub2RheUVudHJ5Eg8KB21pbnV0ZXMYAyABKAUSDAoEbm90ZRgEIAEoCRIPCgd2ZXJzaW9uGAUgASgDIh4KD0dldFRvZGF5UmVxdWVzdBILCgNkYXkYASABKAkiNAoQR2V0VG9kYXlSZXNwb25zZRIgCgV0b2RheRgBIAEoCzIRLmthdGFsYWIudjEuVG9kYXkibQoXQ2hhbmdlVG9kYXlFbnRyeVJlcXVlc3QSCwoDZGF5GAEgASgJEg0KBWluZGV4GAIgASgFEiUKBXN0YXRlGAMgASgOMhYua2F0YWxhYi52MS5Ub2RheVN0YXRlEg8KB3ZlcnNpb24YBCABKAMiPAoYQ2hhbmdlVG9kYXlFbnRyeVJlc3BvbnNlEiAKBXRvZGF5GAEgASgLMhEua2F0YWxhYi52MS5Ub2RheSI0ChRBZGRUb2RheUVudHJ5UmVxdWVzdBILCgNkYXkYASABKAkSDwoHdmVyc2lvbhgCIAEoAyI5ChVBZGRUb2RheUVudHJ5UmVzcG9uc2USIAoFdG9kYXkYASABKAsyES5rYXRhbGFiLnYxLlRvZGF5Ko8BCgtDb25jZXB0U3RlcBIcChhDT05DRVBUX1NURVBfVU5TUEVDSUZJRUQQABIUChBDT05DRVBUX1NURVBfTkVXEAESGQoVQ09OQ0VQVF9TVEVQX0xFQVJOSU5HEAISFgoSQ09OQ0VQVF9TVEVQX1NPTElEEAMSGQoVQ09OQ0VQVF9TVEVQX01BU1RFUkVEEAQqYwoJQ2VydGFpbnR5EhkKFUNFUlRBSU5UWV9VTlNQRUNJRklFRBAAEhEKDUNFUlRBSU5UWV9MT1cQARIUChBDRVJUQUlOVFlfTUVESVVNEAISEgoOQ0VSVEFJTlRZX0hJR0gQAypaCglUb2RheUtpbmQSGgoWVE9EQVlfS0lORF9VTlNQRUNJRklFRBAAEhcKE1RPREFZX0tJTkRfRVhFUkNJU0UQARIYChRUT0RBWV9LSU5EX0VYUExBSU5FUhACKqMBCghUb2RheVdoeRIZChVUT0RBWV9XSFlfVU5TUEVDSUZJRUQQABITCg9UT0RBWV9XSFlfU1RBUlQQARISCg5UT0RBWV9XSFlfUEFUSBACEhEKDVRPREFZX1dIWV9HQVAQAxIVChFUT0RBWV9XSFlfRVhQTEFJThAEEhUKEVRPREFZX1dIWV9TVFJFVENIEAUSEgoOVE9EQVlfV0hZX01PUkUQBiqIAQoKVG9kYXlTdGF0ZRIbChdUT0RBWV9TVEFURV9VTlNQRUNJRklFRBAAEhQKEFRPREFZX1NUQVRFX09QRU4QARIUChBUT0RBWV9TVEFURV9ET05FEAISFwoTVE9EQVlfU1RBVEVfTk9UX05PVxADEhgKFFRPREFZX1NUQVRFX1RPT19FQVNZEAQymgUKD1ByYWN0aWNlU2VydmljZRJUCg1HZXRDb25jZXB0TWFwEiAua2F0YWxhYi52MS5HZXRDb25jZXB0TWFwUmVxdWVzdBohLmthdGFsYWIudjEuR2V0Q29uY2VwdE1hcFJlc3BvbnNlElEKDFJlc2V0Q29uY2VwdBIfLmthdGFsYWIudjEuUmVzZXRDb25jZXB0UmVxdWVzdBogLmthdGFsYWIudjEuUmVzZXRDb25jZXB0UmVzcG9uc2USRQoITm90ZUhpbnQSGy5rYXRhbGFiLnYxLk5vdGVIaW50UmVxdWVzdBocLmthdGFsYWIudjEuTm90ZUhpbnRSZXNwb25zZRJLCgpHZXRQcm9maWxlEh0ua2F0YWxhYi52MS5HZXRQcm9maWxlUmVxdWVzdBoeLmthdGFsYWIudjEuR2V0UHJvZmlsZVJlc3BvbnNlEk4KC1NhdmVQcm9maWxlEh4ua2F0YWxhYi52MS5TYXZlUHJvZmlsZVJlcXVlc3QaHy5rYXRhbGFiLnYxLlNhdmVQcm9maWxlUmVzcG9uc2USRQoIR2V0VG9kYXkSGy5rYXRhbGFiLnYxLkdldFRvZGF5UmVxdWVzdBocLmthdGFsYWIudjEuR2V0VG9kYXlSZXNwb25zZRJdChBDaGFuZ2VUb2RheUVudHJ5EiMua2F0YWxhYi52MS5DaGFuZ2VUb2RheUVudHJ5UmVxdWVzdBokLmthdGFsYWIudjEuQ2hhbmdlVG9kYXlFbnRyeVJlc3BvbnNlElQKDUFkZFRvZGF5RW50cnkSIC5rYXRhbGFiLnYxLkFkZFRvZGF5RW50cnlSZXF1ZXN0GiEua2F0YWxhYi52MS5BZGRUb2RheUVudHJ5UmVzcG9uc2VCigEKDmNvbS5rYXRhbGFiLnYxQg1QcmFjdGljZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.GetConceptMapRequest
@@ -171,6 +171,352 @@ export const NoteHintResponseSchema: GenMessage<NoteHintResponse> = /*@__PURE__*
   messageDesc(file_katalab_v1_practice, 6);
 
 /**
+ * @generated from message katalab.v1.Profile
+ */
+export type Profile = Message<"katalab.v1.Profile"> & {
+  /**
+   * Area id to importance, from 0 (not at all) to 4 (very). A missing area is
+   * in the middle (2).
+   *
+   * @generated from field: map<string, int32> importance = 1;
+   */
+  importance: { [key: string]: number };
+
+  /**
+   * 10, 20 or 40.
+   *
+   * @generated from field: int32 minutes = 2;
+   */
+  minutes: number;
+
+  /**
+   * "rust", "c" or "both".
+   *
+   * @generated from field: string language = 3;
+   */
+  language: string;
+
+  /**
+   * The streak of story 7; not used yet.
+   *
+   * @generated from field: bool streak = 4;
+   */
+  streak: boolean;
+};
+
+/**
+ * Describes the message katalab.v1.Profile.
+ * Use `create(ProfileSchema)` to create a new message.
+ */
+export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 7);
+
+/**
+ * @generated from message katalab.v1.GetProfileRequest
+ */
+export type GetProfileRequest = Message<"katalab.v1.GetProfileRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.GetProfileRequest.
+ * Use `create(GetProfileRequestSchema)` to create a new message.
+ */
+export const GetProfileRequestSchema: GenMessage<GetProfileRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 8);
+
+/**
+ * @generated from message katalab.v1.GetProfileResponse
+ */
+export type GetProfileResponse = Message<"katalab.v1.GetProfileResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+
+  /**
+   * False until the member has saved one: then For You asks three questions.
+   *
+   * @generated from field: bool saved = 2;
+   */
+  saved: boolean;
+
+  /**
+   * 0 if none was saved.
+   *
+   * @generated from field: int64 version = 3;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.GetProfileResponse.
+ * Use `create(GetProfileResponseSchema)` to create a new message.
+ */
+export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 9);
+
+/**
+ * @generated from message katalab.v1.SaveProfileRequest
+ */
+export type SaveProfileRequest = Message<"katalab.v1.SaveProfileRequest"> & {
+  /**
+   * @generated from field: katalab.v1.Profile profile = 1;
+   */
+  profile?: Profile | undefined;
+
+  /**
+   * @generated from field: int64 version = 2;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.SaveProfileRequest.
+ * Use `create(SaveProfileRequestSchema)` to create a new message.
+ */
+export const SaveProfileRequestSchema: GenMessage<SaveProfileRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 10);
+
+/**
+ * @generated from message katalab.v1.SaveProfileResponse
+ */
+export type SaveProfileResponse = Message<"katalab.v1.SaveProfileResponse"> & {
+  /**
+   * @generated from field: int64 version = 1;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.SaveProfileResponse.
+ * Use `create(SaveProfileResponseSchema)` to create a new message.
+ */
+export const SaveProfileResponseSchema: GenMessage<SaveProfileResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 11);
+
+/**
+ * @generated from message katalab.v1.TodayEntry
+ */
+export type TodayEntry = Message<"katalab.v1.TodayEntry"> & {
+  /**
+   * @generated from field: katalab.v1.TodayKind kind = 1;
+   */
+  kind: TodayKind;
+
+  /**
+   * An exercise id, or an explainer id (/explained/<id>).
+   *
+   * @generated from field: string target = 2;
+   */
+  target: string;
+
+  /**
+   * @generated from field: katalab.v1.TodayWhy why = 3;
+   */
+  why: TodayWhy;
+
+  /**
+   * One sentence.
+   *
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: repeated string concepts = 5;
+   */
+  concepts: string[];
+
+  /**
+   * @generated from field: int32 minutes = 6;
+   */
+  minutes: number;
+
+  /**
+   * @generated from field: katalab.v1.TodayState state = 7;
+   */
+  state: TodayState;
+};
+
+/**
+ * Describes the message katalab.v1.TodayEntry.
+ * Use `create(TodayEntrySchema)` to create a new message.
+ */
+export const TodayEntrySchema: GenMessage<TodayEntry> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 12);
+
+/**
+ * @generated from message katalab.v1.Today
+ */
+export type Today = Message<"katalab.v1.Today"> & {
+  /**
+   * YYYY-MM-DD in the member's time zone.
+   *
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.TodayEntry entries = 2;
+   */
+  entries: TodayEntry[];
+
+  /**
+   * What the list was sized for.
+   *
+   * @generated from field: int32 minutes = 3;
+   */
+  minutes: number;
+
+  /**
+   * Set when the list has changed because the profile has; empty otherwise.
+   *
+   * @generated from field: string note = 4;
+   */
+  note: string;
+
+  /**
+   * @generated from field: int64 version = 5;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.Today.
+ * Use `create(TodaySchema)` to create a new message.
+ */
+export const TodaySchema: GenMessage<Today> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 13);
+
+/**
+ * @generated from message katalab.v1.GetTodayRequest
+ */
+export type GetTodayRequest = Message<"katalab.v1.GetTodayRequest"> & {
+  /**
+   * The member's date, YYYY-MM-DD; within a day of the server's.
+   *
+   * @generated from field: string day = 1;
+   */
+  day: string;
+};
+
+/**
+ * Describes the message katalab.v1.GetTodayRequest.
+ * Use `create(GetTodayRequestSchema)` to create a new message.
+ */
+export const GetTodayRequestSchema: GenMessage<GetTodayRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 14);
+
+/**
+ * @generated from message katalab.v1.GetTodayResponse
+ */
+export type GetTodayResponse = Message<"katalab.v1.GetTodayResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Today today = 1;
+   */
+  today?: Today | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.GetTodayResponse.
+ * Use `create(GetTodayResponseSchema)` to create a new message.
+ */
+export const GetTodayResponseSchema: GenMessage<GetTodayResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 15);
+
+/**
+ * @generated from message katalab.v1.ChangeTodayEntryRequest
+ */
+export type ChangeTodayEntryRequest = Message<"katalab.v1.ChangeTodayEntryRequest"> & {
+  /**
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * Its place in the list.
+   *
+   * @generated from field: int32 index = 2;
+   */
+  index: number;
+
+  /**
+   * NOT_NOW, TOO_EASY, or DONE for an explainer.
+   *
+   * @generated from field: katalab.v1.TodayState state = 3;
+   */
+  state: TodayState;
+
+  /**
+   * @generated from field: int64 version = 4;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.ChangeTodayEntryRequest.
+ * Use `create(ChangeTodayEntryRequestSchema)` to create a new message.
+ */
+export const ChangeTodayEntryRequestSchema: GenMessage<ChangeTodayEntryRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 16);
+
+/**
+ * @generated from message katalab.v1.ChangeTodayEntryResponse
+ */
+export type ChangeTodayEntryResponse = Message<"katalab.v1.ChangeTodayEntryResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Today today = 1;
+   */
+  today?: Today | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.ChangeTodayEntryResponse.
+ * Use `create(ChangeTodayEntryResponseSchema)` to create a new message.
+ */
+export const ChangeTodayEntryResponseSchema: GenMessage<ChangeTodayEntryResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 17);
+
+/**
+ * @generated from message katalab.v1.AddTodayEntryRequest
+ */
+export type AddTodayEntryRequest = Message<"katalab.v1.AddTodayEntryRequest"> & {
+  /**
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * @generated from field: int64 version = 2;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.AddTodayEntryRequest.
+ * Use `create(AddTodayEntryRequestSchema)` to create a new message.
+ */
+export const AddTodayEntryRequestSchema: GenMessage<AddTodayEntryRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 18);
+
+/**
+ * @generated from message katalab.v1.AddTodayEntryResponse
+ */
+export type AddTodayEntryResponse = Message<"katalab.v1.AddTodayEntryResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Today today = 1;
+   */
+  today?: Today | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.AddTodayEntryResponse.
+ * Use `create(AddTodayEntryResponseSchema)` to create a new message.
+ */
+export const AddTodayEntryResponseSchema: GenMessage<AddTodayEntryResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_practice, 19);
+
+/**
  * @generated from enum katalab.v1.ConceptStep
  */
 export enum ConceptStep {
@@ -240,6 +586,128 @@ export const CertaintySchema: GenEnum<Certainty> = /*@__PURE__*/
   enumDesc(file_katalab_v1_practice, 1);
 
 /**
+ * @generated from enum katalab.v1.TodayKind
+ */
+export enum TodayKind {
+  /**
+   * @generated from enum value: TODAY_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TODAY_KIND_EXERCISE = 1;
+   */
+  EXERCISE = 1,
+
+  /**
+   * @generated from enum value: TODAY_KIND_EXPLAINER = 2;
+   */
+  EXPLAINER = 2,
+}
+
+/**
+ * Describes the enum katalab.v1.TodayKind.
+ */
+export const TodayKindSchema: GenEnum<TodayKind> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_practice, 2);
+
+/**
+ * Why an entry is on the list.
+ *
+ * @generated from enum katalab.v1.TodayWhy
+ */
+export enum TodayWhy {
+  /**
+   * @generated from enum value: TODAY_WHY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Nothing known yet: a beginning.
+   *
+   * @generated from enum value: TODAY_WHY_START = 1;
+   */
+  START = 1,
+
+  /**
+   * The next step in a course.
+   *
+   * @generated from enum value: TODAY_WHY_PATH = 2;
+   */
+  PATH = 2,
+
+  /**
+   * Where the member can gain most.
+   *
+   * @generated from enum value: TODAY_WHY_GAP = 3;
+   */
+  GAP = 3,
+
+  /**
+   * An explainer about a weak concept.
+   *
+   * @generated from enum value: TODAY_WHY_EXPLAIN = 4;
+   */
+  EXPLAIN = 4,
+
+  /**
+   * A step beyond the member's level.
+   *
+   * @generated from enum value: TODAY_WHY_STRETCH = 5;
+   */
+  STRETCH = 5,
+
+  /**
+   * Asked for one more.
+   *
+   * @generated from enum value: TODAY_WHY_MORE = 6;
+   */
+  MORE = 6,
+}
+
+/**
+ * Describes the enum katalab.v1.TodayWhy.
+ */
+export const TodayWhySchema: GenEnum<TodayWhy> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_practice, 3);
+
+/**
+ * @generated from enum katalab.v1.TodayState
+ */
+export enum TodayState {
+  /**
+   * @generated from enum value: TODAY_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TODAY_STATE_OPEN = 1;
+   */
+  OPEN = 1,
+
+  /**
+   * @generated from enum value: TODAY_STATE_DONE = 2;
+   */
+  DONE = 2,
+
+  /**
+   * @generated from enum value: TODAY_STATE_NOT_NOW = 3;
+   */
+  NOT_NOW = 3,
+
+  /**
+   * @generated from enum value: TODAY_STATE_TOO_EASY = 4;
+   */
+  TOO_EASY = 4,
+}
+
+/**
+ * Describes the enum katalab.v1.TodayState.
+ */
+export const TodayStateSchema: GenEnum<TodayState> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_practice, 4);
+
+/**
  * PracticeService is the concept map: how well a member masters each concept,
  * computed from what they did (runs, hints, questions to the tutor). Members
  * only. Nothing here is visible to anybody else, admins included.
@@ -280,6 +748,61 @@ export const PracticeService: GenService<{
     methodKind: "unary";
     input: typeof NoteHintRequestSchema;
     output: typeof NoteHintResponseSchema;
+  },
+  /**
+   * GetProfile returns what matters to the member; a default one until they
+   * have saved one.
+   *
+   * @generated from rpc katalab.v1.PracticeService.GetProfile
+   */
+  getProfile: {
+    methodKind: "unary";
+    input: typeof GetProfileRequestSchema;
+    output: typeof GetProfileResponseSchema;
+  },
+  /**
+   * SaveProfile keeps it, if it is still the version it is based on;
+   * otherwise `aborted`. Today's list follows at its next reading.
+   *
+   * @generated from rpc katalab.v1.PracticeService.SaveProfile
+   */
+  saveProfile: {
+    methodKind: "unary";
+    input: typeof SaveProfileRequestSchema;
+    output: typeof SaveProfileResponseSchema;
+  },
+  /**
+   * GetToday returns the list of a day, made at the first reading and then
+   * the same on every device.
+   *
+   * @generated from rpc katalab.v1.PracticeService.GetToday
+   */
+  getToday: {
+    methodKind: "unary";
+    input: typeof GetTodayRequestSchema;
+    output: typeof GetTodayResponseSchema;
+  },
+  /**
+   * ChangeTodayEntry takes an open entry off the list (not now, too easy) or
+   * ticks an explainer as done. Exercises are done when they are solved.
+   *
+   * @generated from rpc katalab.v1.PracticeService.ChangeTodayEntry
+   */
+  changeTodayEntry: {
+    methodKind: "unary";
+    input: typeof ChangeTodayEntryRequestSchema;
+    output: typeof ChangeTodayEntryResponseSchema;
+  },
+  /**
+   * AddTodayEntry adds one more entry; `failed_precondition` if there is
+   * none left.
+   *
+   * @generated from rpc katalab.v1.PracticeService.AddTodayEntry
+   */
+  addTodayEntry: {
+    methodKind: "unary";
+    input: typeof AddTodayEntryRequestSchema;
+    output: typeof AddTodayEntryResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_katalab_v1_practice, 0);

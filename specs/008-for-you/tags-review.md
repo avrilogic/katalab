@@ -3,7 +3,7 @@
 Proposed by Claude on 2026-12-17 (FR-002). Jean or an admin checks them once;
 a change goes into `backend/exercises/tags/<course>.json` (the first concept is the
 main one) and this table is written again from those files. Explainers name
-theirs in `webui/src/lib/explain/explainers.ts`.
+theirs in `backend/exercises/explainers.json`.
 
 Mark a row with ✗ and a note where a tag is wrong; ✓ for the whole file when done.
 
@@ -229,6 +229,8 @@ Algorithms and system design have no concepts yet; they come with specs 009 and 
 | Undefined behavior | `shift_ub` | Undefined behaviour | Bits and bytes | |
 
 ## Explainers
+
+From `backend/exercises/explainers.json`.
 
 | Explainer | Concepts |
 |---|---|

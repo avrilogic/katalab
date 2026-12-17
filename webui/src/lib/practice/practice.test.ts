@@ -5,10 +5,8 @@ import { explainers } from '#lib/explain/explainers.js';
 import type { Course, Summary } from '#lib/learn/learn.svelte.js';
 import { exercisesOf, explainersAbout, grouped } from './practice.js';
 
-const known = JSON.parse(readFileSync('../backend/exercises/concepts.json', 'utf8')) as {
-	areas: { id: string }[];
-	concepts: { id: string; area: string }[];
-};
+const tagged = JSON.parse(readFileSync('../backend/exercises/explainers.json', 'utf8')) as { id: string; concepts: string[] }[];
+const tags = new Map(tagged.map((x) => [x.id, x.concepts]));
 
 function course(id: string, tags: string[][]): Course {
 	const all: Summary[] = tags.map((concepts, i) => ({
@@ -24,13 +22,9 @@ function course(id: string, tags: string[][]): Course {
 }
 
 describe('concepts', () => {
-	it('of every explainer are known, one to three', () => {
-		const ids = new Set(known.concepts.map((c) => c.id));
-		for (const e of explainers) {
-			expect(e.concepts.length, e.id).toBeGreaterThan(0);
-			expect(e.concepts.length, e.id).toBeLessThanOrEqual(3);
-			for (const c of e.concepts) expect(ids.has(c), `${e.id}: ${c}`).toBe(true);
-		}
+	it('are named for the same explainers in the backend and here', () => {
+		// The backend checks that they are known concepts (exercises_test.go).
+		expect(tagged.map((x) => x.id).sort()).toEqual(explainers.map((e) => e.id).sort());
 	});
 
 	it('show the exercises of both courses', () => {
@@ -46,9 +40,9 @@ describe('concepts', () => {
 	});
 
 	it('list the explainers about a concept first', () => {
-		const list = explainersAbout('threads');
+		const list = explainersAbout('threads', tags);
 		expect(list.map((e) => e.id)).toEqual(['threads', 'deadlock']);
-		expect(explainersAbout('undefined-behaviour')[0]!.id).toBe('optimizer');
+		expect(explainersAbout('undefined-behaviour', tags)[0]!.id).toBe('optimizer');
 	});
 
 	it('are grouped by area, without empty areas', () => {

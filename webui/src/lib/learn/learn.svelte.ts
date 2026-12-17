@@ -158,6 +158,8 @@ class Learn {
 	loaded = $state(false);
 	areas = $state.raw<Area[]>([]);
 	concepts = $state.raw<Concept[]>([]);
+	/** The concepts of each explainer, the main one first. */
+	explainerConcepts = $state.raw(new Map<string, string[]>());
 	private desks = new Map<string, Promise<Desk>>();
 	private owner = '';
 
@@ -205,6 +207,7 @@ class Learn {
 		this.latest = res.latestCourseId;
 		this.areas = res.areas.map((a) => ({ id: a.id, name: a.name, about: a.about }));
 		this.concepts = res.concepts.map((k) => ({ id: k.id, name: k.name, area: k.areaId, explanation: k.explanation }));
+		this.explainerConcepts = new Map(res.explainers.map((x) => [x.id, x.concepts]));
 		if (!session.me) this.overlay();
 		this.loaded = true;
 	}

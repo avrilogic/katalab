@@ -81,6 +81,26 @@ var LoadConcepts = sync.OnceValue(func() Concepts {
 	return c
 })
 
+// Explainer is a page of the web app (webui/src/lib/explain/explainers.ts)
+// with the concepts it explains, the main one first.
+type Explainer struct {
+	ID       string
+	Concepts []string
+}
+
+// LoadExplainers returns explainers.json.
+var LoadExplainers = sync.OnceValue(func() []Explainer {
+	b, err := files.ReadFile("explainers.json")
+	if err != nil {
+		panic(err)
+	}
+	var list []Explainer
+	if err := json.Unmarshal(b, &list); err != nil {
+		panic(fmt.Errorf("explainers.json: %w", err))
+	}
+	return list
+})
+
 // tags reads tags/<course>.json: an exercise's id within its course to its
 // concepts. A course without the file has no tags.
 func tags(course string) map[string][]string {

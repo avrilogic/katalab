@@ -137,3 +137,51 @@ webui/src/lib/practice/
 webui/src/routes/concepts/
 docu/practice.md
 ```
+
+## Step 2: what matters, and today's list (stories 3 and 4)
+
+**Profile** (`practice/profile.go`): importance per area from 0 ("not at
+all") to 4 ("very"), 10, 20 or 40 minutes a day, the language (Rust, C or
+both), the streak (stored for story 7, not used yet). The profile checks itself;
+it is saved against its version. An area without concepts has no slider, so
+algorithms and system design appear with specs 009 and 010; language basics
+gets one like every other area. Until a member has answered or skipped the three
+questions, every area is in the middle, both languages, 20 minutes.
+
+**Explainer tags move to the backend.** Today's list needs them, so they live in
+`backend/exercises/explainers.json` and come with `ListCourses`;
+`explainers.ts` keeps the texts. A unit test checks that both name the same
+explainers.
+
+**The list is made by a rule** (`practice/today.go`, FR-008), from the
+profile, the map, the exercises in course order with what is solved, and the
+explainers. In this order, each candidate once:
+
+| Kind | Which | Reason, for example |
+|---|---|---|
+| start | nothing known yet: the first exercises of the chosen language and one explainer about them | "A good place to start in Rustlings." |
+| path | the next unsolved exercise of each course in the chosen language, after the last solved one | "The next step in Rustlings." |
+| gap | for each concept of "where to gain most", its first unsolved exercise | "Lifetimes is where you can gain most: not solved yet: 1 exercise, after 3 failed runs." |
+| explain | an explainer about the weakest important concept | "Lifetimes is still weak; this page shows it step by step." |
+| stretch | the furthest unsolved exercise of a concept the learner is solid in | "You are solid in ownership; this one goes further." |
+
+Nothing of an area that does not matter at all. An exercise counts 4 minutes, a
+quiz 10, an explainer 6. Candidates are taken while there are fewer than three
+or while they fit into the time, at most six; so the sum is within one entry of
+the time (FR-010). "One more" takes the next candidate that is not on the list.
+
+**The day** (`practice/day.go`) is an aggregate: the entries of one account on
+one day, saved against a version. "Not now" and "too easy" take an open entry
+off the list; "too easy" on an exercise also records an action `too_easy`,
+which the rule counts like a solution at the first try. An exercise entry is
+done once the exercise is solved; an explainer entry once it was opened from the
+list. When the profile has changed since the list was made, the open entries are
+chosen again, done ones stay, and the list says so (story 3, scenario 4).
+
+The day is the learner's own: the page sends its date, and the service accepts
+one within a day of the server's.
+
+**Pages.** `/for-you` is the first entry of the navigation for members and
+where signing in leads by default. A new member gets the three questions there
+first, and can skip them. The sliders are on the account page under "What
+matters to me". Guests see what For You is and an invitation.

@@ -13,6 +13,16 @@ type Store interface {
 	Record(ctx context.Context, actor kernel.Actor, a Action) error
 	// Actions returns every action of the actor in the order of time.
 	Actions(ctx context.Context, actor kernel.Actor) ([]Action, error)
+	// Profile returns the actor's profile, Fresh() if there is none.
+	Profile(ctx context.Context, actor kernel.Actor) (Profile, error)
+	// SaveProfile writes p if the stored version is still p.Version, and
+	// returns the new version; otherwise kernel.Conflict.
+	SaveProfile(ctx context.Context, actor kernel.Actor, p Profile) (int64, error)
+	// Day returns the list of a day, or nil if there is none yet.
+	Day(ctx context.Context, actor kernel.Actor, day string) (*Day, error)
+	// SaveDay writes d if the stored version is still the one d was read
+	// with, and returns it with its new version; otherwise kernel.Conflict.
+	SaveDay(ctx context.Context, actor kernel.Actor, d *Day) (*Day, error)
 }
 
 // Catalogue knows the concepts and which exercises train them.
@@ -23,6 +33,11 @@ type Catalogue interface {
 	Tags() map[string][]Tag
 	// Exists tells whether there is such an exercise, tagged or not.
 	Exists(exercise string) bool
+	// Areas returns the ids of the areas that have concepts.
+	Areas() []string
+	// Exercises returns every exercise in the order of its course.
+	Exercises() []Exercise
+	Explainers() []Explainer
 }
 
 // Progress knows what the actor has solved.

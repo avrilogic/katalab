@@ -40,10 +40,10 @@ export function exercisesOf(concept: string, courses: Course[]): { course: Cours
 		.filter((c) => c.exercises.length > 0);
 }
 
-/** The explainers that name a concept, those about it first. */
-export function explainersAbout(concept: string, list: Explainer[] = explainers): Explainer[] {
-	const named = list.filter((e) => e.concepts.includes(concept));
-	return [...named.filter((e) => e.concepts[0] === concept), ...named.filter((e) => e.concepts[0] !== concept)];
+/** The explainers that name a concept, those about it first. tags come from the backend. */
+export function explainersAbout(concept: string, tags: Map<string, string[]>, list: Explainer[] = explainers): Explainer[] {
+	const named = list.filter((e) => tags.get(e.id)?.includes(concept));
+	return [...named.filter((e) => tags.get(e.id)![0] === concept), ...named.filter((e) => tags.get(e.id)![0] !== concept)];
 }
 
 /** The level of each concept, by id. */

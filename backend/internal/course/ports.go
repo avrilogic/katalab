@@ -26,6 +26,8 @@ type Catalogue interface {
 	Courses() []Course
 	// Concepts returns the areas and concepts in their order.
 	Concepts() ([]Area, []Concept)
+	// Explainers returns the explainers with their concepts.
+	Explainers() []Explainer
 	Exercise(id string) (Exercise, bool)
 }
 

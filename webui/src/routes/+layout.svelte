@@ -53,14 +53,18 @@
 		if (members || !session.site?.guests) void goto('/login?next=' + encodeURIComponent(page.url.pathname));
 	});
 
-	/** On a phone it is in the menu of the account. */
+	/** On a phone they are in the menu of the account. */
 	const admin = { href: '/admin', label: 'Admin' };
+	const concepts = { href: '/concepts', label: 'Concepts' };
 	const nav = $derived([
+		...(session.me ? [{ href: '/for-you', label: 'For you' }] : []),
 		{ href: '/', label: 'Courses' },
 		{ href: '/explained', label: 'Explained' },
-		{ href: '/concepts', label: 'Concepts' },
+		concepts,
 		...(session.me?.isAdmin ? [admin] : [])
 	]);
+	/** What goes into the menu of the account on a phone, for there is no room. */
+	const inMenu = (n: { href: string }) => n === admin || (n === concepts && !!session.me);
 
 	function active(href: string) {
 		const p = page.url.pathname;
@@ -101,7 +105,7 @@
 						class={cn(
 							'rounded-md px-1.5 py-1.5 sm:px-3 transition-colors hover:bg-accent hover:text-accent-foreground',
 							active(n.href) ? 'font-semibold' : 'text-muted-foreground',
-							n === admin && 'max-sm:hidden'
+							inMenu(n) && 'max-sm:hidden'
 						)}>{n.label}</a
 					>
 				{/each}
@@ -118,6 +122,7 @@
 						<DropdownMenu.Content align="end" class="w-auto min-w-48">
 							<div class="px-2 py-1.5 text-xs text-muted-foreground">{session.me.email}</div>
 							<DropdownMenu.Separator />
+							<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(concepts.href)}>{concepts.label}</DropdownMenu.Item>
 							{#if session.me.isAdmin}
 								<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(admin.href)}>{admin.label}</DropdownMenu.Item>
 							{/if}

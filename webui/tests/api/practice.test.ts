@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Code } from '@connectrpc/connect';
 import { describe, expect, inject, it } from 'vitest';
 import { WorkState } from '../../src/lib/gen/katalab/v1/course_pb.js';
-import { Certainty, ConceptStep } from '../../src/lib/gen/katalab/v1/practice_pb.js';
+import { Certainty, ConceptStep, TodayKind, TodayState, TodayWhy } from '../../src/lib/gen/katalab/v1/practice_pb.js';
 import { RunVerdict } from '../../src/lib/gen/katalab/v1/run_pb.js';
 import { agree, ask, Browser, check, newPerson, refused, withTutor } from './client.js';
 
@@ -129,5 +129,121 @@ describe.runIf(inject('hasRunner'))('the concept map after runs', () => {
 		const pointers = (await g.practice.getConceptMap({})).levels.find((l) => l.conceptId === 'pointers')!;
 		expect(pointers.reasons).toContain('Solved 1 before KataLab counted attempts.');
 		expect(pointers.value).toBeCloseTo(0.7);
+	});
+});
+
+const today = () => {
+	const d = new Date();
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+describe('what matters', () => {
+	it('starts in the middle, is checked and saved against its version', async () => {
+		const me = (await newPerson()).browser;
+		const fresh = await me.practice.getProfile({});
+		expect(fresh).toMatchObject({ saved: false, version: 0n, profile: { minutes: 20, language: 'both', importance: {} } });
+		const profile = { importance: { concurrency: 4, memory: 0 }, minutes: 10, language: 'rust', streak: true };
+		await refused(me.practice.saveProfile({ profile: { ...profile, minutes: 30 }, version: 0n }), Code.InvalidArgument);
+		await refused(me.practice.saveProfile({ profile: { ...profile, importance: { cooking: 2 } }, version: 0n }), Code.InvalidArgument);
+		await refused(me.practice.saveProfile({ profile: { ...profile, importance: { memory: 5 } }, version: 0n }), Code.InvalidArgument);
+		expect((await me.practice.saveProfile({ profile, version: 0n })).version).toBe(1n);
+		await refused(me.practice.saveProfile({ profile, version: 0n }), Code.Aborted);
+		expect(await me.practice.getProfile({})).toMatchObject({ saved: true, version: 1n, profile });
+		// Nobody else's.
+		expect((await (await newPerson()).browser.practice.getProfile({})).saved).toBe(false);
+		await refused(new Browser().practice.getProfile({}), Code.Unauthenticated);
+	});
+});
+
+describe("today's list", () => {
+	it('starts with the first exercises of the chosen language and one explainer', async () => {
+		const me = (await newPerson()).browser;
+		await me.practice.saveProfile({ profile: { importance: {}, minutes: 20, language: 'c', streak: true }, version: 0n });
+		const { today: t } = await me.practice.getToday({ day: today() });
+		const kinds = t!.entries.map((e) => [e.kind, e.why]);
+		expect(t!.entries[0]).toMatchObject({ target: 'clings/00_intro/start', why: TodayWhy.START, state: TodayState.OPEN, minutes: 4 });
+		expect(t!.entries[0]!.reason).toBe('A good place to start in Clings.');
+		expect(kinds.filter(([k]) => k === TodayKind.EXPLAINER)).toHaveLength(1);
+		expect(t!.entries.every((e) => e.kind === TodayKind.EXPLAINER || e.target.startsWith('clings/'))).toBe(true);
+		expect(t!.entries.length).toBeGreaterThanOrEqual(3);
+		expect(t!.entries.length).toBeLessThanOrEqual(6);
+		const sum = t!.entries.reduce((n, e) => n + e.minutes, 0);
+		expect(sum).toBeLessThanOrEqual(20 + 10);
+		for (const e of t!.entries) expect(e.concepts.length).toBeGreaterThan(0);
+
+		// The same on another device, and on the same day again.
+		const again = (await me.practice.getToday({ day: today() })).today!;
+		expect(again.entries.map((e) => e.target)).toEqual(t!.entries.map((e) => e.target));
+		expect(again.version).toBe(t!.version);
+	});
+
+	it('refuses a day that is not today and guests', async () => {
+		const me = (await newPerson()).browser;
+		await refused(me.practice.getToday({ day: '2020-01-01' }), Code.InvalidArgument);
+		await refused(me.practice.getToday({ day: 'today' }), Code.InvalidArgument);
+		await refused(new Browser().practice.getToday({ day: today() }), Code.Unauthenticated);
+	});
+
+	it('changes at once when what matters changes, and says so', async () => {
+		const me = (await newPerson()).browser;
+		const first = (await me.practice.getToday({ day: today() })).today!;
+		expect(first.note).toBe('');
+		await me.practice.saveProfile({ profile: { importance: { basics: 0 }, minutes: 10, language: 'rust', streak: true }, version: 0n });
+		const after = (await me.practice.getToday({ day: today() })).today!;
+		expect(after.note).toContain('changed');
+		expect(after.minutes).toBe(10);
+		const { concepts } = await catalogue(me);
+		const basics = new Set(concepts.filter((c) => c.areaId === 'basics').map((c) => c.id));
+		for (const e of after.entries) {
+			expect(basics.has(e.concepts[0]!), `${e.target} is of the basics`).toBe(false);
+			if (e.kind === TodayKind.EXERCISE) expect(e.target.startsWith('rustlings/'), e.target).toBe(true);
+		}
+	});
+
+	it('takes entries off with "not now" and "too easy", and offers one more', async () => {
+		const me = (await newPerson()).browser;
+		await me.practice.saveProfile({ profile: { importance: {}, minutes: 10, language: 'rust', streak: true }, version: 0n });
+		let t = (await me.practice.getToday({ day: today() })).today!;
+		const exercise = t.entries.findIndex((e) => e.kind === TodayKind.EXERCISE);
+		const explainer = t.entries.findIndex((e) => e.kind === TodayKind.EXPLAINER);
+		await refused(me.practice.changeTodayEntry({ day: t.day, index: exercise, state: TodayState.DONE, version: t.version }), Code.FailedPrecondition);
+		await refused(me.practice.changeTodayEntry({ day: t.day, index: explainer, state: TodayState.TOO_EASY, version: t.version }), Code.FailedPrecondition);
+		await refused(me.practice.changeTodayEntry({ day: t.day, index: 0, state: TodayState.NOT_NOW, version: t.version - 1n }), Code.Aborted);
+
+		const easy = t.entries[exercise]!;
+		t = (await me.practice.changeTodayEntry({ day: t.day, index: exercise, state: TodayState.TOO_EASY, version: t.version })).today!;
+		expect(t.entries[exercise]!.state).toBe(TodayState.TOO_EASY);
+		// "Too easy" raises the level of its concepts.
+		const level = (await me.practice.getConceptMap({})).levels.find((l) => l.conceptId === easy.concepts[0])!;
+		expect(level.value).toBe(1);
+		expect(level.reasons).toContain('Said 1 exercise was too easy.');
+
+		t = (await me.practice.changeTodayEntry({ day: t.day, index: explainer, state: TodayState.DONE, version: t.version })).today!;
+		for (const [i, e] of t.entries.entries()) {
+			if (e.state === TodayState.OPEN) t = (await me.practice.changeTodayEntry({ day: t.day, index: i, state: TodayState.NOT_NOW, version: t.version })).today!;
+		}
+		expect(t.entries.some((e) => e.state === TodayState.OPEN)).toBe(false);
+		const before = t.entries.length;
+		t = (await me.practice.addTodayEntry({ day: t.day, version: t.version })).today!;
+		expect(t.entries.length).toBe(before + 1);
+		expect(t.entries.at(-1)).toMatchObject({ why: TodayWhy.MORE, state: TodayState.OPEN });
+		expect(t.entries.at(-1)!.reason).toMatch(/^One more: /);
+		expect(new Set(t.entries.map((e) => e.target)).size).toBe(t.entries.length);
+	});
+});
+
+describe.runIf(inject('hasRunner'))("today's list after runs", () => {
+	it('ticks a solved exercise off, the same on every device', async () => {
+		const p = await newPerson();
+		const me = p.browser;
+		await me.practice.saveProfile({ profile: { importance: {}, minutes: 10, language: 'rust', streak: true }, version: 0n });
+		const t = (await me.practice.getToday({ day: today() })).today!;
+		expect(t.entries[0]!.target).toBe('rustlings/intro1');
+		await check(me, 'rustlings/intro1', file('rustlings/00_intro/intro1.solution.rs'));
+		const other = new Browser();
+		await other.accounts.signIn({ email: p.email, password: p.password });
+		const seen = (await other.practice.getToday({ day: today() })).today!;
+		expect(seen.entries[0]!.state).toBe(TodayState.DONE);
+		expect(seen.entries.map((e) => e.target)).toEqual(t.entries.map((e) => e.target));
 	});
 });

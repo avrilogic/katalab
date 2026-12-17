@@ -9,8 +9,62 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"uuid"
 )
+
+const getDay = `-- name: GetDay :one
+SELECT entries, profile_version, note, version FROM practice_days WHERE account_id = $1 AND day = $2
+`
+
+type GetDayParams struct {
+	AccountID uuid.UUID
+	Day       pgtype.Date
+}
+
+type GetDayRow struct {
+	Entries        []byte
+	ProfileVersion int64
+	Note           string
+	Version        int64
+}
+
+func (q *Queries) GetDay(ctx context.Context, arg GetDayParams) (GetDayRow, error) {
+	row := q.db.QueryRow(ctx, getDay, arg.AccountID, arg.Day)
+	var i GetDayRow
+	err := row.Scan(
+		&i.Entries,
+		&i.ProfileVersion,
+		&i.Note,
+		&i.Version,
+	)
+	return i, err
+}
+
+const getProfile = `-- name: GetProfile :one
+SELECT importance, minutes, language, streak, version FROM practice_profiles WHERE account_id = $1
+`
+
+type GetProfileRow struct {
+	Importance []byte
+	Minutes    int32
+	Language   string
+	Streak     bool
+	Version    int64
+}
+
+func (q *Queries) GetProfile(ctx context.Context, accountID uuid.UUID) (GetProfileRow, error) {
+	row := q.db.QueryRow(ctx, getProfile, accountID)
+	var i GetProfileRow
+	err := row.Scan(
+		&i.Importance,
+		&i.Minutes,
+		&i.Language,
+		&i.Streak,
+		&i.Version,
+	)
+	return i, err
+}
 
 const insertAction = `-- name: InsertAction :exec
 INSERT INTO practice_actions (account_id, at, exercise_id, kind, concept_id)
@@ -71,4 +125,75 @@ func (q *Queries) ListActions(ctx context.Context, accountID uuid.UUID) ([]ListA
 		return nil, err
 	}
 	return items, nil
+}
+
+const saveDay = `-- name: SaveDay :execrows
+INSERT INTO practice_days (account_id, day, entries, profile_version, note, version)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (account_id, day) DO UPDATE
+SET entries = excluded.entries, profile_version = excluded.profile_version, note = excluded.note, version = excluded.version
+WHERE practice_days.version = $7
+`
+
+type SaveDayParams struct {
+	AccountID      uuid.UUID
+	Day            pgtype.Date
+	Entries        []byte
+	ProfileVersion int64
+	Note           string
+	NextVersion    int64
+	Version        int64
+}
+
+func (q *Queries) SaveDay(ctx context.Context, arg SaveDayParams) (int64, error) {
+	result, err := q.db.Exec(ctx, saveDay,
+		arg.AccountID,
+		arg.Day,
+		arg.Entries,
+		arg.ProfileVersion,
+		arg.Note,
+		arg.NextVersion,
+		arg.Version,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const saveProfile = `-- name: SaveProfile :execrows
+INSERT INTO practice_profiles (account_id, importance, minutes, language, streak, version)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (account_id) DO UPDATE
+SET importance = excluded.importance, minutes = excluded.minutes, language = excluded.language,
+    streak = excluded.streak, version = excluded.version
+WHERE practice_profiles.version = $7
+`
+
+type SaveProfileParams struct {
+	AccountID   uuid.UUID
+	Importance  []byte
+	Minutes     int32
+	Language    string
+	Streak      bool
+	NextVersion int64
+	Version     int64
+}
+
+// The version is compared in the same statement: of two saves at once, one
+// finds nothing to change.
+func (q *Queries) SaveProfile(ctx context.Context, arg SaveProfileParams) (int64, error) {
+	result, err := q.db.Exec(ctx, saveProfile,
+		arg.AccountID,
+		arg.Importance,
+		arg.Minutes,
+		arg.Language,
+		arg.Streak,
+		arg.NextVersion,
+		arg.Version,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

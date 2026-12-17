@@ -60,6 +60,16 @@ func TestTags(t *testing.T) {
 			}
 		}
 	}
+	for _, x := range LoadExplainers() {
+		if n := len(x.Concepts); n < 1 || n > 3 {
+			t.Errorf("explainer %s has %d concepts", x.ID, n)
+		}
+		for _, k := range x.Concepts {
+			if !known[k] {
+				t.Errorf("explainer %s: concept %q is unknown", x.ID, k)
+			}
+		}
+	}
 	if tags("nothing") != nil {
 		t.Error("a course without a tag file has tags")
 	}

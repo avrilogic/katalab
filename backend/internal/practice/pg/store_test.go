@@ -70,3 +70,57 @@ func TestStore(t *testing.T) {
 		t.Errorf("after deleting: %+v %v", list, err)
 	}
 }
+
+func TestProfilesAndDays(t *testing.T) {
+	db := testdb.New(t)
+	s, ctx := pg.NewStore(db), t.Context()
+	people := accountpg.NewStore(db)
+	person := func(email string) kernel.Actor {
+		a := account.Account{ID: uuid.NewV7(), Email: email, Name: "x", PasswordHash: "x", CreatedAt: noon}
+		if err := people.Insert(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+		return kernel.Actor{ID: a.ID}
+	}
+	me, other := person("c@example.test"), person("d@example.test")
+
+	p, err := s.Profile(ctx, me)
+	if err != nil || p.Saved() || p.Minutes != 20 {
+		t.Fatalf("%+v %v", p, err)
+	}
+	p.Importance, p.Minutes, p.Language = map[string]int{"memory": 4}, 40, practice.C
+	if v, err := s.SaveProfile(ctx, me, p); err != nil || v != 1 {
+		t.Fatalf("%d %v", v, err)
+	}
+	if _, err := s.SaveProfile(ctx, me, p); !kernel.Is(err, kernel.Conflict) {
+		t.Errorf("saved twice from version 0: %v", err)
+	}
+	got, err := s.Profile(ctx, me)
+	if err != nil || got.Version != 1 || got.Importance["memory"] != 4 || got.Minutes != 40 || got.Language != practice.C {
+		t.Errorf("%+v %v", got, err)
+	}
+	if theirs, err := s.Profile(ctx, other); err != nil || theirs.Saved() {
+		t.Errorf("another account sees %+v %v", theirs, err)
+	}
+
+	if d, err := s.Day(ctx, me, "2026-12-17"); err != nil || d != nil {
+		t.Fatalf("%+v %v", d, err)
+	}
+	entries := []practice.Entry{{Kind: practice.ExerciseEntry, Target: "rustlings/if1", Why: practice.Path, Reason: "r", Concepts: []string{"control-flow"}, Minutes: 4, State: practice.Open}}
+	d, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1))
+	if err != nil || d.Data().Version != 1 {
+		t.Fatalf("%+v %v", d, err)
+	}
+	if _, err := s.SaveDay(ctx, me, practice.NewDay("2026-12-17", entries, 1)); !kernel.Is(err, kernel.Conflict) {
+		t.Errorf("a second first list: %v", err)
+	}
+	again, err := s.Day(ctx, me, "2026-12-17")
+	if err != nil || again == nil || !slices.EqualFunc(again.Data().Entries, entries, func(a, b practice.Entry) bool {
+		return a.Target == b.Target && a.Why == b.Why && a.State == b.State && a.Minutes == b.Minutes && slices.Equal(a.Concepts, b.Concepts)
+	}) || again.Data().ProfileVersion != 1 {
+		t.Errorf("%+v %v", again, err)
+	}
+	if theirs, err := s.Day(ctx, other, "2026-12-17"); err != nil || theirs != nil {
+		t.Errorf("another account sees %+v %v", theirs, err)
+	}
+}

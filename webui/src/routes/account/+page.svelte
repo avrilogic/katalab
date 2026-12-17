@@ -8,6 +8,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText, tutor } from '#lib/api.js';
 	import { forgetTalks } from '#lib/tutor/talk.svelte.js';
+	import Priorities from '#lib/practice/Priorities.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	let current = $state('');
@@ -71,6 +72,13 @@
 </p>
 
 <div class="grid max-w-md gap-6">
+	<Card.Root id="what-matters">
+		<Card.Header>
+			<Card.Title><h2>What matters to me</h2></Card.Title>
+			<Card.Description>For You chooses your daily list by these. An area at "not at all" stays out of it.</Card.Description>
+		</Card.Header>
+		<Card.Content><Priorities /></Card.Content>
+	</Card.Root>
 	<Card.Root>
 		<Card.Header>
 			<Card.Title><h2>Password</h2></Card.Title>

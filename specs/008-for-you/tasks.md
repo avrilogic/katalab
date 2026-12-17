@@ -13,3 +13,13 @@
 - [X] T009 API tests for every acceptance scenario of stories 1 and 2; browser test of map and concept page
 - [X] T010 Documentation `docu/practice.md`, architecture; draft of the privacy sentence (FR-015, Jean has to approve it)
 - [ ] T011 Jean reviews the tags (`tags-review.md`) and the privacy sentence
+
+## Step 2: what matters, today's list (stories 3, 4)
+
+- [X] T012 Explainer tags into `backend/exercises/explainers.json`, served with `ListCourses`; test that web app and backend name the same explainers
+- [X] T013 Contract: profile, today's list, changing an entry, one more
+- [X] T014 Rules with tests: profile, the choice of today's list (start, path, gap, explain, stretch, time, areas off), the day (not now, too easy, done, refresh after a new profile), too easy in the level rule
+- [X] T015 Migration and store for profiles and days, with the test that nobody reaches another account's
+- [X] T016 `rpc` and wiring
+- [X] T017 Pages: For You with the three questions, sliders on the account page, navigation, start page after signing in
+- [X] T018 API tests for every acceptance scenario of stories 3 and 4; browser test of For You

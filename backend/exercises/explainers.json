@@ -1,0 +1,14 @@
+[
+  {"id": "data-types", "concepts": ["numbers", "memory-layout"]},
+  {"id": "optimizer", "concepts": ["undefined-behaviour", "numbers"]},
+  {"id": "lifetimes", "concepts": ["lifetimes", "borrowing"]},
+  {"id": "padding", "concepts": ["memory-layout", "structs-enums"]},
+  {"id": "numbers", "concepts": ["bits", "numbers", "conversions"]},
+  {"id": "ownership", "concepts": ["ownership", "heap", "smart-pointers"]},
+  {"id": "types", "concepts": ["numbers", "strings"]},
+  {"id": "ffi", "concepts": ["linkage", "functions", "memory-layout"]},
+  {"id": "threads", "concepts": ["threads", "undefined-behaviour"]},
+  {"id": "deadlock", "concepts": ["threads"]},
+  {"id": "linking", "concepts": ["linkage", "macros", "modules"]},
+  {"id": "embedded", "concepts": ["bits", "undefined-behaviour", "memory-layout"]}
+]

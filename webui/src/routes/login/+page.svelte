@@ -15,7 +15,8 @@
 	// What went wrong at Google comes back in the address.
 	let error = $state(page.url.searchParams.get('problem') ?? '');
 	let busy = $state(false);
-	const next = $derived(page.url.searchParams.get('next') ?? '/');
+	/** For You is where a member starts. */
+	const next = $derived(page.url.searchParams.get('next') ?? '/for-you');
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();

@@ -38,7 +38,8 @@ type Overview struct {
 	Latest string
 	Areas  []Area
 	// Concepts are those the exercises name.
-	Concepts []Concept
+	Concepts   []Concept
+	Explainers []Explainer
 }
 
 // Overview returns all courses with the progress of the actor.
@@ -49,6 +50,7 @@ func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, e
 	}
 	o := Overview{Courses: s.Catalogue.Courses(), States: map[string]State{}, Continue: map[string]string{}}
 	o.Areas, o.Concepts = s.Catalogue.Concepts()
+	o.Explainers = s.Catalogue.Explainers()
 	var latest time.Time
 	for _, c := range o.Courses {
 		list := exercises(c)

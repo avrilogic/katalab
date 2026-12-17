@@ -45,6 +45,15 @@ message ListCoursesResponse {
   // The areas and concepts that exercises name, in their order.
   repeated Area areas = 3;
   repeated Concept concepts = 4;
+  // The explainers of the web app with their concepts.
+  repeated ExplainerTags explainers = 5;
+}
+
+message ExplainerTags {
+  // Its place in the address: /explained/<id>.
+  string id = 1;
+  // Concept ids, the main one first.
+  repeated string concepts = 2;
 }
 
 // A group of concepts.

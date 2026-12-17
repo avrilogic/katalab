@@ -23,6 +23,9 @@ const (
 	Tutor Kind = "tutor"
 	// Reset lets a concept, or with none the whole map, start again.
 	Reset Kind = "reset"
+	// TooEasy: the member said an exercise of today's list was too easy. It
+	// counts like a solution at the first try.
+	TooEasy Kind = "too_easy"
 )
 
 // Action is one thing a member did.
@@ -34,8 +37,8 @@ type Action struct {
 	Concept string
 }
 
-// Concept is what the rule needs of one: its id and its area.
-type Concept struct{ ID, Area string }
+// Concept is what the rules need of one.
+type Concept struct{ ID, Name, Area string }
 
 // Tag says that an exercise trains a concept.
 type Tag struct {
@@ -108,6 +111,7 @@ type outcome struct {
 	attempts int
 	// earlier: solved before attempts were counted.
 	earlier     bool
+	tooEasy     bool
 	hint        bool
 	tutor       int
 	last        time.Time
@@ -145,7 +149,7 @@ func Map(f Facts, now time.Time) []Level {
 			all = a.At
 		case a.Kind == Reset:
 			since[a.Concept] = a.At
-		case a.Kind == RunPassed:
+		case a.Kind == RunPassed || a.Kind == TooEasy:
 			passed[a.Exercise] = true
 		}
 	}
@@ -197,6 +201,8 @@ func Map(f Facts, now time.Time) []Level {
 					o.hint = true
 				case Tutor:
 					o.tutor++
+				case TooEasy:
+					o.attempts, o.tooEasy = 1, true
 				}
 			}
 			if !o.touched {
@@ -261,9 +267,11 @@ func level(concept string, list []outcome, reset, now time.Time) Level {
 }
 
 func reasons(list []outcome, evidence int, l Level, reset, now time.Time) []string {
-	var solved, first, slow, unsolved, fails, earlier, hints, tutor int
+	var solved, first, slow, unsolved, fails, earlier, hints, tutor, easy int
 	for _, o := range list {
 		switch {
+		case o.tooEasy:
+			easy++
 		case o.earlier:
 			earlier++
 		case o.attempts > 0:
@@ -292,6 +300,13 @@ func reasons(list []outcome, evidence int, l Level, reset, now time.Time) []stri
 	}
 	if unsolved > 0 {
 		r = append(r, fmt.Sprintf("Not solved yet: %s, after %s.", count(unsolved, "exercise"), count(fails, "failed run")))
+	}
+	if easy > 0 {
+		if easy == 1 {
+			r = append(r, "Said 1 exercise was too easy.")
+		} else {
+			r = append(r, fmt.Sprintf("Said %d exercises were too easy.", easy))
+		}
 	}
 	if earlier > 0 {
 		r = append(r, fmt.Sprintf("Solved %d before KataLab counted attempts.", earlier))

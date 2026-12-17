@@ -11,8 +11,6 @@ export interface Explainer {
 	tools: string;
 	/** The lessons that practise it: course and lesson. */
 	lessons: [course: string, lesson: string][];
-	/** The concepts it explains, the main one first (backend/exercises/concepts.json). */
-	concepts: string[];
 }
 
 const clang = `clang ${recorded.tools.clang}`;
@@ -21,7 +19,6 @@ const clang = `clang ${recorded.tools.clang}`;
 export const explainers: Explainer[] = [
 	{
 		id: 'data-types',
-		concepts: ['numbers', 'memory-layout'],
 		question: 'How big is a long?',
 		summary: 'The data types of C on Linux, Windows, a Mac and a microcontroller, and their names in Rust, Go and Java.',
 		rule: 'When the width matters, write it down: int32_t, int64_t, uint8_t. Use size_t for sizes, and never keep a pointer in a long.',
@@ -35,7 +32,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'optimizer',
-		concepts: ['undefined-behaviour', 'numbers'],
 		question: 'What does the optimizer do to your code?',
 		summary: 'Three small C functions as the machine gets them, and why one of them forgets to wait.',
 		rule: 'The compiler keeps the promises of the C standard, not the text of your program. Undefined behaviour is a promise you broke first.',
@@ -48,7 +44,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'lifetimes',
-		concepts: ['lifetimes', 'borrowing'],
 		question: 'How long does a borrow live?',
 		summary: 'Rust lifetimes as ribbons beside the code: an owner must last at least as long as what is borrowed from it.',
 		rule: "A borrow must not outlive its owner. 'a makes nothing live longer; it only tells the compiler what belongs together.",
@@ -61,7 +56,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'padding',
-		concepts: ['memory-layout', 'structs-enums'],
 		question: 'Why is this struct so big?',
 		summary: 'Fourteen bytes of fields take up 24. Where the others are, and how the order of the fields gets rid of most of them.',
 		rule: 'Put the biggest fields first. And never write a struct to a file or a network just as it lies in memory.',
@@ -74,7 +68,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'numbers',
-		concepts: ['bits', 'numbers', 'conversions'],
 		question: 'What do the bytes of a number mean?',
 		summary: 'Flip the bits of a byte, turn four bytes around, and see why 0.1 + 0.2 is not 0.3.',
 		rule: 'Bits have no meaning of their own; the type gives it to them. Where two types meet, look twice.',
@@ -88,7 +81,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'ownership',
-		concepts: ['ownership', 'heap', 'smart-pointers'],
 		question: 'Who cleans up this memory?',
 		summary: 'One small program in C and in Rust, step by step through stack and heap, and what happens when nobody or everybody feels responsible.',
 		rule: 'Whatever is fetched from the heap must be given back exactly once. C leaves that to you; in Rust the owner does it.',
@@ -102,7 +94,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'types',
-		concepts: ['numbers', 'strings'],
 		question: 'Which types does a language have?',
 		summary: 'All built-in types of C, Rust, Go and Java with size and range, and where the four mean the same.',
 		rule: 'Numbers are the same nearly everywhere, text and lists nowhere. Between languages, agree on sizes, not on names.',
@@ -116,7 +107,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'ffi',
-		concepts: ['linkage', 'functions', 'memory-layout'],
 		question: 'How do two languages call each other?',
 		summary: 'What goes into which register when Rust, Go or Java call C, and why that can cost next to nothing.',
 		rule: 'Between languages everybody speaks C: numbers with a fixed size, addresses, and structs laid out as in C. Memory is freed where it was fetched.',
@@ -130,7 +120,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'threads',
-		concepts: ['threads', 'undefined-behaviour'],
 		question: 'Why do two threads lose count?',
 		summary: 'Be the scheduler: let two threads count in any order you like, without protection, with an atomic and with a mutex.',
 		rule: 'As soon as two threads share something and one of them writes, it needs an agreement: an atomic, a lock or a message.',
@@ -143,7 +132,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'deadlock',
-		concepts: ['threads'],
 		question: 'Why does nobody move on?',
 		summary: 'Get two threads stuck with a spoon and a knife, and see how the most important task of a Mars probe had to wait for an unimportant one.',
 		rule: 'Take locks always in the same order, hold them briefly, and let the one who holds a lock inherit the priority of those who wait for it.',
@@ -155,7 +143,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'linking',
-		concepts: ['linkage', 'macros', 'modules'],
 		question: 'How does a file become a program?',
 		summary: 'Follow two small C files through preprocessor, compiler, assembler and linker, and compare static and dynamic libraries.',
 		rule: 'The compiler translates one file at a time and trusts the headers. The linker finds out whether everything is really there, exactly once.',
@@ -169,7 +156,6 @@ export const explainers: Explainer[] = [
 	},
 	{
 		id: 'embedded',
-		concepts: ['bits', 'undefined-behaviour', 'memory-layout'],
 		question: 'What is different in C on a microcontroller?',
 		summary: 'Let an interrupt strike at the wrong moment, make a lamp blink that the compiler had optimized away, and run out of 2048 bytes.',
 		rule: 'Close to the hardware nobody catches you: say every size, mark what changes from outside, protect what an interrupt shares, and know how much memory you use.',
