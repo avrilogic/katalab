@@ -89,6 +89,9 @@ func (h *Handler) Check(ctx context.Context, r *pb.CheckRequest) (*pb.CheckRespo
 func (h *Handler) GetStatus(ctx context.Context, _ *pb.GetStatusRequest) (*pb.GetStatusResponse, error) {
 	p := h.Ready()
 	res := &pb.GetStatusResponse{Ready: p == "", Reason: p, Capacity: int32(cap(h.Service.Places))}
+	for _, l := range check.Languages {
+		res.Languages = append(res.Languages, string(l))
+	}
 	n, err := h.Service.Sandboxes.Count(ctx)
 	if err != nil && p == "" {
 		res.Ready, res.Reason = false, "the sandbox host does not answer"

@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 	"uuid"
 
@@ -90,6 +91,9 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	}
 	practise := &practice.Service{Store: practicepg.NewStore(db), Catalogue: practicecatalogue.Embedded(), Progress: progress{courses}, Now: now}
 	checks := run.New(catalogue.Embedded(), recorder{courses, practise}, runners, now)
+	courses.Languages = checks.Languages
+	// The marker of a harness's lines: random, not from the clock.
+	checks.Nonce = func() string { return strings.ReplaceAll(uuid.New().String(), "-", "") }
 	ask, err := tutors(cfg, db, people, courses.Catalogue, checks)
 	if err != nil {
 		return nil, err

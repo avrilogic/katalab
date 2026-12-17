@@ -1,0 +1,23 @@
+{
+  "title": "Shelf Finder",
+  "difficulty": "easy",
+  "classic": "binary search",
+  "concepts": [
+    "collections"
+  ],
+  "function": "find_shelf",
+  "params": [
+    {
+      "name": "labels",
+      "type": "int[]"
+    },
+    {
+      "name": "wanted",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 shelves; labels between -10^9 and 10^9, strictly increasing."
+}

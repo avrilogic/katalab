@@ -4,6 +4,7 @@ package catalogue
 import (
 	"katalab/exercises"
 	"katalab/internal/run"
+	"katalab/problems"
 )
 
 // Catalogue implements run.Catalogue.
@@ -25,5 +26,33 @@ func Embedded() Catalogue {
 			ID: e.ID, Language: e.Language, HasTests: e.HasTests, StrictLints: e.StrictLints, Files: e.Files, Relax: e.Relax,
 		}
 	}
+	course, all := problems.Load()
+	for _, pt := range course.Patterns {
+		for _, id := range pt.Problems {
+			p := Problem(all[id])
+			for _, l := range problems.Languages {
+				full := ProblemExercise(course.ID, id, l.ID)
+				c[full] = run.Exercise{ID: full, Language: l.ID, Problem: &p}
+			}
+		}
+	}
 	return c
+}
+
+// ProblemExercise is the exercise id of a problem in one language: works,
+// runs and solved states hang on it.
+func ProblemExercise(course, problem, language string) string {
+	return course + "/" + problem + "/" + language
+}
+
+// Problem is how run checks a problem.
+func Problem(p problems.Problem) run.Problem {
+	out := run.Problem{Function: p.Function, Result: run.Param{Name: p.Result.Name, Type: p.Result.Type}, AnyOrder: p.AnyOrder}
+	for _, a := range p.Params {
+		out.Params = append(out.Params, run.Param{Name: a.Name, Type: a.Type})
+	}
+	for _, k := range p.Cases {
+		out.Cases = append(out.Cases, run.Case{Args: k.Args, Expected: k.Expected, Example: k.Example, Showable: k.Showable})
+	}
+	return out
 }

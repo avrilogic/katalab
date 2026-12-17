@@ -18,6 +18,8 @@ export interface Summary {
 	state: WorkState;
 	/** Concept ids, the main one first. */
 	concepts: string[];
+	/** For a problem: easy, medium or hard. */
+	difficulty: string;
 }
 export interface Area {
 	id: string;
@@ -46,6 +48,20 @@ export interface Course {
 	/** Every exercise in order. */
 	all: Summary[];
 	next: string;
+	/** "exercises", or "problems" for the algorithms course (spec 009). */
+	kind: string;
+	/** For problems: the languages that can be run now. */
+	languages: string[];
+}
+
+/** A problem in one language, as the page shows it. */
+export interface ProblemDesk {
+	id: string;
+	difficulty: string;
+	classic: string;
+	limits: string;
+	languages: string[];
+	examples: { input: string; expected: string; explanation: string }[];
 }
 
 export interface Result {
@@ -55,6 +71,13 @@ export interface Result {
 	marks: Mark[];
 	/** The text that was checked. */
 	source: string;
+	/** For a problem: the cases, how many passed of how many, and the first that failed. */
+	cases: { index: number; example: boolean; passed: boolean; shown: boolean; input: string; expected: string; actual: string }[];
+	passed: number;
+	total: number;
+	failed: number;
+	/** Every case ran, not only the examples. */
+	submitted: boolean;
 }
 
 /** Everything the page knows about one exercise; stays while it is open. */
@@ -68,6 +91,8 @@ export class Desk {
 	hintOpen = $state(false);
 	/** The runs since it was solved last. */
 	tries = $state.raw<Tries>(noTries);
+	/** For a problem: the languages it is solved in. */
+	solvedIn = $state<string[]>([]);
 	/** The belt that the last run has earned. */
 	earned = $state.raw<Belt>();
 	/** Cursor and scroll position, for the editor. */
@@ -87,7 +112,9 @@ export class Desk {
 		/** Concept ids, the main one first. */
 		readonly concepts: string[] = [],
 		/** Set on a review copy: the exercise the review counts for (spec 008). */
-		readonly reviewFor = ''
+		readonly reviewFor = '',
+		/** Set for a problem in one language (spec 009). */
+		readonly problemInfo: ProblemDesk | undefined = undefined
 	) {}
 
 	get busy() {
@@ -101,7 +128,8 @@ export class Desk {
 		this.run = 'idle';
 	}
 
-	async check() {
+	/** submit: for a problem, every case; otherwise its examples. */
+	async check(submit = false) {
 		this.stop();
 		const mine = (this.abort = new AbortController());
 		const source = this.draft.source;
@@ -112,7 +140,7 @@ export class Desk {
 		let before = learn.loaded ? learn.belt(this.id) : undefined;
 		void this.draft.flush();
 		try {
-			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source, reviewFor: this.reviewFor }, { signal: mine.signal })) {
+			for await (const { event } of runs.checkSolution({ exerciseId: this.id, source, reviewFor: this.reviewFor, submit }, { signal: mine.signal })) {
 				if (this.abort !== mine) return;
 				if (event.case === 'waiting') {
 					this.run = 'waiting';
@@ -120,11 +148,16 @@ export class Desk {
 					this.estimate = Number(event.value.estimate?.seconds ?? 0n);
 				} else if (event.case === 'started') this.run = 'running';
 				else if (event.case === 'result') {
-					const { verdict, limit, steps } = event.value;
+					const { verdict, limit, steps, cases, passed, total, failed } = event.value;
 					this.result = {
 						verdict,
 						limit,
 						source,
+						cases: cases.map((c) => ({ ...c })),
+						passed,
+						total,
+						failed,
+						submitted: submit,
 						steps: steps.map((s) => ({
 							kind: s.kind,
 							output: s.output,
@@ -134,7 +167,9 @@ export class Desk {
 						marks: marks(plain(steps.at(-1)?.output ?? ''))
 					};
 					this.tries = after(this.tries, verdict);
-					if (verdict === RunVerdict.SOLVED && !this.reviewFor) {
+					// The examples of a problem passing is not solving it.
+					if (verdict === RunVerdict.SOLVED && !this.reviewFor && (!this.problemInfo || submit)) {
+						if (this.problemInfo && !this.solvedIn.includes(this.language)) this.solvedIn = [...this.solvedIn, this.language];
 						before ??= learn.belt(this.id);
 						learn.note(this.id, WorkState.SOLVED);
 						const after = learn.belt(this.id);
@@ -189,7 +224,8 @@ class Learn {
 					state: e.state,
 					lesson: l.name,
 					course: c.id,
-					concepts: e.concepts
+					concepts: e.concepts,
+					difficulty: e.difficulty
 				}))
 			}));
 			return {
@@ -200,6 +236,8 @@ class Learn {
 				license: c.license,
 				credits: c.credits,
 				next: c.continueExerciseId,
+				kind: c.kind,
+				languages: c.languages,
 				lessons,
 				all: []
 			};
@@ -269,7 +307,20 @@ class Learn {
 			};
 			draft = new Draft(w!, remote, storage(), `katalab:${this.owner}:${id}`);
 		}
-		return new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft, e!.concepts);
+		const p = e!.problem;
+		const problem = p
+			? {
+					id: p.id,
+					difficulty: p.difficulty,
+					classic: p.classic,
+					limits: p.limits,
+					languages: p.languages,
+					examples: p.examples.map((x) => ({ input: x.input, expected: x.expected, explanation: x.explanation }))
+				}
+			: undefined;
+		const desk = new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft, e!.concepts, '', problem);
+		desk.solvedIn = [...(p?.solvedIn ?? [])];
+		return desk;
 	}
 
 	/**
@@ -364,8 +415,18 @@ export const verdicts: Record<RunVerdict, string> = {
 	[RunVerdict.PROGRAM_FAILED]: 'The program failed',
 	[RunVerdict.TIME_LIMIT]: 'Took too long',
 	[RunVerdict.MEMORY_LIMIT]: 'Needed too much memory',
-	[RunVerdict.OUTPUT_LIMIT]: 'Wrote too much'
+	[RunVerdict.OUTPUT_LIMIT]: 'Wrote too much',
+	[RunVerdict.WRONG_ANSWER]: 'Wrong answer'
 };
+
+/** The languages of problems, as their names are written. */
+export const languageNames: Record<string, string> = { rust: 'Rust', c: 'C', go: 'Go', python: 'Python' };
+
+/** The language a problem opens in: the one used last, or Python, if it can run now; else the first that can. */
+export function preferredLanguage(store: Pick<Storage, 'getItem'> | undefined, available: string[]): string {
+	const l = store?.getItem('katalab:problem-language') ?? '';
+	return [l, 'python', ...available].find((x) => available.includes(x)) ?? 'python';
+}
 
 export const stepNames: Record<RunStepKind, string> = {
 	[RunStepKind.UNSPECIFIED]: '',

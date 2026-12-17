@@ -49,6 +49,7 @@
 							<a href="/{e.id}" class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-accent">
 								<StateMark state={e.state} />
 								<span class="truncate" title={e.description || undefined}>{e.name}</span>
+								{#if e.difficulty}<span class="ml-auto text-xs text-muted-foreground">{e.difficulty}</span>{/if}
 							</a>
 						</li>
 					{/each}
@@ -56,11 +57,17 @@
 			</section>
 		{/each}
 	</div>
+	{#if course.kind === 'problems'}
+		<p class="mt-8 text-sm text-muted-foreground">
+			Every problem can be solved in Rust, C, Go and Python; it counts once, in whichever you solve it. The texts and tests are written for KataLab.
+		</p>
+	{:else}
 	<p class="mt-8 text-sm text-muted-foreground">
 		The exercises come from <a class="underline underline-offset-4" href={course.origin} target="_blank" rel="noreferrer"
 			>{course.origin.replace('https://github.com/', '')}</a
 		> by {course.credits}, licence: {course.license}.
 	</p>
+	{/if}
 {:else if learn.loaded}
 	<p class="text-muted-foreground">There is no such course. <a class="underline" href="/">All courses</a></p>
 {/if}

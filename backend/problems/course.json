@@ -1,0 +1,189 @@
+{
+  "id": "algorithms",
+  "name": "Algorithms",
+  "description": "Problems on data structures and algorithms in Rust, C, Go and Python, ordered by pattern. Every text and test is written for KataLab.",
+  "patterns": [
+    {
+      "id": "arrays-hashing",
+      "name": "Arrays and hashing",
+      "requires": [],
+      "problems": [
+        "badge-reuse"
+      ]
+    },
+    {
+      "id": "two-pointers",
+      "name": "Two pointers",
+      "requires": [
+        "arrays-hashing"
+      ],
+      "problems": [
+        "mirror-sign"
+      ]
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "requires": [
+        "arrays-hashing"
+      ],
+      "problems": [
+        "bracket-check"
+      ]
+    },
+    {
+      "id": "sliding-window",
+      "name": "Sliding window",
+      "requires": [
+        "two-pointers"
+      ],
+      "problems": [
+        "fresh-streak"
+      ]
+    },
+    {
+      "id": "binary-search",
+      "name": "Binary search",
+      "requires": [
+        "two-pointers"
+      ],
+      "problems": [
+        "shelf-finder"
+      ]
+    },
+    {
+      "id": "linked-list",
+      "name": "Linked list",
+      "requires": [
+        "two-pointers"
+      ],
+      "problems": [
+        "reverse-train"
+      ]
+    },
+    {
+      "id": "trees",
+      "name": "Trees",
+      "requires": [
+        "binary-search",
+        "linked-list"
+      ],
+      "problems": [
+        "tree-height"
+      ]
+    },
+    {
+      "id": "tries",
+      "name": "Tries",
+      "requires": [
+        "trees"
+      ],
+      "problems": [
+        "prefix-count"
+      ]
+    },
+    {
+      "id": "heap",
+      "name": "Heap and priority queue",
+      "requires": [
+        "trees"
+      ],
+      "problems": [
+        "kth-loudest"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "name": "Backtracking",
+      "requires": [
+        "trees"
+      ],
+      "problems": [
+        "exact-change"
+      ]
+    },
+    {
+      "id": "graphs",
+      "name": "Graphs",
+      "requires": [
+        "backtracking"
+      ],
+      "problems": [
+        "island-count"
+      ]
+    },
+    {
+      "id": "advanced-graphs",
+      "name": "Advanced graphs",
+      "requires": [
+        "graphs",
+        "heap"
+      ],
+      "problems": [
+        "slowest-signal"
+      ]
+    },
+    {
+      "id": "dp-1d",
+      "name": "1-D dynamic programming",
+      "requires": [
+        "backtracking"
+      ],
+      "problems": [
+        "stair-ways"
+      ]
+    },
+    {
+      "id": "dp-2d",
+      "name": "2-D dynamic programming",
+      "requires": [
+        "dp-1d"
+      ],
+      "problems": [
+        "grid-paths"
+      ]
+    },
+    {
+      "id": "greedy",
+      "name": "Greedy",
+      "requires": [
+        "dp-1d"
+      ],
+      "problems": [
+        "best-stretch"
+      ]
+    },
+    {
+      "id": "intervals",
+      "name": "Intervals",
+      "requires": [
+        "heap"
+      ],
+      "problems": [
+        "rooms-needed"
+      ]
+    },
+    {
+      "id": "math-geometry",
+      "name": "Math and geometry",
+      "requires": [
+        "graphs",
+        "dp-2d"
+      ],
+      "problems": [
+        "digit-loop"
+      ]
+    },
+    {
+      "id": "bit-manipulation",
+      "name": "Bit manipulation",
+      "requires": [
+        "dp-1d",
+        "math-geometry"
+      ],
+      "problems": [
+        "count-ones"
+      ]
+    }
+  ]
+}

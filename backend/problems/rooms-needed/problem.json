@@ -1,0 +1,19 @@
+{
+  "title": "Meeting Rooms Needed",
+  "difficulty": "medium",
+  "classic": "minimum meeting rooms (sweep line)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "rooms_needed",
+  "params": [
+    {
+      "name": "bookings",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 10,000 bookings; 0 ≤ start < end ≤ 1,440."
+}

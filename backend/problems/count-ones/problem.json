@@ -1,0 +1,20 @@
+{
+  "title": "Lit Switches",
+  "difficulty": "easy",
+  "classic": "number of 1 bits",
+  "concepts": [
+    "bits",
+    "numbers"
+  ],
+  "function": "count_ones",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ n < 2^62."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Mirror Sign",
+  "difficulty": "easy",
+  "classic": "valid palindrome (two pointers)",
+  "concepts": [
+    "strings"
+  ],
+  "function": "is_mirror",
+  "params": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 200,000 characters of ASCII."
+}

@@ -22,7 +22,7 @@
 	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 	import Compare from '#lib/learn/Compare.svelte';
 	import Editor from '#lib/learn/Editor.svelte';
-	import { learn, nextUnsolved, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
+	import { languageNames, learn, nextUnsolved, preferredLanguage, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
 	import Markdown from '#lib/learn/Markdown.svelte';
 	import Output from '#lib/learn/Output.svelte';
 	import Search from '#lib/learn/Search.svelte';
@@ -36,6 +36,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Silk from '#lib/silk/Silk.svelte';
 	import { session } from '#lib/session.svelte.js';
+	import { cn } from '#lib/utils.js';
 	import { storage } from '#lib/learn/guest.js';
 	import { offersWanted, patience, refuseOffers, works } from '#lib/learn/tries.js';
 
@@ -43,16 +44,20 @@
 	/** A review from For You: a copy of the original that saves nothing (spec 008). */
 	const reviewFor = $derived(session.me ? (page.url.searchParams.get('review') ?? '') : '');
 	const course = $derived(learn.course(page.params.course));
-	const at = $derived(course?.all.findIndex((e) => e.id === id) ?? -1);
+	/** A problem is opened in a language; its entry in the course has none (spec 009). */
+	const problems = $derived(course?.kind === 'problems');
+	const entry = $derived(problems ? id.slice(0, id.lastIndexOf('/')) : id);
+	const needsLanguage = $derived(problems && course?.all.some((e) => e.id === id));
+	const at = $derived(course?.all.findIndex((e) => e.id === entry) ?? -1);
 	const here = $derived(course?.all[at]);
 	const explained = $derived.by(() => {
 		const lesson = course?.lessons.find((l) => l.exercises.some((e) => e.id === id));
 		return course && lesson ? explainersOf(course.id, lesson.id) : [];
 	});
 	const following = $derived(course ? nextUnsolved(course.all, at) : undefined);
-	const solved = $derived(here?.state === WorkState.SOLVED);
 
 	let desk = $state.raw<Desk>();
+	const solved = $derived(desk?.problemInfo ? desk.solvedIn.includes(desk.language) : here?.state === WorkState.SOLVED);
 	let error = $state('');
 	let editor = $state<Editor>();
 	let sidebar = $state(true);
@@ -61,6 +66,7 @@
 	let resetting = $state(false);
 	let comparing = $state(false);
 	let solution = $state('');
+	let explanation = $state('');
 
 	onMount(() => {
 		if (!learn.loaded) learn.load().catch((err) => (error = errorText(err)));
@@ -81,6 +87,13 @@
 		const wanted = id;
 		const review = reviewFor;
 		error = '';
+		// Which course it is, and so whether a language is missing, is known
+		// once the courses are there.
+		if (!learn.loaded) return;
+		if (needsLanguage) {
+			void goto(`/${id}/${preferredLanguage(storage(), course?.languages ?? [])}`, { replaceState: true });
+			return;
+		}
 		(review ? learn.review(wanted, review) : learn.open(wanted)).then(
 			(d) => {
 				if (wanted !== id || review !== reviewFor) return;
@@ -98,7 +111,10 @@
 	});
 	// The neighbours are probably next.
 	$effect(() => {
-		if (desk?.id === id && course) learn.prepare([course.all[at + 1]?.id, course.all[at - 1]?.id, following?.id]);
+		if (desk?.problemInfo) storage()?.setItem('katalab:problem-language', desk.language);
+	});
+	$effect(() => {
+		if (desk?.id === id && course && !problems) learn.prepare([course.all[at + 1]?.id, course.all[at - 1]?.id, following?.id]);
 	});
 
 	const guest = $derived(!session.me);
@@ -158,7 +174,9 @@
 
 	async function compare() {
 		try {
-			solution = (await api.getSolution({ exerciseId: id })).source;
+			const res = await api.getSolution({ exerciseId: id });
+			solution = res.source;
+			explanation = res.explanation;
 			comparing = true;
 		} catch (err) {
 			error = errorText(err);
@@ -193,9 +211,46 @@
 <svelte:head><title>{here?.name ?? 'Exercise'} · KataLab</title></svelte:head>
 <svelte:window onkeydowncapture={key} />
 
+{#snippet problemPart(p: NonNullable<Desk['problemInfo']>)}
+	<div class="grid gap-3" data-testid="problem">
+		<p class="flex flex-wrap items-center gap-2 text-xs">
+			<span class="rounded-full bg-muted px-2.5 py-1 font-medium">{p.difficulty}</span>
+			<span class="text-muted-foreground">Trains {p.classic}</span>
+		</p>
+		<nav class="flex flex-wrap gap-1.5" aria-label="Language">
+			{#each p.languages as l (l)}
+				<a
+					href="/{page.params.course}/{p.id}/{l}"
+					aria-current={l === desk?.language ? 'page' : undefined}
+					class={cn('rounded-md border px-2.5 py-1 text-sm', l === desk?.language ? 'border-primary font-semibold' : 'text-muted-foreground hover:bg-accent')}
+					>{languageNames[l] ?? l}{desk?.solvedIn.includes(l) ? ' ✓' : ''}</a
+				>
+			{/each}
+		</nav>
+		{#if desk && desk.solvedIn.length && !desk.solvedIn.includes(desk.language)}
+			<p class="text-xs text-muted-foreground">Solved in {desk.solvedIn.map((l) => languageNames[l] ?? l).join(', ')}; here it starts again.</p>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet examples(p: NonNullable<Desk['problemInfo']>)}
+	<div class="grid gap-3" data-testid="examples">
+		{#each p.examples as x, i (i)}
+			<div class="rounded-lg bg-muted p-3 text-sm">
+				<p class="mb-1 text-xs font-medium text-muted-foreground">Example {i + 1}</p>
+				<pre class="font-mono text-xs whitespace-pre-wrap">{x.input}</pre>
+				<p class="mt-1 font-mono text-xs">→ {x.expected}</p>
+				{#if x.explanation}<p class="mt-1 text-xs text-muted-foreground">{x.explanation}</p>{/if}
+			</div>
+		{/each}
+		<div class="text-xs text-muted-foreground"><Markdown text={'**Limits.** ' + p.limits} /></div>
+	</div>
+{/snippet}
+
 {#snippet task()}
 	{#if desk}
 		<div class="surface-solid grid grow content-start gap-4 p-4">
+			{#if desk.problemInfo}{@render problemPart(desk.problemInfo)}{/if}
 			<div class="flex flex-wrap gap-2">
 				{#if desk.hint}
 					<Button size="sm" variant="outline" onclick={actions.hint} aria-expanded={desk.hintOpen}
@@ -233,6 +288,7 @@
 				</a>
 			{/each}
 			<Markdown text={desk.intro} />
+			{#if desk.problemInfo}{@render examples(desk.problemInfo)}{/if}
 			{#if guest}
 				<p class="border-t pt-4 text-sm text-muted-foreground" data-testid="guest">
 					Your code and progress are kept in this browser only.
@@ -288,9 +344,16 @@
 					<Button size="sm" variant="outline" onclick={() => ask(o, selected)}><Sparkles /> {o.name}</Button>
 				{/each}
 			{/if}
-			<Button size="sm" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
-				{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run
-			</Button>
+			{#if desk?.problemInfo}
+				<Button size="sm" variant="outline" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
+					{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run examples
+				</Button>
+				<Button size="sm" onclick={() => desk?.check(true)} disabled={!desk}>Submit</Button>
+			{:else}
+				<Button size="sm" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
+					{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run
+				</Button>
+			{/if}
 		</div>
 		{#if desk?.draft.state === 'conflict'}
 			<Alert.Root class="rounded-none border-x-0 border-t-0">
@@ -339,11 +402,36 @@
 							{/if}
 						{/if}
 					</div>
+					{#if r.total > 0}
+						<p class="mt-2 text-sm" data-testid="cases-summary">
+							{r.passed} of {r.total}
+							{r.submitted ? 'cases' : 'examples'} passed{r.verdict === RunVerdict.SOLVED && !r.submitted ? '. Submit to run every case.' : '.'}
+							{#if r.verdict !== RunVerdict.SOLVED && !r.cases.find((c) => c.index === r.failed)?.shown}
+								The first one that failed is case {r.failed + 1}, which stays hidden.
+							{/if}
+						</p>
+						<ul class="mt-2 grid gap-2" data-testid="cases">
+							{#each r.cases.filter((c) => c.shown) as c (c.index)}
+								<li class="rounded-md bg-muted p-2 text-xs">
+									<p class="font-medium {c.passed ? 'text-success' : 'text-destructive'}">
+										{c.example ? 'Example' : 'Case'}
+										{c.index + 1}: {c.passed ? 'passed' : 'failed'}
+									</p>
+									<pre class="mt-1 font-mono whitespace-pre-wrap">{c.input}</pre>
+									<p class="mt-1 font-mono">expected {c.expected}{c.passed ? '' : `, got ${c.actual || 'nothing'}`}</p>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 					{#if desk.earned}
 						<p class="mt-2 text-sm" data-testid="belt">{desk.earned.name}! That is your new colour in {course?.name}.</p>
 					{/if}
 				{:else}
-					<p class="text-sm text-muted-foreground">Fix the code and run it with <Kbd>{keysFor('run')}</Kbd>.</p>
+					{#if desk.problemInfo}
+						<p class="text-sm text-muted-foreground">Write the function, run the examples with <Kbd>{keysFor('run')}</Kbd>, then submit.</p>
+					{:else}
+						<p class="text-sm text-muted-foreground">Fix the code and run it with <Kbd>{keysFor('run')}</Kbd>.</p>
+					{/if}
 				{/if}
 				{#if hasTutor && desk.result && !status && desk.result.verdict !== RunVerdict.SOLVED}
 					<div class="mt-3 flex flex-wrap gap-2">
@@ -446,6 +534,7 @@
 			<Dialog.Title>Your code and the solution</Dialog.Title>
 			<Dialog.Description>Yours is on the left. There is often more than one good way.</Dialog.Description>
 		</Dialog.Header>
+		{#if explanation}<div class="max-h-40 overflow-y-auto text-sm" data-testid="explanation"><Markdown text={explanation} /></div>{/if}
 		<div class="min-h-0 flex-1 overflow-hidden rounded-lg border">
 			{#if desk && comparing}<Compare mine={desk.draft.source} theirs={solution} language={desk.language} />{/if}
 		</div>

@@ -326,3 +326,14 @@ describe('the work of a guest', () => {
 		expect(guestEntry(id, store)?.source).toBe('mine');
 	});
 });
+
+describe('the language of a problem', async () => {
+	const { preferredLanguage } = await import('./learn.svelte.js');
+	const store = (l: string) => ({ getItem: () => l });
+	it('is the one used last, if it can run', () => {
+		expect(preferredLanguage(store('go'), ['c', 'go', 'python', 'rust'])).toBe('go');
+		expect(preferredLanguage(store('go'), ['c', 'rust'])).toBe('c');
+		expect(preferredLanguage(store(''), ['c', 'python', 'rust'])).toBe('python');
+		expect(preferredLanguage(undefined, [])).toBe('python');
+	});
+});

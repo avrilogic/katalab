@@ -1,0 +1,20 @@
+{
+  "title": "Digit Loop",
+  "difficulty": "easy",
+  "classic": "happy number (cycle detection)",
+  "concepts": [
+    "numbers",
+    "control-flow"
+  ],
+  "function": "settles",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "1 ≤ n ≤ 10^12."
+}

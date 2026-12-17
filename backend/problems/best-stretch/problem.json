@@ -1,0 +1,20 @@
+{
+  "title": "Best Stretch",
+  "difficulty": "medium",
+  "classic": "maximum subarray (Kadane)",
+  "concepts": [
+    "numbers",
+    "collections"
+  ],
+  "function": "best_stretch",
+  "params": [
+    {
+      "name": "changes",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Between 1 and 100,000 days; each change between -10^4 and 10^4."
+}

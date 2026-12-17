@@ -1,0 +1,366 @@
+package rpc_test
+
+// The harnesses of spec 009 on the runner. They are here and not in package
+// run so that they never run beside the hostile programs, which count the
+// sandboxes that are left.
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	krun "katalab/internal/run"
+	"katalab/internal/run/catalogue"
+	runrpc "katalab/internal/run/rpc"
+	"katalab/problems"
+)
+
+func raw(s string) json.RawMessage { return json.RawMessage(s) }
+
+// judge composes, runs and judges a problem, without a line or a service.
+func judge(ctx context.Context, r krun.Runner, e krun.Exercise, source string, cases []int) (krun.Result, error) {
+	src, files, err := krun.Harnessed(e.Language, source, *e.Problem, cases, "KATALAB-test")
+	if err != nil {
+		return krun.Result{}, err
+	}
+	job := e
+	job.Files = files
+	res, err := r.Check(ctx, krun.Job{Exercise: job, Source: src})
+	if err != nil {
+		return krun.Result{}, err
+	}
+	return krun.Judged(*e.Problem, cases, res, "KATALAB-test", true), nil
+}
+
+// Every type through every harness, on the runner.
+var everything = krun.Problem{
+	Function: "combine",
+	Params: []krun.Param{
+		{Name: "nums", Type: "int[]"}, {Name: "words", Type: "string[]"}, {Name: "grid", Type: "int[][]"}, {Name: "flag", Type: "bool"}, {Name: "text", Type: "string"}, {Name: "k", Type: "int"},
+	},
+	Result: krun.Param{Type: "int[]"},
+	Cases: []krun.Case{
+		{Args: []json.RawMessage{raw("[1,2,3]"), raw(`["a","b"]`), raw("[[7,8],[9,10]]"), raw("true"), raw(`"héllo \"x\"\n"`), raw("-4")}, Expected: raw("[2,2,7,1,11]")},
+		{Args: []json.RawMessage{raw("[]"), raw("[]"), raw("[]"), raw("false"), raw(`""`), raw("9223372036854775807")}, Expected: raw("[9223372036854775807,0,-1,0,0]")},
+	},
+}
+
+var combine = map[string]string{
+	"python": `def combine(nums, words, grid, flag, text, k):
+    print("debugging")
+    return [sum(nums) + k, len(words), grid[0][0] if grid else -1, 1 if flag else 0, len(text.encode())]
+`,
+	"go": `package main
+
+func combine(nums []int, words []string, grid [][]int, flag bool, text string, k int) []int {
+	s := k
+	for _, n := range nums {
+		s += n
+	}
+	g := -1
+	if len(grid) > 0 {
+		g = grid[0][0]
+	}
+	f := 0
+	if flag {
+		f = 1
+	}
+	return []int{s, len(words), g, f, len(text)}
+}
+`,
+	"rust": `fn combine(nums: Vec<i64>, words: Vec<String>, grid: Vec<Vec<i64>>, flag: bool, text: String, k: i64) -> Vec<i64> {
+    let g = grid.first().map_or(-1, |r| r[0]);
+    vec![nums.iter().sum::<i64>() + k, words.len() as i64, g, i64::from(flag), text.len() as i64]
+}
+`,
+	"c": `#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+int64_t *combine(const int64_t *nums, size_t nums_len, const char *const *words, size_t words_len,
+                 size_t grid_rows, size_t grid_cols, int64_t grid[grid_rows][grid_cols], bool flag, const char *text, int64_t k,
+                 size_t *out_len) {
+	int64_t *r = malloc(5 * sizeof *r);
+	if (r == NULL) {
+		return NULL;
+	}
+	int64_t s = k;
+	for (size_t i = 0; i < nums_len; i++) {
+		s += nums[i];
+	}
+	(void)words;
+	r[0] = s;
+	r[1] = (int64_t)words_len;
+	r[2] = grid_rows > 0 ? grid[0][0] : -1;
+	r[3] = flag ? 1 : 0;
+	r[4] = (int64_t)strlen(text);
+	*out_len = 5;
+	return r;
+}
+`,
+}
+
+// Lists and trees: the values of the list, then the tree in preorder.
+var walking = krun.Problem{
+	Function: "walk",
+	Params:   []krun.Param{{Name: "head", Type: "list"}, {Name: "root", Type: "tree"}},
+	Result:   krun.Param{Type: "list"},
+	Cases: []krun.Case{
+		{Args: []json.RawMessage{raw("[1,2]"), raw("[5,3,8,null,4]")}, Expected: raw("[1,2,5,3,4,8]")},
+		{Args: []json.RawMessage{raw("[]"), raw("[]")}, Expected: raw("[]")},
+	},
+}
+
+var walk = map[string]string{
+	"python": `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def walk(head, root):
+    out = []
+    while head:
+        out.append(head.val); head = head.next
+    def pre(n):
+        if n:
+            out.append(n.val); pre(n.left); pre(n.right)
+    pre(root)
+    first = None
+    for v in reversed(out):
+        first = ListNode(v, first)
+    return first
+`,
+	"go": `package main
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+type TreeNode struct {
+	Val         int
+	Left, Right *TreeNode
+}
+
+func walk(head *ListNode, root *TreeNode) *ListNode {
+	var out []int
+	for ; head != nil; head = head.Next {
+		out = append(out, head.Val)
+	}
+	var pre func(*TreeNode)
+	pre = func(n *TreeNode) {
+		if n != nil {
+			out = append(out, n.Val)
+			pre(n.Left)
+			pre(n.Right)
+		}
+	}
+	pre(root)
+	var first *ListNode
+	for i := len(out) - 1; i >= 0; i-- {
+		first = &ListNode{out[i], first}
+	}
+	return first
+}
+`,
+	"rust": `pub struct ListNode {
+    pub val: i64,
+    pub next: Option<Box<ListNode>>,
+}
+
+pub struct TreeNode {
+    pub val: i64,
+    pub left: Option<Box<TreeNode>>,
+    pub right: Option<Box<TreeNode>>,
+}
+
+fn walk(head: Option<Box<ListNode>>, root: Option<Box<TreeNode>>) -> Option<Box<ListNode>> {
+    let mut out = vec![];
+    let mut node = head;
+    while let Some(n) = node {
+        out.push(n.val);
+        node = n.next;
+    }
+    fn pre(n: &Option<Box<TreeNode>>, out: &mut Vec<i64>) {
+        if let Some(n) = n {
+            out.push(n.val);
+            pre(&n.left, out);
+            pre(&n.right, out);
+        }
+    }
+    pre(&root, &mut out);
+    let mut first = None;
+    for v in out.into_iter().rev() {
+        first = Some(Box::new(ListNode { val: v, next: first }));
+    }
+    first
+}
+`,
+	"c": `#include <stdint.h>
+#include <stdlib.h>
+
+struct ListNode {
+	int64_t val;
+	struct ListNode *next;
+};
+
+struct TreeNode {
+	int64_t val;
+	struct TreeNode *left;
+	struct TreeNode *right;
+};
+
+static struct ListNode *tail;
+
+static void push(struct ListNode **first, int64_t v) {
+	struct ListNode *n = malloc(sizeof *n);
+	if (n == NULL) {
+		abort();
+	}
+	n->val = v;
+	n->next = NULL;
+	if (*first == NULL) {
+		*first = n;
+	} else {
+		tail->next = n;
+	}
+	tail = n;
+}
+
+static void pre(const struct TreeNode *n, struct ListNode **first) {
+	if (n != NULL) {
+		push(first, n->val);
+		pre(n->left, first);
+		pre(n->right, first);
+	}
+}
+
+struct ListNode *walk(struct ListNode *head, struct TreeNode *root) {
+	struct ListNode *first = NULL;
+	for (; head != NULL; head = head->next) {
+		push(&first, head->val);
+	}
+	pre(root, &first);
+	return first;
+}
+`,
+}
+
+func problemRunner(t *testing.T) krun.Runner {
+	t.Helper()
+	url, token := os.Getenv("KATALAB_TEST_RUNNER_URL"), os.Getenv("KATALAB_TEST_RUNNER_TOKEN")
+	if url == "" {
+		url = "http://localhost:8821"
+	}
+	if token == "" {
+		token = "development-only-runner-token-0000"
+	}
+	r := runrpc.NewRunner(url, token)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	if s, err := r.Status(ctx); err != nil || !s.Ready {
+		if os.Getenv("KATALAB_TEST_REQUIRE_RUNNER") == "1" {
+			t.Fatalf("no runner: %v", err)
+		}
+		t.Skip("no runner")
+	}
+	return r
+}
+
+func TestHarnesses(t *testing.T) {
+	r := problemRunner(t)
+	for _, c := range []struct {
+		p       krun.Problem
+		sources map[string]string
+	}{{everything, combine}, {walking, walk}} {
+		for language, source := range c.sources {
+			t.Run(c.p.Function+" in "+language, func(t *testing.T) {
+				src, files, err := krun.Harnessed(language, source, c.p, []int{0, 1}, "KATALAB-7f3a")
+				if err != nil {
+					t.Fatal(err)
+				}
+				res, err := r.Check(t.Context(), krun.Job{Exercise: krun.Exercise{Language: language, Files: files}, Source: src})
+				if err != nil {
+					t.Fatal(err)
+				}
+				out := res.Steps[len(res.Steps)-1].Output
+				if res.Verdict != krun.Solved {
+					t.Fatalf("%s\n%s\n%s", res.Verdict, out, src)
+				}
+				judged := krun.Judged(c.p, []int{0, 1}, res, "KATALAB-7f3a", false)
+				if judged.Verdict != krun.Solved || judged.Passed != 2 {
+					t.Errorf("%s, %d passed: %+v", judged.Verdict, judged.Passed, judged.Cases)
+				}
+				if language == "python" && c.p.Function == "combine" && !strings.Contains(judged.Steps[len(judged.Steps)-1].Output, "debugging") {
+					t.Errorf("printed: %q", judged.Steps[len(judged.Steps)-1].Output)
+				}
+			})
+		}
+	}
+}
+
+// FR-004: for every problem and language, the reference solution passes
+// every case and the starter does not.
+func TestProblems(t *testing.T) {
+	r := problemRunner(t)
+	course, all := problems.Load()
+	c := catalogue.Embedded()
+	var wg sync.WaitGroup
+	places := make(chan struct{}, 4)
+	for _, pt := range course.Patterns {
+		for _, id := range pt.Problems {
+			for _, l := range problems.Languages {
+				e, ok := c.Exercise(catalogue.ProblemExercise(course.ID, id, l.ID))
+				if !ok {
+					t.Fatalf("%s in %s is not in the catalogue", id, l.ID)
+				}
+				var cases []int
+				for i := range e.Problem.Cases {
+					cases = append(cases, i)
+				}
+				for _, which := range []string{"solution", "starter"} {
+					source := all[id].Solution[l.ID]
+					if which == "starter" {
+						source = all[id].Starter[l.ID]
+					}
+					wg.Go(func() {
+						places <- struct{}{}
+						defer func() { <-places }()
+						res, err := judge(t.Context(), r, e, source, cases)
+						switch {
+						case err != nil:
+							t.Errorf("%s %s in %s: %v", id, which, l.ID, err)
+						case which == "solution" && (res.Verdict != krun.Solved || res.Passed != res.Total):
+							t.Errorf("%s solution in %s: %s, %d of %d\n%s", id, l.ID, res.Verdict, res.Passed, res.Total, output(res))
+						case which == "starter" && res.Verdict == krun.Solved:
+							t.Errorf("%s starter in %s passes", id, l.ID)
+						case which == "starter" && res.Verdict != krun.WrongAnswer && res.Verdict != "program_failed":
+							t.Errorf("%s starter in %s: %s, it should compile\n%s", id, l.ID, res.Verdict, output(res))
+						}
+					})
+				}
+			}
+		}
+	}
+	wg.Wait()
+}
+
+func output(res krun.Result) string {
+	var s string
+	for _, st := range res.Steps {
+		s += st.Output + "\n"
+	}
+	return s
+}

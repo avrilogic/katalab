@@ -1,0 +1,20 @@
+{
+  "title": "Fresh Streak",
+  "difficulty": "medium",
+  "classic": "longest substring without repeating characters (sliding window)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "longest_fresh",
+  "params": [
+    {
+      "name": "log",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 characters, letters and digits of ASCII."
+}

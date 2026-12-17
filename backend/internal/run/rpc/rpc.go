@@ -32,6 +32,7 @@ var verdicts = map[string]pb.RunVerdict{
 	"time_limit":       pb.RunVerdict_RUN_VERDICT_TIME_LIMIT,
 	"memory_limit":     pb.RunVerdict_RUN_VERDICT_MEMORY_LIMIT,
 	"output_limit":     pb.RunVerdict_RUN_VERDICT_OUTPUT_LIMIT,
+	run.WrongAnswer:    pb.RunVerdict_RUN_VERDICT_WRONG_ANSWER,
 }
 
 var kinds = map[string]pb.RunStepKind{
@@ -48,7 +49,7 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 		info.ResponseHeader().Set("X-Accel-Buffering", "no")
 	}
 	arrived, started := time.Now(), time.Time{}
-	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, r.ReviewFor, func(o run.Outlook) error {
+	res, err := h.Service.Check(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, r.ReviewFor, r.Submit, func(o run.Outlook) error {
 		if o.Position == 0 {
 			started = time.Now()
 			return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Started{Started: &pb.RunStarted{}}})
@@ -64,7 +65,12 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 		return err
 	}
 	log.Info("run", "verdict", res.Verdict, "waited_ms", started.Sub(arrived).Milliseconds())
-	out := &pb.RunResult{Verdict: verdicts[res.Verdict], Limit: res.Limit}
+	out := &pb.RunResult{Verdict: verdicts[res.Verdict], Limit: res.Limit, Passed: int32(res.Passed), Total: int32(res.Total), Failed: int32(res.Failed)}
+	for _, c := range res.Cases {
+		out.Cases = append(out.Cases, &pb.RunCase{
+			Index: int32(c.Index), Example: c.Example, Passed: c.Passed, Shown: c.Shown, Input: c.Input, Expected: c.Expected, Actual: c.Actual,
+		})
+	}
 	for _, s := range res.Steps {
 		out.Steps = append(out.Steps, &pb.RunStep{
 			Kind: kinds[s.Kind], Output: s.Output, Truncated: s.Truncated, Duration: durationpb.New(s.Duration),

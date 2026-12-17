@@ -1,0 +1,20 @@
+{
+  "title": "Reverse the Train",
+  "difficulty": "easy",
+  "classic": "reverse linked list",
+  "concepts": [
+    "pointers",
+    "ownership"
+  ],
+  "function": "reverse_train",
+  "params": [
+    {
+      "name": "head",
+      "type": "list"
+    }
+  ],
+  "result": {
+    "type": "list"
+  },
+  "limits": "Up to 5,000 wagons; numbers between -10^9 and 10^9."
+}

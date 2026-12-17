@@ -1,0 +1,19 @@
+{
+  "title": "Island Count",
+  "difficulty": "medium",
+  "classic": "number of islands (flood fill)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "count_islands",
+  "params": [
+    {
+      "name": "chart",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 200 × 200 squares."
+}

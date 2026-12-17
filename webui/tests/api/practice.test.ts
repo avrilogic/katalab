@@ -26,7 +26,8 @@ describe('concepts', () => {
 	});
 
 	it('are named by every exercise, one to three, the main one first', async () => {
-		const { all, concepts } = await catalogue(new Browser());
+		const { all: everything, concepts } = await catalogue(new Browser());
+		const all = everything.filter((e) => e.course !== 'algorithms');
 		const ids = new Set(concepts.map((c) => c.id));
 		expect(all.length).toBe(175);
 		for (const e of all) {
@@ -42,7 +43,7 @@ describe('concepts', () => {
 		const { all } = await catalogue(new Browser());
 		for (const concept of ['pointers', 'lifetimes', 'heap', 'error-handling']) {
 			const courses = new Set(all.filter((e) => e.concepts.includes(concept)).map((e) => e.course));
-			expect([...courses].sort(), concept).toEqual(['clings', 'rustlings']);
+			expect([...courses].filter((c) => c !== 'algorithms').sort(), concept).toEqual(['clings', 'rustlings']);
 		}
 	});
 });

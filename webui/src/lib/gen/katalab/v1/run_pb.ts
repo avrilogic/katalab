@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/run.proto.
  */
 export const file_katalab_v1_run: GenFile = /*@__PURE__*/
-  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJPChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCSKfAQoVQ2hlY2tTb2x1dGlvblJlc3BvbnNlEikKB3dhaXRpbmcYASABKAsyFi5rYXRhbGFiLnYxLlJ1bldhaXRpbmdIABIpCgdzdGFydGVkGAIgASgLMhYua2F0YWxhYi52MS5SdW5TdGFydGVkSAASJwoGcmVzdWx0GAMgASgLMhUua2F0YWxhYi52MS5SdW5SZXN1bHRIAEIHCgVldmVudCJLCgpSdW5XYWl0aW5nEhAKCHBvc2l0aW9uGAEgASgFEisKCGVzdGltYXRlGAIgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIgwKClJ1blN0YXJ0ZWQiZwoJUnVuUmVzdWx0EicKB3ZlcmRpY3QYASABKA4yFi5rYXRhbGFiLnYxLlJ1blZlcmRpY3QSDQoFbGltaXQYAiABKAkSIgoFc3RlcHMYAyADKAsyEy5rYXRhbGFiLnYxLlJ1blN0ZXAigAEKB1J1blN0ZXASJQoEa2luZBgBIAEoDjIXLmthdGFsYWIudjEuUnVuU3RlcEtpbmQSDgoGb3V0cHV0GAIgASgJEhEKCXRydW5jYXRlZBgDIAEoCBIrCghkdXJhdGlvbhgEIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiqWAgoKUnVuVmVyZGljdBIbChdSVU5fVkVSRElDVF9VTlNQRUNJRklFRBAAEhYKElJVTl9WRVJESUNUX1NPTFZFRBABEiAKHFJVTl9WRVJESUNUX0RPRVNfTk9UX0NPTVBJTEUQAhIcChhSVU5fVkVSRElDVF9URVNUU19GQUlMRUQQAxIbChdSVU5fVkVSRElDVF9MSU5UX0ZBSUxFRBAEEh4KGlJVTl9WRVJESUNUX1BST0dSQU1fRkFJTEVEEAUSGgoWUlVOX1ZFUkRJQ1RfVElNRV9MSU1JVBAGEhwKGFJVTl9WRVJESUNUX01FTU9SWV9MSU1JVBAHEhwKGFJVTl9WRVJESUNUX09VVFBVVF9MSU1JVBAIKowBCgtSdW5TdGVwS2luZBIdChlSVU5fU1RFUF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTUlVOX1NURVBfS0lORF9CVUlMRBABEhYKElJVTl9TVEVQX0tJTkRfVEVTVBACEhYKElJVTl9TVEVQX0tJTkRfTElOVBADEhUKEVJVTl9TVEVQX0tJTkRfUlVOEAQyZAoKUnVuU2VydmljZRJWCg1DaGVja1NvbHV0aW9uEiAua2F0YWxhYi52MS5DaGVja1NvbHV0aW9uUmVxdWVzdBohLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlc3BvbnNlMAFChQEKDmNvbS5rYXRhbGFiLnYxQghSdW5Qcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
+  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJfChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCRIOCgZzdWJtaXQYBCABKAginwEKFUNoZWNrU29sdXRpb25SZXNwb25zZRIpCgd3YWl0aW5nGAEgASgLMhYua2F0YWxhYi52MS5SdW5XYWl0aW5nSAASKQoHc3RhcnRlZBgCIAEoCzIWLmthdGFsYWIudjEuUnVuU3RhcnRlZEgAEicKBnJlc3VsdBgDIAEoCzIVLmthdGFsYWIudjEuUnVuUmVzdWx0SABCBwoFZXZlbnQiSwoKUnVuV2FpdGluZxIQCghwb3NpdGlvbhgBIAEoBRIrCghlc3RpbWF0ZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIMCgpSdW5TdGFydGVkIroBCglSdW5SZXN1bHQSJwoHdmVyZGljdBgBIAEoDjIWLmthdGFsYWIudjEuUnVuVmVyZGljdBINCgVsaW1pdBgCIAEoCRIiCgVzdGVwcxgDIAMoCzITLmthdGFsYWIudjEuUnVuU3RlcBIiCgVjYXNlcxgEIAMoCzITLmthdGFsYWIudjEuUnVuQ2FzZRIOCgZwYXNzZWQYBSABKAUSDQoFdG90YWwYBiABKAUSDgoGZmFpbGVkGAcgASgFInkKB1J1bkNhc2USDQoFaW5kZXgYASABKAUSDwoHZXhhbXBsZRgCIAEoCBIOCgZwYXNzZWQYAyABKAgSDQoFc2hvd24YBCABKAgSDQoFaW5wdXQYBSABKAkSEAoIZXhwZWN0ZWQYBiABKAkSDgoGYWN0dWFsGAcgASgJIoABCgdSdW5TdGVwEiUKBGtpbmQYASABKA4yFy5rYXRhbGFiLnYxLlJ1blN0ZXBLaW5kEg4KBm91dHB1dBgCIAEoCRIRCgl0cnVuY2F0ZWQYAyABKAgSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24qtAIKClJ1blZlcmRpY3QSGwoXUlVOX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJSVU5fVkVSRElDVF9TT0xWRUQQARIgChxSVU5fVkVSRElDVF9ET0VTX05PVF9DT01QSUxFEAISHAoYUlVOX1ZFUkRJQ1RfVEVTVFNfRkFJTEVEEAMSGwoXUlVOX1ZFUkRJQ1RfTElOVF9GQUlMRUQQBBIeChpSVU5fVkVSRElDVF9QUk9HUkFNX0ZBSUxFRBAFEhoKFlJVTl9WRVJESUNUX1RJTUVfTElNSVQQBhIcChhSVU5fVkVSRElDVF9NRU1PUllfTElNSVQQBxIcChhSVU5fVkVSRElDVF9PVVRQVVRfTElNSVQQCBIcChhSVU5fVkVSRElDVF9XUk9OR19BTlNXRVIQCSqMAQoLUnVuU3RlcEtpbmQSHQoZUlVOX1NURVBfS0lORF9VTlNQRUNJRklFRBAAEhcKE1JVTl9TVEVQX0tJTkRfQlVJTEQQARIWChJSVU5fU1RFUF9LSU5EX1RFU1QQAhIWChJSVU5fU1RFUF9LSU5EX0xJTlQQAxIVChFSVU5fU1RFUF9LSU5EX1JVThAEMmQKClJ1blNlcnZpY2USVgoNQ2hlY2tTb2x1dGlvbhIgLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlcXVlc3QaIS5rYXRhbGFiLnYxLkNoZWNrU29sdXRpb25SZXNwb25zZTABQoUBCg5jb20ua2F0YWxhYi52MUIIUnVuUHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z", [file_google_protobuf_duration]);
 
 /**
  * @generated from message katalab.v1.CheckSolutionRequest
@@ -40,6 +40,14 @@ export type CheckSolutionRequest = Message<"katalab.v1.CheckSolutionRequest"> & 
    * @generated from field: string review_for = 3;
    */
   reviewFor: string;
+
+  /**
+   * For a problem (spec 009): run every case, which may solve it. Without
+   * it only the examples run, and nothing is noted.
+   *
+   * @generated from field: bool submit = 4;
+   */
+  submit: boolean;
 };
 
 /**
@@ -145,6 +153,29 @@ export type RunResult = Message<"katalab.v1.RunResult"> & {
    * @generated from field: repeated katalab.v1.RunStep steps = 3;
    */
   steps: RunStep[];
+
+  /**
+   * For a problem: the cases that ran, how many passed of how many, and the
+   * index of the first that failed (when the verdict is not SOLVED).
+   *
+   * @generated from field: repeated katalab.v1.RunCase cases = 4;
+   */
+  cases: RunCase[];
+
+  /**
+   * @generated from field: int32 passed = 5;
+   */
+  passed: number;
+
+  /**
+   * @generated from field: int32 total = 6;
+   */
+  total: number;
+
+  /**
+   * @generated from field: int32 failed = 7;
+   */
+  failed: number;
 };
 
 /**
@@ -153,6 +184,56 @@ export type RunResult = Message<"katalab.v1.RunResult"> & {
  */
 export const RunResultSchema: GenMessage<RunResult> = /*@__PURE__*/
   messageDesc(file_katalab_v1_run, 4);
+
+/**
+ * @generated from message katalab.v1.RunCase
+ */
+export type RunCase = Message<"katalab.v1.RunCase"> & {
+  /**
+   * @generated from field: int32 index = 1;
+   */
+  index: number;
+
+  /**
+   * @generated from field: bool example = 2;
+   */
+  example: boolean;
+
+  /**
+   * @generated from field: bool passed = 3;
+   */
+  passed: boolean;
+
+  /**
+   * Input, expected and actual result are given for examples, and for a
+   * case marked as showable that failed; otherwise they are empty.
+   *
+   * @generated from field: bool shown = 4;
+   */
+  shown: boolean;
+
+  /**
+   * @generated from field: string input = 5;
+   */
+  input: string;
+
+  /**
+   * @generated from field: string expected = 6;
+   */
+  expected: string;
+
+  /**
+   * @generated from field: string actual = 7;
+   */
+  actual: string;
+};
+
+/**
+ * Describes the message katalab.v1.RunCase.
+ * Use `create(RunCaseSchema)` to create a new message.
+ */
+export const RunCaseSchema: GenMessage<RunCase> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 5);
 
 /**
  * @generated from message katalab.v1.RunStep
@@ -189,7 +270,7 @@ export type RunStep = Message<"katalab.v1.RunStep"> & {
  * Use `create(RunStepSchema)` to create a new message.
  */
 export const RunStepSchema: GenMessage<RunStep> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 5);
+  messageDesc(file_katalab_v1_run, 6);
 
 /**
  * @generated from enum katalab.v1.RunVerdict
@@ -239,6 +320,13 @@ export enum RunVerdict {
    * @generated from enum value: RUN_VERDICT_OUTPUT_LIMIT = 8;
    */
   OUTPUT_LIMIT = 8,
+
+  /**
+   * A problem's function returned something else (spec 009).
+   *
+   * @generated from enum value: RUN_VERDICT_WRONG_ANSWER = 9;
+   */
+  WRONG_ANSWER = 9,
 }
 
 /**

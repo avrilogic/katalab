@@ -297,7 +297,10 @@ type GetStatusResponse struct {
 	// Jobs at the same time.
 	Capacity int32 `protobuf:"varint,3,opt,name=capacity,proto3" json:"capacity,omitempty"`
 	// Sandboxes that exist at the moment.
-	Sandboxes     int32 `protobuf:"varint,4,opt,name=sandboxes,proto3" json:"sandboxes,omitempty"`
+	Sandboxes int32 `protobuf:"varint,4,opt,name=sandboxes,proto3" json:"sandboxes,omitempty"`
+	// The languages it can check. A runner from before Go and Python names
+	// none; it has Rust and C.
+	Languages     []string `protobuf:"bytes,5,rep,name=languages,proto3" json:"languages,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -360,6 +363,13 @@ func (x *GetStatusResponse) GetSandboxes() int32 {
 	return 0
 }
 
+func (x *GetStatusResponse) GetLanguages() []string {
+	if x != nil {
+		return x.Languages
+	}
+	return nil
+}
+
 var File_katalab_runner_v1_runner_proto protoreflect.FileDescriptor
 
 const file_katalab_runner_v1_runner_proto_rawDesc = "" +
@@ -386,12 +396,13 @@ const file_katalab_runner_v1_runner_proto_rawDesc = "" +
 	"\x06output\x18\x03 \x01(\tR\x06output\x12\x1c\n" +
 	"\ttruncated\x18\x04 \x01(\bR\ttruncated\x125\n" +
 	"\bduration\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\bduration\"\x12\n" +
-	"\x10GetStatusRequest\"{\n" +
+	"\x10GetStatusRequest\"\x99\x01\n" +
 	"\x11GetStatusResponse\x12\x14\n" +
 	"\x05ready\x18\x01 \x01(\bR\x05ready\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x1a\n" +
 	"\bcapacity\x18\x03 \x01(\x05R\bcapacity\x12\x1c\n" +
-	"\tsandboxes\x18\x04 \x01(\x05R\tsandboxes2\xb3\x01\n" +
+	"\tsandboxes\x18\x04 \x01(\x05R\tsandboxes\x12\x1c\n" +
+	"\tlanguages\x18\x05 \x03(\tR\tlanguages2\xb3\x01\n" +
 	"\rRunnerService\x12J\n" +
 	"\x05Check\x12\x1f.katalab.runner.v1.CheckRequest\x1a .katalab.runner.v1.CheckResponse\x12V\n" +
 	"\tGetStatus\x12#.katalab.runner.v1.GetStatusRequest\x1a$.katalab.runner.v1.GetStatusResponseB\xb2\x01\n" +

@@ -43,6 +43,9 @@ export default defineConfig({
 					name: 'browser',
 					include: ['tests/browser/**/*.test.ts'],
 					globalSetup: ['tests/api/setup.ts'],
+					// Some change the tutor's settings, which all share; side by side
+					// one overwrote the other's ("saves the limits").
+					fileParallelism: false,
 					testTimeout: 60_000
 				}
 			}

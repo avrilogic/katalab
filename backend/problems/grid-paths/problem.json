@@ -1,0 +1,19 @@
+{
+  "title": "Floor Robot Paths",
+  "difficulty": "medium",
+  "classic": "unique paths with obstacles",
+  "concepts": [
+    "collections"
+  ],
+  "function": "grid_paths",
+  "params": [
+    {
+      "name": "floor",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 16 × 16 tiles; the answer fits into a 64-bit integer."
+}

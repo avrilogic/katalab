@@ -86,6 +86,12 @@ message Course {
   repeated Lesson lessons = 8;
   // The exercise to go on with; empty if all are solved.
   string continue_exercise_id = 9;
+  // "exercises", or "problems" for the algorithms course (spec 009). Its
+  // lessons are patterns, its entries problems; a problem is opened in a
+  // language as <entry id>/<language>.
+  string kind = 10;
+  // For problems: the languages that can be run at the moment.
+  repeated string languages = 11;
 }
 
 message Lesson {
@@ -103,6 +109,8 @@ message ExerciseSummary {
   WorkState state = 4;
   // Concept ids, the main one first; empty in a course without tags.
   repeated string concepts = 5;
+  // For a problem: its difficulty ("easy", "medium", "hard").
+  string difficulty = 6;
 }
 
 message GetExerciseRequest {
@@ -127,6 +135,29 @@ message Exercise {
   string source = 7;
   // Concept ids, the main one first.
   repeated string concepts = 8;
+  // Set for a problem in one language (spec 009).
+  ProblemInfo problem = 9;
+}
+
+message ProblemInfo {
+  // The problem without the language: its entry in the course.
+  string id = 1;
+  string difficulty = 2;
+  // The name of the well-known pattern it trains.
+  string classic = 3;
+  // Markdown.
+  string limits = 4;
+  repeated string languages = 5;
+  repeated ProblemExample examples = 6;
+  // Languages the account has solved it in.
+  repeated string solved_in = 7;
+}
+
+message ProblemExample {
+  // One line per argument: "name = value".
+  string input = 1;
+  string expected = 2;
+  string explanation = 3;
 }
 
 message Work {
@@ -162,5 +193,7 @@ message GetSolutionRequest {
 }
 
 message GetSolutionResponse {
+  // For a problem: the explanation of the idea, in Markdown.
+  string explanation = 2;
   string source = 1;
 }

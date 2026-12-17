@@ -51,7 +51,7 @@ func (r Runner) Status(ctx context.Context) (run.Status, error) {
 	if err != nil {
 		return run.Status{}, err
 	}
-	return run.Status{Ready: s.Ready, Capacity: int(s.Capacity)}, nil
+	return run.Status{Ready: s.Ready, Capacity: int(s.Capacity), Languages: s.Languages}, nil
 }
 
 // Check implements run.Runner. The limits of a job are the runner's; two

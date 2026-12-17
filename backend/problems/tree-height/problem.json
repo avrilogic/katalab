@@ -1,0 +1,20 @@
+{
+  "title": "Family Tree Depth",
+  "difficulty": "easy",
+  "classic": "maximum depth of a binary tree",
+  "concepts": [
+    "structs-enums",
+    "smart-pointers"
+  ],
+  "function": "tree_height",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 2,000 people; the tree is at most 40 levels deep."
+}

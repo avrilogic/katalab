@@ -1,0 +1,20 @@
+{
+  "title": "Stair Ways",
+  "difficulty": "easy",
+  "classic": "climbing stairs (Fibonacci)",
+  "concepts": [
+    "functions",
+    "numbers"
+  ],
+  "function": "stair_ways",
+  "params": [
+    {
+      "name": "steps",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "0 ≤ steps ≤ 80; the answer fits into a 64-bit integer."
+}

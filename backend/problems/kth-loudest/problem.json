@@ -1,0 +1,24 @@
+{
+  "title": "The k-th Loudest",
+  "difficulty": "medium",
+  "classic": "k-th largest element (heap)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "kth_loudest",
+  "params": [
+    {
+      "name": "levels",
+      "type": "int[]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 levels between 0 and 10^6; 1 ≤ k ≤ the number of levels."
+}

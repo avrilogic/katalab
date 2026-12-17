@@ -16,9 +16,10 @@ function course(id: string, tags: string[][]): Course {
 		lesson: 'l',
 		course: id,
 		state: WorkState.UNTOUCHED,
-		concepts
+		concepts,
+		difficulty: ''
 	}));
-	return { id, name: id, description: '', origin: '', license: '', credits: '', next: '', lessons: [{ id: 'l', name: 'l', exercises: all }], all };
+	return { id, name: id, description: '', origin: '', license: '', credits: '', next: '', kind: 'exercises', languages: [], lessons: [{ id: 'l', name: 'l', exercises: all }], all };
 }
 
 describe('concepts', () => {

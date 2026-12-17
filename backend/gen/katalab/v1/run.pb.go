@@ -34,6 +34,8 @@ const (
 	RunVerdict_RUN_VERDICT_TIME_LIMIT       RunVerdict = 6
 	RunVerdict_RUN_VERDICT_MEMORY_LIMIT     RunVerdict = 7
 	RunVerdict_RUN_VERDICT_OUTPUT_LIMIT     RunVerdict = 8
+	// A problem's function returned something else (spec 009).
+	RunVerdict_RUN_VERDICT_WRONG_ANSWER RunVerdict = 9
 )
 
 // Enum value maps for RunVerdict.
@@ -48,6 +50,7 @@ var (
 		6: "RUN_VERDICT_TIME_LIMIT",
 		7: "RUN_VERDICT_MEMORY_LIMIT",
 		8: "RUN_VERDICT_OUTPUT_LIMIT",
+		9: "RUN_VERDICT_WRONG_ANSWER",
 	}
 	RunVerdict_value = map[string]int32{
 		"RUN_VERDICT_UNSPECIFIED":      0,
@@ -59,6 +62,7 @@ var (
 		"RUN_VERDICT_TIME_LIMIT":       6,
 		"RUN_VERDICT_MEMORY_LIMIT":     7,
 		"RUN_VERDICT_OUTPUT_LIMIT":     8,
+		"RUN_VERDICT_WRONG_ANSWER":     9,
 	}
 )
 
@@ -153,7 +157,10 @@ type CheckSolutionRequest struct {
 	// Set for a review (spec 008): the exercise the review is for. Such a run
 	// solves nothing and saves nothing; it only counts for the concept map.
 	// Members only; a guest's run ignores it.
-	ReviewFor     string `protobuf:"bytes,3,opt,name=review_for,json=reviewFor,proto3" json:"review_for,omitempty"`
+	ReviewFor string `protobuf:"bytes,3,opt,name=review_for,json=reviewFor,proto3" json:"review_for,omitempty"`
+	// For a problem (spec 009): run every case, which may solve it. Without
+	// it only the examples run, and nothing is noted.
+	Submit        bool `protobuf:"varint,4,opt,name=submit,proto3" json:"submit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -207,6 +214,13 @@ func (x *CheckSolutionRequest) GetReviewFor() string {
 		return x.ReviewFor
 	}
 	return ""
+}
+
+func (x *CheckSolutionRequest) GetSubmit() bool {
+	if x != nil {
+		return x.Submit
+	}
+	return false
 }
 
 // Any number of `waiting`, then `running`, then one `result`.
@@ -402,8 +416,14 @@ type RunResult struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Verdict RunVerdict             `protobuf:"varint,1,opt,name=verdict,proto3,enum=katalab.v1.RunVerdict" json:"verdict,omitempty"`
 	// Which limit was hit, in words; empty otherwise.
-	Limit         string     `protobuf:"bytes,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	Steps         []*RunStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
+	Limit string     `protobuf:"bytes,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Steps []*RunStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
+	// For a problem: the cases that ran, how many passed of how many, and the
+	// index of the first that failed (when the verdict is not SOLVED).
+	Cases         []*RunCase `protobuf:"bytes,4,rep,name=cases,proto3" json:"cases,omitempty"`
+	Passed        int32      `protobuf:"varint,5,opt,name=passed,proto3" json:"passed,omitempty"`
+	Total         int32      `protobuf:"varint,6,opt,name=total,proto3" json:"total,omitempty"`
+	Failed        int32      `protobuf:"varint,7,opt,name=failed,proto3" json:"failed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -459,6 +479,128 @@ func (x *RunResult) GetSteps() []*RunStep {
 	return nil
 }
 
+func (x *RunResult) GetCases() []*RunCase {
+	if x != nil {
+		return x.Cases
+	}
+	return nil
+}
+
+func (x *RunResult) GetPassed() int32 {
+	if x != nil {
+		return x.Passed
+	}
+	return 0
+}
+
+func (x *RunResult) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *RunResult) GetFailed() int32 {
+	if x != nil {
+		return x.Failed
+	}
+	return 0
+}
+
+type RunCase struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Index   int32                  `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	Example bool                   `protobuf:"varint,2,opt,name=example,proto3" json:"example,omitempty"`
+	Passed  bool                   `protobuf:"varint,3,opt,name=passed,proto3" json:"passed,omitempty"`
+	// Input, expected and actual result are given for examples, and for a
+	// case marked as showable that failed; otherwise they are empty.
+	Shown         bool   `protobuf:"varint,4,opt,name=shown,proto3" json:"shown,omitempty"`
+	Input         string `protobuf:"bytes,5,opt,name=input,proto3" json:"input,omitempty"`
+	Expected      string `protobuf:"bytes,6,opt,name=expected,proto3" json:"expected,omitempty"`
+	Actual        string `protobuf:"bytes,7,opt,name=actual,proto3" json:"actual,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RunCase) Reset() {
+	*x = RunCase{}
+	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RunCase) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RunCase) ProtoMessage() {}
+
+func (x *RunCase) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RunCase.ProtoReflect.Descriptor instead.
+func (*RunCase) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RunCase) GetIndex() int32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *RunCase) GetExample() bool {
+	if x != nil {
+		return x.Example
+	}
+	return false
+}
+
+func (x *RunCase) GetPassed() bool {
+	if x != nil {
+		return x.Passed
+	}
+	return false
+}
+
+func (x *RunCase) GetShown() bool {
+	if x != nil {
+		return x.Shown
+	}
+	return false
+}
+
+func (x *RunCase) GetInput() string {
+	if x != nil {
+		return x.Input
+	}
+	return ""
+}
+
+func (x *RunCase) GetExpected() string {
+	if x != nil {
+		return x.Expected
+	}
+	return ""
+}
+
+func (x *RunCase) GetActual() string {
+	if x != nil {
+		return x.Actual
+	}
+	return ""
+}
+
 type RunStep struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  RunStepKind            `protobuf:"varint,1,opt,name=kind,proto3,enum=katalab.v1.RunStepKind" json:"kind,omitempty"`
@@ -474,7 +616,7 @@ type RunStep struct {
 
 func (x *RunStep) Reset() {
 	*x = RunStep{}
-	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	mi := &file_katalab_v1_run_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -486,7 +628,7 @@ func (x *RunStep) String() string {
 func (*RunStep) ProtoMessage() {}
 
 func (x *RunStep) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	mi := &file_katalab_v1_run_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -499,7 +641,7 @@ func (x *RunStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunStep.ProtoReflect.Descriptor instead.
 func (*RunStep) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{5}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RunStep) GetKind() RunStepKind {
@@ -535,13 +677,14 @@ var File_katalab_v1_run_proto protoreflect.FileDescriptor
 const file_katalab_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"\x14katalab/v1/run.proto\x12\n" +
-	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"n\n" +
+	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"\x86\x01\n" +
 	"\x14CheckSolutionRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1d\n" +
 	"\n" +
-	"review_for\x18\x03 \x01(\tR\treviewFor\"\xb9\x01\n" +
+	"review_for\x18\x03 \x01(\tR\treviewFor\x12\x16\n" +
+	"\x06submit\x18\x04 \x01(\bR\x06submit\"\xb9\x01\n" +
 	"\x15CheckSolutionResponse\x122\n" +
 	"\awaiting\x18\x01 \x01(\v2\x16.katalab.v1.RunWaitingH\x00R\awaiting\x122\n" +
 	"\astarted\x18\x02 \x01(\v2\x16.katalab.v1.RunStartedH\x00R\astarted\x12/\n" +
@@ -552,16 +695,28 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\bposition\x18\x01 \x01(\x05R\bposition\x125\n" +
 	"\bestimate\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\bestimate\"\f\n" +
 	"\n" +
-	"RunStarted\"~\n" +
+	"RunStarted\"\xef\x01\n" +
 	"\tRunResult\x120\n" +
 	"\averdict\x18\x01 \x01(\x0e2\x16.katalab.v1.RunVerdictR\averdict\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\tR\x05limit\x12)\n" +
-	"\x05steps\x18\x03 \x03(\v2\x13.katalab.v1.RunStepR\x05steps\"\xa3\x01\n" +
+	"\x05steps\x18\x03 \x03(\v2\x13.katalab.v1.RunStepR\x05steps\x12)\n" +
+	"\x05cases\x18\x04 \x03(\v2\x13.katalab.v1.RunCaseR\x05cases\x12\x16\n" +
+	"\x06passed\x18\x05 \x01(\x05R\x06passed\x12\x14\n" +
+	"\x05total\x18\x06 \x01(\x05R\x05total\x12\x16\n" +
+	"\x06failed\x18\a \x01(\x05R\x06failed\"\xb1\x01\n" +
+	"\aRunCase\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\x05R\x05index\x12\x18\n" +
+	"\aexample\x18\x02 \x01(\bR\aexample\x12\x16\n" +
+	"\x06passed\x18\x03 \x01(\bR\x06passed\x12\x14\n" +
+	"\x05shown\x18\x04 \x01(\bR\x05shown\x12\x14\n" +
+	"\x05input\x18\x05 \x01(\tR\x05input\x12\x1a\n" +
+	"\bexpected\x18\x06 \x01(\tR\bexpected\x12\x16\n" +
+	"\x06actual\x18\a \x01(\tR\x06actual\"\xa3\x01\n" +
 	"\aRunStep\x12+\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x17.katalab.v1.RunStepKindR\x04kind\x12\x16\n" +
 	"\x06output\x18\x02 \x01(\tR\x06output\x12\x1c\n" +
 	"\ttruncated\x18\x03 \x01(\bR\ttruncated\x125\n" +
-	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\bduration*\x96\x02\n" +
+	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\bduration*\xb4\x02\n" +
 	"\n" +
 	"RunVerdict\x12\x1b\n" +
 	"\x17RUN_VERDICT_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -572,7 +727,8 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\x1aRUN_VERDICT_PROGRAM_FAILED\x10\x05\x12\x1a\n" +
 	"\x16RUN_VERDICT_TIME_LIMIT\x10\x06\x12\x1c\n" +
 	"\x18RUN_VERDICT_MEMORY_LIMIT\x10\a\x12\x1c\n" +
-	"\x18RUN_VERDICT_OUTPUT_LIMIT\x10\b*\x8c\x01\n" +
+	"\x18RUN_VERDICT_OUTPUT_LIMIT\x10\b\x12\x1c\n" +
+	"\x18RUN_VERDICT_WRONG_ANSWER\x10\t*\x8c\x01\n" +
 	"\vRunStepKind\x12\x1d\n" +
 	"\x19RUN_STEP_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13RUN_STEP_KIND_BUILD\x10\x01\x12\x16\n" +
@@ -599,7 +755,7 @@ func file_katalab_v1_run_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_katalab_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_katalab_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_katalab_v1_run_proto_goTypes = []any{
 	(RunVerdict)(0),               // 0: katalab.v1.RunVerdict
 	(RunStepKind)(0),              // 1: katalab.v1.RunStepKind
@@ -608,25 +764,27 @@ var file_katalab_v1_run_proto_goTypes = []any{
 	(*RunWaiting)(nil),            // 4: katalab.v1.RunWaiting
 	(*RunStarted)(nil),            // 5: katalab.v1.RunStarted
 	(*RunResult)(nil),             // 6: katalab.v1.RunResult
-	(*RunStep)(nil),               // 7: katalab.v1.RunStep
-	(*durationpb.Duration)(nil),   // 8: google.protobuf.Duration
+	(*RunCase)(nil),               // 7: katalab.v1.RunCase
+	(*RunStep)(nil),               // 8: katalab.v1.RunStep
+	(*durationpb.Duration)(nil),   // 9: google.protobuf.Duration
 }
 var file_katalab_v1_run_proto_depIdxs = []int32{
-	4, // 0: katalab.v1.CheckSolutionResponse.waiting:type_name -> katalab.v1.RunWaiting
-	5, // 1: katalab.v1.CheckSolutionResponse.started:type_name -> katalab.v1.RunStarted
-	6, // 2: katalab.v1.CheckSolutionResponse.result:type_name -> katalab.v1.RunResult
-	8, // 3: katalab.v1.RunWaiting.estimate:type_name -> google.protobuf.Duration
-	0, // 4: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
-	7, // 5: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
-	1, // 6: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
-	8, // 7: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
-	2, // 8: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
-	3, // 9: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
-	9, // [9:10] is the sub-list for method output_type
-	8, // [8:9] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	4,  // 0: katalab.v1.CheckSolutionResponse.waiting:type_name -> katalab.v1.RunWaiting
+	5,  // 1: katalab.v1.CheckSolutionResponse.started:type_name -> katalab.v1.RunStarted
+	6,  // 2: katalab.v1.CheckSolutionResponse.result:type_name -> katalab.v1.RunResult
+	9,  // 3: katalab.v1.RunWaiting.estimate:type_name -> google.protobuf.Duration
+	0,  // 4: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
+	8,  // 5: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
+	7,  // 6: katalab.v1.RunResult.cases:type_name -> katalab.v1.RunCase
+	1,  // 7: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
+	9,  // 8: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
+	2,  // 9: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
+	3,  // 10: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
+	10, // [10:11] is the sub-list for method output_type
+	9,  // [9:10] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_run_proto_init() }
@@ -645,7 +803,7 @@ func file_katalab_v1_run_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_run_proto_rawDesc), len(file_katalab_v1_run_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

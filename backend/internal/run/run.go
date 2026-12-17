@@ -6,6 +6,7 @@ package run
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -30,6 +31,8 @@ type Exercise struct {
 	// Files the program reads, and warnings that do not count.
 	Files map[string]string
 	Relax []string
+	// Problem is set for a problem of the algorithms course (spec 009).
+	Problem *Problem
 }
 
 // Job is what a runner gets.
@@ -43,6 +46,11 @@ type Job struct {
 type Result struct {
 	Verdict, Limit string
 	Steps          []Step
+	// For a problem: each case that ran, how many passed of how many, and
+	// the first that failed.
+	Cases         []CaseResult
+	Passed, Total int
+	Failed        int
 }
 
 // Step is one command the runner ran.
@@ -56,6 +64,8 @@ type Step struct {
 type Status struct {
 	Ready    bool
 	Capacity int
+	// Languages it checks; empty for a runner from before Go and Python.
+	Languages []string
 }
 
 // Runner checks jobs on some machine.
@@ -84,6 +94,10 @@ type Progress func(Outlook) error
 // Service checks solutions. Its line lives in memory, as the service is one
 // process; a restart loses who waits.
 type Service struct {
+	// Nonce makes the marker of a harness's lines; it must not be guessable
+	// from the source. Set by the wiring.
+	Nonce func() string
+
 	catalogue Catalogue
 	recorder  Recorder
 	runners   []Runner
@@ -92,6 +106,8 @@ type Service struct {
 	mu      sync.Mutex
 	line    *Line
 	entries map[*Ticket]entry
+	// languages of each runner, by its place.
+	languages map[int][]string
 	// usual is how long a run of each language takes.
 	usual map[string]time.Duration
 	asked time.Time
@@ -117,8 +133,13 @@ var (
 // it stands.
 // address is the caller's network address, for the limits of guests.
 // reviewFor is set for a review run: the exercise the review is for.
-func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source, reviewFor string, progress Progress) (Result, error) {
-	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, progress)
+// submit: for a problem, every case runs and may solve it; otherwise only
+// the examples run, and nothing is noted.
+func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source, reviewFor string, submit bool, progress Progress) (Result, error) {
+	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, submit, progress)
+	if e, _ := s.catalogue.Exercise(exercise); e.Problem != nil && !submit {
+		return res, err
+	}
 	if err == nil {
 		// Also if the page was closed in the last moment.
 		err = s.recorder.Ran(context.WithoutCancel(ctx), actor, exercise, res.Verdict == Solved, reviewFor)
@@ -132,11 +153,11 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exerci
 func (s *Service) Passes(ctx context.Context, actor kernel.Actor, address, exercise, source string) (bool, error) {
 	beside := actor.ID
 	beside[0] ^= 0xff
-	res, err := s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, func(Outlook) error { return nil })
+	res, err := s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, true, func(Outlook) error { return nil })
 	return res.Verdict == Solved, err
 }
 
-func (s *Service) check(ctx context.Context, who Who, exercise, source string, progress Progress) (Result, error) {
+func (s *Service) check(ctx context.Context, who Who, exercise, source string, submit bool, progress Progress) (Result, error) {
 	e, ok := s.catalogue.Exercise(exercise)
 	if !ok {
 		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
@@ -173,7 +194,10 @@ func (s *Service) check(ctx context.Context, who Who, exercise, source string, p
 			}
 		}
 		if runner != nil {
-			return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+			if e.Problem == nil {
+				return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+			}
+			return s.problem(ctx, t, runner, e, source, submit)
 		}
 		select {
 		case <-ctx.Done():
@@ -210,6 +234,35 @@ func (s *Service) run(ctx context.Context, t *Ticket, r Runner, j Job) (Result, 
 		return Result{}, errLost
 	}
 	return res, err
+}
+
+func (s *Service) nonce() string {
+	if s.Nonce == nil {
+		return "0"
+	}
+	return s.Nonce()
+}
+
+// problem runs the learner's function in the harness of its language.
+func (s *Service) problem(ctx context.Context, t *Ticket, r Runner, e Exercise, source string, submit bool) (Result, error) {
+	var cases []int
+	for i, c := range e.Problem.Cases {
+		if submit || c.Example {
+			cases = append(cases, i)
+		}
+	}
+	marker := "KATALAB-" + s.nonce()
+	h, err := compose(e.Language, source, *e.Problem, cases, marker)
+	if err != nil {
+		return Result{}, err
+	}
+	job := e
+	job.Files = h.files
+	res, err := s.run(ctx, t, r, Job{Exercise: job, Source: h.source})
+	if err != nil {
+		return Result{}, err
+	}
+	return judge(*e.Problem, cases, res, marker, submit), nil
 }
 
 // Waiting is the length of the line, for the log.
@@ -292,6 +345,23 @@ func (s *Service) look(t *Ticket) (o Outlook, r Runner, ready bool) {
 	return o, nil, s.line.Ready()
 }
 
+// Languages returns the languages some runner that is ready checks.
+func (s *Service) Languages(ctx context.Context) []string {
+	s.askRunners(ctx)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var all []string
+	for _, list := range s.languages {
+		for _, l := range list {
+			if !slices.Contains(all, l) {
+				all = append(all, l)
+			}
+		}
+	}
+	slices.Sort(all)
+	return all
+}
+
 // askRunners asks every runner how it is, unless that was just done.
 func (s *Service) askRunners(ctx context.Context) {
 	s.mu.Lock()
@@ -309,6 +379,16 @@ func (s *Service) askRunners(ctx context.Context) {
 			s.mu.Lock()
 			defer s.mu.Unlock()
 			s.line.SetRunner(i, err == nil && st.Ready, st.Capacity)
+			if s.languages == nil {
+				s.languages = map[int][]string{}
+			}
+			s.languages[i] = nil
+			if err == nil && st.Ready {
+				s.languages[i] = st.Languages
+				if len(st.Languages) == 0 {
+					s.languages[i] = []string{"rust", "c"}
+				}
+			}
 			s.advance()
 		})
 	}

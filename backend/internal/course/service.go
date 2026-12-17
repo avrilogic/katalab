@@ -2,6 +2,8 @@ package course
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"time"
 	"uuid"
 
@@ -16,6 +18,24 @@ type Service struct {
 	// Announcer may be nil; then the other pages learn of a change when they
 	// load again.
 	Announcer Announcer
+	// Languages may be nil. It names the languages the runners check now;
+	// a problem is offered in those only.
+	Languages func(ctx context.Context) []string
+}
+
+// available filters the languages of a problem by what the runners check.
+func (s *Service) available(ctx context.Context, all []string) []string {
+	if s.Languages == nil {
+		return all
+	}
+	now := s.Languages(ctx)
+	var out []string
+	for _, l := range all {
+		if slices.Contains(now, l) {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 // saved has the store keep w and tells the other pages.
@@ -36,7 +56,9 @@ type Overview struct {
 	Continue map[string]string
 	// Latest is the course the actor worked on last; empty for a new one.
 	Latest string
-	Areas  []Area
+	// Languages of the problems courses, as far as the runners check them.
+	Languages map[string][]string
+	Areas     []Area
 	// Concepts are those the exercises name.
 	Concepts   []Concept
 	Explainers []Explainer
@@ -51,6 +73,12 @@ func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, e
 	o := Overview{Courses: s.Catalogue.Courses(), States: map[string]State{}, Continue: map[string]string{}}
 	o.Areas, o.Concepts = s.Catalogue.Concepts()
 	o.Explainers = s.Catalogue.Explainers()
+	o.Languages = map[string][]string{}
+	for _, c := range o.Courses {
+		if c.Kind == "problems" {
+			o.Languages[c.ID] = s.available(ctx, []string{"rust", "c", "go", "python"})
+		}
+	}
 	var latest time.Time
 	for _, c := range o.Courses {
 		list := exercises(c)
@@ -58,6 +86,24 @@ func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, e
 		for i, e := range list {
 			w := works[e.ID]
 			o.States[e.ID] = w.StateFor(e.Source)
+			if e.Problem != nil {
+				// A problem counts once, solved in any language (FR-012).
+				w, o.States[e.ID] = Data{}, Untouched
+				for _, l := range e.Problem.Languages {
+					v := works[e.Problem.Variant(c.ID, l)]
+					switch v.StateFor("") {
+					case Solved:
+						o.States[e.ID] = Solved
+					case Started:
+						if o.States[e.ID] != Solved {
+							o.States[e.ID] = Started
+						}
+					}
+					if v.ChangedAt.After(w.ChangedAt) {
+						w.ChangedAt = v.ChangedAt
+					}
+				}
+			}
 			if !w.ChangedAt.IsZero() && !w.ChangedAt.Before(at) {
 				last, at = i, w.ChangedAt
 			}
@@ -92,11 +138,17 @@ func proceed(list []Exercise, states map[string]State, last int) string {
 	return ""
 }
 
-// Open returns an exercise and what the actor has for it.
+// Open returns an exercise and what the actor has for it. A problem names
+// only the languages the runners check now.
 func (s *Service) Open(ctx context.Context, actor kernel.Actor, id string) (Exercise, *Work, error) {
 	e, ok := s.Catalogue.Exercise(id)
 	if !ok {
 		return Exercise{}, nil, kernel.Fail(kernel.NotFound, "there is no exercise %q", id)
+	}
+	if e.Problem != nil {
+		p := *e.Problem
+		p.Languages = s.available(ctx, p.Languages)
+		e.Problem = &p
 	}
 	w, err := s.Store.Get(ctx, actor, e)
 	return e, w, err
@@ -156,11 +208,31 @@ func (s *Service) Adopt(ctx context.Context, actor, guest kernel.Actor) (int, er
 	return len(works), s.Store.ForgetGuest(ctx, guest)
 }
 
-// Solution returns the model solution.
-func (s *Service) Solution(ctx context.Context, actor kernel.Actor, id string) (string, error) {
+// Solution returns the model solution, and for a problem the explanation
+// of its idea.
+func (s *Service) Solution(ctx context.Context, actor kernel.Actor, id string) (source, explanation string, err error) {
 	e, w, err := s.Open(ctx, actor, id)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
-	return w.Solution(e)
+	if source, err = w.Solution(e); err == nil && e.Problem != nil {
+		explanation = e.Problem.Explanation
+	}
+	return source, explanation, err
+}
+
+// SolvedIn returns the languages in which the actor has solved a problem.
+func (s *Service) SolvedIn(ctx context.Context, actor kernel.Actor, e Exercise) ([]string, error) {
+	if e.Problem == nil {
+		return nil, nil
+	}
+	works, err := s.Store.List(ctx, actor)
+	course, _, _ := strings.Cut(e.ID, "/")
+	var out []string
+	for _, l := range e.Problem.Languages {
+		if !works[e.Problem.Variant(course, l)].SolvedAt.IsZero() {
+			out = append(out, l)
+		}
+	}
+	return out, err
 }

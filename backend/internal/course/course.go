@@ -18,6 +18,8 @@ type Course struct {
 	ID, Name, Description, Language string
 	Origin, License, Credits        string
 	Lessons                         []Lesson
+	// Kind is "exercises" or, for the algorithms course, "problems" (spec 009).
+	Kind string
 }
 
 // Lesson is a group of exercises with an introduction in Markdown.
@@ -36,7 +38,26 @@ type Exercise struct {
 	Source, Solution string
 	// Concepts it trains, the main one first.
 	Concepts []string
+	// Problem is set for a problem: on a summary in a lesson, whose id has no
+	// language, and on each of its languages, which are the exercises that
+	// are opened, saved and solved (algorithms/<problem>/<language>).
+	Problem *Problem
 }
+
+// Problem is what a problem of the algorithms course adds.
+type Problem struct {
+	ID, Title, Difficulty, Classic, Limits string
+	Languages                              []string
+	Examples                               []Example
+	// Explanation of the idea, shown with the solution.
+	Explanation string
+}
+
+// Example is a case shown on the page.
+type Example struct{ Input, Expected, Explanation string }
+
+// Variant is the exercise id of a problem in one language.
+func (p Problem) Variant(course, language string) string { return course + "/" + p.ID + "/" + language }
 
 // Area is a group of concepts.
 type Area struct{ ID, Name, About string }
@@ -142,7 +163,8 @@ func (w *Work) Solve(now time.Time) bool {
 	return true
 }
 
-// Solution returns the model solution to who has solved the exercise.
+// Solution returns the model solution to who has solved the exercise; for a
+// problem, in the language of this work (FR-013).
 func (w *Work) Solution(e Exercise) (string, error) {
 	if w.State() != Solved {
 		return "", kernel.Fail(kernel.Precondition, "the solution appears once you have solved the exercise")

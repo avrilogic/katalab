@@ -1,0 +1,19 @@
+{
+  "title": "Badge Reuse",
+  "difficulty": "easy",
+  "classic": "contains duplicate (hash set)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "has_repeat",
+  "params": [
+    {
+      "name": "badges",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 numbers, each between -10^9 and 10^9."
+}

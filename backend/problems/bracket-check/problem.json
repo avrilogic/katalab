@@ -1,0 +1,20 @@
+{
+  "title": "Bracket Check",
+  "difficulty": "easy",
+  "classic": "valid parentheses (stack)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "balanced",
+  "params": [
+    {
+      "name": "code",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 100,000 characters of ASCII."
+}

@@ -62,4 +62,7 @@ message GetStatusResponse {
   int32 capacity = 3;
   // Sandboxes that exist at the moment.
   int32 sandboxes = 4;
+  // The languages it can check. A runner from before Go and Python names
+  // none; it has Rust and C.
+  repeated string languages = 5;
 }

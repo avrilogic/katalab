@@ -156,6 +156,9 @@ type step struct {
 }
 
 // File is the name compilers show in their messages.
+// Languages are those the sandbox has, as the runner names them.
+var Languages = []Language{Rust, C, Go, Python}
+
 var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py"}
 
 // goEnv is the environment of the go command: the read-only build cache of
@@ -184,9 +187,16 @@ func steps(j Job) []step {
 	src := file[j.Language]
 	switch j.Language {
 	case Go:
+		// Files of Go are built along: the harness of a problem is one.
+		srcs := []string{src}
+		for _, name := range slices.Sorted(maps.Keys(j.Files)) {
+			if strings.HasSuffix(name, ".go") {
+				srcs = append(srcs, name)
+			}
+		}
 		return []step{
-			{Build, append(slices.Clone(goEnv), "go", "build", "-o", "program", src), DoesNotCompile},
-			{Lint, append(slices.Clone(goEnv), "go", "vet", src), LintFailed},
+			{Build, slices.Concat(goEnv, []string{"go", "build", "-o", "program"}, srcs), DoesNotCompile},
+			{Lint, slices.Concat(goEnv, []string{"go", "vet"}, srcs), LintFailed},
 			{Run, []string{"./program"}, ProgramFailed},
 		}
 	case Python:
