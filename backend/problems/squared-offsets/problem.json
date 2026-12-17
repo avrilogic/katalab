@@ -1,0 +1,20 @@
+{
+  "title": "Squared Offsets",
+  "difficulty": "easy",
+  "classic": "squares of a sorted array (two pointers)",
+  "concepts": [
+    "collections",
+    "numbers"
+  ],
+  "function": "sorted_squares",
+  "params": [
+    {
+      "name": "offsets",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 10,000 offsets between -10^6 and 10^6, sorted from smallest to largest."
+}

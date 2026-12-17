@@ -1,0 +1,27 @@
+{
+  "title": "The Largest Banner",
+  "difficulty": "hard",
+  "classic": "largest rectangle in a histogram (monotonic stack)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "largest_banner",
+  "params": [
+    {
+      "name": "heights",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 stalls of height 0 to 10^4.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 700,
+    "go": 250,
+    "c": 250,
+    "cpp": 1430
+  }
+}

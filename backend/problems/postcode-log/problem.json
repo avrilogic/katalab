@@ -1,0 +1,19 @@
+{
+  "title": "Each Postcode Once",
+  "difficulty": "easy",
+  "classic": "remove duplicates from sorted array (two pointers)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "distinct_codes",
+  "params": [
+    {
+      "name": "codes",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 10,000 codes between -10^9 and 10^9, sorted from smallest to largest."
+}

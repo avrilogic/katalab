@@ -1,0 +1,27 @@
+{
+  "title": "Rain Between the Crates",
+  "difficulty": "hard",
+  "classic": "trapping rain water (two pointers)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "trapped_water",
+  "params": [
+    {
+      "name": "stacks",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 stacks of 0 to 10^4 crates each.",
+  "complexity": "O(n)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 380,
+    "go": 250,
+    "c": 250,
+    "cpp": 250
+  }
+}

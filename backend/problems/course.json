@@ -10,7 +10,13 @@
       "problems": [
         "badge-reuse",
         "anagram-tags",
-        "parcel-pair"
+        "parcel-pair",
+        "others-product",
+        "serial-run",
+        "grid-referee",
+        "exact-climb",
+        "spice-blends",
+        "clear-winner"
       ]
     },
     {
@@ -22,7 +28,12 @@
       "problems": [
         "mirror-sign",
         "sorted-pair",
-        "widest-tank"
+        "widest-tank",
+        "zero-trios",
+        "rain-crates",
+        "squared-offsets",
+        "postcode-log",
+        "raft-trips"
       ]
     },
     {
@@ -34,7 +45,12 @@
       "problems": [
         "bracket-check",
         "rpn-calc",
-        "warmer-days"
+        "warmer-days",
+        "crate-stack",
+        "bike-convoys",
+        "banner-wall",
+        "tidy-path",
+        "bumper-carts"
       ]
     },
     {

@@ -1,0 +1,20 @@
+{
+  "title": "Puzzle Page Referee",
+  "difficulty": "medium",
+  "classic": "valid sudoku (hash sets per row, column and box)",
+  "concepts": [
+    "collections",
+    "bits"
+  ],
+  "function": "fits_rules",
+  "params": [
+    {
+      "name": "grid",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Always 9 × 9 squares, each 0 (empty) or a digit 1 to 9."
+}

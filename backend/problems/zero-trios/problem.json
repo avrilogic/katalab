@@ -1,0 +1,27 @@
+{
+  "title": "Neutral Trios",
+  "difficulty": "medium",
+  "classic": "3sum (sorting and two pointers)",
+  "concepts": [
+    "collections"
+  ],
+  "function": "neutral_trios",
+  "params": [
+    {
+      "name": "charges",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 3,000 charges between -10^5 and 10^5.",
+  "complexity": "O(n²)",
+  "limits_ms": {
+    "rust": 1020,
+    "python": 8900,
+    "go": 560,
+    "c": 760,
+    "cpp": 1750
+  }
+}
