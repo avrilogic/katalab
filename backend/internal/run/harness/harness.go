@@ -618,6 +618,16 @@ func cString(s string) string {
 	return b.String()
 }
 
+// cppInt is a long long literal; the smallest one is written as an
+// expression, as its digits alone do not fit and g++ warns.
+func cppInt(v any) string {
+	n := num(v)
+	if n == "-9223372036854775808" {
+		return "(-9223372036854775807LL - 1)"
+	}
+	return n + "LL"
+}
+
 func cInt(v any) string {
 	n := num(v)
 	if n == "-9223372036854775808" {
@@ -897,11 +907,11 @@ func (h harness) cppValue(t string, v any) string {
 		return fmt.Sprintf("katalab_ints(%d, %dLL, %dLL, UINT64_C(%d))", g.Ints, g.Min, g.Max, g.Seed)
 	}
 	ints := func(x any) string {
-		return "std::vector<long long>{" + strings.Join(list(x, func(y any) string { return num(y) + "LL" }), ", ") + "}"
+		return "std::vector<long long>{" + strings.Join(list(x, func(y any) string { return cppInt(y) }), ", ") + "}"
 	}
 	switch t {
 	case "int":
-		return num(v) + "LL"
+		return cppInt(v)
 	case "bool":
 		return strconv.FormatBool(boolean(v))
 	case "string":
@@ -919,7 +929,7 @@ func (h harness) cppValue(t string, v any) string {
 			if x == nil {
 				return "0LL"
 			}
-			return num(x) + "LL"
+			return cppInt(x)
 		})
 		present := list(v, func(x any) string { return strconv.FormatBool(x != nil) })
 		return "katalab_tree(std::vector<long long>{" + strings.Join(vals, ", ") + "}, std::vector<bool>{" + strings.Join(present, ", ") + "})"

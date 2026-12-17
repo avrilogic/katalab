@@ -48,6 +48,7 @@ var everything = krun.Problem{
 	Cases: []krun.Case{
 		{Args: []json.RawMessage{raw("[1,2,3]"), raw(`["a","b"]`), raw("[[7,8],[9,10]]"), raw("true"), raw(`"héllo \"x\"\n"`), raw("-4")}, Expected: raw("[2,2,7,1,11]")},
 		{Args: []json.RawMessage{raw("[]"), raw("[]"), raw("[]"), raw("false"), raw(`""`), raw("9223372036854775807")}, Expected: raw("[9223372036854775807,0,-1,0,0]")},
+		{Args: []json.RawMessage{raw("[]"), raw("[]"), raw("[]"), raw("false"), raw(`""`), raw("-9223372036854775808")}, Expected: raw("[-9223372036854775808,0,-1,0,0]")},
 	},
 }
 
@@ -461,7 +462,11 @@ func TestHarnesses(t *testing.T) {
 	}{{everything, combine}, {walking, walk}, {turning, turn}, {transposing, transpose}} {
 		for language, source := range c.sources {
 			t.Run(c.p.Function+" in "+language, func(t *testing.T) {
-				src, files, err := harness.Writer{}.Compose(language, source, c.p, []int{0, 1}, "KATALAB-7f3a")
+				cases := []int{0, 1}
+				if len(c.p.Cases) > 2 {
+					cases = append(cases, 2)
+				}
+				src, files, err := harness.Writer{}.Compose(language, source, c.p, cases, "KATALAB-7f3a")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -473,8 +478,8 @@ func TestHarnesses(t *testing.T) {
 				if res.Verdict != krun.Solved {
 					t.Fatalf("%s\n%s\n%s", res.Verdict, out, src)
 				}
-				judged := krun.Judged(c.p, language, []int{0, 1}, res, "KATALAB-7f3a", false)
-				if judged.Verdict != krun.Solved || judged.Passed != 2 {
+				judged := krun.Judged(c.p, language, cases, res, "KATALAB-7f3a", false)
+				if judged.Verdict != krun.Solved || judged.Passed != len(cases) {
 					t.Errorf("%s, %d passed: %+v", judged.Verdict, judged.Passed, judged.Cases)
 				}
 				if language == "python" && c.p.Function == "combine" && !strings.Contains(judged.Steps[len(judged.Steps)-1].Output, "debugging") {
