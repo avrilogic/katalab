@@ -1,7 +1,8 @@
 # Privacy notice: the added sentence (FR-015)
 
-**Status**: draft, waits for Jean. The privacy notice is the operator's text
-(`KATALAB_LEGAL_DIR`, not in this repo); nothing here is published.
+**Status**: approved by Jean on 2026-12-17 ("ich gebe das frei") and put into
+`legal/privacy.md` (sections 5 and 7 and the English summary), worded with
+"Sie" like the rest of the notice.
 
 Proposed addition to the section about what KataLab stores for members:
 

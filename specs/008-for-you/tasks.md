@@ -12,7 +12,8 @@
 - [X] T008 Pages: concept list and map, concept page, concepts on the exercise page, explainers on the concept page, navigation
 - [X] T009 API tests for every acceptance scenario of stories 1 and 2; browser test of map and concept page
 - [X] T010 Documentation `docu/practice.md`, architecture; draft of the privacy sentence (FR-015, Jean has to approve it)
-- [ ] T011 Jean reviews the tags (`tags-review.md`) and the privacy sentence
+- [ ] T011 Jean reviews the tags (`tags-review.md`)
+- [X] T011a Jean approved the privacy sentence (2026-12-17); it is in `legal/privacy.md`, section 5, with the For You sentence in section 7
 
 ## Step 2: what matters, today's list (stories 3, 4)
 

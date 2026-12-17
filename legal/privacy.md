@@ -59,6 +59,16 @@ wann Sie sie zuletzt geändert und zuerst gelöst haben. Das Cookie
 `katalab_session` hält Sie 30 Tage angemeldet. Die Daten liegen auf meinem
 eigenen Server. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
+**Lernprofil.** Aus dem, was Sie in den Übungen tun (Läufe und ob sie
+bestanden haben, geöffnete Hinweise und wie viele Fragen Sie dem Tutor
+gestellt haben, nicht deren Text), leitet KataLab ab, wie gut Sie jedes
+Konzept beherrschen, und zeigt es Ihnen auf Ihrer Konzeptkarte. Niemand sonst
+sieht es, auch Administratoren nicht. Sie können es auf der Karte jederzeit
+neu beginnen; es wird mit Ihrem Konto gelöscht. Es wird nur auf meinem Server
+berechnet und an niemanden übermittelt. Dazu gehören auch Ihre Einstellungen
+unter „What matters to me“ und Ihre Listen unter „For you“. Rechtsgrundlage
+ist Art. 6 Abs. 1 lit. b DSGVO.
+
 **E-Mails** bekommen Sie nur zur Bestätigung der Adresse und wenn jemand für
 Ihre Adresse ein neues Passwort anfordert. Sie gehen über meinen eigenen
 Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
@@ -90,7 +100,9 @@ Frage nennt die Seite den Anbieter und bittet um Ihre Zustimmung.
 **An den Anbieter gehen** Ihre Frage und das bisherige Gespräch zu dieser Übung,
 die Übung, Ihr Code und die letzte Ausgabe. Ihr Name, Ihre E-Mail-Adresse und
 Ihre IP-Adresse gehen nicht dorthin. Schreiben Sie bitte nichts Persönliches in
-Code und Fragen. Anbieter ist zurzeit Anthropic (Anthropic PBC, San Francisco,
+Code und Fragen. Fragen Sie den Tutor auf der Seite „For you“, bekommt er statt
+einer Übung Ihre Konzeptkarte, Ihre Einstellungen unter „What matters to me“
+und Ihre Liste des Tages, sonst nichts über Sie. Anbieter ist zurzeit Anthropic (Anthropic PBC, San Francisco,
 USA); es gilt die
 [Datenschutzerklärung von Anthropic](https://www.anthropic.com/legal/privacy).
 Dabei werden Daten in die USA übertragen.
@@ -131,6 +143,13 @@ can do yourself at any time; encrypted backups keep it for up to eight days
 more. Signing in with Google is optional and gives me
 your name, address and an identifier. The AI tutor is optional: after you agree,
 your questions, your code and its output go to Anthropic in the USA, without
-your name or address; conversations are deleted after 30 days.
+your name or address; conversations are deleted after 30 days. Asked on the
+For You page, the tutor gets your concept map, your settings under "What
+matters to me" and your list of the day instead of an exercise.
+From what you do in the exercises (runs and whether they passed, opened hints,
+how many questions you asked the tutor, not their text), KataLab derives how
+well you master each concept and shows it to you on your concept map. Nobody
+else sees it, administrators included; you can start it again at any time, it
+is deleted with your account, and it is computed on my server only.
 A picture you mark as helpful may be shown to others, without your name. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).
