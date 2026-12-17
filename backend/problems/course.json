@@ -1,7 +1,7 @@
 {
   "id": "algorithms",
   "name": "Algorithms",
-  "description": "Problems on data structures and algorithms in Rust, C, Go and Python, ordered by pattern. Every text and test is written for KataLab.",
+  "description": "Problems on data structures and algorithms in Rust, C, Go, Python and C++, ordered by pattern. Every text and test is written for KataLab.",
   "patterns": [
     {
       "id": "arrays-hashing",

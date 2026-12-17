@@ -95,7 +95,7 @@
 	{/if}
 	{#if course.kind === 'problems'}
 		<p class="mt-8 text-sm text-muted-foreground">
-			Every problem can be solved in Rust, C, Go and Python; it counts once, in whichever you solve it. The texts and tests are written for KataLab.
+			Every problem can be solved in Rust, C, Go, Python and C++; it counts once, in whichever you solve it. The texts and tests are written for KataLab.
 		</p>
 	{:else}
 	<p class="mt-8 text-sm text-muted-foreground">
