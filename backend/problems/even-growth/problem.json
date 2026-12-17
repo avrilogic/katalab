@@ -1,0 +1,20 @@
+{
+  "title": "Evenly Grown",
+  "difficulty": "easy",
+  "classic": "balanced binary tree",
+  "concepts": [
+    "structs-enums",
+    "option"
+  ],
+  "function": "evenly_grown",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 2,000 branches; the tree is at most 40 levels deep."
+}

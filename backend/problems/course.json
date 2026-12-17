@@ -83,7 +83,13 @@
       "problems": [
         "tree-height",
         "same-shape",
-        "level-sums"
+        "level-sums",
+        "cave-span",
+        "even-growth",
+        "sorted-archive",
+        "east-view",
+        "kth-ticket",
+        "ridge-route"
       ]
     },
     {
@@ -95,7 +101,12 @@
       "problems": [
         "prefix-count",
         "common-prefix",
-        "root-words"
+        "root-words",
+        "puzzle-words",
+        "wild-letters",
+        "music-strip",
+        "seed-xor",
+        "short-handles"
       ]
     },
     {
@@ -107,7 +118,12 @@
       "problems": [
         "kth-loudest",
         "last-stone",
-        "top-k-frequent"
+        "top-k-frequent",
+        "nearest-scooters",
+        "nozzle-cooldown",
+        "median-board",
+        "sensor-merge",
+        "splice-ropes"
       ]
     },
     {

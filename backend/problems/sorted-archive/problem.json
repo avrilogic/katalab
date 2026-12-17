@@ -1,0 +1,20 @@
+{
+  "title": "Archive in Order",
+  "difficulty": "medium",
+  "classic": "validate binary search tree",
+  "concepts": [
+    "structs-enums",
+    "numbers"
+  ],
+  "function": "in_order",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "bool"
+  },
+  "limits": "Up to 2,000 boxes, at most 40 levels; numbers between -(2^63 - 1) and 2^63 - 1."
+}

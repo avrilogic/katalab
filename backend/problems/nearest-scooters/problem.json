@@ -1,0 +1,36 @@
+{
+  "title": "Nearest Scooters",
+  "difficulty": "medium",
+  "classic": "k closest points to the origin (heap)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "nearest_scooters",
+  "params": [
+    {
+      "name": "xs",
+      "type": "int[]"
+    },
+    {
+      "name": "ys",
+      "type": "int[]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 100,000 scooters; coordinates between -10^6 and 10^6; 1 ≤ k ≤ the number of scooters.",
+  "complexity": "O(n log k)",
+  "limits_ms": {
+    "rust": 250,
+    "python": 900,
+    "go": 250,
+    "c": 250,
+    "cpp": 4850
+  }
+}

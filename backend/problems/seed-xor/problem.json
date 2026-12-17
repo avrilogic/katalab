@@ -1,0 +1,28 @@
+{
+  "title": "Most Different Seeds",
+  "difficulty": "medium",
+  "classic": "maximum xor of two numbers (bitwise trie)",
+  "concepts": [
+    "bits",
+    "collections"
+  ],
+  "function": "widest_xor",
+  "params": [
+    {
+      "name": "seeds",
+      "type": "int[]"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 100,000 seeds between 0 and 10^12.",
+  "complexity": "O(n · 40)",
+  "limits_ms": {
+    "rust": 5730,
+    "python": 9990,
+    "go": 2260,
+    "c": 3140,
+    "cpp": 14800
+  }
+}

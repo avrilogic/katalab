@@ -1,0 +1,24 @@
+{
+  "title": "Crossword Helper",
+  "difficulty": "medium",
+  "classic": "add and search words with wildcards (trie)",
+  "concepts": [
+    "strings",
+    "structs-enums"
+  ],
+  "function": "pattern_hits",
+  "params": [
+    {
+      "name": "words",
+      "type": "string[]"
+    },
+    {
+      "name": "patterns",
+      "type": "string[]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 5,000 words and 5,000 patterns of 1 to 20 characters; words use a to z, patterns also '.', at most 3 dots each."
+}

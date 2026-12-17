@@ -1,0 +1,20 @@
+{
+  "title": "Best Ridge Route",
+  "difficulty": "hard",
+  "classic": "binary tree maximum path sum",
+  "concepts": [
+    "structs-enums",
+    "numbers"
+  ],
+  "function": "best_route",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "1 to 2,000 huts, at most 40 levels; scores between -1,000 and 1,000."
+}
