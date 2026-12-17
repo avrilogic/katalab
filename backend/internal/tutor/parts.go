@@ -21,6 +21,12 @@ type Parts struct {
 	Pictures []Picture `json:"pictures,omitempty"`
 	// ChangeLost: there was a change that did not fit the code.
 	ChangeLost bool `json:"changeLost,omitempty"`
+	// Review of a design (spec 010); ReviewLost: a review was asked for, but
+	// the answer had none in a usable form.
+	Review     *Review `json:"review,omitempty"`
+	ReviewLost bool    `json:"reviewLost,omitempty"`
+	// Diagram is a changed diagram the model suggests for a design task.
+	Diagram *Diagram `json:"diagram,omitempty"`
 }
 
 // Check says how the run of a change went.
@@ -148,7 +154,7 @@ const (
 )
 
 var (
-	opens  = regexp.MustCompile("^\\s*```\\s*(change|insert|picture)\\b\\s*(.*)$")
+	opens  = regexp.MustCompile("^\\s*```\\s*(change|insert|picture|review|diagram)\\b\\s*(.*)$")
 	closes = regexp.MustCompile("^\\s*```\\s*$")
 	span   = regexp.MustCompile(`^(?:lines?\s+)?(\d{1,5})(?:\s*-\s*(\d{1,5}))?$`)
 	number = regexp.MustCompile(`^\s*\d+\| ?`)
@@ -156,8 +162,8 @@ var (
 
 // parse takes the blocks out of an answer to a question about source. What
 // the function may not do is dropped. saved are the finished pictures the
-// model could choose from; used are those it took.
-func parse(answer, source string, f Function, saved []Offered) (said string, parts Parts, used []Offered) {
+// model could choose from; used are those it took. d is set for a design task.
+func parse(answer, source string, f Function, saved []Offered, d *Design) (said string, parts Parts, used []Offered) {
 	var words []string
 	var edits []Edit
 	lines := strings.Split(source, "\n")
@@ -178,6 +184,21 @@ func parse(answer, source string, f Function, saved []Offered) (said string, par
 		}
 		body := rest[:end]
 		rest = rest[end+1:]
+		switch m[1] {
+		case "review":
+			if d != nil && f.Place == AtReview && parts.Review == nil {
+				parts.Review, _ = readReview(strings.Join(body, "\n"), d)
+			}
+			continue
+		case "diagram":
+			if d != nil && (f.Place == AtReview || f.Place == AtQuestion) && parts.Diagram == nil {
+				parts.Diagram, _ = readDiagram(strings.Join(body, "\n"), d)
+			}
+			continue
+		}
+		if d != nil {
+			continue // code and pictures belong to exercises with code
+		}
 		if m[1] == "picture" {
 			if !f.MayDraw || len(parts.Pictures) == maxPictures {
 				continue
@@ -197,6 +218,9 @@ func parse(answer, source string, f Function, saved []Offered) (said string, par
 			continue
 		}
 		edits = append(edits, e)
+	}
+	if d != nil && f.Place == AtReview && parts.Review == nil {
+		parts.ReviewLost = true
 	}
 	if f.MayChange && (broken || len(edits) > 0) {
 		if c, ok := newChange(edits, lines); ok && !broken {

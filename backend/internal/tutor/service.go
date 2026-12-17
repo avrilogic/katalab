@@ -29,6 +29,9 @@ type Service struct {
 	// Counted may be nil. It is told of every question that was paid for,
 	// for the concept map; never of its text.
 	Counted func(ctx context.Context, actor kernel.Actor, exercise string)
+	// Reviewed may be nil. It is told of a review of a design task that found
+	// every must-have covered.
+	Reviewed func(ctx context.Context, actor kernel.Actor, exercise string) error
 	// Coach may be nil; then nothing is offered on For You. It returns the
 	// learner's progress as text: concept map, what matters, today's list.
 	Coach func(ctx context.Context, actor kernel.Actor) (string, error)
@@ -168,6 +171,12 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 	if (exercise == ForYou) != (f.Place == AtForYou) {
 		return Message{}, kernel.Fail(kernel.Invalid, "this function belongs to another page")
 	}
+	switch {
+	case e.Design != nil && f.Place != AtReview && f.Place != AtQuestion:
+		return Message{}, kernel.Fail(kernel.Invalid, "this function belongs to exercises with code")
+	case e.Design == nil && f.Place == AtReview:
+		return Message{}, kernel.Fail(kernel.Invalid, "this function belongs to design tasks")
+	}
 	if exercise == ForYou {
 		if e.Description, err = s.Coach(ctx, actor); err != nil {
 			return Message{}, err
@@ -195,19 +204,52 @@ func (s *Service) Ask(ctx context.Context, actor kernel.Actor, address, exercise
 		return Message{}, err
 	}
 	var saved []Offered
-	if f.MayDraw {
+	if f.MayDraw && e.Design == nil {
 		published, err := s.Store.Pictures(ctx, true)
 		if err != nil {
 			return Message{}, err
 		}
 		saved = offered(published, e)
 	}
-	call := Call{MaxOutput: f.MaxOutput, System: system(f, e, saved), Turns: turns(before, f, q)}
-	return s.answer(ctx, actor, address, exercise, f, set.choices(f), call, q, saved, ev)
+	call := Call{MaxOutput: f.MaxOutput, System: system(f, e, saved), Turns: turns(before, f, q, e.Design)}
+	weight := 1
+	if e.Design != nil {
+		call.System = designSystem(f, e)
+		if f.Place == AtReview {
+			weight = set.Settings.ReviewWeight
+		}
+	}
+	m, err := s.answer(ctx, actor, address, exercise, f, set.choices(f), call, q, saved, e.Design, weight, ev)
+	// A review that finds every must-have covered completes the task (story 4.2).
+	if r := m.Parts.Review; err == nil && r != nil && r.Done && s.Reviewed != nil {
+		if err := s.Reviewed(context.WithoutCancel(ctx), actor, exercise); err != nil {
+			return m, err
+		}
+	}
+	return m, err
+}
+
+// CanReview reports whether the actor can have a design reviewed now: the
+// tutor offers a review, and neither a limit nor a block stands in the way.
+// Otherwise a learner's own tick completes a task (spec 010, story 4.5).
+func (s *Service) CanReview(ctx context.Context, actor kernel.Actor) (bool, error) {
+	if s.Sealer == nil || actor.Guest {
+		return false, nil
+	}
+	set, err := s.Store.Set(ctx)
+	if err != nil || !slices.ContainsFunc(set.Offers(actor), func(f Function) bool { return f.Place == AtReview }) {
+		return false, err
+	}
+	now := s.Now()
+	b, err := s.Store.Spent(ctx, actor, since(now))
+	if err != nil {
+		return false, err
+	}
+	return set.Settings.Allow(Usage{At: now, Weight: set.Settings.ReviewWeight}, b) == nil, nil
 }
 
 // answer asks one model after the other until one speaks.
-func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exercise string, f Function, models []Choice, call Call, q Question, saved []Offered, ev Events) (Message, error) {
+func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exercise string, f Function, models []Choice, call Call, q Question, saved []Offered, d *Design, weight int, ev Events) (Message, error) {
 	var said strings.Builder
 	asked := false
 	// The question is kept only once it is paid for: a refused one leaves no
@@ -232,7 +274,7 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exerc
 	}
 	var err error
 	for n, c := range models {
-		_, err = s.pay(ctx, actor, Usage{Function: f.Name, Again: n > 0}, c, call, paid, words)
+		_, err = s.pay(ctx, actor, Usage{Function: f.Name, Again: n > 0, Weight: weight}, c, call, paid, words)
 		// Words that are out cannot be taken back, so nobody else goes on.
 		if err == nil || ctx.Err() != nil || said.Len() > 0 || refused(err) {
 			break
@@ -249,7 +291,7 @@ func (s *Service) answer(ctx context.Context, actor kernel.Actor, address, exerc
 	}
 	m := Message{ID: s.NewID(), ExerciseID: exercise, Answer: true, Incomplete: err != nil, CreatedAt: s.Now()}
 	var used []Offered
-	m.Text, m.Parts, used = parse(clean(said.String()), q.Source, f, saved)
+	m.Text, m.Parts, used = parse(clean(said.String()), q.Source, f, saved, d)
 	for _, o := range used {
 		if o.Saved != uuid.Nil() {
 			_ = s.Store.Shown(context.WithoutCancel(ctx), o.Saved) // only a number for the admins

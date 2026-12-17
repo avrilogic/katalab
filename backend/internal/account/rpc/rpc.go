@@ -40,6 +40,16 @@ var (
 		katalabv1connect.CourseServiceGetExerciseProcedure,
 		katalabv1connect.CourseServiceGetSolutionProcedure,
 		katalabv1connect.RunServiceCheckSolutionProcedure,
+		katalabv1connect.CourseServiceCompleteLessonProcedure,
+		katalabv1connect.CourseServiceTickDesignProcedure,
+		katalabv1connect.CourseServiceGetDesignExampleProcedure,
+	}
+	// welcoming are the calls of guests that leave a trace, like solving
+	// something; the first of them makes the guest's cookie.
+	welcoming = []string{
+		katalabv1connect.RunServiceCheckSolutionProcedure,
+		katalabv1connect.CourseServiceCompleteLessonProcedure,
+		katalabv1connect.CourseServiceTickDesignProcedure,
 	}
 )
 
@@ -105,7 +115,7 @@ func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 			return err
 		}
 		// Looking around leaves no trace; the first run needs a name.
-		if actor.ID == uuid.Nil() && spec.Procedure == katalabv1connect.RunServiceCheckSolutionProcedure {
+		if actor.ID == uuid.Nil() && slices.Contains(welcoming, spec.Procedure) {
 			var token string
 			if actor, token, err = h.Service.Welcome(ctx, h.client(ctx)); err != nil {
 				return err

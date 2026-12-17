@@ -27,7 +27,7 @@ describe('concepts', () => {
 
 	it('are named by every exercise, one to three, the main one first', async () => {
 		const { all: everything, concepts } = await catalogue(new Browser());
-		const all = everything.filter((e) => e.course !== 'algorithms');
+		const all = everything.filter((e) => e.course !== 'algorithms' && e.course !== 'system-design');
 		const ids = new Set(concepts.map((c) => c.id));
 		expect(all.length).toBe(175);
 		for (const e of all) {

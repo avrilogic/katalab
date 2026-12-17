@@ -1,0 +1,205 @@
+{
+  "title": "A rate limiter as a service",
+  "summary": "One shared service that hundreds of API servers ask, for every request, whether a client may go on.",
+  "product": "A public API is used by millions of clients, each with its own key and plan. To protect the servers and keep things fair, every request is checked first: has this client used up its allowance for this route? Hundreds of API servers ask the same shared limiter, so a client cannot get around its limit by landing on another server. The check sits in front of every request, so it must be fast and must not take the whole API down when it fails.",
+  "functional": [
+    "An API server asks for a client and a route whether the request may go on, and gets yes or no.",
+    "Limits are set per plan and per route, for example 10 requests a second with short bursts for free clients.",
+    "A refused client gets status 429 and is told when to try again.",
+    "Operators can change limits without deploying code."
+  ],
+  "nonfunctional": [
+    "The API serves 50,000 requests a second on average and three times that at the peak; every request is checked.",
+    "A check adds at most 5 ms to a request.",
+    "10 million client keys, spread over about 400 API servers that must all see the same counts.",
+    "When the limiter fails, the API keeps working in a way chosen per route."
+  ],
+  "prompts": {
+    "requirements": "What exactly is limited, by what key, and per which time? Write down what is in scope, what is not, and the numbers you assume.",
+    "estimates": "How many checks a second at the peak? How much memory do the counters need, and how many machines carry the load?",
+    "api": "What does an API server send to the limiter and what does it get back? What does the client see when it is refused?",
+    "data": "What is stored for one counter, where, and for how long? Where do the rules live?",
+    "diagram": "Draw the path of one request from the client through the check to the backend.",
+    "deep": "Pick one part and go deep, for example the algorithm and how two servers checking at the same moment cannot both take the last token.",
+    "tradeoffs": "What happens when the limiter or its store is down? What did you choose, what did it cost, and what would change with several regions?"
+  },
+  "limits": {
+    "boxes": 14,
+    "arrows": 20
+  },
+  "concepts": [
+    "rate-limiting",
+    "sharding",
+    "latency"
+  ],
+  "rubric": [
+    {
+      "id": "numbers",
+      "text": "Estimates the checks a second at the peak (about 150,000) and the memory for the counters, and sees that the counters fit in the memory of a few machines.",
+      "must": true,
+      "lesson": "estimates"
+    },
+    {
+      "id": "api",
+      "text": "Defines the check with client key, route and cost as input and allow or refuse, remaining allowance and wait time as answer; refused clients get 429 with a Retry-After header.",
+      "must": true,
+      "lesson": "approach"
+    },
+    {
+      "id": "algorithm",
+      "text": "Chooses a counting method (for example token bucket or sliding window) and explains how it treats bursts and the edge of a window.",
+      "must": true,
+      "lesson": "rate-limiting"
+    },
+    {
+      "id": "shared",
+      "text": "Keeps the counters in a shared, fast, in-memory store that every API server reaches, with an expiry so idle counters disappear.",
+      "must": true,
+      "lesson": "caching"
+    },
+    {
+      "id": "atomic",
+      "text": "Reads and updates a counter in one atomic step (for example a script in the store or compare-and-set), so two servers at the same moment cannot both pass the last allowance.",
+      "must": true,
+      "lesson": "rate-limiting"
+    },
+    {
+      "id": "failure",
+      "text": "Decides what happens when the limiter or its store does not answer in time (let requests through or refuse them, possibly per route) and keeps the store replicated.",
+      "must": true,
+      "lesson": "replication"
+    },
+    {
+      "id": "latency",
+      "text": "Keeps the check within a few ms, for example with the store in the same data centre, a short timeout, one round trip per check and rules cached in memory.",
+      "must": false,
+      "lesson": "latency"
+    },
+    {
+      "id": "shard",
+      "text": "Spreads the counters over several store nodes by client key, for example with consistent hashing, so that load and memory grow by adding nodes.",
+      "must": false,
+      "lesson": "consistent-hashing"
+    },
+    {
+      "id": "rules",
+      "text": "Stores limits per plan and route in a database and loads them into the limiter, so they change without a deploy.",
+      "must": false,
+      "lesson": "approach"
+    },
+    {
+      "id": "regions",
+      "text": "With several regions, accepts counts per region or a slightly loose global limit instead of a slow call across the world for every check.",
+      "must": false,
+      "lesson": "replication"
+    }
+  ],
+  "example": {
+    "v": 1,
+    "steps": {
+      "requirements": "In scope: limits per client key and route, set per plan; a yes/no check for every request; 429 with a wait time; limits changed by operators. Out of scope: billing for usage, limits by IP address against attacks (done at the edge), one global limit across regions.\nAssumptions: 50,000 requests a second on average, peak ×3, 10 million keys, about 5 route groups, 400 API servers in one region.",
+      "estimates": "Checks: 50,000 a second, peak ×3 = 150,000 a second.\nCounters: 10 million keys × 5 route groups = 50 million at most. One counter is about 100 bytes (key about 40, tokens and last time 16, overhead of the store). All of them: 50 million × 100 B = 5 GB; with expiry only active ones stay, about 2 million × 100 B = 200 MB.\nStore: one in-memory node does about 100,000 small operations a second. 150,000 at the peak needs at least 2; take 4 shards (about 37,500 a second each at the peak), each with a replica = 8 nodes.\nNetwork: about 200 bytes per check there and back × 150,000 = 30 MB/s.\nTime: a round trip inside the data centre is about 0.5 ms; API server → limiter → store and back is two round trips ≈ 1 ms, well within 5 ms.",
+      "api": "POST /check {key, route, cost = 1} → 200 {allowed: true|false, remaining, retry_after_ms}. The limiter answers 200 in both cases; refusing is the API server's job.\nThe API server then answers the client: on refuse 429 Too Many Requests with Retry-After: <seconds, rounded up>; on every answer the RateLimit headers of the IETF draft (limit and what is left).\nThe API server waits at most 3 ms for the limiter; on a timeout or error it applies the route's failure rule.",
+      "data": "Counters (in-memory store, sharded by key + route): key \"rl:{client}:{route}\" → {tokens, last_refill_ms}, expiry 10 s after the last use.\nRules (relational database, small): plan, route, capacity, refill per second, failure rule (open or closed). About a few hundred rows; every limiter loads them into memory and reloads every 30 s.\nPlans of clients: client key → plan, cached in the limiter for 60 s.",
+      "deep": "Token bucket, one atomic script in the store per check: read tokens and last_refill; add (now − last_refill) × rate, at most the capacity; if tokens ≥ cost, take cost and allow, else refuse; write both values back and set the expiry. Because the store runs the script as one step, two servers checking the same key at the same moment are served one after the other, and the last token goes to only one.\nExample: free plan, capacity 100, refill 10 a second. An empty bucket is full again after 100 / 10 = 10 s, so a key unused for 10 s can expire: a missing key means a full bucket. With 0.4 tokens left and cost 1, the wait is (1 − 0.4) / 10 = 0.06 s; the header says Retry-After: 1.",
+      "tradeoffs": "Failure: routes that only read fail open (let requests through for the few seconds of an outage, the backend can take a short peak); login and payment routes fail closed, since an open door there invites guessing passwords. The store's replica takes over in seconds.\nA separate limiter service costs one round trip; the API servers could also call the store directly with the same script, which saves 0.5 ms but puts the rules into every server.\nToken bucket allows bursts up to 100; a sliding log would keep the limit in every second but needs a time per request; a sliding counter needs two numbers and comes close.\nWith several regions: each region counts on its own with its share of the limit, instead of a call across the world for every check."
+    },
+    "diagram": {
+      "boxes": [
+        {
+          "id": "client",
+          "kind": "client",
+          "label": "API client",
+          "x": 40,
+          "y": 240
+        },
+        {
+          "id": "lb",
+          "kind": "load_balancer",
+          "label": "Load balancer",
+          "x": 220,
+          "y": 240
+        },
+        {
+          "id": "api",
+          "kind": "service",
+          "label": "API servers",
+          "x": 400,
+          "y": 240
+        },
+        {
+          "id": "backend",
+          "kind": "service",
+          "label": "Product backend",
+          "x": 400,
+          "y": 400
+        },
+        {
+          "id": "limiter",
+          "kind": "service",
+          "label": "Rate limiter",
+          "x": 600,
+          "y": 240
+        },
+        {
+          "id": "counters",
+          "kind": "cache",
+          "label": "Counters (4 shards)",
+          "x": 800,
+          "y": 240
+        },
+        {
+          "id": "replicas",
+          "kind": "cache",
+          "label": "Counter replicas",
+          "x": 800,
+          "y": 400
+        },
+        {
+          "id": "rules",
+          "kind": "database",
+          "db": "relational",
+          "label": "Rules and plans",
+          "x": 600,
+          "y": 80
+        }
+      ],
+      "arrows": [
+        {
+          "from": "client",
+          "to": "lb",
+          "label": "HTTPS"
+        },
+        {
+          "from": "lb",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "limiter",
+          "label": "check, 3 ms timeout"
+        },
+        {
+          "from": "limiter",
+          "to": "counters",
+          "label": "atomic script"
+        },
+        {
+          "from": "counters",
+          "to": "replicas",
+          "label": "replicate"
+        },
+        {
+          "from": "limiter",
+          "to": "rules",
+          "label": "load every 30 s"
+        },
+        {
+          "from": "api",
+          "to": "backend",
+          "label": "if allowed"
+        }
+      ]
+    }
+  }
+}

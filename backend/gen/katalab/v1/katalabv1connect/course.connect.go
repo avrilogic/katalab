@@ -34,6 +34,14 @@ const (
 	CourseServiceAdoptGuestProcedure = "/katalab.v1.CourseService/AdoptGuest"
 	// CourseServiceGetSolutionProcedure is the procedure name of the CourseService's GetSolution RPC.
 	CourseServiceGetSolutionProcedure = "/katalab.v1.CourseService/GetSolution"
+	// CourseServiceCompleteLessonProcedure is the procedure name of the CourseService's CompleteLesson
+	// RPC.
+	CourseServiceCompleteLessonProcedure = "/katalab.v1.CourseService/CompleteLesson"
+	// CourseServiceTickDesignProcedure is the procedure name of the CourseService's TickDesign RPC.
+	CourseServiceTickDesignProcedure = "/katalab.v1.CourseService/TickDesign"
+	// CourseServiceGetDesignExampleProcedure is the procedure name of the CourseService's
+	// GetDesignExample RPC.
+	CourseServiceGetDesignExampleProcedure = "/katalab.v1.CourseService/GetDesignExample"
 )
 
 var (
@@ -72,6 +80,27 @@ var (
 			Procedure:  CourseServiceGetSolutionProcedure,
 		}
 	})
+	courseServiceCompleteLessonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_course_proto.Services().ByName("CourseService").Methods().ByName("CompleteLesson"),
+			Procedure:  CourseServiceCompleteLessonProcedure,
+		}
+	})
+	courseServiceTickDesignSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_course_proto.Services().ByName("CourseService").Methods().ByName("TickDesign"),
+			Procedure:  CourseServiceTickDesignProcedure,
+		}
+	})
+	courseServiceGetDesignExampleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_course_proto.Services().ByName("CourseService").Methods().ByName("GetDesignExample"),
+			Procedure:  CourseServiceGetDesignExampleProcedure,
+		}
+	})
 )
 
 // CourseServiceClient is a client for the katalab.v1.CourseService service.
@@ -90,6 +119,18 @@ type CourseServiceClient interface {
 	// GetSolution returns the model solution, once the exercise is solved;
 	// before that it fails with `failed_precondition`.
 	GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error)
+	// CompleteLesson solves a lesson of the system design course whose checks
+	// are all answered right (spec 010). A wrong answer fails with
+	// `invalid_argument` and names the question.
+	CompleteLesson(context.Context, *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error)
+	// TickDesign completes a design task by the learner's own word. It counts
+	// only where the tutor cannot review the design (a guest, the tutor off or
+	// its limit reached); otherwise it fails with `failed_precondition`.
+	TickDesign(context.Context, *v1.TickDesignRequest) (*v1.TickDesignResponse, error)
+	// GetDesignExample returns one possible design and the rubric of a task,
+	// once it is done or with a submitted design that is not empty; otherwise
+	// `failed_precondition`.
+	GetDesignExample(context.Context, *v1.GetDesignExampleRequest) (*v1.GetDesignExampleResponse, error)
 }
 
 // NewCourseServiceClient constructs a client for the katalab.v1.CourseService service. Multiple
@@ -114,6 +155,18 @@ type CourseServiceHandler interface {
 	// GetSolution returns the model solution, once the exercise is solved;
 	// before that it fails with `failed_precondition`.
 	GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error)
+	// CompleteLesson solves a lesson of the system design course whose checks
+	// are all answered right (spec 010). A wrong answer fails with
+	// `invalid_argument` and names the question.
+	CompleteLesson(context.Context, *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error)
+	// TickDesign completes a design task by the learner's own word. It counts
+	// only where the tutor cannot review the design (a guest, the tutor off or
+	// its limit reached); otherwise it fails with `failed_precondition`.
+	TickDesign(context.Context, *v1.TickDesignRequest) (*v1.TickDesignResponse, error)
+	// GetDesignExample returns one possible design and the rubric of a task,
+	// once it is done or with a submitted design that is not empty; otherwise
+	// `failed_precondition`.
+	GetDesignExample(context.Context, *v1.GetDesignExampleRequest) (*v1.GetDesignExampleResponse, error)
 }
 
 // RegisterCourseServiceHandler registers svc as the katalab.v1.CourseService implementation on
@@ -126,6 +179,9 @@ func RegisterCourseServiceHandler(server *connect.Server, svc CourseServiceHandl
 		connect.Method{Spec: courseServiceSaveWorkSpec(), Handler: adapter.saveWork},
 		connect.Method{Spec: courseServiceAdoptGuestSpec(), Handler: adapter.adoptGuest},
 		connect.Method{Spec: courseServiceGetSolutionSpec(), Handler: adapter.getSolution},
+		connect.Method{Spec: courseServiceCompleteLessonSpec(), Handler: adapter.completeLesson},
+		connect.Method{Spec: courseServiceTickDesignSpec(), Handler: adapter.tickDesign},
+		connect.Method{Spec: courseServiceGetDesignExampleSpec(), Handler: adapter.getDesignExample},
 	)
 }
 
@@ -150,6 +206,18 @@ func (UnimplementedCourseServiceHandler) AdoptGuest(context.Context, *v1.AdoptGu
 
 func (UnimplementedCourseServiceHandler) GetSolution(context.Context, *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.GetSolution is not implemented")
+}
+
+func (UnimplementedCourseServiceHandler) CompleteLesson(context.Context, *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.CompleteLesson is not implemented")
+}
+
+func (UnimplementedCourseServiceHandler) TickDesign(context.Context, *v1.TickDesignRequest) (*v1.TickDesignResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.TickDesign is not implemented")
+}
+
+func (UnimplementedCourseServiceHandler) GetDesignExample(context.Context, *v1.GetDesignExampleRequest) (*v1.GetDesignExampleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.CourseService.GetDesignExample is not implemented")
 }
 
 type courseServiceClient struct {
@@ -191,6 +259,30 @@ func (c *courseServiceClient) AdoptGuest(ctx context.Context, req *v1.AdoptGuest
 func (c *courseServiceClient) GetSolution(ctx context.Context, req *v1.GetSolutionRequest) (*v1.GetSolutionResponse, error) {
 	var res v1.GetSolutionResponse
 	if err := c.client.CallUnary(ctx, courseServiceGetSolutionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseServiceClient) CompleteLesson(ctx context.Context, req *v1.CompleteLessonRequest) (*v1.CompleteLessonResponse, error) {
+	var res v1.CompleteLessonResponse
+	if err := c.client.CallUnary(ctx, courseServiceCompleteLessonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseServiceClient) TickDesign(ctx context.Context, req *v1.TickDesignRequest) (*v1.TickDesignResponse, error) {
+	var res v1.TickDesignResponse
+	if err := c.client.CallUnary(ctx, courseServiceTickDesignSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *courseServiceClient) GetDesignExample(ctx context.Context, req *v1.GetDesignExampleRequest) (*v1.GetDesignExampleResponse, error) {
+	var res v1.GetDesignExampleResponse
+	if err := c.client.CallUnary(ctx, courseServiceGetDesignExampleSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -252,6 +344,42 @@ func (h courseServiceHandler) getSolution(ctx context.Context, _ connect.Spec, s
 		return err
 	}
 	res, err := h.svc.GetSolution(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseServiceHandler) completeLesson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CompleteLessonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CompleteLesson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseServiceHandler) tickDesign(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TickDesignRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TickDesign(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h courseServiceHandler) getDesignExample(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetDesignExampleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetDesignExample(ctx, &req)
 	if err != nil {
 		return err
 	}

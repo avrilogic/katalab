@@ -48,6 +48,8 @@ describe('the administration', () => {
 		const page = await admin();
 		await page.getByRole('link', { name: 'Usage and limits' }).click();
 		const perDay = page.getByLabel('Per person and day');
+		// The page fills the fields once the settings are there.
+		await expect.poll(() => perDay.inputValue()).not.toBe('0');
 		const before = await perDay.inputValue();
 		await perDay.fill('77');
 		// The answer of the server, not only the toast, before the page goes.

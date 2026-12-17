@@ -25,6 +25,18 @@ service CourseService {
   // GetSolution returns the model solution, once the exercise is solved;
   // before that it fails with `failed_precondition`.
   rpc GetSolution(GetSolutionRequest) returns (GetSolutionResponse);
+  // CompleteLesson solves a lesson of the system design course whose checks
+  // are all answered right (spec 010). A wrong answer fails with
+  // `invalid_argument` and names the question.
+  rpc CompleteLesson(CompleteLessonRequest) returns (CompleteLessonResponse);
+  // TickDesign completes a design task by the learner's own word. It counts
+  // only where the tutor cannot review the design (a guest, the tutor off or
+  // its limit reached); otherwise it fails with `failed_precondition`.
+  rpc TickDesign(TickDesignRequest) returns (TickDesignResponse);
+  // GetDesignExample returns one possible design and the rubric of a task,
+  // once it is done or with a submitted design that is not empty; otherwise
+  // `failed_precondition`.
+  rpc GetDesignExample(GetDesignExampleRequest) returns (GetDesignExampleResponse);
 }
 
 enum WorkState {
@@ -86,9 +98,10 @@ message Course {
   repeated Lesson lessons = 8;
   // The exercise to go on with; empty if all are solved.
   string continue_exercise_id = 9;
-  // "exercises", or "problems" for the algorithms course (spec 009). Its
-  // lessons are patterns, its entries problems; a problem is opened in a
-  // language as <entry id>/<language>.
+  // "exercises", "problems" for the algorithms course (spec 009) or
+  // "design" (spec 010). The lessons of problems are patterns, its entries
+  // problems; a problem is opened in a language as <entry id>/<language>.
+  // The lessons of design are parts, its entries lessons or tasks.
   string kind = 10;
   // For problems: the languages that can be run at the moment.
   repeated string languages = 11;
@@ -99,7 +112,8 @@ message Lesson {
   string name = 2;
   repeated ExerciseSummary exercises = 3;
   // For a pattern of the algorithms course: the patterns before it on the
-  // roadmap, and its introduction in Markdown.
+  // roadmap, and its introduction in Markdown; for a part of the system
+  // design course its introduction too.
   repeated string requires = 4;
   string intro = 5;
 }
@@ -115,6 +129,8 @@ message ExerciseSummary {
   repeated string concepts = 5;
   // For a problem: its difficulty ("easy", "medium", "hard").
   string difficulty = 6;
+  // In the system design course: "lesson" or "task".
+  string item = 7;
 }
 
 message GetExerciseRequest {
@@ -141,6 +157,77 @@ message Exercise {
   repeated string concepts = 8;
   // Set for a problem in one language (spec 009).
   ProblemInfo problem = 9;
+  // Set for a lesson of the system design course (spec 010). Its further
+  // text is `intro`.
+  DesignLesson lesson = 10;
+  // Set for a design task (spec 010). Its work's source is the design as
+  // JSON; the original is the empty design.
+  DesignTask task = 11;
+}
+
+// A design task: a product, its requirements and the steps. The rubric and
+// the example come with GetDesignExample and the tutor's review.
+message DesignTask {
+  // Markdown.
+  string product = 1;
+  repeated string functional = 2;
+  repeated string non_functional = 3;
+  repeated DesignStep steps = 4;
+  int32 max_boxes = 5;
+  int32 max_arrows = 6;
+}
+
+message DesignStep {
+  // requirements, estimates, api, data, diagram, deep or tradeoffs.
+  string id = 1;
+  string title = 2;
+  // What this task wants in the step.
+  string prompt = 3;
+}
+
+message RubricPoint {
+  string id = 1;
+  string text = 2;
+  bool must = 3;
+  // The id of a lesson in the same course.
+  string lesson = 4;
+}
+
+// A lesson: a model on the page, the rule to remember and checks. The
+// checks come with their answers, so that the page answers at once, also
+// without a connection; CompleteLesson checks again.
+message DesignLesson {
+  string question = 1;
+  string summary = 2;
+  string rule = 3;
+  repeated DesignCheck checks = 4;
+}
+
+message DesignCheck {
+  string id = 1;
+  // "choice", "order" or "estimate".
+  string kind = 2;
+  // Markdown.
+  string question = 3;
+  // A choice: the options and the index of the right one.
+  repeated DesignOption options = 4;
+  int32 correct = 5;
+  // An order: the items in their right order; the page mixes them.
+  repeated string items = 6;
+  // An estimate: right is value / factor to value × factor.
+  double value = 7;
+  double factor = 8;
+  string unit = 9;
+  // The calculation of an estimate, in Markdown.
+  string worked = 10;
+  // Why the order or the estimate is as it is.
+  string why = 11;
+}
+
+message DesignOption {
+  string text = 1;
+  // Why it is right or wrong.
+  string why = 2;
 }
 
 message ProblemInfo {
@@ -190,6 +277,45 @@ message AdoptGuestRequest {}
 message AdoptGuestResponse {
   // How many exercises were solved as a guest.
   int32 solved = 1;
+}
+
+message CompleteLessonRequest {
+  string exercise_id = 1;
+  repeated DesignAnswer answers = 2;
+}
+
+// The answer to one check: the index of an option, the indexes of the items
+// in the learner's order, or a number.
+message DesignAnswer {
+  string check_id = 1;
+  int32 choice = 2;
+  repeated int32 order = 3;
+  double number = 4;
+}
+
+message CompleteLessonResponse {
+  Work work = 1;
+}
+
+message TickDesignRequest {
+  string exercise_id = 1;
+}
+
+message TickDesignResponse {
+  Work work = 1;
+}
+
+message GetDesignExampleRequest {
+  string exercise_id = 1;
+  // The design the learner submits, as JSON; may be empty once the task is
+  // done.
+  string source = 2;
+}
+
+message GetDesignExampleResponse {
+  // As JSON, in the form of a work's source: "one possible design".
+  string example = 1;
+  repeated RubricPoint rubric = 2;
 }
 
 message GetSolutionRequest {

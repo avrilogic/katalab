@@ -1,0 +1,1 @@
+The numbers in this lesson are rough orders of magnitude, not measurements. Hardware gets faster every year, but light does not: a round trip between continents stays near a tenth of a second, because the signal must travel thousands of kilometres there and back. Measure your own system before you tune it; the orders of magnitude tell you where to look first.

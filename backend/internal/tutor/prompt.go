@@ -113,7 +113,7 @@ func part(b *strings.Builder, name, text string) {
 }
 
 // turns are the conversation so far, and the question with the code.
-func turns(before []Message, f Function, q Question) []Turn {
+func turns(before []Message, f Function, q Question, d *Design) []Turn {
 	var list []Turn
 	// Questions without an answer would stand side by side; they become one.
 	add := func(answer bool, text string) {
@@ -137,7 +137,10 @@ func turns(before []Message, f Function, q Question) []Turn {
 	}
 
 	var b strings.Builder
-	if q.Source != "" || f.Place != AtForYou {
+	switch {
+	case d != nil:
+		part(&b, "design_now", readWork(q.Source).text(d))
+	case q.Source != "" || f.Place != AtForYou:
 		part(&b, "code_now", numbered(q.Source))
 	}
 	if q.Verdict != "" {

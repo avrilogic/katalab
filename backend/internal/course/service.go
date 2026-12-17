@@ -18,6 +18,10 @@ type Service struct {
 	// Announcer may be nil; then the other pages learn of a change when they
 	// load again.
 	Announcer Announcer
+	// CanReview may be nil: then no design task is reviewed and a learner's
+	// own tick completes it. It tells whether the tutor can review a design
+	// of the actor now.
+	CanReview func(ctx context.Context, actor kernel.Actor) (bool, error)
 	// Languages may be nil. It names the languages the runners check now;
 	// a problem is offered in those only.
 	Languages func(ctx context.Context) []string
@@ -187,6 +191,72 @@ func (s *Service) Solved(ctx context.Context, actor kernel.Actor, id string) err
 			return err
 		}
 	}
+}
+
+// CompleteLesson solves a lesson whose checks the actor has all answered
+// right; the page has checked them already, this checks again.
+func (s *Service) CompleteLesson(ctx context.Context, actor kernel.Actor, id string, answers map[string]Answer) (*Work, error) {
+	for try := 0; ; try++ {
+		e, w, err := s.Open(ctx, actor, id)
+		if err != nil {
+			return nil, err
+		}
+		if e.Lesson == nil {
+			return nil, kernel.Fail(kernel.Invalid, "%q is not a lesson", id)
+		}
+		first, err := w.Complete(*e.Lesson, answers, s.Now())
+		if err != nil || !first {
+			return w, err
+		}
+		if w, err = s.saved(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+			return w, err
+		}
+	}
+}
+
+// TickDesign completes a design task by the actor's own word, which counts
+// only where the tutor cannot review it.
+func (s *Service) TickDesign(ctx context.Context, actor kernel.Actor, id string) (*Work, error) {
+	can := false
+	if s.CanReview != nil && !actor.Guest {
+		var err error
+		if can, err = s.CanReview(ctx, actor); err != nil {
+			return nil, err
+		}
+	}
+	for try := 0; ; try++ {
+		e, w, err := s.Open(ctx, actor, id)
+		if err != nil {
+			return nil, err
+		}
+		if e.Task == nil {
+			return nil, kernel.Fail(kernel.Invalid, "%q is not a design task", id)
+		}
+		first, err := w.Tick(can, s.Now())
+		if err != nil || !first {
+			return w, err
+		}
+		if w, err = s.saved(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+			return w, err
+		}
+	}
+}
+
+// DesignExample returns the example design and the rubric of a task, once
+// the actor has done it or submits a design of their own.
+func (s *Service) DesignExample(ctx context.Context, actor kernel.Actor, id, submitted string) (string, []RubricPoint, error) {
+	e, w, err := s.Open(ctx, actor, id)
+	if err != nil {
+		return "", nil, err
+	}
+	if e.Task == nil {
+		return "", nil, kernel.Fail(kernel.Invalid, "%q is not a design task", id)
+	}
+	example, err := w.Example(*e.Task, submitted)
+	if err != nil {
+		return "", nil, err
+	}
+	return example, e.Task.Rubric, nil
 }
 
 // Adopt moves what a guest has solved into the actor's account and returns

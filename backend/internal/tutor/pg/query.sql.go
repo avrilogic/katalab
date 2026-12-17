@@ -39,7 +39,7 @@ func (q *Queries) BlockAccount(ctx context.Context, accountID uuid.UUID) error {
 }
 
 const countQuestions = `-- name: CountQuestions :one
-SELECT count(*) FILTER (WHERE created_at > $1) AS minute, count(*) AS day
+SELECT COALESCE(sum(weight) FILTER (WHERE created_at > $1), 0)::bigint AS minute, COALESCE(sum(weight), 0)::bigint AS day
 FROM tutor_usage WHERE account_id = $2 AND NOT again AND created_at >= $3
 `
 
@@ -54,6 +54,7 @@ type CountQuestionsRow struct {
 	Day    int64
 }
 
+// A review weighs more than a question (FR-009 of spec 010).
 func (q *Queries) CountQuestions(ctx context.Context, arg CountQuestionsParams) (CountQuestionsRow, error) {
 	row := q.db.QueryRow(ctx, countQuestions, arg.Minute, arg.AccountID, arg.Day)
 	var i CountQuestionsRow
@@ -184,7 +185,7 @@ func (q *Queries) GetMessage(ctx context.Context, arg GetMessageParams) (TutorMe
 }
 
 const getSettings = `-- name: GetSettings :one
-SELECT the_only, enabled, per_minute, per_day, per_address_day, day_budget, month_budget, warned FROM tutor_settings
+SELECT the_only, enabled, per_minute, per_day, per_address_day, day_budget, month_budget, warned, review_weight FROM tutor_settings
 `
 
 func (q *Queries) GetSettings(ctx context.Context) (TutorSetting, error) {
@@ -199,6 +200,7 @@ func (q *Queries) GetSettings(ctx context.Context) (TutorSetting, error) {
 		&i.DayBudget,
 		&i.MonthBudget,
 		&i.Warned,
+		&i.ReviewWeight,
 	)
 	return i, err
 }
@@ -267,7 +269,7 @@ func (q *Queries) InsertPicture(ctx context.Context, arg InsertPictureParams) er
 }
 
 const insertUsage = `-- name: InsertUsage :exec
-INSERT INTO tutor_usage (id, account_id, function, model, cost, again, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO tutor_usage (id, account_id, function, model, cost, again, created_at, weight) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 `
 
 type InsertUsageParams struct {
@@ -278,6 +280,7 @@ type InsertUsageParams struct {
 	Cost      int64
 	Again     bool
 	CreatedAt time.Time
+	Weight    int32
 }
 
 func (q *Queries) InsertUsage(ctx context.Context, arg InsertUsageParams) error {
@@ -289,6 +292,7 @@ func (q *Queries) InsertUsage(ctx context.Context, arg InsertUsageParams) error 
 		arg.Cost,
 		arg.Again,
 		arg.CreatedAt,
+		arg.Weight,
 	)
 	return err
 }
@@ -561,7 +565,7 @@ func (q *Queries) ListReports(ctx context.Context) ([]ListReportsRow, error) {
 }
 
 const lockSettings = `-- name: LockSettings :one
-SELECT the_only, enabled, per_minute, per_day, per_address_day, day_budget, month_budget, warned FROM tutor_settings FOR UPDATE
+SELECT the_only, enabled, per_minute, per_day, per_address_day, day_budget, month_budget, warned, review_weight FROM tutor_settings FOR UPDATE
 `
 
 func (q *Queries) LockSettings(ctx context.Context) (TutorSetting, error) {
@@ -576,6 +580,7 @@ func (q *Queries) LockSettings(ctx context.Context) (TutorSetting, error) {
 		&i.DayBudget,
 		&i.MonthBudget,
 		&i.Warned,
+		&i.ReviewWeight,
 	)
 	return i, err
 }
@@ -727,7 +732,7 @@ func (q *Queries) SaveProvider(ctx context.Context, arg SaveProviderParams) erro
 
 const saveSettings = `-- name: SaveSettings :exec
 UPDATE tutor_settings SET warned = CASE WHEN month_budget = $1 THEN warned ELSE '' END, enabled = $2, per_minute = $3, per_day = $4,
-    per_address_day = $5, day_budget = $6, month_budget = $1
+    per_address_day = $5, day_budget = $6, month_budget = $1, review_weight = $7
 `
 
 type SaveSettingsParams struct {
@@ -737,6 +742,7 @@ type SaveSettingsParams struct {
 	PerDay        int32
 	PerAddressDay int32
 	DayBudget     int64
+	ReviewWeight  int32
 }
 
 // Another budget for the month is worth another warning.
@@ -748,6 +754,7 @@ func (q *Queries) SaveSettings(ctx context.Context, arg SaveSettingsParams) erro
 		arg.PerDay,
 		arg.PerAddressDay,
 		arg.DayBudget,
+		arg.ReviewWeight,
 	)
 	return err
 }

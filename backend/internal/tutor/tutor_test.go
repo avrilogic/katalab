@@ -143,7 +143,7 @@ func TestPrompt(t *testing.T) {
 	}
 	long := strings.Repeat("l", maxHistory-10)
 	before := []Message{{Text: "old"}, {Text: long, Answer: true}, {Text: "unanswered"}}
-	got := turns(before, ask, q)
+	got := turns(before, ask, q, nil)
 	// The oldest did not fit, an answer without its question is left out, and
 	// two questions in a row are one.
 	if len(got) != 1 || got[0].Answer || !strings.HasPrefix(got[0].Text, "unanswered\n\n<code_now>\n1| a\n2| b\n</code_now>\n") {

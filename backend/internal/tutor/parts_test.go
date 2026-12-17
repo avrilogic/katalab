@@ -212,6 +212,6 @@ func FuzzParse(f *testing.F) {
 
 // parseAll is parse without finished pictures.
 func parseAll(answer, source string, f Function) (string, Parts) {
-	words, p, _ := parse(answer, source, f, nil)
+	words, p, _ := parse(answer, source, f, nil, nil)
 	return words, p
 }

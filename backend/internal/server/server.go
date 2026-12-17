@@ -4,6 +4,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -101,6 +102,12 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 		return nil, err
 	}
 	ask.Coach = practise.Coach
+	// A review that covers every must-have completes a design task; where the
+	// tutor cannot review, the learner's own tick does (spec 010).
+	ask.Reviewed = func(ctx context.Context, actor kernel.Actor, exercise string) error {
+		return courses.Solved(ctx, actor, exercise)
+	}
+	courses.CanReview = ask.CanReview
 	ask.Counted = func(ctx context.Context, actor kernel.Actor, exercise string) {
 		if exercise == tutor.ForYou {
 			return
@@ -201,9 +208,28 @@ type exercises struct{ course.Catalogue }
 
 func (c exercises) Exercise(id string) (tutor.Exercise, bool) {
 	e, ok := c.Catalogue.Exercise(id)
-	return tutor.Exercise{
+	out := tutor.Exercise{
 		ID: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
-	}, ok
+	}
+	if t := e.Task; t != nil {
+		d := &tutor.Design{Product: t.Product, MaxBoxes: t.MaxBoxes, MaxArrows: t.MaxArrows}
+		var req strings.Builder
+		for _, r := range t.Functional {
+			fmt.Fprintf(&req, "- functional: %s\n", r)
+		}
+		for _, r := range t.NonFunctional {
+			fmt.Fprintf(&req, "- non-functional: %s\n", r)
+		}
+		d.Requirements = req.String()
+		for _, s := range t.Steps {
+			d.Steps = append(d.Steps, tutor.Step{ID: s.ID, Title: s.Title})
+		}
+		for _, p := range t.Rubric {
+			d.Rubric = append(d.Rubric, tutor.Point{ID: p.ID, Text: p.Text, Must: p.Must, Lesson: p.Lesson})
+		}
+		out.Design = d
+	}
+	return out, ok
 }
 
 // tutors wires the tutor. Without a secret key it offers nothing.

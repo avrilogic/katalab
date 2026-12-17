@@ -1,0 +1,81 @@
+{
+  "title": "Caching",
+  "question": "How much does a cache take off the database?",
+  "summary": "A cache in front of a database, with a share of reads, a cache size and how unevenly the items are asked for. Change them and watch the hit rate and the load on the database.",
+  "rule": "A cache pays where reads are many, writes are few and a small part of the data is asked for most. Decide how stale an answer may be before you add one.",
+  "concepts": [
+    "caching",
+    "latency"
+  ],
+  "checks": [
+    {
+      "id": "where",
+      "kind": "choice",
+      "question": "Which of these profits least from a cache in front of its database?",
+      "options": [
+        {
+          "text": "The profile pages of a social network",
+          "why": "Profiles are read far more often than they change, and popular ones are read again and again: a cache takes most of these reads."
+        },
+        {
+          "text": "A log of sensor readings that is written every second and read once a day",
+          "why": "Right. Almost every request is a write, and each reading is read at most once: nothing is asked for twice, so there is nothing to hit."
+        },
+        {
+          "text": "The product pages of a shop during a sale",
+          "why": "A sale sends many people to the same few products: the classic case for a cache."
+        },
+        {
+          "text": "The current exchange rates, changed once a minute",
+          "why": "Read thousands of times a minute and changed once: even a cache that lives for a few seconds takes almost all reads."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "hits",
+      "kind": "estimate",
+      "question": "A service gets 20,000 reads a second. Its cache answers 95 % of them. How many reads a second still reach the database?",
+      "value": 1000,
+      "factor": 1.5,
+      "unit": "reads a second",
+      "worked": "The misses are 100 % − 95 % = 5 % of the reads: 0.05 × 20,000 = **1,000 reads a second**. Raising the hit rate from 95 % to 99 % would cut that to 200: the last few percent matter most."
+    },
+    {
+      "id": "aside",
+      "kind": "order",
+      "question": "Bring the steps of a read through a cache aside into their order, when the item is not in the cache yet.",
+      "items": [
+        "The service asks the cache for the key",
+        "The cache answers that it does not have it",
+        "The service reads the item from the database",
+        "The service puts the item into the cache with a time to live and answers the client"
+      ],
+      "why": "In a cache aside the service does the work: it looks into the cache, and only on a miss it reads the database and fills the cache, so that the next read hits. Filling the cache and answering may happen at the same time."
+    },
+    {
+      "id": "stale",
+      "kind": "choice",
+      "question": "A price changes in the database, but the cache still holds the old one. What keeps the time with the wrong price shortest?",
+      "options": [
+        {
+          "text": "A larger cache",
+          "why": "A larger cache keeps more items, also more old ones; it does nothing about a stale one."
+        },
+        {
+          "text": "Deleting the key from the cache when the price is written",
+          "why": "Right. The next read misses and fetches the new price. A short time to live is the safety net for a delete that got lost."
+        },
+        {
+          "text": "Reading the cache twice",
+          "why": "Both reads see the same old value."
+        },
+        {
+          "text": "Putting the cache in front of the load balancer",
+          "why": "Where the cache stands does not change what it holds."
+        }
+      ],
+      "correct": 1
+    }
+  ]
+}

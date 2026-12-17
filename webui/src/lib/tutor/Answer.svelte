@@ -3,6 +3,7 @@
 	// {@html} here and there must never be one.
 	import type { Block, Inline } from './text.js';
 
+	const coming = { picture: 'Drawing a picture…', change: 'Writing the change…', review: 'Writing the review…', diagram: 'Drawing a diagram…' };
 	let { pieces, onlines }: { pieces: Block[]; onlines?: (first: number) => void } = $props();
 
 	function label({ first, last, named }: Extract<Inline, { kind: 'lines' }>): string {
@@ -32,7 +33,7 @@
 	{#if b.kind === 'paragraph'}
 		<p class="whitespace-pre-line wrap-break-word">{@render inline(b.parts)}</p>
 	{:else if b.kind === 'coming'}
-		<p class="text-muted-foreground">{b.what === 'picture' ? 'Drawing a picture…' : 'Writing the change…'}</p>
+		<p class="text-muted-foreground">{coming[b.what]}</p>
 	{:else if b.kind === 'code'}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (it scrolls) -->
 		<pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[0.9em]" tabindex="0">{b.text}</pre>

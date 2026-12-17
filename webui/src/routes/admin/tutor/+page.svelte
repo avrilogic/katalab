@@ -12,12 +12,12 @@
 
 	const data = $derived(setup.data!);
 	const busy = $derived(setup.busy);
-	let limits = $state({ perMinute: 0, perDay: 0, perAddressDay: 0, day: '', month: '' });
+	let limits = $state({ perMinute: 0, perDay: 0, perAddressDay: 0, reviewWeight: 3, day: '', month: '' });
 
 	// The fields show what holds, also after somebody else has changed it.
 	$effect.pre(() => {
 		const s = data.settings!;
-		limits = { perMinute: s.perMinute, perDay: s.perDay, perAddressDay: s.perAddressDay, day: toField(s.dayBudget), month: toField(s.monthBudget) };
+		limits = { perMinute: s.perMinute, perDay: s.perDay, perAddressDay: s.perAddressDay, reviewWeight: s.reviewWeight, day: toField(s.dayBudget), month: toField(s.monthBudget) };
 	});
 
 	// The switch changes nothing but itself, not what stands in the fields.
@@ -31,9 +31,12 @@
 			toast.error('A budget is a number like 5 or 0.50');
 			return;
 		}
-		const { perMinute, perDay, perAddressDay } = limits;
+		const { perMinute, perDay, perAddressDay, reviewWeight } = limits;
 		const enabled = data.settings!.enabled;
-		void setup.act(() => tutorAdmin.saveTutorSettings({ settings: { enabled, perMinute, perDay, perAddressDay, dayBudget, monthBudget } }), 'Saved');
+		void setup.act(
+			() => tutorAdmin.saveTutorSettings({ settings: { enabled, perMinute, perDay, perAddressDay, reviewWeight, dayBudget, monthBudget } }),
+			'Saved'
+		);
 	}
 
 	const share = (part: bigint, all: bigint) => (all > 0n ? Math.min(100, (Number(part) / Number(all)) * 100) : 0);
@@ -103,6 +106,10 @@
 			<div class="grid gap-2">
 				<Label for="l-address">Per network and day</Label>
 				<Input id="l-address" type="number" min={1} required bind:value={limits.perAddressDay} />
+			</div>
+			<div class="grid gap-2">
+				<Label for="l-review">A design review counts as</Label>
+				<Input id="l-review" type="number" min={1} max={10} required bind:value={limits.reviewWeight} />
 			</div>
 		</div>
 		<Button type="submit" class="justify-self-start" disabled={busy}>Save limits</Button>

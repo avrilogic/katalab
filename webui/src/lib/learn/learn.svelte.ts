@@ -1,6 +1,7 @@
 import { courses as api, errorText, runs } from '#lib/api.js';
 import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
+import type { DesignLesson, DesignTask } from '#lib/gen/katalab/v1/course_pb.js';
 import { session } from '#lib/session.svelte.js';
 import { plain } from './ansi.js';
 import { beltOf, type Belt } from './belt.js';
@@ -20,6 +21,8 @@ export interface Summary {
 	concepts: string[];
 	/** For a problem: easy, medium or hard. */
 	difficulty: string;
+	/** In the system design course: "lesson" or "task". */
+	item: string;
 }
 export interface Area {
 	id: string;
@@ -51,7 +54,7 @@ export interface Course {
 	/** Every exercise in order. */
 	all: Summary[];
 	next: string;
-	/** "exercises", or "problems" for the algorithms course (spec 009). */
+	/** "exercises", "problems" for the algorithms course (spec 009) or "design" (spec 010). */
 	kind: string;
 	/** For problems: the languages that can be run now. */
 	languages: string[];
@@ -114,6 +117,10 @@ export class Desk {
 	earned = $state.raw<Belt>();
 	/** Cursor and scroll position, for the editor. */
 	view: unknown;
+	/** For a lesson of the system design course (spec 010). */
+	lesson: DesignLesson | undefined;
+	/** For a design task (spec 010); its draft holds the design as JSON. */
+	task: DesignTask | undefined;
 	private abort: AbortController | undefined;
 
 	constructor(
@@ -245,7 +252,8 @@ class Learn {
 					lesson: l.name,
 					course: c.id,
 					concepts: e.concepts,
-					difficulty: e.difficulty
+					difficulty: e.difficulty,
+					item: e.item
 				}))
 			}));
 			return {
@@ -340,6 +348,8 @@ class Learn {
 			: undefined;
 		const desk = new Desk(e!.id, e!.name, e!.language, e!.description, e!.hint, e!.intro, e!.source, draft, e!.concepts, '', problem);
 		desk.solvedIn = [...(p?.solvedIn ?? [])];
+		desk.lesson = e!.lesson;
+		desk.task = e!.task;
 		return desk;
 	}
 

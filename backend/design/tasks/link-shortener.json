@@ -1,0 +1,72 @@
+{
+  "title": "A link shortener",
+  "summary": "Turn long addresses into short links that redirect, for many millions of clicks a day.",
+  "product": "A service that turns a long web address into a short one, like `sho.rt/k3Xa9`. Whoever opens the short link is sent on to the long address. People share these links in messages and on posters, so a link must keep working for years, and opening one must feel instant.",
+  "functional": [
+    "Anyone can send a long address and gets a short link back.",
+    "Opening a short link redirects to its long address.",
+    "A link can be given an end date after which it no longer works.",
+    "The owner of a link can see how often it was opened."
+  ],
+  "nonfunctional": [
+    "100 million new links a month; links are opened about 100 times as often as they are made.",
+    "A redirect answers within 50 ms for most people.",
+    "Redirects keep working when one machine or one data centre fails.",
+    "Short links must not be easy to guess one after the other."
+  ],
+  "prompts": {
+    "requirements": "Which questions would you ask first? Write down what is in scope and what is not, and the numbers you assume.",
+    "estimates": "How many links are made and opened a second, on average and at the peak? How much storage do five years of links need?",
+    "api": "Which calls does the service offer? Name their inputs, results and errors.",
+    "data": "What is stored for a link, and in what kind of database? What is looked up by what?",
+    "diagram": "Draw the path of making a link and the path of opening one.",
+    "deep": "Pick one part and go deep, for example how the short codes are made so that two never collide.",
+    "tradeoffs": "What did you choose, what did it cost, and what would you change at ten times the load?"
+  },
+  "limits": {"boxes": 16, "arrows": 24},
+  "concepts": ["data-modeling", "caching", "api-design"],
+  "rubric": [
+    {"id": "numbers", "text": "Estimates the requests a second (writes about 40, reads about 4,000 on average) and the storage for years of links, and sees that reads dominate.", "must": true, "lesson": "estimates"},
+    {"id": "api", "text": "Defines a call to make a link and the redirect, with inputs, results and errors; uses a redirect status (301 or 302) and knows the difference for counting clicks.", "must": true, "lesson": "approach"},
+    {"id": "codes", "text": "Makes short codes that do not collide and are not guessable in order, for example a counter or id range per server encoded in base 62 and mixed, or random codes with a check for collisions.", "must": true, "lesson": "approach"},
+    {"id": "store", "text": "Stores code → long address in a database that looks up by key quickly (a key-value store or an indexed table), with the end date and owner.", "must": true, "lesson": "consistent-hashing"},
+    {"id": "cache", "text": "Puts a cache in front of the database for redirects, since a few links get most of the clicks.", "must": true, "lesson": "caching"},
+    {"id": "scale", "text": "Runs stateless servers behind a load balancer and replicates the data, so that one failing machine stops nothing.", "must": true, "lesson": "load-balancing"},
+    {"id": "clicks", "text": "Counts clicks without slowing the redirect, for example through a queue and a worker that adds them up.", "must": false, "lesson": "queues"},
+    {"id": "abuse", "text": "Limits how many links one client can make, against spam.", "must": false, "lesson": "rate-limiting"}
+  ],
+  "example": {
+    "v": 1,
+    "steps": {
+      "requirements": "In scope: make a link, redirect, end date, click counts for the owner. Out of scope: accounts beyond an owner key, custom codes, editing a link.\nAssumptions: 100 million new links a month, reads 100 times writes, links kept 5 years.",
+      "estimates": "Writes: 100 million / (30 × 86,400 s) ≈ 40 a second, peak ×3 ≈ 120.\nReads: 100 × 40 = 4,000 a second, peak ≈ 12,000.\nStorage: 100 million × 12 months × 5 years = 6 billion links × about 500 bytes = 3 TB.\nCodes: 62^7 ≈ 3.5 trillion, plenty for 6 billion.",
+      "api": "POST /links {long_url, ends_at?} → 201 {code, short_url}; 400 if the address is not valid, 429 if too many.\nGET /{code} → 302 to the long address (302, so that every click reaches us and can be counted); 404 if unknown, 410 if ended.\nGET /links/{code}/stats (with the owner key) → {clicks by day}.",
+      "data": "links: code (key), long_url, owner_key, created_at, ends_at. Read by code only, so a key-value store fits; sharded by code.\nclicks: code, day, count; written in batches by the worker.",
+      "deep": "Codes: each server takes a range of 1,000 ids from a central counter when it runs out. An id is turned into 7 characters of base 62 after a fixed bijective scramble, so that neighbouring ids give unrelated codes. No collisions, no lookups before writing, and the counter is touched once per 1,000 links.",
+      "tradeoffs": "302 instead of 301 costs a request each time but allows counting. The cache may serve an ended link for up to its time to live (5 minutes); acceptable. A central counter is one more part to keep running; with ranges it is rarely asked. At ten times the load: more cache, more shards, counter ranges of 10,000."
+    },
+    "diagram": {
+      "boxes": [
+        {"id": "client", "kind": "client", "label": "Browser", "x": 40, "y": 200},
+        {"id": "lb", "kind": "load_balancer", "label": "Load balancer", "x": 220, "y": 200},
+        {"id": "api", "kind": "service", "label": "Link service", "x": 420, "y": 200},
+        {"id": "cache", "kind": "cache", "label": "Redirect cache", "x": 620, "y": 80},
+        {"id": "db", "kind": "database", "db": "key_value", "label": "Links", "x": 620, "y": 220},
+        {"id": "ids", "kind": "service", "label": "Id ranges", "x": 420, "y": 60},
+        {"id": "queue", "kind": "queue", "label": "Clicks", "x": 420, "y": 360},
+        {"id": "worker", "kind": "worker", "label": "Click counter", "x": 620, "y": 360},
+        {"id": "stats", "kind": "database", "db": "relational", "label": "Click counts", "x": 820, "y": 360}
+      ],
+      "arrows": [
+        {"from": "client", "to": "lb", "label": "HTTPS"},
+        {"from": "lb", "to": "api"},
+        {"from": "api", "to": "cache", "label": "read code"},
+        {"from": "api", "to": "db", "label": "on a miss, and new links"},
+        {"from": "api", "to": "ids", "label": "next range"},
+        {"from": "api", "to": "queue", "label": "click"},
+        {"from": "queue", "to": "worker"},
+        {"from": "worker", "to": "stats", "label": "add up"}
+      ]
+    }
+  }
+}

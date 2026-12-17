@@ -76,6 +76,9 @@ enum TutorPlace {
   // On For You, with the exercise id "for-you" (spec 008): takes a question
   // like QUESTION, and gets the concept map instead of an exercise.
   TUTOR_PLACE_FOR_YOU = 6;
+  // On a design task (spec 010): reviews the design against the task's
+  // rubric. The answer carries `review`, or `review_lost`.
+  TUTOR_PLACE_DESIGN_REVIEW = 7;
 }
 
 message TutorOffer {
@@ -98,6 +101,62 @@ message TutorMessage {
   repeated TutorPicture pictures = 8;
   // There was a change, but it did not fit the code.
   bool change_lost = 9;
+  // The review of a design, one entry per rubric point (spec 010).
+  TutorReview review = 10;
+  // A review was asked for, but the answer had none in a usable form.
+  bool review_lost = 11;
+  // A changed diagram the tutor suggests; the learner decides whether to
+  // take it over.
+  TutorDiagram diagram = 12;
+}
+
+message TutorReview {
+  // In the order of the rubric.
+  repeated TutorReviewPoint points = 1;
+  // Every must-have is covered: the task is done.
+  bool done = 2;
+}
+
+message TutorReviewPoint {
+  // The id of the rubric point.
+  string id = 1;
+  // "covered", "partly" or "missing".
+  string state = 2;
+  // Plain text of the model.
+  string text = 3;
+  // From the rubric: what the point asks for, whether it is a must-have,
+  // and the id of the lesson about it in the same course.
+  string point = 4;
+  bool must = 5;
+  string lesson = 6;
+}
+
+// A diagram of a design task. Every text in it is plain text.
+message TutorDiagram {
+  repeated DiagramBox boxes = 1;
+  repeated DiagramArrow arrows = 2;
+}
+
+message DiagramBox {
+  string id = 1;
+  // One of the palette: client, dns, cdn, load_balancer, service, cache,
+  // database, queue, object_storage, worker, search_index, external.
+  string kind = 2;
+  string label = 3;
+  // For a database: relational, key_value, document, wide_column, graph or
+  // time_series; may be empty.
+  string db = 4;
+  double x = 5;
+  double y = 6;
+  // Requests a second and milliseconds; 0 if not given.
+  double capacity = 7;
+  double latency = 8;
+}
+
+message DiagramArrow {
+  string from = 1;
+  string to = 2;
+  string label = 3;
 }
 
 message TutorChange {
@@ -349,6 +408,8 @@ message TutorSettings {
   int32 per_address_day = 4;
   int64 day_budget = 5;
   int64 month_budget = 6;
+  // How many questions a review of a design counts as, 1 to 10 (spec 010).
+  int32 review_weight = 7;
 }
 
 enum TutorProviderKind {

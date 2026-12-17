@@ -222,6 +222,7 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 	call := Call{MaxOutput: 1000, System: "You are tested. Answer with one short sentence.", Turns: []Turn{{Text: "Do you hear me?"}}}
 	var f Function
 	var saved []Offered
+	var design *Design
 	if t.Exercise != "" {
 		e, ok := s.Catalogue.Exercise(t.Exercise)
 		if !ok {
@@ -237,6 +238,13 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 			t.Source = e.Source
 		}
 		f = Function{Place: AtQuestion, Instructions: t.Instructions, MayChange: t.MayChange, MayDraw: t.MayDraw}
+		// On a design task without a question it is tried as a review.
+		if design = e.Design; design != nil {
+			f.MayChange, f.MayDraw = false, false
+			if strings.TrimSpace(t.Question) == "" {
+				f.Place = AtReview
+			}
+		}
 		q := Question{Text: t.Question, Source: t.Source}
 		if err := q.check(f); err != nil {
 			return Message{}, 0, err
@@ -248,7 +256,10 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 			}
 			saved = offered(published, e)
 		}
-		call = Call{MaxOutput: t.MaxOutput, System: system(f, e, saved), Turns: turns(nil, f, q)}
+		call = Call{MaxOutput: t.MaxOutput, System: system(f, e, saved), Turns: turns(nil, f, q, design)}
+		if design != nil {
+			call.System = designSystem(f, e)
+		}
 	}
 	var said strings.Builder
 	cost, err := s.pay(ctx, actor, Usage{Function: "Trial", Again: true, Trial: true}, c, call, func() error { return nil }, func(w string) error {
@@ -260,7 +271,7 @@ func (s *Service) Try(ctx context.Context, actor kernel.Actor, t Trial) (Message
 		return Message{}, cost, kernel.Fail(kernel.Unavailable, "the model does not answer: %s", short(err))
 	}
 	m := Message{Answer: true, CreatedAt: s.Now()}
-	m.Text, m.Parts, _ = parse(clean(said.String()), t.Source, f, saved)
+	m.Text, m.Parts, _ = parse(clean(said.String()), t.Source, f, saved, design)
 	return m, cost, err
 }
 

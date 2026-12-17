@@ -52,6 +52,7 @@ never in this one: [runner.md](runner.md).
 | `internal/check` | core of the runner: commands, verdict, limits. `docker` makes the sandboxes, `rpc` serves the backend |
 | `cmd/katalab-runner` | the runner service |
 | `exercises` | the exercises with their solutions |
+| `problems`, `design` | the algorithms course ([problems.md](problems.md)) and the system design course ([system-design.md](system-design.md)) |
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
@@ -153,11 +154,12 @@ one is for members only until somebody puts it into a list.
 | Class | Calls |
 |---|---|
 | public | signing in, registering, passwords, `GetSite` |
-| open to guests | courses, exercises, solutions, running code |
+| open to guests | courses, exercises, solutions, running code, completing lessons, the example of a design task and ticking it done |
 | members only | everything else |
 
 A **guest** is a browser without a session. Looking around leaves no trace;
-the first run sets the cookie `katalab_guest` and makes a row in `guests`. The
+the first run, completed lesson or ticked design task sets the cookie
+`katalab_guest` and makes a row in `guests`. The
 server keeps only what a guest has solved, the code stays in `localStorage`
 (`webui/src/lib/learn/guest.ts`). After signing in, both move into the account;
 where the account has other code, the learner chooses.

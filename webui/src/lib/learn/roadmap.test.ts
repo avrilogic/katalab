@@ -4,7 +4,7 @@ import type { Lesson, Summary } from './learn.svelte.js';
 import { byDifficulty, roadmap } from './roadmap.js';
 
 const problem = (id: string, state = WorkState.UNTOUCHED, difficulty = 'easy'): Summary => ({
-	id, name: id, description: '', lesson: '', course: 'algorithms', state, concepts: [], difficulty
+	id, name: id, description: '', lesson: '', course: 'algorithms', state, concepts: [], difficulty, item: ''
 });
 const lesson = (id: string, requires: string[], exercises: Summary[]): Lesson => ({ id, name: id, requires, intro: '', exercises });
 

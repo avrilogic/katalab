@@ -28,7 +28,8 @@ technology). How the parts fit: `docu/architecture.md`.
   never edited; `npm run gen` writes it.
 - `backend/exercises/<course>/` is written by `scripts/exercises.py`, never by
   hand. An exercise's id never changes: saved work hangs on it.
-- `{@html}` only for texts out of `backend/exercises` and the operator's legal
+- `{@html}` only for texts out of `backend/exercises`, `backend/problems`,
+  `backend/design` and the operator's legal
   texts; what a learner, a program or a language model wrote is text
   (`docu/tutor.md`).
 - `webui/src/lib/explain/recorded.json` is written by `scripts/explainers.mjs`

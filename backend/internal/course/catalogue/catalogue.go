@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"strings"
 
+	"katalab/design"
 	"katalab/exercises"
 	"katalab/internal/course"
 	"katalab/problems"
@@ -60,7 +61,7 @@ func Embedded() Catalogue {
 		}
 		c.courses = append(c.courses, to)
 	}
-	c.courses = append(c.courses, c.problems())
+	c.courses = append(c.courses, c.problems(), c.design())
 	all := exercises.LoadConcepts()
 	for _, a := range all.Areas {
 		c.areas = append(c.areas, course.Area{ID: a.ID, Name: a.Name, About: a.About})
@@ -108,6 +109,59 @@ func (c Catalogue) problems() course.Course {
 		to.Lessons = append(to.Lessons, lesson)
 	}
 	return to
+}
+
+// design adds the system design course: parts of lessons and tasks (spec 010).
+func (c Catalogue) design() course.Course {
+	dc, lessons := design.Load()
+	tasks := design.Tasks()
+	to := course.Course{ID: dc.ID, Name: dc.Name, Description: dc.Description, Kind: "design", License: "AGPL-3.0-or-later", Credits: "Written for KataLab"}
+	for _, p := range dc.Parts {
+		part := course.Lesson{ID: p.ID, Name: p.Name, Intro: p.Intro}
+		for _, id := range p.Entries {
+			if t, ok := tasks[id]; ok {
+				e := course.Exercise{ID: dc.ID + "/" + id, Name: t.Title, Description: t.Summary, Concepts: t.Concepts, Source: course.EmptyDesign, Task: task(t)}
+				part.Exercises = append(part.Exercises, e)
+				c.byID[e.ID] = e
+				continue
+			}
+			l, ok := lessons[id]
+			if !ok {
+				continue
+			}
+			dl := &course.DesignLesson{Question: l.Question, Summary: l.Summary, Rule: l.Rule}
+			for _, k := range l.Checks {
+				check := course.Check{
+					ID: k.ID, Kind: course.CheckKind(k.Kind), Question: k.Question, Correct: k.Correct, Items: k.Items,
+					Value: k.Value, Factor: k.Factor, Unit: k.Unit, Worked: k.Worked, Why: k.Why,
+				}
+				for _, o := range k.Options {
+					check.Options = append(check.Options, course.Option{Text: o.Text, Why: o.Why})
+				}
+				dl.Checks = append(dl.Checks, check)
+			}
+			e := course.Exercise{ID: dc.ID + "/" + id, Name: l.Title, Description: l.Question, Intro: l.More, Concepts: l.Concepts, Lesson: dl}
+			part.Exercises = append(part.Exercises, e)
+			c.byID[e.ID] = e
+		}
+		to.Lessons = append(to.Lessons, part)
+	}
+	return to
+}
+
+func task(t design.Task) *course.DesignTask {
+	out := &course.DesignTask{
+		Product: t.Product, Functional: t.Functional, NonFunctional: t.NonFunctional,
+		MaxBoxes: t.Limits.Boxes, MaxArrows: t.Limits.Arrows, Example: compact(t.Example),
+	}
+	for _, s := range course.Steps {
+		s.Prompt = t.Prompts[s.ID]
+		out.Steps = append(out.Steps, s)
+	}
+	for _, p := range t.Rubric {
+		out.Rubric = append(out.Rubric, course.RubricPoint{ID: p.ID, Text: p.Text, Must: p.Must, Lesson: p.Lesson})
+	}
+	return out
 }
 
 func compact(raw json.RawMessage) string {

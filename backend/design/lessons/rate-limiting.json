@@ -1,0 +1,105 @@
+{
+  "title": "Rate limiting",
+  "question": "Who gets through when a client sends too much?",
+  "summary": "The same requests go through a token bucket, a fixed window and a sliding window, side by side, each allowing five requests a second. Pick a pattern and see which requests each one lets through and which it refuses.",
+  "rule": "A fixed window is cheap but lets up to twice the limit through around its edge. A sliding log keeps the limit in every second; a sliding counter comes close with two numbers. A token bucket allows short bursts up to its size and keeps the average. Refuse with status 429 and say when to try again.",
+  "concepts": [
+    "rate-limiting",
+    "api-design"
+  ],
+  "checks": [
+    {
+      "id": "edge",
+      "kind": "estimate",
+      "question": "An API allows 100 requests a minute per client, counted in fixed windows that start at each full minute. A client sends as fast as it can. What is the most it can get through within two seconds?",
+      "value": 200,
+      "factor": 1.25,
+      "unit": "requests",
+      "worked": "The client sends 100 requests in the last second of one minute; the window still has room for all of them. One second later a new window starts with a fresh count, and 100 more go through. That is 100 + 100 = **200 requests** in two seconds, twice the limit. A sliding window would refuse the second 100, because 100 already fall into the last minute."
+    },
+    {
+      "id": "burst",
+      "kind": "choice",
+      "question": "A photo app uploads a few pictures at once now and then, but should average no more than 2 uploads a second. Which limiter fits best?",
+      "options": [
+        {
+          "text": "A token bucket that holds 10 tokens and refills 2 a second",
+          "why": "Right. A full bucket lets a burst of 10 through at once, and over time no more than 2 a second get through."
+        },
+        {
+          "text": "A fixed window of 2 a second",
+          "why": "It refuses the third picture of every burst, and still lets 4 through around a window edge. Both are what you do not want here."
+        },
+        {
+          "text": "A sliding window of 2 a second",
+          "why": "It keeps exactly 2 in every second, so a burst of a few pictures is refused although the average is fine."
+        },
+        {
+          "text": "No limit; uploads are always wanted",
+          "why": "Then one client with a loop can fill the storage and slow down everyone else."
+        }
+      ],
+      "correct": 0
+    },
+    {
+      "id": "answer",
+      "kind": "choice",
+      "question": "The limiter refuses a request. How should the server answer?",
+      "options": [
+        {
+          "text": "Status 500, the server cannot take it",
+          "why": "500 says the server broke. Clients and monitoring then treat a normal refusal as an error of the service."
+        },
+        {
+          "text": "Status 429 with a header that says after how many seconds to try again",
+          "why": "Right. 429 means too many requests, and Retry-After tells a well-behaved client how long to wait instead of retrying at once."
+        },
+        {
+          "text": "No answer at all; the connection is left open",
+          "why": "The client waits for a timeout and probably retries, which adds load instead of removing it."
+        },
+        {
+          "text": "Status 200 with an empty body",
+          "why": "The client thinks it worked and goes on with missing data. A refusal must look like one."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "bucket",
+      "kind": "order",
+      "question": "Bring the steps of a token bucket for one request into their order.",
+      "items": [
+        "Note how much time has passed since the last request",
+        "Add the tokens that refilled in that time, up to the size of the bucket",
+        "Check that at least one token is in the bucket",
+        "Take one token and let the request through"
+      ],
+      "why": "The bucket does not need a timer: it refills on demand, from the time that has passed. If no token is left at the check, the request is refused and nothing is taken."
+    },
+    {
+      "id": "shared",
+      "kind": "choice",
+      "question": "Four servers behind a load balancer each count requests in their own memory, with a limit of 10 a second per client. How many can a client really get through?",
+      "options": [
+        {
+          "text": "10 a second, as set",
+          "why": "Each server only sees its share. The load balancer spreads the client's requests over all four, and each one allows 10."
+        },
+        {
+          "text": "Up to 40 a second",
+          "why": "Right. Four counters that do not know each other allow 4 × 10. Keep the counters in one shared fast store, or let each server allow a quarter."
+        },
+        {
+          "text": "2.5 a second",
+          "why": "If each server allowed a quarter of the limit, 2.5 a second, the client would still get about 10 a second in all. Here each server allows the full 10, so it is up to 40."
+        },
+        {
+          "text": "None, the counters conflict",
+          "why": "The counters do not conflict; they just do not add up. Each server lets through what its own count allows."
+        }
+      ],
+      "correct": 1
+    }
+  ]
+}

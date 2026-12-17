@@ -45,6 +45,8 @@ type Store interface {
 	// Reserve enters u if allow lets it. No other Reserve happens between the
 	// look into the books and the entry.
 	Reserve(ctx context.Context, actor kernel.Actor, u Usage, from Since, allow func(Settings, Spent) error) error
+	// Spent returns what the books say of the actor, as Reserve sees it.
+	Spent(ctx context.Context, actor kernel.Actor, from Since) (Spent, error)
 	// Settle replaces the cost of an entry and returns the cost since month.
 	Settle(ctx context.Context, id uuid.UUID, cost int64, month time.Time) (int64, error)
 	// Warned notes the month of the warning; false if it was noted already.
@@ -94,9 +96,11 @@ type Books struct {
 }
 
 // Exercise is what a model learns about one. The solution is left out on
-// purpose.
+// purpose, also the example design of a task.
 type Exercise struct {
 	ID, Name, Language, Description, Hint, Intro, Source string
+	// Design is set for a design task of the system design course (spec 010).
+	Design *Design
 }
 
 // Catalogue knows the exercises.

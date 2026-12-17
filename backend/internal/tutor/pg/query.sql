@@ -7,7 +7,7 @@ SELECT * FROM tutor_settings FOR UPDATE;
 -- Another budget for the month is worth another warning.
 -- name: SaveSettings :exec
 UPDATE tutor_settings SET warned = CASE WHEN month_budget = @month_budget THEN warned ELSE '' END, enabled = @enabled, per_minute = @per_minute, per_day = @per_day,
-    per_address_day = @per_address_day, day_budget = @day_budget, month_budget = @month_budget;
+    per_address_day = @per_address_day, day_budget = @day_budget, month_budget = @month_budget, review_weight = @review_weight;
 
 -- name: SetWarned :execrows
 UPDATE tutor_settings SET warned = @month WHERE warned <> @month;
@@ -85,8 +85,9 @@ SELECT a.id, a.exercise_id, a.text, a.incomplete, a.created_at, a.parts,
         ORDER BY q.id DESC LIMIT 1), '')::text AS question
 FROM tutor_messages a WHERE a.reported ORDER BY a.id DESC LIMIT 100;
 
+-- A review weighs more than a question (FR-009 of spec 010).
 -- name: CountQuestions :one
-SELECT count(*) FILTER (WHERE created_at > @minute) AS minute, count(*) AS day
+SELECT COALESCE(sum(weight) FILTER (WHERE created_at > @minute), 0)::bigint AS minute, COALESCE(sum(weight), 0)::bigint AS day
 FROM tutor_usage WHERE account_id = @account_id AND NOT again AND created_at >= @day;
 
 -- name: SumCost :one
@@ -97,7 +98,7 @@ FROM tutor_usage WHERE created_at >= @month;
 SELECT EXISTS (SELECT FROM tutor_blocked WHERE account_id = @account_id);
 
 -- name: InsertUsage :exec
-INSERT INTO tutor_usage (id, account_id, function, model, cost, again, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO tutor_usage (id, account_id, function, model, cost, again, created_at, weight) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 
 -- name: SetCost :exec
 UPDATE tutor_usage SET cost = @cost WHERE id = @id;

@@ -1,0 +1,52 @@
+{
+  "title": "CDNs",
+  "question": "How do you make a site fast for users on the other side of the world?",
+  "summary": "Users in four regions and one origin server. Put a content delivery network in front of it, with edge servers near the users, and change how often the edge has the answer. Watch the time per region and the load on the origin.",
+  "rule": "Distance costs time that no faster server wins back. A CDN keeps copies of what many users ask for close to them: it pays for files that are the same for everyone and change rarely, and it takes most of the load off the origin.",
+  "concepts": ["cdn", "latency"],
+  "checks": [
+    {
+      "id": "what",
+      "kind": "choice",
+      "question": "Which of these does a CDN help least?",
+      "options": [
+        {"text": "The product photos of an online shop", "why": "The same photo goes to every visitor and hardly ever changes: an edge can keep it for days."},
+        {"text": "The scripts and style sheets of a web app", "why": "They are the same for all users and change only with a release. With the version in the file name, the edge may keep them for a year."},
+        {"text": "The account balance a user sees after logging in", "why": "Right. It is different for every user and changes with every payment, so the edge has no copy that another user could use. It has to come from the origin each time."},
+        {"text": "A video course watched in many countries", "why": "Video is large and the same for everyone: exactly what a CDN is for. It saves the most traffic of all."}
+      ],
+      "correct": 2
+    },
+    {
+      "id": "origin",
+      "kind": "estimate",
+      "question": "A site gets 50,000 requests a second. Its CDN answers 96 % of them at the edge. How many requests a second reach the origin?",
+      "value": 2000,
+      "factor": 1.5,
+      "unit": "requests a second",
+      "worked": "The misses are 100 % − 96 % = 4 %: 0.04 × 50,000 = **2,000 requests a second**. Without the CDN the origin would need to take all 50,000, 25 times as many."
+    },
+    {
+      "id": "far",
+      "kind": "estimate",
+      "question": "A user is 240 ms (round trip) from the origin and 15 ms from the nearest edge. The edge answers 90 % of the requests itself; on a miss it asks the origin, again 240 ms away. Leaving out the time the servers need, how long does a request take on average?",
+      "value": 39,
+      "factor": 1.5,
+      "unit": "ms",
+      "worked": "A hit takes 15 ms. A miss takes 15 ms to the edge plus 240 ms to the origin: 255 ms. On average 0.9 × 15 + 0.1 × 255 = 13.5 + 25.5 = **39 ms**, against 240 ms without the CDN."
+    },
+    {
+      "id": "miss",
+      "kind": "order",
+      "question": "A user asks for an image that the nearest edge does not have yet. Bring the steps into order.",
+      "items": [
+        "The name lookup sends the user to the nearest edge server",
+        "The edge looks into its cache and does not find the image",
+        "The edge fetches the image from the origin",
+        "The edge sends the image to the user and keeps a copy",
+        "The next user in the same region gets the copy straight from the edge"
+      ],
+      "why": "The user only ever talks to the edge. On a miss the edge fetches from the origin and keeps the copy, so the next user in that region gets a hit."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "system-design",
+  "name": "System Design",
+  "description": "How larger systems are built: the building blocks as models to play with, quick checks, and design tasks that the tutor reviews.",
+  "parts": [
+    {
+      "id": "basics",
+      "name": "Basics",
+      "intro": "From one server to many, numbers on the back of an envelope, where the time of a request goes, and a way to approach any design.",
+      "entries": [
+        "scale-out",
+        "estimates",
+        "latency",
+        "approach"
+      ]
+    },
+    {
+      "id": "building-blocks",
+      "name": "Building blocks",
+      "intro": "The parts that almost every larger system is made of, each as a model to play with.",
+      "entries": [
+        "load-balancing",
+        "caching",
+        "cdn",
+        "replication",
+        "consistent-hashing",
+        "queues",
+        "rate-limiting"
+      ]
+    },
+    {
+      "id": "classic-designs",
+      "name": "Classic designs",
+      "intro": "Design tasks: a product and its requirements, worked through step by step, with a diagram. The tutor reviews your design against a rubric written for the task.",
+      "entries": [
+        "link-shortener",
+        "rate-limiter",
+        "key-value-store",
+        "notifications"
+      ]
+    }
+  ]
+}

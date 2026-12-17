@@ -18,7 +18,8 @@ type Course struct {
 	ID, Name, Description, Language string
 	Origin, License, Credits        string
 	Lessons                         []Lesson
-	// Kind is "exercises" or, for the algorithms course, "problems" (spec 009).
+	// Kind is "exercises", "problems" for the algorithms course (spec 009) or
+	// "design" for system design (spec 010).
 	Kind string
 }
 
@@ -44,6 +45,9 @@ type Exercise struct {
 	// language, and on each of its languages, which are the exercises that
 	// are opened, saved and solved (algorithms/<problem>/<language>).
 	Problem *Problem
+	// Lesson or Task is set in the system design course (spec 010).
+	Lesson *DesignLesson
+	Task   *DesignTask
 }
 
 // Problem is what a problem of the algorithms course adds.

@@ -7,7 +7,7 @@ import { session } from '#lib/session.svelte.js';
 import { linesOf, piecesOf, type Lines } from './text.js';
 
 export type Said = Pick<TutorMessage, 'id' | 'text' | 'answer' | 'incomplete' | 'reported'> &
-	Partial<Pick<TutorMessage, 'change' | 'changeLost' | 'pictures'>> & {
+	Partial<Pick<TutorMessage, 'change' | 'changeLost' | 'pictures' | 'review' | 'reviewLost' | 'diagram'>> & {
 		/** What was asked, as long as the page is open. */
 		offer?: TutorOffer;
 	};

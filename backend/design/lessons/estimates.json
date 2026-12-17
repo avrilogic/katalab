@@ -1,0 +1,48 @@
+{
+  "title": "Estimates on the back of an envelope",
+  "question": "How big will it get, in round numbers?",
+  "summary": "Users, items a day, the size of an item, how long it is kept and how busy the busiest hour is. Change them and follow each line of the calculation, from requests a second to storage in total.",
+  "rule": "Round hard and calculate in powers of ten: a day has about 10⁵ seconds, a year about 400 days. Plan servers for the peak and storage for the whole time the data is kept.",
+  "concepts": ["estimation"],
+  "checks": [
+    {
+      "id": "photos",
+      "kind": "estimate",
+      "question": "A photo service has 1 million daily active users. Each uploads 2 photos a day, 3 MB each on average. How much storage do the photos need over five years, without copies?",
+      "value": 11,
+      "factor": 3,
+      "unit": "PB",
+      "worked": "Photos a day: 10⁶ users × 2 = 2 × 10⁶.\n\nBytes a day: 2 × 10⁶ × 3 × 10⁶ B = 6 × 10¹² B = **6 TB a day**.\n\nA year: 6 TB × 365 = 2,190 TB ≈ 2.2 PB.\n\nFive years: 2.2 PB × 5 ≈ **11 PB**. With 400 days a year it is 6 × 400 × 5 = 12,000 TB = 12 PB: close enough. Copies for safety come on top, often three times as much."
+    },
+    {
+      "id": "average",
+      "kind": "estimate",
+      "question": "10 million users send 20 requests each a day. How many requests a second is that on average?",
+      "value": 2300,
+      "factor": 2,
+      "unit": "requests a second",
+      "worked": "Requests a day: 10⁷ × 20 = 2 × 10⁸.\n\nWith 10⁵ seconds a day: 2 × 10⁸ ÷ 10⁵ = **2,000 a second**. Exactly: 2 × 10⁸ ÷ 86,400 ≈ 2,315 a second."
+    },
+    {
+      "id": "plan",
+      "kind": "choice",
+      "question": "Which number decides how many app servers you need?",
+      "options": [
+        {"text": "Requests a day", "why": "A day's total says nothing about how they are spread over the hours; most come at a few busy times."},
+        {"text": "Average requests a second", "why": "At the average the servers cope, but in the busiest hour they are overloaded."},
+        {"text": "Requests a second in the busiest hour", "why": "Right. The servers must cope with the peak, plus a margin for a failed server."},
+        {"text": "Storage in total", "why": "Storage decides the disks and the database, not how many app servers answer requests."}
+      ],
+      "correct": 2
+    },
+    {
+      "id": "bandwidth",
+      "kind": "estimate",
+      "question": "At the peak, 100 photos a second are uploaded, 2 MB each. How much incoming bandwidth is that, in MB a second?",
+      "value": 200,
+      "factor": 1.5,
+      "unit": "MB a second",
+      "worked": "100 a second × 2 MB = **200 MB a second**. In bits: 200 × 8 = 1,600 Mbit/s = 1.6 Gbit/s, more than one 1 Gbit/s link takes."
+    }
+  ]
+}

@@ -33,10 +33,21 @@ includes credit for the API, which has to be
 
 ## Functions
 
-Six come with KataLab; `tutor.BuiltIn()` has their original instructions. An
+Eight come with KataLab; `tutor.BuiltIn()` has their original instructions. An
 admin can change them, go back, and add others. A new one can be for admins only
 until it is good enough. The rules in `prompt.go` hold for all of them and
 cannot be changed in the administration.
+
+### On a design task
+
+The system design course (spec 010) has tasks without code. There only
+"Review my design" (place `design_review`) and the question field are
+offered; the rules of `design.go` take the place of those for code, the
+model gets the task with its rubric and the design as text, never the example.
+A review answers in a block `review` with one entry per rubric point; anything
+else is dropped and the page says so. A review counts as several questions
+(*A design review counts as* on the page of limits). Details:
+[system-design.md](system-design.md).
 
 ## What a model says is text
 
@@ -72,6 +83,9 @@ Data of fixed kinds; a function has to be allowed to draw.
 | `flow` | `FlowPicture.svelte`, rows by `flow.ts` | steps, questions and where they lead |
 | `page` | a link | the id of an entry in `pages.json` |
 | `saved` | as its kind | the id of a finished picture |
+
+On a design task there are no pictures; a block `diagram` with a whole diagram
+of the palette is the one kind of data there (`DiagramChange.svelte`).
 
 The form of the data is in `drawRules` (`parts.go`), with an example for each kind.
 

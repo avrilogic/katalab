@@ -66,4 +66,5 @@ type TutorSetting struct {
 	DayBudget     int64
 	MonthBudget   int64
 	Warned        string
+	ReviewWeight  int32
 }

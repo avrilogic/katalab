@@ -1,0 +1,65 @@
+{
+  "title": "Where the time goes",
+  "question": "Why is one page fast and another slow?",
+  "summary": "A page makes calls, and each call takes steps: a round trip, reads from memory, an SSD or a disk. Choose where the data is and how many calls run one after another, and see where the time goes.",
+  "rule": "Memory is fast, disks and networks are slow, and a trip to another continent is slowest of all. Count the round trips: calls one after another add up, so batch them, run them side by side, or keep the data close.",
+  "concepts": [
+    "latency"
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "kind": "order",
+      "question": "Bring these steps into order, from the fastest to the slowest.",
+      "items": [
+        "Read a value from memory",
+        "Round trip in a data centre",
+        "Seek on a spinning disk",
+        "Round trip between continents"
+      ],
+      "why": "Roughly 100 ns, a few hundred µs, 10 ms and 150 ms: each step is about a hundred to a thousand times the one before. These are the classic figures; newer hardware is faster, but the order stays."
+    },
+    {
+      "id": "calls",
+      "kind": "estimate",
+      "question": "A page calls a service in the same data centre 40 times, one after another. Each call is a round trip of 0.5 ms plus 2 random SSD reads of 0.1 ms. How long does the page wait?",
+      "value": 28,
+      "factor": 1.5,
+      "unit": "ms",
+      "worked": "One call: 0.5 ms + 2 × 0.1 ms = 0.7 ms. Forty calls one after another: 40 × 0.7 ms = **28 ms**. One call that asks for all 40 items would take about 0.5 ms + 80 × 0.1 ms = 8.5 ms."
+    },
+    {
+      "id": "far",
+      "kind": "choice",
+      "question": "A page makes 10 calls, one after another, to a service on another continent. It takes 1.5 seconds. What helps most?",
+      "options": [
+        {
+          "text": "A faster SSD in the far service",
+          "why": "The SSD reads take well under a millisecond; the round trips of about 150 ms each take almost all of the time."
+        },
+        {
+          "text": "Asking for everything in one call, or running the calls side by side",
+          "why": "Right. The page then waits for one round trip, about 150 ms, instead of ten."
+        },
+        {
+          "text": "More memory in the app server",
+          "why": "Memory in this server does not shorten the way to the other continent."
+        },
+        {
+          "text": "A faster processor",
+          "why": "The processor waits for the network almost the whole time."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "network",
+      "kind": "estimate",
+      "question": "Reading 1 MB from memory takes about 10 µs; sending 1 MB over a 1 Gbit/s link about 10 ms. How many times slower is the network?",
+      "value": 1000,
+      "factor": 3,
+      "unit": "times",
+      "worked": "1 MB is 8 Mbit; at 1 Gbit/s that is 8 ms, about 10 ms. 10 ms = 10,000 µs, and 10,000 µs ÷ 10 µs = **1,000 times**."
+    }
+  ]
+}

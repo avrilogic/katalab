@@ -78,11 +78,11 @@ func TestOffered(t *testing.T) {
 	}
 
 	answer := block("picture", `{"kind":"saved","picture":"`+mine[0].ID+`"}`)
-	_, p, used := parse(answer, code, all, list)
+	_, p, used := parse(answer, code, all, list, nil)
 	if len(p.Pictures) != 1 || !p.Pictures[0].Saved || p.Pictures[0].Title != "Here" || len(used) != 1 || used[0].Saved != here.ID {
 		t.Errorf("%+v %+v", p, used)
 	}
-	if _, p, used := parse(answer, code, all, nil); len(p.Pictures) != 0 || len(used) != 0 {
+	if _, p, used := parse(answer, code, all, nil, nil); len(p.Pictures) != 0 || len(used) != 0 {
 		t.Error("only what was offered can be chosen")
 	}
 	if text := system(all, e, list); !strings.Contains(text, "- "+mine[0].ID+": here\n") {

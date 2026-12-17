@@ -1,0 +1,90 @@
+{
+  "title": "From one server to many",
+  "question": "What breaks first when the users grow?",
+  "summary": "A small web service grows from one server to a load balancer, several app servers and read replicas. Raise the requests a second, change how it is built, and watch which part fills up first and how long a request takes.",
+  "rule": "Find the part that is full first and scale that one. Keep app servers stateless so you can add more behind a load balancer; give the database its own server, then spread its reads over replicas.",
+  "concepts": [
+    "scaling",
+    "load-balancing"
+  ],
+  "checks": [
+    {
+      "id": "stateless",
+      "kind": "choice",
+      "question": "Three app servers stand behind a load balancer. Why should they keep no session data in their own memory?",
+      "options": [
+        {
+          "text": "Memory is slower than a database",
+          "why": "Memory is far faster than a database. The point is where the data lives, not how fast it is."
+        },
+        {
+          "text": "So that any server can answer any request, and a server can be added or removed at any time",
+          "why": "Right. If the session lives in a shared store, the load balancer may send the next request anywhere, and losing one server loses no logins."
+        },
+        {
+          "text": "Because a load balancer cannot send two requests to the same server",
+          "why": "It can (sticky sessions), but then one server's crash logs out its users, and the load spreads unevenly."
+        },
+        {
+          "text": "To save memory on the servers",
+          "why": "Sessions are small. The reason is that state on one server ties the user to that server."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "servers",
+      "kind": "estimate",
+      "question": "One app server takes 500 requests a second. At the peak, 6,000 requests a second arrive, and you want no server more than 60 % busy. How many app servers do you need?",
+      "value": 20,
+      "factor": 1.1,
+      "unit": "servers",
+      "worked": "At 60 % busy one server takes 0.6 × 500 = 300 requests a second. 6,000 ÷ 300 = **20 servers**. Add one or two more so that the rest stay below 60 % when one fails."
+    },
+    {
+      "id": "busy",
+      "kind": "estimate",
+      "question": "An app server answers in 20 ms when it is idle. With time = 20 ms ÷ (1 − busy), how long does a request take when the server is 90 % busy?",
+      "value": 200,
+      "factor": 1.5,
+      "unit": "ms",
+      "worked": "1 − 0.9 = 0.1, and 20 ms ÷ 0.1 = **200 ms**. At 50 % busy it would be 20 ÷ 0.5 = 40 ms. The last few percent of load cost the most time, so plan servers to run well below full."
+    },
+    {
+      "id": "reads",
+      "kind": "choice",
+      "question": "Nine in ten requests only read. Ten app servers are half busy, but the one database is full. What helps first?",
+      "options": [
+        {
+          "text": "More app servers",
+          "why": "The app servers are only half busy. More of them send even more queries to the full database."
+        },
+        {
+          "text": "Read replicas of the database",
+          "why": "Right. Replicas take the reads, which are 90 % of the queries; the primary keeps only the writes."
+        },
+        {
+          "text": "A second load balancer",
+          "why": "The load balancer is not the part that is full."
+        },
+        {
+          "text": "More memory in the app servers",
+          "why": "The app servers are not the problem; the database is."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "steps",
+      "kind": "order",
+      "question": "Bring the usual steps of a growing web service into their order.",
+      "items": [
+        "One server runs the app and the database",
+        "The database moves to a server of its own",
+        "A load balancer spreads requests over several app servers",
+        "Read replicas take the reads off the database"
+      ],
+      "why": "Each step removes the part that was full first: the shared server, then the single app server, then the single database for reads."
+    }
+  ]
+}

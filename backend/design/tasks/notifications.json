@@ -1,0 +1,322 @@
+{
+  "title": "A notification system",
+  "summary": "Send push messages, SMS and e-mails for other services, never twice, and only to people who want them.",
+  "product": "Many services of a company need to tell users something: an order has shipped, a login code, a weekly summary. Instead of each team talking to phone and mail providers on its own, one notification system takes the request, checks what the user wants, fills in a template and sends it on the right channel through outside providers. Users must never get the same message twice, must be able to turn kinds of messages off, and a login code must arrive within seconds even while a big campaign is going out.",
+  "functional": [
+    "A service sends a notification for a user with a template and data; the system sends it by push, SMS or e-mail.",
+    "Users choose which kinds of notifications they get on which channel, and can opt out.",
+    "Failed sends are tried again, and no notification reaches a user twice.",
+    "Services can ask whether a notification was delivered."
+  ],
+  "nonfunctional": [
+    "50 million notifications a day: 40 million push, 8 million e-mails, 2 million SMS; campaigns cause peaks of five times the average.",
+    "Urgent notifications such as login codes go out within 5 seconds.",
+    "100 million users, with about 1.5 devices each.",
+    "Outside providers fail now and then and allow only so many messages a second; the system must cope with both."
+  ],
+  "prompts": {
+    "requirements": "Which questions would you ask first? Write down what is in scope and what is not, and the numbers you assume.",
+    "estimates": "How many sends a second per channel, on average and at the peak? How much storage does the log of notifications need?",
+    "api": "Which calls do the other services use? Name their inputs, results and errors.",
+    "data": "What is stored about users, devices, preferences, templates and each notification, and in what kind of database?",
+    "diagram": "Draw the path of one notification from the calling service to the user's phone or inbox.",
+    "deep": "Pick one part and go deep, for example retries and how you make sure nothing is sent twice.",
+    "tradeoffs": "What did you choose, what did it cost, and what would you change at ten times the load?"
+  },
+  "limits": {
+    "boxes": 20,
+    "arrows": 30
+  },
+  "concepts": [
+    "queues",
+    "api-design",
+    "rate-limiting"
+  ],
+  "rubric": [
+    {
+      "id": "numbers",
+      "text": "Estimates the sends a second per channel on average and at the peak (about 580 in total on average) and the storage for the log of notifications.",
+      "must": true,
+      "lesson": "estimates"
+    },
+    {
+      "id": "api",
+      "text": "Defines a send call with user, kind or template, data and an idempotency key, which answers at once with an id (accepted, not yet sent), and a way to ask for the status.",
+      "must": true,
+      "lesson": "approach"
+    },
+    {
+      "id": "queues",
+      "text": "Puts queues between taking a request and sending it, separate per channel (or per priority), so that a slow or failing provider holds up only its own channel.",
+      "must": true,
+      "lesson": "queues"
+    },
+    {
+      "id": "retries",
+      "text": "Retries failed sends with growing waits and a limit on tries, and moves notifications that keep failing aside for inspection.",
+      "must": true,
+      "lesson": "queues"
+    },
+    {
+      "id": "dedup",
+      "text": "Makes sure a notification is not sent twice although requests and queue messages can repeat, for example with the idempotency key and a check of the notification id before sending.",
+      "must": true,
+      "lesson": "queues"
+    },
+    {
+      "id": "prefs",
+      "text": "Checks the user's preferences and opt-outs and looks up contact data and devices before anything is sent.",
+      "must": true,
+      "lesson": "approach"
+    },
+    {
+      "id": "scale",
+      "text": "Runs stateless API servers behind a load balancer and workers that can be added per channel when a queue grows.",
+      "must": false,
+      "lesson": "scale-out"
+    },
+    {
+      "id": "priority",
+      "text": "Sends urgent notifications (codes, security) ahead of campaigns, for example through their own queue.",
+      "must": false,
+      "lesson": "queues"
+    },
+    {
+      "id": "user-limit",
+      "text": "Limits how many notifications of a kind one user gets in a time, so that no user is flooded.",
+      "must": false,
+      "lesson": "rate-limiting"
+    },
+    {
+      "id": "provider",
+      "text": "Respects the providers' limits a second and can switch to a second provider when one fails.",
+      "must": false,
+      "lesson": "rate-limiting"
+    },
+    {
+      "id": "tracking",
+      "text": "Tracks delivery: stores the state of each notification and takes the providers' delivery reports.",
+      "must": false,
+      "lesson": "approach"
+    }
+  ],
+  "example": {
+    "v": 1,
+    "steps": {
+      "requirements": "In scope: push, SMS, e-mail; templates; preferences and opt-out; retries without duplicates; delivery status; a daily limit per user for marketing. Out of scope: in-app inbox, writing campaigns (the marketing tool calls our API), reading replies.\nAssumptions: 50 million a day (40 M push, 8 M e-mail, 2 M SMS), peak ×5, 100 million users, log kept 90 days.",
+      "estimates": "Average: 50,000,000 / 86,400 s ≈ 580 a second. Push 40 M / 86,400 ≈ 460, e-mail 8 M / 86,400 ≈ 90, SMS 2 M / 86,400 ≈ 23 a second.\nPeak ×5: about 2,900 a second; push ≈ 2,300, e-mail ≈ 460, SMS ≈ 115.\nThe SMS provider allows 100 a second on our contract: at the peak the SMS queue grows by about 15 a second and drains afterwards, or a second provider takes the rest.\nLog: 50 M × about 1 KB = 50 GB a day; 90 days = 4.5 TB.\nUsers: 100 M × about 500 B (preferences, address, phone, 1.5 device tokens) = 50 GB.\nDedup keys for 24 hours, two per notification: 2 × 50 M × about 100 B = 10 GB, fits in memory.\nPush workers: a call to the push gateway takes about 50 ms, so one open call does 20 a second; 2,300 / 20 = 115 calls at once, for example 8 workers with 16 each = 128.",
+      "api": "POST /notifications {user_id, template, data, channels?, priority: urgent|normal, idempotency_key} → 202 {id}; 400 if the template or data is invalid; 404 if the user is unknown; a repeated idempotency_key returns the first id again.\nGET /notifications/{id} → {state: queued|sent|delivered|failed|skipped, channel, times}.\nPUT /users/{id}/preferences {kind → channels on/off} (from the app's settings page).",
+      "data": "Users and preferences (relational): user_id, e-mail, phone, opt-outs per kind and channel; devices: user_id, push token, platform. Templates (same database): name, channel, language, text with placeholders.\nDedup store (in-memory): idempotency_key → id, and \"sent:{id}\", each with 24 hours expiry; also counters per user and kind for the daily limit.\nNotification log (wide-column, by notification id, also by user and day): id, user, channel, template, state, tries, provider id, times.",
+      "deep": "No duplicates although the queue delivers at least once: the API stores idempotency_key → id with set-if-absent, so a caller who retries after a timeout gets the same id and no second message. A worker, before calling the provider, sets \"sent:{id}\" with set-if-absent; if it already exists, another worker has it, and it drops the message. It also passes the id to the provider as its own deduplication key, where the provider offers one.\nRetries: on a timeout or a 5xx, the worker puts the message back with a delay of 10 s, 20 s, 40 s, 80 s, 160 s (plus a little random), so 6 tries within about 310 s ≈ 5 minutes; then it goes to a dead-letter queue and the log says failed. A 4xx such as an invalid phone number is not retried. Before a retry the worker clears \"sent:{id}\" only if the provider surely did not take the message.",
+      "tradeoffs": "Queues per channel and an urgent queue: more parts, but a campaign of 5 million e-mails cannot delay a login code.\nThe \"sent\" mark before the call means that a worker crash right after setting it can drop one message: we prefer a rare missing message to a double one, and the log shows it as stuck so it can be sent again by hand.\nPreferences are read on every request (50 GB, cached for 5 minutes); an opt-out can take up to 5 minutes to work.\nAt ten times the load: more workers and API servers, the log sharded by id, contracts with two providers per channel."
+    },
+    "diagram": {
+      "boxes": [
+        {
+          "id": "services",
+          "kind": "client",
+          "label": "Other services",
+          "x": 20,
+          "y": 120
+        },
+        {
+          "id": "lb",
+          "kind": "load_balancer",
+          "label": "Load balancer",
+          "x": 20,
+          "y": 260
+        },
+        {
+          "id": "api",
+          "kind": "service",
+          "label": "Notification API",
+          "x": 200,
+          "y": 260
+        },
+        {
+          "id": "users",
+          "kind": "database",
+          "db": "relational",
+          "label": "Users, preferences, templates",
+          "x": 200,
+          "y": 100
+        },
+        {
+          "id": "qpush",
+          "kind": "queue",
+          "label": "Push queue",
+          "x": 380,
+          "y": 120
+        },
+        {
+          "id": "qsms",
+          "kind": "queue",
+          "label": "SMS queue",
+          "x": 380,
+          "y": 260
+        },
+        {
+          "id": "qmail",
+          "kind": "queue",
+          "label": "E-mail queue",
+          "x": 380,
+          "y": 400
+        },
+        {
+          "id": "wpush",
+          "kind": "worker",
+          "label": "Push workers",
+          "x": 560,
+          "y": 120
+        },
+        {
+          "id": "wsms",
+          "kind": "worker",
+          "label": "SMS workers",
+          "x": 560,
+          "y": 260
+        },
+        {
+          "id": "wmail",
+          "kind": "worker",
+          "label": "E-mail workers",
+          "x": 560,
+          "y": 400
+        },
+        {
+          "id": "ppush",
+          "kind": "external",
+          "label": "Push gateways",
+          "x": 740,
+          "y": 120
+        },
+        {
+          "id": "psms",
+          "kind": "external",
+          "label": "SMS provider",
+          "x": 740,
+          "y": 260
+        },
+        {
+          "id": "pmail",
+          "kind": "external",
+          "label": "Mail provider",
+          "x": 740,
+          "y": 400
+        },
+        {
+          "id": "dedup",
+          "kind": "cache",
+          "label": "Dedup keys, user limits",
+          "x": 380,
+          "y": 530
+        },
+        {
+          "id": "log",
+          "kind": "database",
+          "db": "wide_column",
+          "label": "Notification log",
+          "x": 560,
+          "y": 530
+        },
+        {
+          "id": "status",
+          "kind": "service",
+          "label": "Delivery reports",
+          "x": 740,
+          "y": 530
+        }
+      ],
+      "arrows": [
+        {
+          "from": "services",
+          "to": "lb",
+          "label": "send"
+        },
+        {
+          "from": "lb",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "users",
+          "label": "preferences, template"
+        },
+        {
+          "from": "api",
+          "to": "dedup",
+          "label": "idempotency, limit"
+        },
+        {
+          "from": "api",
+          "to": "log",
+          "label": "queued"
+        },
+        {
+          "from": "api",
+          "to": "qpush"
+        },
+        {
+          "from": "api",
+          "to": "qsms"
+        },
+        {
+          "from": "api",
+          "to": "qmail"
+        },
+        {
+          "from": "qpush",
+          "to": "wpush"
+        },
+        {
+          "from": "qsms",
+          "to": "wsms"
+        },
+        {
+          "from": "qmail",
+          "to": "wmail"
+        },
+        {
+          "from": "wsms",
+          "to": "qsms",
+          "label": "retry with backoff"
+        },
+        {
+          "from": "wmail",
+          "to": "dedup",
+          "label": "claim id"
+        },
+        {
+          "from": "wpush",
+          "to": "ppush"
+        },
+        {
+          "from": "wsms",
+          "to": "psms"
+        },
+        {
+          "from": "wmail",
+          "to": "pmail"
+        },
+        {
+          "from": "ppush",
+          "to": "status",
+          "label": "reports"
+        },
+        {
+          "from": "psms",
+          "to": "status"
+        },
+        {
+          "from": "pmail",
+          "to": "status"
+        },
+        {
+          "from": "status",
+          "to": "log",
+          "label": "delivered / failed"
+        }
+      ]
+    }
+  }
+}

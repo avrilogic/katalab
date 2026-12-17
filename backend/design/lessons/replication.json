@@ -1,0 +1,55 @@
+{
+  "title": "Replication and partitions",
+  "question": "What should a copy of the data do when it can no longer reach the others?",
+  "summary": "Three nodes keep the same data. Cut the network between them and choose strong or eventual consistency. Watch what clients on each side of the cut get when they read and write.",
+  "rule": "Copies protect you from a lost machine, but a network can always break. Then each side must choose: refuse, so that no one reads old data (consistency), or answer and merge later (availability). Decide per kind of data, before it happens.",
+  "concepts": ["replication", "consistency"],
+  "checks": [
+    {
+      "id": "minority",
+      "kind": "choice",
+      "question": "Three nodes; a write counts once two of them have it. The network splits A and B from C. What does C do?",
+      "options": [
+        {"text": "It refuses writes and the reads that must be up to date", "why": "Right. Alone, C cannot reach a majority, so it cannot know whether A and B have newer data. A and B together are a majority and go on."},
+        {"text": "It takes writes and passes them on when the network is back", "why": "That is what an eventual (AP) system does. With a majority rule, a write on C alone never counts."},
+        {"text": "It makes itself a second leader", "why": "A leader needs the votes of a majority, and C has only its own. The majority rule exists to stop two leaders at once."},
+        {"text": "Nothing changes for its clients", "why": "C can no longer hear about writes on A and B; answering as before would hand out old data, which the majority rule forbids."}
+      ],
+      "correct": 0
+    },
+    {
+      "id": "which",
+      "kind": "choice",
+      "question": "For which of these is it fine to answer with possibly old data during a cut (AP)?",
+      "options": [
+        {"text": "The number of likes on a post", "why": "Right. If a count is a few likes behind for a minute, no one is harmed, and the likes from both sides can simply be added up later."},
+        {"text": "Taking money from an account", "why": "Two sides could each allow a withdrawal from the same balance, and the account ends up below zero. Money wants consistency."},
+        {"text": "Selling the last seat on a flight", "why": "Both sides could sell the same seat. Afterwards one passenger has a ticket without a seat."},
+        {"text": "Taking a user name that must be unique", "why": "Two users could take the same name on two sides, and merging cannot make both of them unique."}
+      ],
+      "correct": 0
+    },
+    {
+      "id": "quorum",
+      "kind": "estimate",
+      "question": "A store keeps 5 copies of every item. A write waits until W copies have it; a read asks R copies and takes the newest answer. With R = 2, what is the smallest W so that every read sees the latest write?",
+      "value": 4,
+      "factor": 1.1,
+      "unit": "copies",
+      "worked": "A read sees the latest write when the copies it asks and the copies that were written always share at least one: R + W > N. Here 2 + W > 5, so W > 3, and the smallest is **W = 4**. Then a write still works when 1 of the 5 copies is down."
+    },
+    {
+      "id": "failover",
+      "kind": "order",
+      "question": "The leader of three nodes is cut off from the other two. Bring into order what happens with a majority rule.",
+      "items": [
+        "The two followers stop hearing from the leader",
+        "One follower asks the other for its vote",
+        "With two of three votes it becomes the new leader",
+        "Clients write to the new leader",
+        "The network is back and the old leader catches up as a follower"
+      ],
+      "why": "Silence from the leader starts a vote. Two of three votes are a majority, so the two followers can choose a new leader; the old one, alone, can never commit a write, and later takes over what it missed."
+    }
+  ]
+}

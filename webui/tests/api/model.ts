@@ -113,6 +113,35 @@ const extras: Record<string, string> = {
 		picture({ kind: 'flow', title: evil, nodes: [{ id: 'a', text: evil }, { id: 'b', text: evil }], edges: [{ from: 'a', to: 'b', text: evil }] })
 };
 
+/**
+ * The review of a design (spec 010). A word in the design decides: "all
+ * covered", "no cache" (the point "cache" missing, the rest covered),
+ * "broken review" (a block that is not one), "draw it" (a diagram too);
+ * otherwise every point is missing.
+ */
+function review(system: string, question: string): string {
+	const design = question.match(/<design_now>\n([\s\S]*)\n<\/design_now>/)?.[1];
+	if (design === undefined) return '';
+	const ids = [...system.matchAll(/^- id "([^"]+)" \(/gm)].map((m) => m[1]!);
+	let diagram = '';
+	if (design.includes('draw it'))
+		diagram =
+			'\n\n```diagram\n' +
+			JSON.stringify({
+				boxes: [
+					{ id: 'b1', kind: 'client', label: 'Browser', x: 20, y: 20 },
+					{ id: 'c1', kind: 'cache', label: 'Redirect cache', x: 300, y: 20 }
+				],
+				arrows: [{ from: 'b1', to: 'c1', label: 'read' }]
+			}) +
+			'\n```';
+	if (!system.includes('Writing the review')) return diagram;
+	if (design.includes('broken review')) return '\n\n```review\n{"points":[{"id":"nope","state":"great","text":"x"}]}\n```';
+	const state = (id: string) => (design.includes('all covered') ? 'covered' : design.includes('no cache') ? (id === 'cache' ? 'missing' : 'covered') : 'missing');
+	const points = ids.map((id) => ({ id, state: state(id), text: id === 'cache' && state(id) === 'missing' ? 'Every redirect reads the database. Where could repeated reads be kept?' : `About ${id}.` }));
+	return diagram + '\n\n```review\n' + JSON.stringify({ points }) + '\n```';
+}
+
 /** Whole answers for the screenshots of the README (tests/browser/readme.test.ts). */
 export const told: Record<string, string> = {
 	'Why does this not compile?': [
@@ -145,6 +174,8 @@ export async function startModel() {
 		const wanted = /draw finished: (.*)/.exec(question)?.[1];
 		const id = wanted && body.messages[0]!.content.split('\n').find((l) => l.endsWith(': ' + wanted))?.match(/^- (\S+):/)?.[1];
 		if (id) extra = picture({ kind: 'saved', picture: id });
+		const reviewed = review(body.messages[0]!.content, body.messages.at(-1)!.content);
+		if (reviewed) extra = reviewed;
 		const answer = told[question] ?? (extra || !question.includes('hostile') ? `Look at [[2]] again. You asked: ${question}${extra}` : hostile);
 		for (const word of answer.match(/\S+\s*/g)!) {
 			if (res.destroyed) return;

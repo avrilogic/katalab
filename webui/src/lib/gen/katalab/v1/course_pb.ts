@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/course.proto.
  */
 export const file_katalab_v1_course: GenFile = /*@__PURE__*/
-  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QiywEKE0xpc3RDb3Vyc2VzUmVzcG9uc2USIwoHY291cnNlcxgBIAMoCzISLmthdGFsYWIudjEuQ291cnNlEhgKEGxhdGVzdF9jb3Vyc2VfaWQYAiABKAkSHwoFYXJlYXMYAyADKAsyEC5rYXRhbGFiLnYxLkFyZWESJQoIY29uY2VwdHMYBCADKAsyEy5rYXRhbGFiLnYxLkNvbmNlcHQSLQoKZXhwbGFpbmVycxgFIAMoCzIZLmthdGFsYWIudjEuRXhwbGFpbmVyVGFncyItCg1FeHBsYWluZXJUYWdzEgoKAmlkGAEgASgJEhAKCGNvbmNlcHRzGAIgAygJIi8KBEFyZWESCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVhYm91dBgDIAEoCSJJCgdDb25jZXB0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHYXJlYV9pZBgDIAEoCRITCgtleHBsYW5hdGlvbhgEIAEoCSLfAQoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIbGFuZ3VhZ2UYBCABKAkSDgoGb3JpZ2luGAUgASgJEg8KB2xpY2Vuc2UYBiABKAkSDwoHY3JlZGl0cxgHIAEoCRIjCgdsZXNzb25zGAggAygLMhIua2F0YWxhYi52MS5MZXNzb24SHAoUY29udGludWVfZXhlcmNpc2VfaWQYCSABKAkSDAoEa2luZBgKIAEoCRIRCglsYW5ndWFnZXMYCyADKAkicwoGTGVzc29uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSLgoJZXhlcmNpc2VzGAMgAygLMhsua2F0YWxhYi52MS5FeGVyY2lzZVN1bW1hcnkSEAoIcmVxdWlyZXMYBCADKAkSDQoFaW50cm8YBSABKAkijAEKD0V4ZXJjaXNlU3VtbWFyeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEiQKBXN0YXRlGAQgASgOMhUua2F0YWxhYi52MS5Xb3JrU3RhdGUSEAoIY29uY2VwdHMYBSADKAkSEgoKZGlmZmljdWx0eRgGIAEoCSIgChJHZXRFeGVyY2lzZVJlcXVlc3QSCgoCaWQYASABKAkiXQoTR2V0RXhlcmNpc2VSZXNwb25zZRImCghleGVyY2lzZRgBIAEoCzIULmthdGFsYWIudjEuRXhlcmNpc2USHgoEd29yaxgCIAEoCzIQLmthdGFsYWIudjEuV29yayK0AQoIRXhlcmNpc2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghsYW5ndWFnZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIMCgRoaW50GAUgASgJEg0KBWludHJvGAYgASgJEg4KBnNvdXJjZRgHIAEoCRIQCghjb25jZXB0cxgIIAMoCRIoCgdwcm9ibGVtGAkgASgLMhcua2F0YWxhYi52MS5Qcm9ibGVtSW5mbyKiAQoLUHJvYmxlbUluZm8SCgoCaWQYASABKAkSEgoKZGlmZmljdWx0eRgCIAEoCRIPCgdjbGFzc2ljGAMgASgJEg4KBmxpbWl0cxgEIAEoCRIRCglsYW5ndWFnZXMYBSADKAkSLAoIZXhhbXBsZXMYBiADKAsyGi5rYXRhbGFiLnYxLlByb2JsZW1FeGFtcGxlEhEKCXNvbHZlZF9pbhgHIAMoCSJGCg5Qcm9ibGVtRXhhbXBsZRINCgVpbnB1dBgBIAEoCRIQCghleHBlY3RlZBgCIAEoCRITCgtleHBsYW5hdGlvbhgDIAEoCSJ9CgRXb3JrEg4KBnNvdXJjZRgBIAEoCRIPCgd2ZXJzaW9uGAIgASgDEiQKBXN0YXRlGAMgASgOMhUua2F0YWxhYi52MS5Xb3JrU3RhdGUSLgoKY2hhbmdlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRwoPU2F2ZVdvcmtSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgDIjIKEFNhdmVXb3JrUmVzcG9uc2USHgoEd29yaxgBIAEoCzIQLmthdGFsYWIudjEuV29yayITChFBZG9wdEd1ZXN0UmVxdWVzdCIkChJBZG9wdEd1ZXN0UmVzcG9uc2USDgoGc29sdmVkGAEgASgFIikKEkdldFNvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCSI6ChNHZXRTb2x1dGlvblJlc3BvbnNlEhMKC2V4cGxhbmF0aW9uGAIgASgJEg4KBnNvdXJjZRgBIAEoCSpwCglXb3JrU3RhdGUSGgoWV09SS19TVEFURV9VTlNQRUNJRklFRBAAEhgKFFdPUktfU1RBVEVfVU5UT1VDSEVEEAESFgoSV09SS19TVEFURV9TVEFSVEVEEAISFQoRV09SS19TVEFURV9TT0xWRUQQAzKTAwoNQ291cnNlU2VydmljZRJOCgtMaXN0Q291cnNlcxIeLmthdGFsYWIudjEuTGlzdENvdXJzZXNSZXF1ZXN0Gh8ua2F0YWxhYi52MS5MaXN0Q291cnNlc1Jlc3BvbnNlEk4KC0dldEV4ZXJjaXNlEh4ua2F0YWxhYi52MS5HZXRFeGVyY2lzZVJlcXVlc3QaHy5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVzcG9uc2USRQoIU2F2ZVdvcmsSGy5rYXRhbGFiLnYxLlNhdmVXb3JrUmVxdWVzdBocLmthdGFsYWIudjEuU2F2ZVdvcmtSZXNwb25zZRJLCgpBZG9wdEd1ZXN0Eh0ua2F0YWxhYi52MS5BZG9wdEd1ZXN0UmVxdWVzdBoeLmthdGFsYWIudjEuQWRvcHRHdWVzdFJlc3BvbnNlEk4KC0dldFNvbHV0aW9uEh4ua2F0YWxhYi52MS5HZXRTb2x1dGlvblJlcXVlc3QaHy5rYXRhbGFiLnYxLkdldFNvbHV0aW9uUmVzcG9uc2VCiAEKDmNvbS5rYXRhbGFiLnYxQgtDb3Vyc2VQcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChdrYXRhbGFiL3YxL2NvdXJzZS5wcm90bxIKa2F0YWxhYi52MSIUChJMaXN0Q291cnNlc1JlcXVlc3QiywEKE0xpc3RDb3Vyc2VzUmVzcG9uc2USIwoHY291cnNlcxgBIAMoCzISLmthdGFsYWIudjEuQ291cnNlEhgKEGxhdGVzdF9jb3Vyc2VfaWQYAiABKAkSHwoFYXJlYXMYAyADKAsyEC5rYXRhbGFiLnYxLkFyZWESJQoIY29uY2VwdHMYBCADKAsyEy5rYXRhbGFiLnYxLkNvbmNlcHQSLQoKZXhwbGFpbmVycxgFIAMoCzIZLmthdGFsYWIudjEuRXhwbGFpbmVyVGFncyItCg1FeHBsYWluZXJUYWdzEgoKAmlkGAEgASgJEhAKCGNvbmNlcHRzGAIgAygJIi8KBEFyZWESCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVhYm91dBgDIAEoCSJJCgdDb25jZXB0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDwoHYXJlYV9pZBgDIAEoCRITCgtleHBsYW5hdGlvbhgEIAEoCSLfAQoGQ291cnNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEAoIbGFuZ3VhZ2UYBCABKAkSDgoGb3JpZ2luGAUgASgJEg8KB2xpY2Vuc2UYBiABKAkSDwoHY3JlZGl0cxgHIAEoCRIjCgdsZXNzb25zGAggAygLMhIua2F0YWxhYi52MS5MZXNzb24SHAoUY29udGludWVfZXhlcmNpc2VfaWQYCSABKAkSDAoEa2luZBgKIAEoCRIRCglsYW5ndWFnZXMYCyADKAkicwoGTGVzc29uEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSLgoJZXhlcmNpc2VzGAMgAygLMhsua2F0YWxhYi52MS5FeGVyY2lzZVN1bW1hcnkSEAoIcmVxdWlyZXMYBCADKAkSDQoFaW50cm8YBSABKAkimgEKD0V4ZXJjaXNlU3VtbWFyeRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEiQKBXN0YXRlGAQgASgOMhUua2F0YWxhYi52MS5Xb3JrU3RhdGUSEAoIY29uY2VwdHMYBSADKAkSEgoKZGlmZmljdWx0eRgGIAEoCRIMCgRpdGVtGAcgASgJIiAKEkdldEV4ZXJjaXNlUmVxdWVzdBIKCgJpZBgBIAEoCSJdChNHZXRFeGVyY2lzZVJlc3BvbnNlEiYKCGV4ZXJjaXNlGAEgASgLMhQua2F0YWxhYi52MS5FeGVyY2lzZRIeCgR3b3JrGAIgASgLMhAua2F0YWxhYi52MS5Xb3JrIoQCCghFeGVyY2lzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGxhbmd1YWdlGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEgwKBGhpbnQYBSABKAkSDQoFaW50cm8YBiABKAkSDgoGc291cmNlGAcgASgJEhAKCGNvbmNlcHRzGAggAygJEigKB3Byb2JsZW0YCSABKAsyFy5rYXRhbGFiLnYxLlByb2JsZW1JbmZvEigKBmxlc3NvbhgKIAEoCzIYLmthdGFsYWIudjEuRGVzaWduTGVzc29uEiQKBHRhc2sYCyABKAsyFi5rYXRhbGFiLnYxLkRlc2lnblRhc2silwEKCkRlc2lnblRhc2sSDwoHcHJvZHVjdBgBIAEoCRISCgpmdW5jdGlvbmFsGAIgAygJEhYKDm5vbl9mdW5jdGlvbmFsGAMgAygJEiUKBXN0ZXBzGAQgAygLMhYua2F0YWxhYi52MS5EZXNpZ25TdGVwEhEKCW1heF9ib3hlcxgFIAEoBRISCgptYXhfYXJyb3dzGAYgASgFIjcKCkRlc2lnblN0ZXASCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDgoGcHJvbXB0GAMgASgJIkUKC1J1YnJpY1BvaW50EgoKAmlkGAEgASgJEgwKBHRleHQYAiABKAkSDAoEbXVzdBgDIAEoCBIOCgZsZXNzb24YBCABKAkiaAoMRGVzaWduTGVzc29uEhAKCHF1ZXN0aW9uGAEgASgJEg8KB3N1bW1hcnkYAiABKAkSDAoEcnVsZRgDIAEoCRInCgZjaGVja3MYBCADKAsyFy5rYXRhbGFiLnYxLkRlc2lnbkNoZWNrIs4BCgtEZXNpZ25DaGVjaxIKCgJpZBgBIAEoCRIMCgRraW5kGAIgASgJEhAKCHF1ZXN0aW9uGAMgASgJEikKB29wdGlvbnMYBCADKAsyGC5rYXRhbGFiLnYxLkRlc2lnbk9wdGlvbhIPCgdjb3JyZWN0GAUgASgFEg0KBWl0ZW1zGAYgAygJEg0KBXZhbHVlGAcgASgBEg4KBmZhY3RvchgIIAEoARIMCgR1bml0GAkgASgJEg4KBndvcmtlZBgKIAEoCRILCgN3aHkYCyABKAkiKQoMRGVzaWduT3B0aW9uEgwKBHRleHQYASABKAkSCwoDd2h5GAIgASgJIqIBCgtQcm9ibGVtSW5mbxIKCgJpZBgBIAEoCRISCgpkaWZmaWN1bHR5GAIgASgJEg8KB2NsYXNzaWMYAyABKAkSDgoGbGltaXRzGAQgASgJEhEKCWxhbmd1YWdlcxgFIAMoCRIsCghleGFtcGxlcxgGIAMoCzIaLmthdGFsYWIudjEuUHJvYmxlbUV4YW1wbGUSEQoJc29sdmVkX2luGAcgAygJIkYKDlByb2JsZW1FeGFtcGxlEg0KBWlucHV0GAEgASgJEhAKCGV4cGVjdGVkGAIgASgJEhMKC2V4cGxhbmF0aW9uGAMgASgJIn0KBFdvcmsSDgoGc291cmNlGAEgASgJEg8KB3ZlcnNpb24YAiABKAMSJAoFc3RhdGUYAyABKA4yFS5rYXRhbGFiLnYxLldvcmtTdGF0ZRIuCgpjaGFuZ2VkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJHCg9TYXZlV29ya1JlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSDgoGc291cmNlGAIgASgJEg8KB3ZlcnNpb24YAyABKAMiMgoQU2F2ZVdvcmtSZXNwb25zZRIeCgR3b3JrGAEgASgLMhAua2F0YWxhYi52MS5Xb3JrIhMKEUFkb3B0R3Vlc3RSZXF1ZXN0IiQKEkFkb3B0R3Vlc3RSZXNwb25zZRIOCgZzb2x2ZWQYASABKAUiVwoVQ29tcGxldGVMZXNzb25SZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEikKB2Fuc3dlcnMYAiADKAsyGC5rYXRhbGFiLnYxLkRlc2lnbkFuc3dlciJPCgxEZXNpZ25BbnN3ZXISEAoIY2hlY2tfaWQYASABKAkSDgoGY2hvaWNlGAIgASgFEg0KBW9yZGVyGAMgAygFEg4KBm51bWJlchgEIAEoASI4ChZDb21wbGV0ZUxlc3NvblJlc3BvbnNlEh4KBHdvcmsYASABKAsyEC5rYXRhbGFiLnYxLldvcmsiKAoRVGlja0Rlc2lnblJlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkiNAoSVGlja0Rlc2lnblJlc3BvbnNlEh4KBHdvcmsYASABKAsyEC5rYXRhbGFiLnYxLldvcmsiPgoXR2V0RGVzaWduRXhhbXBsZVJlcXVlc3QSEwoLZXhlcmNpc2VfaWQYASABKAkSDgoGc291cmNlGAIgASgJIlQKGEdldERlc2lnbkV4YW1wbGVSZXNwb25zZRIPCgdleGFtcGxlGAEgASgJEicKBnJ1YnJpYxgCIAMoCzIXLmthdGFsYWIudjEuUnVicmljUG9pbnQiKQoSR2V0U29sdXRpb25SZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJIjoKE0dldFNvbHV0aW9uUmVzcG9uc2USEwoLZXhwbGFuYXRpb24YAiABKAkSDgoGc291cmNlGAEgASgJKnAKCVdvcmtTdGF0ZRIaChZXT1JLX1NUQVRFX1VOU1BFQ0lGSUVEEAASGAoUV09SS19TVEFURV9VTlRPVUNIRUQQARIWChJXT1JLX1NUQVRFX1NUQVJURUQQAhIVChFXT1JLX1NUQVRFX1NPTFZFRBADMpgFCg1Db3Vyc2VTZXJ2aWNlEk4KC0xpc3RDb3Vyc2VzEh4ua2F0YWxhYi52MS5MaXN0Q291cnNlc1JlcXVlc3QaHy5rYXRhbGFiLnYxLkxpc3RDb3Vyc2VzUmVzcG9uc2USTgoLR2V0RXhlcmNpc2USHi5rYXRhbGFiLnYxLkdldEV4ZXJjaXNlUmVxdWVzdBofLmthdGFsYWIudjEuR2V0RXhlcmNpc2VSZXNwb25zZRJFCghTYXZlV29yaxIbLmthdGFsYWIudjEuU2F2ZVdvcmtSZXF1ZXN0Ghwua2F0YWxhYi52MS5TYXZlV29ya1Jlc3BvbnNlEksKCkFkb3B0R3Vlc3QSHS5rYXRhbGFiLnYxLkFkb3B0R3Vlc3RSZXF1ZXN0Gh4ua2F0YWxhYi52MS5BZG9wdEd1ZXN0UmVzcG9uc2USTgoLR2V0U29sdXRpb24SHi5rYXRhbGFiLnYxLkdldFNvbHV0aW9uUmVxdWVzdBofLmthdGFsYWIudjEuR2V0U29sdXRpb25SZXNwb25zZRJXCg5Db21wbGV0ZUxlc3NvbhIhLmthdGFsYWIudjEuQ29tcGxldGVMZXNzb25SZXF1ZXN0GiIua2F0YWxhYi52MS5Db21wbGV0ZUxlc3NvblJlc3BvbnNlEksKClRpY2tEZXNpZ24SHS5rYXRhbGFiLnYxLlRpY2tEZXNpZ25SZXF1ZXN0Gh4ua2F0YWxhYi52MS5UaWNrRGVzaWduUmVzcG9uc2USXQoQR2V0RGVzaWduRXhhbXBsZRIjLmthdGFsYWIudjEuR2V0RGVzaWduRXhhbXBsZVJlcXVlc3QaJC5rYXRhbGFiLnYxLkdldERlc2lnbkV4YW1wbGVSZXNwb25zZUKIAQoOY29tLmthdGFsYWIudjFCC0NvdXJzZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.ListCoursesRequest
@@ -219,9 +219,10 @@ export type Course = Message<"katalab.v1.Course"> & {
   continueExerciseId: string;
 
   /**
-   * "exercises", or "problems" for the algorithms course (spec 009). Its
-   * lessons are patterns, its entries problems; a problem is opened in a
-   * language as <entry id>/<language>.
+   * "exercises", "problems" for the algorithms course (spec 009) or
+   * "design" (spec 010). The lessons of problems are patterns, its entries
+   * problems; a problem is opened in a language as <entry id>/<language>.
+   * The lessons of design are parts, its entries lessons or tasks.
    *
    * @generated from field: string kind = 10;
    */
@@ -263,7 +264,8 @@ export type Lesson = Message<"katalab.v1.Lesson"> & {
 
   /**
    * For a pattern of the algorithms course: the patterns before it on the
-   * roadmap, and its introduction in Markdown.
+   * roadmap, and its introduction in Markdown; for a part of the system
+   * design course its introduction too.
    *
    * @generated from field: repeated string requires = 4;
    */
@@ -323,6 +325,13 @@ export type ExerciseSummary = Message<"katalab.v1.ExerciseSummary"> & {
    * @generated from field: string difficulty = 6;
    */
   difficulty: string;
+
+  /**
+   * In the system design course: "lesson" or "task".
+   *
+   * @generated from field: string item = 7;
+   */
+  item: string;
 };
 
 /**
@@ -429,6 +438,22 @@ export type Exercise = Message<"katalab.v1.Exercise"> & {
    * @generated from field: katalab.v1.ProblemInfo problem = 9;
    */
   problem?: ProblemInfo | undefined;
+
+  /**
+   * Set for a lesson of the system design course (spec 010). Its further
+   * text is `intro`.
+   *
+   * @generated from field: katalab.v1.DesignLesson lesson = 10;
+   */
+  lesson?: DesignLesson | undefined;
+
+  /**
+   * Set for a design task (spec 010). Its work's source is the design as
+   * JSON; the original is the empty design.
+   *
+   * @generated from field: katalab.v1.DesignTask task = 11;
+   */
+  task?: DesignTask | undefined;
 };
 
 /**
@@ -437,6 +462,259 @@ export type Exercise = Message<"katalab.v1.Exercise"> & {
  */
 export const ExerciseSchema: GenMessage<Exercise> = /*@__PURE__*/
   messageDesc(file_katalab_v1_course, 10);
+
+/**
+ * A design task: a product, its requirements and the steps. The rubric and
+ * the example come with GetDesignExample and the tutor's review.
+ *
+ * @generated from message katalab.v1.DesignTask
+ */
+export type DesignTask = Message<"katalab.v1.DesignTask"> & {
+  /**
+   * Markdown.
+   *
+   * @generated from field: string product = 1;
+   */
+  product: string;
+
+  /**
+   * @generated from field: repeated string functional = 2;
+   */
+  functional: string[];
+
+  /**
+   * @generated from field: repeated string non_functional = 3;
+   */
+  nonFunctional: string[];
+
+  /**
+   * @generated from field: repeated katalab.v1.DesignStep steps = 4;
+   */
+  steps: DesignStep[];
+
+  /**
+   * @generated from field: int32 max_boxes = 5;
+   */
+  maxBoxes: number;
+
+  /**
+   * @generated from field: int32 max_arrows = 6;
+   */
+  maxArrows: number;
+};
+
+/**
+ * Describes the message katalab.v1.DesignTask.
+ * Use `create(DesignTaskSchema)` to create a new message.
+ */
+export const DesignTaskSchema: GenMessage<DesignTask> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 11);
+
+/**
+ * @generated from message katalab.v1.DesignStep
+ */
+export type DesignStep = Message<"katalab.v1.DesignStep"> & {
+  /**
+   * requirements, estimates, api, data, diagram, deep or tradeoffs.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * What this task wants in the step.
+   *
+   * @generated from field: string prompt = 3;
+   */
+  prompt: string;
+};
+
+/**
+ * Describes the message katalab.v1.DesignStep.
+ * Use `create(DesignStepSchema)` to create a new message.
+ */
+export const DesignStepSchema: GenMessage<DesignStep> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 12);
+
+/**
+ * @generated from message katalab.v1.RubricPoint
+ */
+export type RubricPoint = Message<"katalab.v1.RubricPoint"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string text = 2;
+   */
+  text: string;
+
+  /**
+   * @generated from field: bool must = 3;
+   */
+  must: boolean;
+
+  /**
+   * The id of a lesson in the same course.
+   *
+   * @generated from field: string lesson = 4;
+   */
+  lesson: string;
+};
+
+/**
+ * Describes the message katalab.v1.RubricPoint.
+ * Use `create(RubricPointSchema)` to create a new message.
+ */
+export const RubricPointSchema: GenMessage<RubricPoint> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 13);
+
+/**
+ * A lesson: a model on the page, the rule to remember and checks. The
+ * checks come with their answers, so that the page answers at once, also
+ * without a connection; CompleteLesson checks again.
+ *
+ * @generated from message katalab.v1.DesignLesson
+ */
+export type DesignLesson = Message<"katalab.v1.DesignLesson"> & {
+  /**
+   * @generated from field: string question = 1;
+   */
+  question: string;
+
+  /**
+   * @generated from field: string summary = 2;
+   */
+  summary: string;
+
+  /**
+   * @generated from field: string rule = 3;
+   */
+  rule: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.DesignCheck checks = 4;
+   */
+  checks: DesignCheck[];
+};
+
+/**
+ * Describes the message katalab.v1.DesignLesson.
+ * Use `create(DesignLessonSchema)` to create a new message.
+ */
+export const DesignLessonSchema: GenMessage<DesignLesson> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 14);
+
+/**
+ * @generated from message katalab.v1.DesignCheck
+ */
+export type DesignCheck = Message<"katalab.v1.DesignCheck"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * "choice", "order" or "estimate".
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * Markdown.
+   *
+   * @generated from field: string question = 3;
+   */
+  question: string;
+
+  /**
+   * A choice: the options and the index of the right one.
+   *
+   * @generated from field: repeated katalab.v1.DesignOption options = 4;
+   */
+  options: DesignOption[];
+
+  /**
+   * @generated from field: int32 correct = 5;
+   */
+  correct: number;
+
+  /**
+   * An order: the items in their right order; the page mixes them.
+   *
+   * @generated from field: repeated string items = 6;
+   */
+  items: string[];
+
+  /**
+   * An estimate: right is value / factor to value × factor.
+   *
+   * @generated from field: double value = 7;
+   */
+  value: number;
+
+  /**
+   * @generated from field: double factor = 8;
+   */
+  factor: number;
+
+  /**
+   * @generated from field: string unit = 9;
+   */
+  unit: string;
+
+  /**
+   * The calculation of an estimate, in Markdown.
+   *
+   * @generated from field: string worked = 10;
+   */
+  worked: string;
+
+  /**
+   * Why the order or the estimate is as it is.
+   *
+   * @generated from field: string why = 11;
+   */
+  why: string;
+};
+
+/**
+ * Describes the message katalab.v1.DesignCheck.
+ * Use `create(DesignCheckSchema)` to create a new message.
+ */
+export const DesignCheckSchema: GenMessage<DesignCheck> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 15);
+
+/**
+ * @generated from message katalab.v1.DesignOption
+ */
+export type DesignOption = Message<"katalab.v1.DesignOption"> & {
+  /**
+   * @generated from field: string text = 1;
+   */
+  text: string;
+
+  /**
+   * Why it is right or wrong.
+   *
+   * @generated from field: string why = 2;
+   */
+  why: string;
+};
+
+/**
+ * Describes the message katalab.v1.DesignOption.
+ * Use `create(DesignOptionSchema)` to create a new message.
+ */
+export const DesignOptionSchema: GenMessage<DesignOption> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 16);
 
 /**
  * @generated from message katalab.v1.ProblemInfo
@@ -491,7 +769,7 @@ export type ProblemInfo = Message<"katalab.v1.ProblemInfo"> & {
  * Use `create(ProblemInfoSchema)` to create a new message.
  */
 export const ProblemInfoSchema: GenMessage<ProblemInfo> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 11);
+  messageDesc(file_katalab_v1_course, 17);
 
 /**
  * @generated from message katalab.v1.ProblemExample
@@ -520,7 +798,7 @@ export type ProblemExample = Message<"katalab.v1.ProblemExample"> & {
  * Use `create(ProblemExampleSchema)` to create a new message.
  */
 export const ProblemExampleSchema: GenMessage<ProblemExample> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 12);
+  messageDesc(file_katalab_v1_course, 18);
 
 /**
  * @generated from message katalab.v1.Work
@@ -556,7 +834,7 @@ export type Work = Message<"katalab.v1.Work"> & {
  * Use `create(WorkSchema)` to create a new message.
  */
 export const WorkSchema: GenMessage<Work> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 13);
+  messageDesc(file_katalab_v1_course, 19);
 
 /**
  * @generated from message katalab.v1.SaveWorkRequest
@@ -587,7 +865,7 @@ export type SaveWorkRequest = Message<"katalab.v1.SaveWorkRequest"> & {
  * Use `create(SaveWorkRequestSchema)` to create a new message.
  */
 export const SaveWorkRequestSchema: GenMessage<SaveWorkRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 14);
+  messageDesc(file_katalab_v1_course, 20);
 
 /**
  * @generated from message katalab.v1.SaveWorkResponse
@@ -604,7 +882,7 @@ export type SaveWorkResponse = Message<"katalab.v1.SaveWorkResponse"> & {
  * Use `create(SaveWorkResponseSchema)` to create a new message.
  */
 export const SaveWorkResponseSchema: GenMessage<SaveWorkResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 15);
+  messageDesc(file_katalab_v1_course, 21);
 
 /**
  * @generated from message katalab.v1.AdoptGuestRequest
@@ -617,7 +895,7 @@ export type AdoptGuestRequest = Message<"katalab.v1.AdoptGuestRequest"> & {
  * Use `create(AdoptGuestRequestSchema)` to create a new message.
  */
 export const AdoptGuestRequestSchema: GenMessage<AdoptGuestRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 16);
+  messageDesc(file_katalab_v1_course, 22);
 
 /**
  * @generated from message katalab.v1.AdoptGuestResponse
@@ -636,7 +914,164 @@ export type AdoptGuestResponse = Message<"katalab.v1.AdoptGuestResponse"> & {
  * Use `create(AdoptGuestResponseSchema)` to create a new message.
  */
 export const AdoptGuestResponseSchema: GenMessage<AdoptGuestResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 17);
+  messageDesc(file_katalab_v1_course, 23);
+
+/**
+ * @generated from message katalab.v1.CompleteLessonRequest
+ */
+export type CompleteLessonRequest = Message<"katalab.v1.CompleteLessonRequest"> & {
+  /**
+   * @generated from field: string exercise_id = 1;
+   */
+  exerciseId: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.DesignAnswer answers = 2;
+   */
+  answers: DesignAnswer[];
+};
+
+/**
+ * Describes the message katalab.v1.CompleteLessonRequest.
+ * Use `create(CompleteLessonRequestSchema)` to create a new message.
+ */
+export const CompleteLessonRequestSchema: GenMessage<CompleteLessonRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 24);
+
+/**
+ * The answer to one check: the index of an option, the indexes of the items
+ * in the learner's order, or a number.
+ *
+ * @generated from message katalab.v1.DesignAnswer
+ */
+export type DesignAnswer = Message<"katalab.v1.DesignAnswer"> & {
+  /**
+   * @generated from field: string check_id = 1;
+   */
+  checkId: string;
+
+  /**
+   * @generated from field: int32 choice = 2;
+   */
+  choice: number;
+
+  /**
+   * @generated from field: repeated int32 order = 3;
+   */
+  order: number[];
+
+  /**
+   * @generated from field: double number = 4;
+   */
+  number: number;
+};
+
+/**
+ * Describes the message katalab.v1.DesignAnswer.
+ * Use `create(DesignAnswerSchema)` to create a new message.
+ */
+export const DesignAnswerSchema: GenMessage<DesignAnswer> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 25);
+
+/**
+ * @generated from message katalab.v1.CompleteLessonResponse
+ */
+export type CompleteLessonResponse = Message<"katalab.v1.CompleteLessonResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Work work = 1;
+   */
+  work?: Work | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.CompleteLessonResponse.
+ * Use `create(CompleteLessonResponseSchema)` to create a new message.
+ */
+export const CompleteLessonResponseSchema: GenMessage<CompleteLessonResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 26);
+
+/**
+ * @generated from message katalab.v1.TickDesignRequest
+ */
+export type TickDesignRequest = Message<"katalab.v1.TickDesignRequest"> & {
+  /**
+   * @generated from field: string exercise_id = 1;
+   */
+  exerciseId: string;
+};
+
+/**
+ * Describes the message katalab.v1.TickDesignRequest.
+ * Use `create(TickDesignRequestSchema)` to create a new message.
+ */
+export const TickDesignRequestSchema: GenMessage<TickDesignRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 27);
+
+/**
+ * @generated from message katalab.v1.TickDesignResponse
+ */
+export type TickDesignResponse = Message<"katalab.v1.TickDesignResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Work work = 1;
+   */
+  work?: Work | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.TickDesignResponse.
+ * Use `create(TickDesignResponseSchema)` to create a new message.
+ */
+export const TickDesignResponseSchema: GenMessage<TickDesignResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 28);
+
+/**
+ * @generated from message katalab.v1.GetDesignExampleRequest
+ */
+export type GetDesignExampleRequest = Message<"katalab.v1.GetDesignExampleRequest"> & {
+  /**
+   * @generated from field: string exercise_id = 1;
+   */
+  exerciseId: string;
+
+  /**
+   * The design the learner submits, as JSON; may be empty once the task is
+   * done.
+   *
+   * @generated from field: string source = 2;
+   */
+  source: string;
+};
+
+/**
+ * Describes the message katalab.v1.GetDesignExampleRequest.
+ * Use `create(GetDesignExampleRequestSchema)` to create a new message.
+ */
+export const GetDesignExampleRequestSchema: GenMessage<GetDesignExampleRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 29);
+
+/**
+ * @generated from message katalab.v1.GetDesignExampleResponse
+ */
+export type GetDesignExampleResponse = Message<"katalab.v1.GetDesignExampleResponse"> & {
+  /**
+   * As JSON, in the form of a work's source: "one possible design".
+   *
+   * @generated from field: string example = 1;
+   */
+  example: string;
+
+  /**
+   * @generated from field: repeated katalab.v1.RubricPoint rubric = 2;
+   */
+  rubric: RubricPoint[];
+};
+
+/**
+ * Describes the message katalab.v1.GetDesignExampleResponse.
+ * Use `create(GetDesignExampleResponseSchema)` to create a new message.
+ */
+export const GetDesignExampleResponseSchema: GenMessage<GetDesignExampleResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_course, 30);
 
 /**
  * @generated from message katalab.v1.GetSolutionRequest
@@ -653,7 +1088,7 @@ export type GetSolutionRequest = Message<"katalab.v1.GetSolutionRequest"> & {
  * Use `create(GetSolutionRequestSchema)` to create a new message.
  */
 export const GetSolutionRequestSchema: GenMessage<GetSolutionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 18);
+  messageDesc(file_katalab_v1_course, 31);
 
 /**
  * @generated from message katalab.v1.GetSolutionResponse
@@ -677,7 +1112,7 @@ export type GetSolutionResponse = Message<"katalab.v1.GetSolutionResponse"> & {
  * Use `create(GetSolutionResponseSchema)` to create a new message.
  */
 export const GetSolutionResponseSchema: GenMessage<GetSolutionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_course, 19);
+  messageDesc(file_katalab_v1_course, 32);
 
 /**
  * @generated from enum katalab.v1.WorkState
@@ -778,6 +1213,42 @@ export const CourseService: GenService<{
     methodKind: "unary";
     input: typeof GetSolutionRequestSchema;
     output: typeof GetSolutionResponseSchema;
+  },
+  /**
+   * CompleteLesson solves a lesson of the system design course whose checks
+   * are all answered right (spec 010). A wrong answer fails with
+   * `invalid_argument` and names the question.
+   *
+   * @generated from rpc katalab.v1.CourseService.CompleteLesson
+   */
+  completeLesson: {
+    methodKind: "unary";
+    input: typeof CompleteLessonRequestSchema;
+    output: typeof CompleteLessonResponseSchema;
+  },
+  /**
+   * TickDesign completes a design task by the learner's own word. It counts
+   * only where the tutor cannot review the design (a guest, the tutor off or
+   * its limit reached); otherwise it fails with `failed_precondition`.
+   *
+   * @generated from rpc katalab.v1.CourseService.TickDesign
+   */
+  tickDesign: {
+    methodKind: "unary";
+    input: typeof TickDesignRequestSchema;
+    output: typeof TickDesignResponseSchema;
+  },
+  /**
+   * GetDesignExample returns one possible design and the rubric of a task,
+   * once it is done or with a submitted design that is not empty; otherwise
+   * `failed_precondition`.
+   *
+   * @generated from rpc katalab.v1.CourseService.GetDesignExample
+   */
+  getDesignExample: {
+    methodKind: "unary";
+    input: typeof GetDesignExampleRequestSchema;
+    output: typeof GetDesignExampleResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_katalab_v1_course, 0);

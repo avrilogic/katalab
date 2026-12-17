@@ -44,7 +44,7 @@ const foreignKey = "23503"
 func settings(r TutorSetting) tutor.Settings {
 	return tutor.Settings{
 		Enabled: r.Enabled, PerMinute: int(r.PerMinute), PerDay: int(r.PerDay), PerAddressDay: int(r.PerAddressDay),
-		DayBudget: r.DayBudget, MonthBudget: r.MonthBudget, Warned: r.Warned,
+		DayBudget: r.DayBudget, MonthBudget: r.MonthBudget, Warned: r.Warned, ReviewWeight: int(r.ReviewWeight),
 	}
 }
 
@@ -223,27 +223,40 @@ func (s Store) Reserve(ctx context.Context, actor kernel.Actor, u tutor.Usage, f
 		if err != nil {
 			return err
 		}
-		asked, err := q.CountQuestions(ctx, CountQuestionsParams{AccountID: &actor.ID, Minute: from.Minute, Day: from.Day})
+		b, err := spent(ctx, q, actor, from)
 		if err != nil {
 			return err
 		}
-		cost, err := q.SumCost(ctx, SumCostParams{Day: from.Day, Month: from.Month})
-		if err != nil {
-			return err
-		}
-		blocked, err := q.IsBlocked(ctx, actor.ID)
-		if err != nil {
-			return err
-		}
-		if err := allow(settings(set), tutor.Spent{
-			Minute: int(asked.Minute), Day: int(asked.Day), Today: cost.Today, Month: cost.Month, Blocked: blocked,
-		}); err != nil {
+		if err := allow(settings(set), b); err != nil {
 			return err
 		}
 		return q.InsertUsage(ctx, InsertUsageParams{
 			ID: u.ID, AccountID: &actor.ID, Function: u.Function, Model: u.Model, Cost: u.Cost, Again: u.Again, CreatedAt: u.At,
+			Weight: int32(max(1, u.Weight)),
 		})
 	})
+}
+
+func spent(ctx context.Context, q *Queries, actor kernel.Actor, from tutor.Since) (tutor.Spent, error) {
+	asked, err := q.CountQuestions(ctx, CountQuestionsParams{AccountID: &actor.ID, Minute: from.Minute, Day: from.Day})
+	if err != nil {
+		return tutor.Spent{}, err
+	}
+	cost, err := q.SumCost(ctx, SumCostParams{Day: from.Day, Month: from.Month})
+	if err != nil {
+		return tutor.Spent{}, err
+	}
+	blocked, err := q.IsBlocked(ctx, actor.ID)
+	return tutor.Spent{Minute: int(asked.Minute), Day: int(asked.Day), Today: cost.Today, Month: cost.Month, Blocked: blocked}, err
+}
+
+// Spent implements tutor.Store.
+func (s Store) Spent(ctx context.Context, actor kernel.Actor, from tutor.Since) (b tutor.Spent, err error) {
+	err = s.tx(ctx, func(q *Queries) error {
+		b, err = spent(ctx, q, actor, from)
+		return err
+	})
+	return b, err
 }
 
 // Settle implements tutor.Store.
@@ -276,7 +289,7 @@ func (s Store) Forget(ctx context.Context, before time.Time) error {
 func (s Store) SaveSettings(ctx context.Context, v tutor.Settings) error {
 	return s.q.SaveSettings(ctx, SaveSettingsParams{
 		Enabled: v.Enabled, PerMinute: int32(v.PerMinute), PerDay: int32(v.PerDay), PerAddressDay: int32(v.PerAddressDay),
-		DayBudget: v.DayBudget, MonthBudget: v.MonthBudget,
+		DayBudget: v.DayBudget, MonthBudget: v.MonthBudget, ReviewWeight: int32(v.ReviewWeight),
 	})
 }
 

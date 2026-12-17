@@ -13,6 +13,7 @@
 	import { byDifficulty } from '#lib/learn/roadmap.js';
 	import { goto } from '$app/navigation';
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import PencilRuler from '@lucide/svelte/icons/pencil-ruler';
 	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 
 	let error = $state('');
@@ -43,7 +44,7 @@
 	</div>
 	<div class="my-6 grid gap-1.5">
 		<Progress value={solved} max={course.all.length} aria-label="Solved exercises" />
-		<p class="text-sm text-muted-foreground tabular-nums">{solved} of {course.all.length} solved, {beltOf(solved, course.all.length).name.toLowerCase()}</p>
+		<p class="text-sm text-muted-foreground tabular-nums">{solved} of {course.all.length} {course.kind === 'design' ? 'done' : 'solved'}, {beltOf(solved, course.all.length).name.toLowerCase()}</p>
 	</div>
 	{#if course.kind === 'problems'}
 		<Roadmap lessons={course.lessons} selected={pattern?.id ?? ''} onselect={choose} />
@@ -70,6 +71,32 @@
 				</ul>
 			</section>
 		{/if}
+	{:else if course.kind === 'design'}
+		<div class="grid gap-4" data-testid="parts">
+			{#each course.lessons as l (l.id)}
+				<section class="surface p-5">
+					<h2 class="flex items-baseline justify-between gap-2 text-lg font-semibold">
+						{l.name}
+						<span class="text-sm font-normal text-muted-foreground tabular-nums">{solvedOf(l.exercises)}/{l.exercises.length}</span>
+					</h2>
+					<p class="mt-1 mb-3 max-w-3xl text-sm text-muted-foreground">{l.intro}</p>
+					<ul class="grid gap-x-2 sm:grid-cols-2 lg:grid-cols-3">
+						{#each l.exercises as e (e.id)}
+							<li>
+								<a href="/{e.id}" class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-accent">
+									<StateMark state={e.state} />
+									{#if e.item === 'task'}<PencilRuler class="size-4 shrink-0 text-muted-foreground" aria-label="design task" />{:else}<BookOpen
+											class="size-4 shrink-0 text-muted-foreground"
+											aria-label="lesson"
+										/>{/if}
+									<span class="truncate" title={e.description || undefined}>{e.name}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
 	{:else}
 	<div class="grid gap-4 md:grid-cols-2">
 		{#each course.lessons as l (l.id)}
@@ -93,7 +120,12 @@
 		{/each}
 	</div>
 	{/if}
-	{#if course.kind === 'problems'}
+	{#if course.kind === 'design'}
+		<p class="mt-8 max-w-3xl text-sm text-muted-foreground">
+			Every lesson, check and task is written for KataLab. For further reading, the two volumes of <em>System Design Interview</em> by Alex Xu cover
+			many of the same topics in depth.
+		</p>
+	{:else if course.kind === 'problems'}
 		<p class="mt-8 text-sm text-muted-foreground">
 			Every problem can be solved in Rust, C, Go, Python and C++; it counts once, in whichever you solve it. The texts and tests are written for KataLab.
 		</p>

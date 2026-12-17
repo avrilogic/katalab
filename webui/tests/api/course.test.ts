@@ -22,9 +22,10 @@ describe('courses', () => {
 		expect(o.courses.map((c) => [c.name, c.license, c.continueExerciseId])).toEqual([
 			['Rustlings', 'MIT', 'rustlings/intro1'],
 			['Clings', 'MIT', 'clings/00_intro/start'],
-			['Algorithms', 'AGPL-3.0-or-later', 'algorithms/badge-reuse']
+			['Algorithms', 'AGPL-3.0-or-later', 'algorithms/badge-reuse'],
+			['System Design', 'AGPL-3.0-or-later', 'system-design/scale-out']
 		]);
-		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150, '', WorkState.UNTOUCHED]);
+		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150 + 15, '', WorkState.UNTOUCHED]);
 
 		const { exercise, work } = await me.courses.getExercise({ id });
 		expect(exercise).toMatchObject({ id, name: 'variables1', language: 'rust', source: original });

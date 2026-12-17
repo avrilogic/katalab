@@ -31,6 +31,9 @@ const (
 	// model gets the learner's concept map, what matters to them and today's
 	// list.
 	AtForYou Place = "for_you"
+	// AtReview reviews the design of a design task against its rubric (spec
+	// 010); its answer carries one entry per rubric point.
+	AtReview Place = "design_review"
 )
 
 // Kind is the language a provider speaks.
@@ -120,6 +123,7 @@ func BuiltIn() []Function {
 		{ID: "change", Name: "Show me the change", Place: AtExercise, MaxOutput: 4000, Enabled: true, MayChange: true, Instructions: `The learner has tried and now wants to see how it is done. Show the change that makes this exercise work, and name the one idea of the language behind it, so that they can do the next one alone.`},
 		{ID: "review", Name: "What was good?", Place: AtSolved, MaxOutput: 1500, Enabled: true, Instructions: `The learner has just solved this exercise. Look at their code in code_now. Say in one or two sentences what is good about this solution; be concrete and true, no flattery. Then name one thing worth a look next: a shorter way, a habit of people who write this language every day, or the question that follows from this idea. Here you may show a few lines of code. At most 90 words.`},
 		{ID: "coach", Name: "What should I work on?", Place: AtForYou, MaxOutput: 2000, Enabled: true, Instructions: `This question comes from the For You page, not from an exercise. Instead of an exercise you get the learner's progress: the concept map with levels and their reasons, what matters to them, and today's list with why each entry is on it. Answer their question from this, for example what to work on next or why something is on the list. Name the weak concepts that matter to them and lead to entries of today's list. You may link to KataLab with Markdown links, and only to the addresses in the progress: exercises as [name](/course/exercise), concepts as [name](/concepts/id), explainers as [question](/explained/id). Never invent a level, an exercise or an address. You cannot change the list or the map; if they want that, tell them about "Not now", "Too easy" and the sliders on the account page. At most 150 words.`},
+		{ID: "design-review", Name: "Review my design", Place: AtReview, MaxOutput: 4000, Enabled: true, Instructions: `The learner has submitted their design for review. Go through the rubric point by point and judge what design_now really contains, not what it could mean. Be concrete: name the boxes, the numbers or the sentences you mean. Where a point is missing or partly there, say what is missing as a hint or a question, not as the finished answer.`},
 		{ID: "question", Name: "Ask", Place: AtQuestion, MaxOutput: 3000, Enabled: true, MayDraw: true, Instructions: `Answer the learner's question about this exercise or its language. Examples may be short pieces of code that show the idea with other names than the exercise. If they ask for the solution, offer the next step instead.`},
 	}
 }
@@ -271,7 +275,7 @@ func (f *Function) Change(before Function, known Set) (err error) {
 	if f.Instructions, err = text("the instruction", f.Instructions, maxInstructions); err != nil {
 		return err
 	}
-	if !slices.Contains([]Place{AtError, AtSelection, AtExercise, AtQuestion, AtSolved, AtForYou}, f.Place) {
+	if !slices.Contains([]Place{AtError, AtSelection, AtExercise, AtQuestion, AtSolved, AtForYou, AtReview}, f.Place) {
 		return kernel.Fail(kernel.Invalid, "choose where the function shows up")
 	}
 	if err := checkLength(f.MaxOutput); err != nil {

@@ -129,7 +129,7 @@ func TestWhatIsInUseStays(t *testing.T) {
 func TestBudgetHolds(t *testing.T) {
 	db := testdb.New(t)
 	s, ctx := pg.NewStore(db), t.Context()
-	must(t, s.SaveSettings(ctx, tutor.Settings{Enabled: true, PerMinute: 100, PerDay: 100, PerAddressDay: 1, DayBudget: 1000, MonthBudget: 5000}))
+	must(t, s.SaveSettings(ctx, tutor.Settings{Enabled: true, PerMinute: 100, PerDay: 100, PerAddressDay: 1, DayBudget: 1000, MonthBudget: 5000, ReviewWeight: 3}))
 	me, other := person(t, db, "a@example.test"), person(t, db, "b@example.test")
 	from := tutor.Since{Minute: noon.Add(-time.Minute), Day: noon.Add(-12 * time.Hour), Month: noon.AddDate(0, 0, -13)}
 	var through atomic.Int32
@@ -203,5 +203,26 @@ func TestForget(t *testing.T) {
 	b, err := s.Books(ctx, old, tutor.Since{Day: old, Month: old})
 	if err != nil || b.Month != 5 || len(b.Accounts) != 0 {
 		t.Errorf("%+v %v", b, err)
+	}
+}
+
+// A review counts as several questions (spec 010, FR-009), for whom it was.
+func TestWeight(t *testing.T) {
+	db := testdb.New(t)
+	s, ctx := pg.NewStore(db), t.Context()
+	must(t, s.SaveSettings(ctx, tutor.Settings{Enabled: true, PerMinute: 100, PerDay: 100, PerAddressDay: 1, DayBudget: 1000, MonthBudget: 5000, ReviewWeight: 4}))
+	if set, err := s.Set(ctx); err != nil || set.Settings.ReviewWeight != 4 {
+		t.Fatalf("%+v %v", set.Settings, err)
+	}
+	me, other := person(t, db, "a@example.test"), person(t, db, "b@example.test")
+	from := tutor.Since{Minute: noon.Add(-time.Minute), Day: noon.Add(-12 * time.Hour), Month: noon.AddDate(0, 0, -13)}
+	free := func(tutor.Settings, tutor.Spent) error { return nil }
+	must(t, s.Reserve(ctx, me, tutor.Usage{ID: uuid.NewV7(), Function: "f", Model: "m", Cost: 1, At: noon, Weight: 3}, from, free))
+	must(t, s.Reserve(ctx, me, tutor.Usage{ID: uuid.NewV7(), Function: "f", Model: "m", Cost: 1, At: noon}, from, free))
+	if b, err := s.Spent(ctx, me, from); err != nil || b.Day != 4 || b.Minute != 4 || b.Today != 2 {
+		t.Errorf("mine: %+v %v", b, err)
+	}
+	if b, err := s.Spent(ctx, other, from); err != nil || b.Day != 0 || b.Today != 2 {
+		t.Errorf("another's: %+v %v", b, err)
 	}
 }

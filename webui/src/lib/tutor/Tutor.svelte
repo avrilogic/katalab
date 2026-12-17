@@ -10,13 +10,23 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { TutorPlace } from '#lib/gen/katalab/v1/tutor_pb.js';
 	import { session } from '#lib/session.svelte.js';
+	import DiagramChange from '#lib/design/DiagramChange.svelte';
+	import ReviewList from '#lib/design/ReviewList.svelte';
+	import type { Diagram } from '#lib/design/work.js';
 	import Answer from './Answer.svelte';
 	import Change from './Change.svelte';
 	import Picture from './Picture.svelte';
 	import type { Talk } from './talk.svelte.js';
 	import { piecesOf } from './text.js';
 
-	let { talk, onlines }: { talk: Talk; onlines: (first: number) => void } = $props();
+	/** On a design task (spec 010): reviews and suggested diagrams belong to it. */
+	interface DesignHere {
+		course: string;
+		diagram: Diagram;
+		ondiagram: (d: Diagram) => void;
+	}
+	let { talk, onlines, design }: { talk: Talk; onlines?: (first: number) => void; design?: DesignHere } = $props();
+	const what = $derived(design ? 'task' : 'exercise');
 
 	const free = $derived(talk.offersAt(TutorPlace.QUESTION)[0]);
 	const empty = $derived(!talk.messages.length && !talk.busy);
@@ -64,7 +74,9 @@
 {:else}
 	<div class="flex grow flex-col gap-4" data-testid="tutor">
 		{#if empty && !talk.waiting && talk.offers.length}
-			<p class="text-sm text-muted-foreground">Stuck? Ask about this exercise. The tutor sees your code and the last result.</p>
+			<p class="text-sm text-muted-foreground">
+				{design ? 'Ask about this task. The tutor sees your design.' : 'Stuck? Ask about this exercise. The tutor sees your code and the last result.'}
+			</p>
 		{:else if empty && !talk.offers.length && !talk.problem}
 			<p class="text-sm text-muted-foreground">The tutor has a break at the moment.</p>
 		{/if}
@@ -84,6 +96,16 @@
 							/>
 						{:else if m.changeLost}
 							<p class="text-sm text-muted-foreground">There was a change, but it did not fit your code. Please ask again.</p>
+						{/if}
+						{#if m.review && design}
+							<div class="mt-3 rounded-lg border p-3"><ReviewList review={m.review} course={design.course} /></div>
+						{:else if m.reviewLost}
+							<p class="text-sm text-muted-foreground" data-testid="review-lost">
+								The review did not come in the form it has to have, so it was left out. Please submit your design again.
+							</p>
+						{/if}
+						{#if m.diagram && design}
+							<DiagramChange suggested={m.diagram} current={design.diagram} ontake={design.ondiagram} />
 						{/if}
 						{#each m.pictures ?? [] as p, j (j)}<Picture picture={p} {onlines} onhelped={m.id ? () => talk.helped(m.id, j) : undefined} />{/each}
 						<Message.Footer class="px-0">
@@ -123,8 +145,9 @@
 			<div class="grid gap-3 rounded-lg border p-4 text-sm" data-testid="tutor-agree">
 				<p class="font-semibold">Before your first question</p>
 				<p>
-					The tutor is an AI of {talk.askFor.map((p) => p.name).join(' and ')}. Your question, this exercise, your code and its last output are
-					sent there. Your name and e-mail address are not. Write nothing personal into your code or your question.
+					The tutor is an AI of {talk.askFor.map((p) => p.name).join(' and ')}. {design
+						? 'Your question, this task and your design are sent there.'
+						: 'Your question, this exercise, your code and its last output are sent there.'} Your name and e-mail address are not. Write nothing personal into your {design ? 'design' : 'code'} or your question.
 				</p>
 				<p>
 					Conversations are deleted after 30 days, or by you at any time. More in the
@@ -170,7 +193,7 @@
 							rows={1}
 							maxlength={2000}
 							class="max-h-40 min-h-9"
-							placeholder="Ask about this exercise"
+							placeholder="Ask about this {what}"
 							aria-label="Your question"
 						/>
 						<Button type="submit" size="icon" disabled={talk.busy || !question.trim()} aria-label={free.name}><Send /></Button>

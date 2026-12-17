@@ -1,0 +1,82 @@
+{
+  "title": "Load balancers",
+  "question": "How should one address spread the work over many servers?",
+  "summary": "Four servers of different speed behind a load balancer. Pick how it chooses a server, take one down, and switch the health checks on or off. Watch how full each server gets and what fails.",
+  "rule": "A load balancer makes many servers look like one. Pick a way to choose that fits your servers and clients, and never run it without health checks: a server that is down must leave the pool at once.",
+  "concepts": [
+    "load-balancing",
+    "scaling"
+  ],
+  "checks": [
+    {
+      "id": "slow",
+      "kind": "choice",
+      "question": "Four servers stand behind round robin. One of them is half as fast as the others. What happens when the load rises?",
+      "options": [
+        {
+          "text": "All four reach their limit at the same time",
+          "why": "Only if they were equally fast. Round robin gives each the same number of requests, so the slow one is full while the others still have room."
+        },
+        {
+          "text": "The slow server is overloaded first, while the others still have room",
+          "why": "Right. Round robin counts requests and does not look at speed. Least connections, or weights per server, send the slow one less."
+        },
+        {
+          "text": "Round robin notices the slow server and sends it less",
+          "why": "Plain round robin takes the servers in turn and knows nothing about how busy they are."
+        },
+        {
+          "text": "The load balancer itself becomes the bottleneck",
+          "why": "Passing a request on costs the balancer very little; the limit here is the slow server behind it."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "count",
+      "kind": "estimate",
+      "question": "A service must take 9,000 requests a second at its peak. One server takes 1,200 a second at most, and you want each to stay below 75 % so that it has room for spikes. How many servers do you need?",
+      "value": 10,
+      "factor": 1.1,
+      "unit": "servers",
+      "worked": "Each server should take at most 0.75 × 1,200 = 900 requests a second. 9,000 / 900 = **10 servers**. With one more as a spare for a server that fails, it is 11."
+    },
+    {
+      "id": "health",
+      "kind": "order",
+      "question": "A server crashes and comes back later. Bring into order what the load balancer does.",
+      "items": [
+        "It asks every server for its health page every few seconds",
+        "The crashed server does not answer three times in a row",
+        "It takes the server out of the pool",
+        "It sends new requests only to the other servers",
+        "The server answers again and is put back into the pool"
+      ],
+      "why": "Health checks run all the time. After a few failed answers in a row the server leaves the pool, so that only the requests in that short time fail. It comes back only once it answers again."
+    },
+    {
+      "id": "sticky",
+      "kind": "choice",
+      "question": "Each server keeps the shopping carts of its users in memory, so a user must reach the same server every time. Which way of choosing does that?",
+      "options": [
+        {
+          "text": "Round robin",
+          "why": "The next request of the same user goes to the next server in turn, which does not know the cart."
+        },
+        {
+          "text": "Least connections",
+          "why": "It picks whichever server is least busy right now, which changes from request to request."
+        },
+        {
+          "text": "A hash of the client",
+          "why": "Right. The same client id gives the same hash and so the same server. Better still: keep the carts in a shared store, then any server can answer and a crash loses nothing."
+        },
+        {
+          "text": "A random server",
+          "why": "Chance sends the user to another server most of the time."
+        }
+      ],
+      "correct": 2
+    }
+  ]
+}

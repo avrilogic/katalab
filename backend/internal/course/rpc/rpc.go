@@ -48,13 +48,13 @@ func (h Handler) ListCourses(ctx context.Context, _ *pb.ListCoursesRequest) (*pb
 		}
 		for _, l := range c.Lessons {
 			pl := &pb.Lesson{Id: l.ID, Name: l.Name, Requires: l.Requires}
-			if c.Kind == "problems" {
+			if c.Kind == "problems" || c.Kind == "design" {
 				pl.Intro = l.Intro
 			}
 			for _, e := range l.Exercises {
 				pl.Exercises = append(pl.Exercises, &pb.ExerciseSummary{
 					Id: e.ID, Name: e.Name, Description: e.Description, State: states[o.States[e.ID]], Concepts: e.Concepts,
-					Difficulty: difficulty(e),
+					Difficulty: difficulty(e), Item: item(e),
 				})
 			}
 			pc.Lessons = append(pc.Lessons, pl)
@@ -84,8 +84,8 @@ func (h Handler) GetExercise(ctx context.Context, r *pb.GetExerciseRequest) (*pb
 	}
 	return &pb.GetExerciseResponse{
 		Exercise: &pb.Exercise{
-			Problem: problem,
-			Id:      e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
+			Problem: problem, Lesson: lesson(e.Lesson), Task: task(e.Task),
+			Id: e.ID, Name: e.Name, Language: e.Language, Description: e.Description, Hint: e.Hint, Intro: e.Intro, Source: e.Source,
 			Concepts: e.Concepts,
 		},
 		Work: toProto(w),
@@ -117,6 +117,84 @@ func (h Handler) AdoptGuest(ctx context.Context, _ *pb.AdoptGuestRequest) (*pb.A
 		return nil, err
 	}
 	return &pb.AdoptGuestResponse{Solved: int32(n)}, nil
+}
+
+// CompleteLesson implements katalabv1connect.CourseServiceHandler.
+func (h Handler) CompleteLesson(ctx context.Context, r *pb.CompleteLessonRequest) (*pb.CompleteLessonResponse, error) {
+	answers := map[string]course.Answer{}
+	for _, a := range r.Answers {
+		order := make([]int, len(a.Order))
+		for i, n := range a.Order {
+			order[i] = int(n)
+		}
+		answers[a.CheckId] = course.Answer{Choice: int(a.Choice), Order: order, Number: a.Number}
+	}
+	w, err := h.Service.CompleteLesson(ctx, rpcx.Actor(ctx), r.ExerciseId, answers)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.CompleteLessonResponse{Work: toProto(w)}, nil
+}
+
+// TickDesign implements katalabv1connect.CourseServiceHandler.
+func (h Handler) TickDesign(ctx context.Context, r *pb.TickDesignRequest) (*pb.TickDesignResponse, error) {
+	w, err := h.Service.TickDesign(ctx, rpcx.Actor(ctx), r.ExerciseId)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.TickDesignResponse{Work: toProto(w)}, nil
+}
+
+// GetDesignExample implements katalabv1connect.CourseServiceHandler.
+func (h Handler) GetDesignExample(ctx context.Context, r *pb.GetDesignExampleRequest) (*pb.GetDesignExampleResponse, error) {
+	example, rubric, err := h.Service.DesignExample(ctx, rpcx.Actor(ctx), r.ExerciseId, r.Source)
+	if err != nil {
+		return nil, err
+	}
+	res := &pb.GetDesignExampleResponse{Example: example}
+	for _, p := range rubric {
+		res.Rubric = append(res.Rubric, &pb.RubricPoint{Id: p.ID, Text: p.Text, Must: p.Must, Lesson: p.Lesson})
+	}
+	return res, nil
+}
+
+func task(t *course.DesignTask) *pb.DesignTask {
+	if t == nil {
+		return nil
+	}
+	out := &pb.DesignTask{Product: t.Product, Functional: t.Functional, NonFunctional: t.NonFunctional, MaxBoxes: int32(t.MaxBoxes), MaxArrows: int32(t.MaxArrows)}
+	for _, s := range t.Steps {
+		out.Steps = append(out.Steps, &pb.DesignStep{Id: s.ID, Title: s.Title, Prompt: s.Prompt})
+	}
+	return out
+}
+
+func lesson(l *course.DesignLesson) *pb.DesignLesson {
+	if l == nil {
+		return nil
+	}
+	out := &pb.DesignLesson{Question: l.Question, Summary: l.Summary, Rule: l.Rule}
+	for _, c := range l.Checks {
+		pc := &pb.DesignCheck{
+			Id: c.ID, Kind: string(c.Kind), Question: c.Question, Correct: int32(c.Correct), Items: c.Items,
+			Value: c.Value, Factor: c.Factor, Unit: c.Unit, Worked: c.Worked, Why: c.Why,
+		}
+		for _, o := range c.Options {
+			pc.Options = append(pc.Options, &pb.DesignOption{Text: o.Text, Why: o.Why})
+		}
+		out.Checks = append(out.Checks, pc)
+	}
+	return out
+}
+
+func item(e course.Exercise) string {
+	switch {
+	case e.Lesson != nil:
+		return "lesson"
+	case e.Task != nil:
+		return "task"
+	}
+	return ""
 }
 
 func difficulty(e course.Exercise) string {

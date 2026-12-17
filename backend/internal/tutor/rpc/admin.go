@@ -60,6 +60,7 @@ func (h Admin) GetTutorAdmin(ctx context.Context, _ *pb.GetTutorAdminRequest) (*
 		Settings: &pb.TutorSettings{
 			Enabled: set.Settings.Enabled, PerMinute: int32(set.Settings.PerMinute), PerDay: int32(set.Settings.PerDay),
 			PerAddressDay: int32(set.Settings.PerAddressDay), DayBudget: set.Settings.DayBudget, MonthBudget: set.Settings.MonthBudget,
+			ReviewWeight: int32(set.Settings.ReviewWeight),
 		},
 		CostToday: books.Today, CostMonth: books.Month,
 		Days: sums(books.Days), ByFunction: sums(books.Functions), ByModel: sums(books.Models),
@@ -108,7 +109,8 @@ func (h Admin) SaveTutorSettings(ctx context.Context, r *pb.SaveTutorSettingsReq
 	s := r.GetSettings()
 	return &pb.SaveTutorSettingsResponse{}, h.Service.SaveSettings(ctx, rpcx.Actor(ctx), tutor.Settings{
 		Enabled: s.GetEnabled(), PerMinute: int(s.GetPerMinute()), PerDay: int(s.GetPerDay()), PerAddressDay: int(s.GetPerAddressDay()),
-		DayBudget: s.GetDayBudget(), MonthBudget: s.GetMonthBudget(),
+		ReviewWeight: int(s.GetReviewWeight()),
+		DayBudget:    s.GetDayBudget(), MonthBudget: s.GetMonthBudget(),
 	})
 }
 

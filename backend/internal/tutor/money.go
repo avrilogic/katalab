@@ -36,6 +36,9 @@ type Settings struct {
 	Enabled                          bool
 	PerMinute, PerDay, PerAddressDay int
 	DayBudget, MonthBudget           int64
+	// ReviewWeight is how many questions a review of a design counts as
+	// (FR-009 of spec 010).
+	ReviewWeight int
 	// Warned is the month in which the admins were told.
 	Warned string
 }
@@ -46,6 +49,9 @@ func (s Settings) Check() error {
 		if n < 1 || n > 100_000 {
 			return kernel.Fail(kernel.Invalid, "a limit is between 1 and 100,000; to let nobody ask, switch the tutor off")
 		}
+	}
+	if s.ReviewWeight < 1 || s.ReviewWeight > 10 {
+		return kernel.Fail(kernel.Invalid, "a review counts as 1 to 10 questions")
 	}
 	for _, b := range []int64{s.DayBudget, s.MonthBudget} {
 		if b < 0 || b > 100_000*Dollar {
@@ -64,7 +70,9 @@ type Usage struct {
 	Again bool
 	// Trial is a question of an admin, which no limit but the budget stops.
 	Trial bool
-	At    time.Time
+	// Weight is how many questions it counts as; 0 is 1.
+	Weight int
+	At     time.Time
 }
 
 // Spent is what the books say before an answer.
@@ -103,16 +111,26 @@ func (s Settings) Allow(u Usage, b Spent) error {
 		return kernel.Fail(kernel.Precondition, "the tutor is switched off")
 	case b.Blocked && !u.Trial:
 		return kernel.Fail(kernel.Forbidden, "this account cannot ask the tutor any more; write to the operator if you think that is wrong")
-	case !u.Again && b.Minute >= s.PerMinute:
-		return kernel.Fail(kernel.Exhausted, "the limit is %d questions a minute; please wait a moment", s.PerMinute)
-	case !u.Again && b.Day >= s.PerDay:
-		return kernel.Fail(kernel.Exhausted, "the limit is %d questions a day; it goes on in %s", s.PerDay, untilTomorrow(u.At))
+	case !u.Again && b.Minute+u.weight() > s.PerMinute:
+		return kernel.Fail(kernel.Exhausted, "the limit is %d questions a minute%s; please wait a moment", s.PerMinute, u.counts())
+	case !u.Again && b.Day+u.weight() > s.PerDay:
+		return kernel.Fail(kernel.Exhausted, "the limit is %d questions a day%s; it goes on in %s", s.PerDay, u.counts(), untilTomorrow(u.At))
 	case b.Month+u.Cost > s.MonthBudget:
 		return kernel.Fail(kernel.Exhausted, "the tutor has used up its budget for this month; it is back on the 1st")
 	case b.Today+u.Cost > s.DayBudget:
 		return kernel.Fail(kernel.Exhausted, "the tutor has used up its budget for today; it goes on in %s", untilTomorrow(u.At))
 	}
 	return nil
+}
+
+func (u Usage) weight() int { return max(1, u.Weight) }
+
+// counts says in a refusal that this answer counts as more than one.
+func (u Usage) counts() string {
+	if u.weight() == 1 {
+		return ""
+	}
+	return fmt.Sprintf(", and a review counts as %d", u.weight())
 }
 
 func untilTomorrow(now time.Time) string {

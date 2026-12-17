@@ -16,6 +16,7 @@ features, each with its spec, plan and tasks: `specs/`.
 | [tutor.md](tutor.md) | operators | the AI tutor: providers, models, budgets, privacy |
 | [practice.md](practice.md) | developers, authors | concepts, tags, the concept map and its rule |
 | [problems.md](problems.md) | developers, authors | the algorithms course: problem files, harnesses, checking |
+| [system-design.md](system-design.md) | developers, authors | the system design course: lessons, checks, design tasks, the review |
 | [configuration.md](configuration.md) | operators | every environment variable |
 | [deployment.md](deployment.md) | operators | how the public instance runs, backups |
 | [updates.md](updates.md) | maintainers | vulnerabilities, Renovate, the nightly audit |

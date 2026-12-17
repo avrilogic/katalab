@@ -15,7 +15,7 @@ export type Block =
 	| { kind: 'paragraph'; parts: Inline[] }
 	| { kind: 'code'; text: string }
 	/** A change or a picture that is still being written. */
-	| { kind: 'coming'; what: 'change' | 'picture' }
+	| { kind: 'coming'; what: 'change' | 'picture' | 'review' | 'diagram' }
 	| { kind: 'list'; ordered: boolean; start: number; items: Block[][] };
 
 const marked = new Marked();
@@ -100,8 +100,8 @@ function blocks(tokens: Token[]): Block[] {
 				return [];
 			case 'code': {
 				// The server takes these blocks out of an answer that is complete.
-				const what = /^(change|insert|picture)\b/.exec(t.lang ?? '')?.[1];
-				if (what) return [{ kind: 'coming', what: what === 'picture' ? what : 'change' }];
+				const what = /^(change|insert|picture|review|diagram)\b/.exec(t.lang ?? '')?.[1];
+				if (what) return [{ kind: 'coming', what: what === 'insert' ? 'change' : (what as 'change' | 'picture' | 'review' | 'diagram') }];
 				return [{ kind: 'code', text: t.text }];
 			}
 			case 'list':

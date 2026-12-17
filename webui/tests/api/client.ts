@@ -148,7 +148,7 @@ export async function withTutor(models = ['test-model']) {
 	const now = await admin.tutorAdmin.getTutorAdmin({});
 	for (const m of now.models) if (!ids.includes(m.id)) await admin.tutorAdmin.deleteTutorModel({ id: m.id });
 	for (const p of now.providers) if (p.id !== id) await admin.tutorAdmin.deleteTutorProvider({ id: p.id });
-	const settings = { enabled: true, perMinute: 100, perDay: 100, perAddressDay: 100, dayBudget: 1000_000_000n, monthBudget: 9000_000_000n };
+	const settings = { enabled: true, perMinute: 100, perDay: 100, perAddressDay: 100, reviewWeight: 3, dayBudget: 1000_000_000n, monthBudget: 9000_000_000n };
 	await admin.tutorAdmin.saveTutorSettings({ settings });
 	return { admin, settings, provider: { ...provider, id }, models: ids };
 }

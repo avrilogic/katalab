@@ -1,0 +1,55 @@
+{
+  "title": "Queues",
+  "question": "What does a queue do when work comes faster than it is done?",
+  "summary": "Producers send messages into a queue, and workers take them out. Change the rate, add a burst, change the number of workers and the size of the queue, and watch how long the queue gets and how long a message waits.",
+  "rule": "A queue evens out bursts: it lets producers go on while workers catch up. It cannot fix workers that are too slow on average. Then the queue and the wait grow without end, or a limit drops messages. Watch the length of the queue and add workers before it grows.",
+  "concepts": ["queues", "scaling"],
+  "checks": [
+    {
+      "id": "why",
+      "kind": "choice",
+      "question": "A shop sends an order confirmation by mail. Why put a queue between the web server and the mail sender?",
+      "options": [
+        {"text": "So the customer gets an answer at once, and a slow or busy mail sender does not hold up the order", "why": "Right. The web server only puts a message into the queue and answers. The mail sender works through the queue at its own pace, also after a burst of orders."},
+        {"text": "So that each mail is sent faster", "why": "A queue adds a short wait; it never makes the work itself faster. It moves the work out of the request."},
+        {"text": "So that every mail is sent exactly once, whatever fails", "why": "Most queues deliver at least once: a message can come twice after a crash. Workers must cope with that, for example by noting what they have sent."},
+        {"text": "So that no workers are needed", "why": "Someone still has to take the messages out of the queue and send the mails: that is the worker."}
+      ],
+      "correct": 0
+    },
+    {
+      "id": "behind",
+      "kind": "choice",
+      "question": "100 messages a second come in steadily. The workers handle 90 a second together, and the queue has no limit. What happens?",
+      "options": [
+        {"text": "The queue grows a little at first and then stays the same", "why": "It would stay the same only if as many messages go out as come in. Here 10 more come in each second, every second."},
+        {"text": "The queue grows by 10 messages a second, and the wait grows with it, without end", "why": "Right. After an hour 36,000 messages wait, and a new one waits 400 seconds. A queue only buys time when the workers are faster on average."},
+        {"text": "The producers slow down by themselves", "why": "Without a limit nothing tells them to. Pushing back on producers, or dropping messages, needs a limit on the queue."},
+        {"text": "Nothing, a queue is made for this", "why": "A queue is made for bursts, where the workers catch up later. Here they never catch up."}
+      ],
+      "correct": 1
+    },
+    {
+      "id": "drain",
+      "kind": "estimate",
+      "question": "After a burst, 6,000 messages wait. Still 400 messages a second come in. Five workers handle 100 a second each. How many seconds until the queue is empty?",
+      "value": 60,
+      "factor": 1.5,
+      "unit": "seconds",
+      "worked": "The workers handle 5 × 100 = 500 messages a second. 400 of them are new ones, so the queue shrinks by 500 − 400 = 100 a second: 6,000 ÷ 100 = **60 seconds**. The spare capacity decides, not the full capacity: with 450 coming in it would take 120 seconds."
+    },
+    {
+      "id": "ack",
+      "kind": "order",
+      "question": "Bring the way of one message through a queue into its order, so that no message is lost when a worker fails.",
+      "items": [
+        "The producer puts the message into the queue",
+        "The queue stores it until a worker asks",
+        "A worker takes the message, and the queue hides it from the others for a while",
+        "The worker does the work",
+        "The worker confirms, and the queue deletes the message"
+      ],
+      "why": "The queue deletes a message only when the worker confirms it, after the work. If the worker fails before that, the message shows up again for another worker. That is why a message can come twice."
+    }
+  ]
+}

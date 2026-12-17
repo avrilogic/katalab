@@ -1,0 +1,85 @@
+{
+  "title": "How to approach a design",
+  "question": "Where do you start when someone says “design this”?",
+  "summary": "The seven steps of every design task in KataLab, worked through on a small snippet bin. Pick a step to see what it gives, and skip it to see what goes wrong later.",
+  "rule": "Ask before you draw: requirements, then numbers, then the API and the data, then the picture. Go deep where it is hard, and say what each choice costs.",
+  "concepts": [
+    "design-process",
+    "api-design",
+    "data-modeling"
+  ],
+  "checks": [
+    {
+      "id": "steps",
+      "kind": "order",
+      "question": "Bring the steps into the order the design tasks of KataLab use.",
+      "items": [
+        "Clarify the requirements",
+        "Estimate the numbers",
+        "Define the API",
+        "Define the data model",
+        "Draw the high-level design",
+        "Go deep into one part",
+        "Name the trade-offs"
+      ],
+      "why": "Each step builds on the ones before: the numbers come from the requirements, the interface and the data from what the product must do, the picture from all of them, and the trade-offs from the choices made along the way. Interface and data model are often done the other way round, or together; both work."
+    },
+    {
+      "id": "first",
+      "kind": "choice",
+      "question": "You are asked to design a chat for a team. What do you do first?",
+      "options": [
+        {
+          "text": "Draw the servers and the database",
+          "why": "Without knowing what the chat must do, the drawing is a guess: group chats, history, files and the number of users all change it."
+        },
+        {
+          "text": "Ask who uses it, how many there are, and what it must do: groups, history, files",
+          "why": "Right. The answers decide the numbers, the API and the data model that follow."
+        },
+        {
+          "text": "Choose the database",
+          "why": "The right store depends on how the data is read and written, which you do not know yet."
+        },
+        {
+          "text": "Plan how to split the data over many servers",
+          "why": "Maybe a single server is enough. Estimate first, then decide whether you need to split."
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "id": "storage",
+      "kind": "estimate",
+      "question": "A snippet bin gets 100,000 new snippets a day, 5 KB each on average. How much storage is that in one year?",
+      "value": 180,
+      "factor": 2,
+      "unit": "GB",
+      "worked": "A day: 10⁵ × 5 × 10³ B = 5 × 10⁸ B = 0.5 GB.\n\nA year: 0.5 GB × 365 ≈ **180 GB** (exactly 182.5 GB). One database server holds that for years."
+    },
+    {
+      "id": "nonfunctional",
+      "kind": "choice",
+      "question": "Which of these is a non-functional requirement?",
+      "options": [
+        {
+          "text": "Users can paste text and get a link",
+          "why": "That is what the product does: a functional requirement."
+        },
+        {
+          "text": "Snippets expire after a week",
+          "why": "That is a feature of the product: a functional requirement."
+        },
+        {
+          "text": "99 % of links open in under 200 ms",
+          "why": "Right. It says how well the product must work, not what it does."
+        },
+        {
+          "text": "Users can choose a colour scheme for code",
+          "why": "That is a feature: a functional requirement."
+        }
+      ],
+      "correct": 2
+    }
+  ]
+}

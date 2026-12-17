@@ -32,6 +32,7 @@ describe('asking', () => {
 			TutorPlace.EXERCISE,
 			TutorPlace.SOLVED,
 			TutorPlace.FOR_YOU,
+			TutorPlace.DESIGN_REVIEW,
 			TutorPlace.QUESTION
 		]);
 		expect(before.askFor.map((p) => p.name)).toEqual(['Test AI']);

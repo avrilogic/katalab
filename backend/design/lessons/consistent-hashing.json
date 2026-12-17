@@ -1,0 +1,66 @@
+{
+  "title": "Consistent hashing",
+  "question": "How many keys move when a server joins or leaves?",
+  "summary": "A ring of servers and a hundred keys. Add or remove a server and see which keys move, how many, and how many would move with plain hash mod n. Then give each server more points on the ring and watch the balance.",
+  "rule": "With hash mod n, changing n moves almost every key. On a ring, only the keys between the changed server and its neighbour move, about 1/n of them. Give every server many points on the ring, so that the keys spread evenly.",
+  "concepts": ["sharding"],
+  "checks": [
+    {
+      "id": "why",
+      "kind": "choice",
+      "question": "A cache spreads its keys over servers with hash mod n. Why does adding one server hurt so much?",
+      "options": [
+        {"text": "The new server is empty and slow at first", "why": "An empty server is a small problem. The big one is that the old servers no longer hold the keys they are asked for."},
+        {"text": "Almost every key now maps to a different server, so nearly every read misses at once", "why": "Right. A key stays only where hash mod n and hash mod n+1 name the same server. From 4 to 5 servers that is 1 key in 5; the other 4 miss and hit the database together."},
+        {"text": "All keys must be copied to the new server", "why": "Only the keys that now belong to the new server go there. The trouble is that with modulo, most other keys also change their server."},
+        {"text": "The hash function must be changed", "why": "The hash stays the same. What changes is n, and with it the remainder of almost every hash."}
+      ],
+      "correct": 1
+    },
+    {
+      "id": "moved",
+      "kind": "estimate",
+      "question": "Ten cache servers on a ring hold 50 million keys, spread evenly. An eleventh server joins. About how many keys move?",
+      "value": 4545455,
+      "factor": 1.5,
+      "unit": "keys",
+      "worked": "After the change, each of the 11 servers holds a fair share: 50,000,000 ÷ 11 ≈ **4.5 million keys**. Only these move, all of them to the new server. With hash mod n, a key stays only if hash mod 10 equals hash mod 11, which is 10 of every 110 hashes: 50,000,000 × 100 ÷ 110 ≈ 45 million keys would move, ten times as many."
+    },
+    {
+      "id": "lookup",
+      "kind": "order",
+      "question": "Bring the steps of finding the server of a key on the ring into their order.",
+      "items": [
+        "Hash the key to a number",
+        "Place that number on the ring",
+        "Walk clockwise to the next point of a server, past the top back to the start",
+        "Send the request to the server of that point"
+      ],
+      "why": "Keys and servers are hashed onto the same ring. A key belongs to the first server point clockwise from it, so a change only affects the arc in front of the changed point."
+    },
+    {
+      "id": "points",
+      "kind": "choice",
+      "question": "Each server gets 100 points on the ring instead of one. What does that improve?",
+      "options": [
+        {"text": "The keys spread evenly over the servers", "why": "Right. With one point each, arcs differ a lot, and one server may own half the ring. Many small arcs per server even out, and when a server leaves, its keys spread over many neighbours instead of one."},
+        {"text": "Fewer keys move when a server joins", "why": "About 1/n of the keys move either way. More points spread where they come from; the number stays about the same."},
+        {"text": "Finding the server of a key gets faster", "why": "It gets a little slower: there are more points to search. With a sorted list it is still a quick binary search."},
+        {"text": "Every key is stored on two servers", "why": "All points of a server are the same machine. Copies need the next points of other servers, which is a separate decision."}
+      ],
+      "correct": 0
+    },
+    {
+      "id": "leave",
+      "kind": "choice",
+      "question": "On a ring with one point per server, server S3 fails. Where do its keys go?",
+      "options": [
+        {"text": "They are spread over all other servers", "why": "That needs many points per server. With one point, the whole arc of S3 falls to a single neighbour."},
+        {"text": "To the next server clockwise after S3", "why": "Right. The keys of S3 now walk on past its gone point to the next one. That neighbour suddenly holds two arcs, which is why many points per server are used."},
+        {"text": "They are lost until S3 is back", "why": "The ring still has a server for every place. The keys are found again on the neighbour, though a cache has to fill them there first."},
+        {"text": "Every key gets a new server, as with modulo", "why": "Only the keys of S3 move. All others keep the server they had."}
+      ],
+      "correct": 1
+    }
+  ]
+}

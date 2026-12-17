@@ -1,0 +1,219 @@
+{
+  "title": "A key-value store",
+  "summary": "A store spread over many machines that puts and gets values by key, and keeps going when a machine dies.",
+  "product": "Other teams need a place to keep billions of small records that they always look up by one key: sessions, settings, shopping carts. One machine cannot hold them all or carry the traffic, so the store spreads the keys over many nodes and keeps several copies of each. It must keep answering when a node fails, and teams should be able to choose, per use, between always reading the newest value and answering faster.",
+  "functional": [
+    "put(key, value) stores a value under a key, replacing the old one.",
+    "get(key) returns the value stored under a key, or says it does not exist.",
+    "delete(key) removes a key.",
+    "Nodes can be added and removed while the store runs."
+  ],
+  "nonfunctional": [
+    "2 billion keys; values up to 10 KB, about 2 KB on average.",
+    "100,000 reads and 20,000 writes a second at the peak.",
+    "Reads and writes answer within 10 ms for 99 of 100 requests.",
+    "The store stays readable and writable when any one node fails, and no data is lost when a disk dies."
+  ],
+  "prompts": {
+    "requirements": "Which questions would you ask first? Write down what is in scope (and what is not, for example queries by value), and the numbers you assume.",
+    "estimates": "How much data with all copies, how many nodes, and how many requests does each node carry? How much memory does an index of the keys need?",
+    "api": "Which calls does the store offer? What goes in, what comes back, and which errors can happen?",
+    "data": "Which node holds which key, and how many copies are there? What does one node keep on disk and in memory?",
+    "diagram": "Draw the path of a put and a get, from the client to the nodes that hold the key.",
+    "deep": "Pick one part and go deep, for example how many copies must answer a read and a write, or what happens when two clients write the same key at once.",
+    "tradeoffs": "What did you choose between consistency and availability, what did it cost, and what changes when the data grows ten times?"
+  },
+  "limits": {
+    "boxes": 14,
+    "arrows": 24
+  },
+  "concepts": [
+    "sharding",
+    "replication",
+    "consistency"
+  ],
+  "rubric": [
+    {
+      "id": "numbers",
+      "text": "Estimates the data with all copies (about 4 TB once, 12 TB with three copies), the number of nodes that follows, and the requests each node carries.",
+      "must": true,
+      "lesson": "estimates"
+    },
+    {
+      "id": "api",
+      "text": "Defines put, get and delete with key, value and a version, and the errors, such as too few copies answering in time.",
+      "must": true,
+      "lesson": "approach"
+    },
+    {
+      "id": "partition",
+      "text": "Spreads the keys over the nodes with consistent hashing and several points per node, so that adding or removing a node moves only a small share of the keys.",
+      "must": true,
+      "lesson": "consistent-hashing"
+    },
+    {
+      "id": "replicas",
+      "text": "Keeps every key on N nodes (for example the next nodes on the ring), placed in different racks or zones.",
+      "must": true,
+      "lesson": "replication"
+    },
+    {
+      "id": "quorum",
+      "text": "Chooses how many copies must answer a write (W) and a read (R) and explains it: R + W > N reads the newest write, smaller values answer faster and survive more failures.",
+      "must": true,
+      "lesson": "replication"
+    },
+    {
+      "id": "failure",
+      "text": "Notices failed nodes (for example by heartbeats or gossip), keeps taking writes while a node is gone, and brings its copies up to date when it returns.",
+      "must": true,
+      "lesson": "replication"
+    },
+    {
+      "id": "conflicts",
+      "text": "Says what happens when two writes to the same key meet: versions with last write wins (and that a write can be lost), or versions that detect concurrent writes and let the client merge.",
+      "must": true,
+      "lesson": "replication"
+    },
+    {
+      "id": "engine",
+      "text": "Describes how a node stores data: an append-only log on disk with an index in memory, or sorted files that are merged in the background, and how old versions are cleaned up.",
+      "must": false,
+      "lesson": "latency"
+    },
+    {
+      "id": "repair",
+      "text": "Repairs copies that drifted apart, for example on reads or with a background comparison of hashes over key ranges.",
+      "must": false,
+      "lesson": "replication"
+    },
+    {
+      "id": "hot",
+      "text": "Handles hot keys that get much more traffic than others, for example with a cache in front or reads from all copies.",
+      "must": false,
+      "lesson": "caching"
+    }
+  ],
+  "example": {
+    "v": 1,
+    "steps": {
+      "requirements": "In scope: put, get, delete by key; values up to 10 KB; nodes added and removed while running; tunable consistency per request. Out of scope: queries by value, transactions over several keys, ranges of keys.\nAssumptions: 2 billion keys, 2 KB per value on average, peak 100,000 reads and 20,000 writes a second, one region with three zones.",
+      "estimates": "Data: 2 billion × about 2 KB (key 50 B + value 2,000 B) = 4 TB; with 3 copies 12 TB.\nNodes: 2 TB disk each, filled to at most 60 % = 1.2 TB; 12 TB / 1.2 TB = 10 nodes.\nRequests: reads ask R = 2 copies: 100,000 × 2 = 200,000; writes go to all 3: 20,000 × 3 = 60,000. Together 260,000 / 10 nodes = 26,000 a second per node.\nNetwork per node: 26,000 × 2 KB = 52 MB/s, small for a 10 Gbit/s link (about 1.25 GB/s).\nIndex: keys per node = 2 billion × 3 / 10 = 600 million; × about 70 B (key and position in the log) = 42 GB of memory per node.",
+      "api": "PUT /kv/{key} body: value, header If-Match with the version (optional) → 200 {version}; 503 if fewer than W copies answered in time; 413 if the value is over 10 KB.\nGET /kv/{key} → 200 {value, version}; 404 if it does not exist; 503 if fewer than R copies answered.\nDELETE /kv/{key} → 200; stored as a tombstone (a marker with a version) so that an old copy cannot bring the key back.\nEvery call takes an optional consistency: one or quorum (default quorum).",
+      "data": "Placement: a ring of hash values; each node has 200 points on it, 2,000 points for 10 nodes. A key belongs to the first point after its hash, and is copied to the next two different nodes in other zones (N = 3). Every node knows the whole ring.\nOn a node: an append-only log on disk (entries: key, value, version, tombstone flag) and a hash index in memory, key → position in the log. Old log segments are rewritten in the background without overwritten and deleted entries.\nMembership: a list of nodes with their heartbeat counters, spread by gossip.",
+      "deep": "Quorum with N = 3, W = 2, R = 2: a write is confirmed when 2 of 3 copies have written it to their log; a read asks 2 copies and takes the higher version. Because 2 + 2 > 3, the two groups always share at least one node, so a read sees the newest confirmed write. One node may be down and both still work.\nA client that wants speed over freshness asks with consistency one (R = 1): faster, but it may read an old value.\nFailure: every second each node sends its heartbeat list to one random other node; a node not heard of for 10 s counts as down. Writes for it go to the next node on the ring with a note (a hint) and are handed over when it returns.\nConflicts: the version is a timestamp plus the node id; the higher version wins (last write wins). Two writes close together, or nodes whose clocks differ: one is lost, sometimes the later one, which is fine for sessions and settings.",
+      "tradeoffs": "Last write wins is simple but can lose a write; for carts, versions per node (vector clocks) would keep both and let the client merge, at the cost of a bigger version and work for the client.\nW = 2 and R = 2 cost a second copy on every request; teams that need speed choose R = 1.\nThe index in memory (42 GB per node) makes every get one disk read, but needs large machines. At ten times the data: 6 billion keys per node would need 420 GB of memory, so switch to sorted files with a sparse index and filters, or add nodes; adding an 11th node moves only about 1/11 ≈ 9 % of the keys."
+    },
+    "diagram": {
+      "boxes": [
+        {
+          "id": "client",
+          "kind": "client",
+          "label": "App servers",
+          "x": 40,
+          "y": 240
+        },
+        {
+          "id": "lb",
+          "kind": "load_balancer",
+          "label": "Load balancer",
+          "x": 220,
+          "y": 240
+        },
+        {
+          "id": "coord",
+          "kind": "service",
+          "label": "Coordinator (any node)",
+          "x": 400,
+          "y": 240
+        },
+        {
+          "id": "ring",
+          "kind": "service",
+          "label": "Membership and ring (gossip)",
+          "x": 400,
+          "y": 80
+        },
+        {
+          "id": "a",
+          "kind": "database",
+          "db": "key_value",
+          "label": "Node A (zone 1)",
+          "x": 620,
+          "y": 100
+        },
+        {
+          "id": "b",
+          "kind": "database",
+          "db": "key_value",
+          "label": "Node B (zone 2)",
+          "x": 620,
+          "y": 240
+        },
+        {
+          "id": "c",
+          "kind": "database",
+          "db": "key_value",
+          "label": "Node C (zone 3)",
+          "x": 620,
+          "y": 380
+        },
+        {
+          "id": "repair",
+          "kind": "worker",
+          "label": "Repair (compare hashes)",
+          "x": 820,
+          "y": 240
+        }
+      ],
+      "arrows": [
+        {
+          "from": "client",
+          "to": "lb",
+          "label": "put / get"
+        },
+        {
+          "from": "lb",
+          "to": "coord"
+        },
+        {
+          "from": "coord",
+          "to": "ring",
+          "label": "who holds the key"
+        },
+        {
+          "from": "coord",
+          "to": "a",
+          "label": "copy 1"
+        },
+        {
+          "from": "coord",
+          "to": "b",
+          "label": "copy 2"
+        },
+        {
+          "from": "coord",
+          "to": "c",
+          "label": "copy 3"
+        },
+        {
+          "from": "ring",
+          "to": "a",
+          "label": "heartbeats"
+        },
+        {
+          "from": "repair",
+          "to": "a"
+        },
+        {
+          "from": "repair",
+          "to": "b"
+        },
+        {
+          "from": "repair",
+          "to": "c"
+        }
+      ]
+    }
+  }
+}

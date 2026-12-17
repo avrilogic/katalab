@@ -31,12 +31,19 @@ var places = map[tutor.Place]pb.TutorPlace{
 	tutor.AtQuestion:  pb.TutorPlace_TUTOR_PLACE_QUESTION,
 	tutor.AtSolved:    pb.TutorPlace_TUTOR_PLACE_SOLVED,
 	tutor.AtForYou:    pb.TutorPlace_TUTOR_PLACE_FOR_YOU,
+	tutor.AtReview:    pb.TutorPlace_TUTOR_PLACE_DESIGN_REVIEW,
 }
 
 func message(m tutor.Message) *pb.TutorMessage {
 	out := &pb.TutorMessage{
 		Id: m.ID.String(), Text: m.Text, Answer: m.Answer, Incomplete: m.Incomplete, Reported: m.Reported, CreatedAt: rpcx.Time(m.CreatedAt),
-		ChangeLost: m.Parts.ChangeLost,
+		ChangeLost: m.Parts.ChangeLost, ReviewLost: m.Parts.ReviewLost, Diagram: diagram(m.Parts.Diagram),
+	}
+	if r := m.Parts.Review; r != nil {
+		out.Review = &pb.TutorReview{Done: r.Done}
+		for _, p := range r.Points {
+			out.Review.Points = append(out.Review.Points, &pb.TutorReviewPoint{Id: p.ID, State: p.State, Text: p.Text, Point: p.Point, Must: p.Must, Lesson: p.Lesson})
+		}
 	}
 	if c := m.Parts.Change; c != nil {
 		out.Change = &pb.TutorChange{Check: checks[c.Check]}
@@ -48,6 +55,20 @@ func message(m tutor.Message) *pb.TutorMessage {
 	}
 	for _, p := range m.Parts.Pictures {
 		out.Pictures = append(out.Pictures, picture(p))
+	}
+	return out
+}
+
+func diagram(d *tutor.Diagram) *pb.TutorDiagram {
+	if d == nil {
+		return nil
+	}
+	out := &pb.TutorDiagram{}
+	for _, b := range d.Boxes {
+		out.Boxes = append(out.Boxes, &pb.DiagramBox{Id: b.ID, Kind: b.Kind, Label: b.Label, Db: b.DB, X: b.X, Y: b.Y, Capacity: b.Capacity, Latency: b.Latency})
+	}
+	for _, a := range d.Arrows {
+		out.Arrows = append(out.Arrows, &pb.DiagramArrow{From: a.From, To: a.To, Label: a.Label})
 	}
 	return out
 }
@@ -191,8 +212,21 @@ func (h Handler) AskTutor(ctx context.Context, r *pb.AskTutorRequest, stream kat
 		return err
 	}
 	log.Info("tutor", "first_word_ms", first.Sub(arrived).Milliseconds(), "incomplete", m.Incomplete,
-		"change", changeWord(m.Parts), "pictures", len(m.Parts.Pictures))
+		"change", changeWord(m.Parts), "pictures", len(m.Parts.Pictures), "review", reviewWord(m.Parts))
 	return stream.Send(&pb.AskTutorResponse{Event: &pb.AskTutorResponse_Answer{Answer: message(m)}})
+}
+
+// reviewWord says for the log how a review went.
+func reviewWord(p tutor.Parts) string {
+	switch {
+	case p.ReviewLost:
+		return "lost"
+	case p.Review == nil:
+		return "none"
+	case p.Review.Done:
+		return "done"
+	}
+	return "open"
 }
 
 // changeWord says for the log how a change went.
