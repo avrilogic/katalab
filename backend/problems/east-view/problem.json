@@ -1,0 +1,20 @@
+{
+  "title": "Lanterns Seen from the East",
+  "difficulty": "medium",
+  "classic": "binary tree right side view",
+  "concepts": [
+    "collections",
+    "structs-enums"
+  ],
+  "function": "east_view",
+  "params": [
+    {
+      "name": "root",
+      "type": "tree"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 2,000 lanterns, at most 40 levels; numbers between -10^6 and 10^6."
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Merge the Sensor Logs",
+  "difficulty": "medium",
+  "classic": "merge k sorted lists (min-heap)",
+  "concepts": [
+    "collections",
+    "generics-traits"
+  ],
+  "function": "merge_logs",
+  "params": [
+    {
+      "name": "logs",
+      "type": "int[][]"
+    }
+  ],
+  "result": {
+    "type": "int[]"
+  },
+  "limits": "Up to 500 sensors with up to 500 readings each; times between -10^9 and 10^9."
+}

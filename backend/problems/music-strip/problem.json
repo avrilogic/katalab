@@ -1,0 +1,20 @@
+{
+  "title": "Music Box Snippets",
+  "difficulty": "medium",
+  "classic": "number of distinct substrings (suffix trie)",
+  "concepts": [
+    "strings",
+    "collections"
+  ],
+  "function": "count_snippets",
+  "params": [
+    {
+      "name": "strip",
+      "type": "string"
+    }
+  ],
+  "result": {
+    "type": "int"
+  },
+  "limits": "Up to 1,000 notes, written as lowercase letters a to z."
+}
