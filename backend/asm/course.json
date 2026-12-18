@@ -1,0 +1,46 @@
+{
+  "id": "assembly",
+  "name": "Assembly",
+  "description": "x86-64 assembly for Linux in Intel syntax: registers, memory, flags and jumps, the stack, functions and system calls. Every exercise is written for KataLab.",
+  "lessons": [
+    {
+      "id": "registers",
+      "name": "Registers and numbers",
+      "exercises": [
+        "exit-42",
+        "add-two",
+        "opposite",
+        "average3"
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Memory and the kernel",
+      "exercises": [
+        "second",
+        "hello-write"
+      ]
+    },
+    {
+      "id": "flow",
+      "name": "Flags, jumps and loops",
+      "exercises": [
+        "larger",
+        "sign",
+        "sum-to",
+        "sum-array",
+        "length",
+        "below"
+      ]
+    },
+    {
+      "id": "functions",
+      "name": "Functions and the stack",
+      "exercises": [
+        "weighted",
+        "reverse3",
+        "greet"
+      ]
+    }
+  ]
+}

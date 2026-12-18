@@ -152,6 +152,131 @@ func (RunStepKind) EnumDescriptor() ([]byte, []int) {
 	return file_katalab_v1_run_proto_rawDescGZIP(), []int{1}
 }
 
+type ShowAssemblyRequest struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ExerciseId string                 `protobuf:"bytes,1,opt,name=exercise_id,json=exerciseId,proto3" json:"exercise_id,omitempty"`
+	Source     string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	// Optimization: "0" none, "1" some, "2" full.
+	Level         string `protobuf:"bytes,3,opt,name=level,proto3" json:"level,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShowAssemblyRequest) Reset() {
+	*x = ShowAssemblyRequest{}
+	mi := &file_katalab_v1_run_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShowAssemblyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShowAssemblyRequest) ProtoMessage() {}
+
+func (x *ShowAssemblyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_run_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShowAssemblyRequest.ProtoReflect.Descriptor instead.
+func (*ShowAssemblyRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ShowAssemblyRequest) GetExerciseId() string {
+	if x != nil {
+		return x.ExerciseId
+	}
+	return ""
+}
+
+func (x *ShowAssemblyRequest) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *ShowAssemblyRequest) GetLevel() string {
+	if x != nil {
+		return x.Level
+	}
+	return ""
+}
+
+type ShowAssemblyResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The verdict and the compiler's messages; solved when it compiled.
+	Result *RunResult `protobuf:"bytes,1,opt,name=result,proto3" json:"result,omitempty"`
+	// The listing without debug sections, with the .file and .loc lines that
+	// tie instructions to lines of the source.
+	Listing string `protobuf:"bytes,2,opt,name=listing,proto3" json:"listing,omitempty"`
+	// The listing was longer than 512 KiB and ends early.
+	Cut           bool `protobuf:"varint,3,opt,name=cut,proto3" json:"cut,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShowAssemblyResponse) Reset() {
+	*x = ShowAssemblyResponse{}
+	mi := &file_katalab_v1_run_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShowAssemblyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShowAssemblyResponse) ProtoMessage() {}
+
+func (x *ShowAssemblyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_run_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShowAssemblyResponse.ProtoReflect.Descriptor instead.
+func (*ShowAssemblyResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ShowAssemblyResponse) GetResult() *RunResult {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+func (x *ShowAssemblyResponse) GetListing() string {
+	if x != nil {
+		return x.Listing
+	}
+	return ""
+}
+
+func (x *ShowAssemblyResponse) GetCut() bool {
+	if x != nil {
+		return x.Cut
+	}
+	return false
+}
+
 type CheckSolutionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// For example "rustlings/variables1".
@@ -171,7 +296,7 @@ type CheckSolutionRequest struct {
 
 func (x *CheckSolutionRequest) Reset() {
 	*x = CheckSolutionRequest{}
-	mi := &file_katalab_v1_run_proto_msgTypes[0]
+	mi := &file_katalab_v1_run_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -183,7 +308,7 @@ func (x *CheckSolutionRequest) String() string {
 func (*CheckSolutionRequest) ProtoMessage() {}
 
 func (x *CheckSolutionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[0]
+	mi := &file_katalab_v1_run_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -196,7 +321,7 @@ func (x *CheckSolutionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSolutionRequest.ProtoReflect.Descriptor instead.
 func (*CheckSolutionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{0}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CheckSolutionRequest) GetExerciseId() string {
@@ -242,7 +367,7 @@ type CheckSolutionResponse struct {
 
 func (x *CheckSolutionResponse) Reset() {
 	*x = CheckSolutionResponse{}
-	mi := &file_katalab_v1_run_proto_msgTypes[1]
+	mi := &file_katalab_v1_run_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -254,7 +379,7 @@ func (x *CheckSolutionResponse) String() string {
 func (*CheckSolutionResponse) ProtoMessage() {}
 
 func (x *CheckSolutionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[1]
+	mi := &file_katalab_v1_run_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -267,7 +392,7 @@ func (x *CheckSolutionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckSolutionResponse.ProtoReflect.Descriptor instead.
 func (*CheckSolutionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{1}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CheckSolutionResponse) GetEvent() isCheckSolutionResponse_Event {
@@ -338,7 +463,7 @@ type RunWaiting struct {
 
 func (x *RunWaiting) Reset() {
 	*x = RunWaiting{}
-	mi := &file_katalab_v1_run_proto_msgTypes[2]
+	mi := &file_katalab_v1_run_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -350,7 +475,7 @@ func (x *RunWaiting) String() string {
 func (*RunWaiting) ProtoMessage() {}
 
 func (x *RunWaiting) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[2]
+	mi := &file_katalab_v1_run_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -363,7 +488,7 @@ func (x *RunWaiting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunWaiting.ProtoReflect.Descriptor instead.
 func (*RunWaiting) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{2}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *RunWaiting) GetPosition() int32 {
@@ -388,7 +513,7 @@ type RunStarted struct {
 
 func (x *RunStarted) Reset() {
 	*x = RunStarted{}
-	mi := &file_katalab_v1_run_proto_msgTypes[3]
+	mi := &file_katalab_v1_run_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -400,7 +525,7 @@ func (x *RunStarted) String() string {
 func (*RunStarted) ProtoMessage() {}
 
 func (x *RunStarted) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[3]
+	mi := &file_katalab_v1_run_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -413,7 +538,7 @@ func (x *RunStarted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunStarted.ProtoReflect.Descriptor instead.
 func (*RunStarted) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{3}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{5}
 }
 
 type RunResult struct {
@@ -436,7 +561,7 @@ type RunResult struct {
 
 func (x *RunResult) Reset() {
 	*x = RunResult{}
-	mi := &file_katalab_v1_run_proto_msgTypes[4]
+	mi := &file_katalab_v1_run_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -448,7 +573,7 @@ func (x *RunResult) String() string {
 func (*RunResult) ProtoMessage() {}
 
 func (x *RunResult) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[4]
+	mi := &file_katalab_v1_run_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -461,7 +586,7 @@ func (x *RunResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunResult.ProtoReflect.Descriptor instead.
 func (*RunResult) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{4}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RunResult) GetVerdict() RunVerdict {
@@ -543,7 +668,7 @@ type RunCase struct {
 
 func (x *RunCase) Reset() {
 	*x = RunCase{}
-	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	mi := &file_katalab_v1_run_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -555,7 +680,7 @@ func (x *RunCase) String() string {
 func (*RunCase) ProtoMessage() {}
 
 func (x *RunCase) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[5]
+	mi := &file_katalab_v1_run_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -568,7 +693,7 @@ func (x *RunCase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunCase.ProtoReflect.Descriptor instead.
 func (*RunCase) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{5}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RunCase) GetIndex() int32 {
@@ -663,7 +788,7 @@ type RunStep struct {
 
 func (x *RunStep) Reset() {
 	*x = RunStep{}
-	mi := &file_katalab_v1_run_proto_msgTypes[6]
+	mi := &file_katalab_v1_run_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -675,7 +800,7 @@ func (x *RunStep) String() string {
 func (*RunStep) ProtoMessage() {}
 
 func (x *RunStep) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_run_proto_msgTypes[6]
+	mi := &file_katalab_v1_run_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,7 +813,7 @@ func (x *RunStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunStep.ProtoReflect.Descriptor instead.
 func (*RunStep) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_run_proto_rawDescGZIP(), []int{6}
+	return file_katalab_v1_run_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RunStep) GetKind() RunStepKind {
@@ -724,7 +849,16 @@ var File_katalab_v1_run_proto protoreflect.FileDescriptor
 const file_katalab_v1_run_proto_rawDesc = "" +
 	"\n" +
 	"\x14katalab/v1/run.proto\x12\n" +
-	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"\x86\x01\n" +
+	"katalab.v1\x1a\x1egoogle/protobuf/duration.proto\"d\n" +
+	"\x13ShowAssemblyRequest\x12\x1f\n" +
+	"\vexercise_id\x18\x01 \x01(\tR\n" +
+	"exerciseId\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x14\n" +
+	"\x05level\x18\x03 \x01(\tR\x05level\"q\n" +
+	"\x14ShowAssemblyResponse\x12-\n" +
+	"\x06result\x18\x01 \x01(\v2\x15.katalab.v1.RunResultR\x06result\x12\x18\n" +
+	"\alisting\x18\x02 \x01(\tR\alisting\x12\x10\n" +
+	"\x03cut\x18\x03 \x01(\bR\x03cut\"\x86\x01\n" +
 	"\x14CheckSolutionRequest\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12\x16\n" +
@@ -791,10 +925,11 @@ const file_katalab_v1_run_proto_rawDesc = "" +
 	"\x13RUN_STEP_KIND_BUILD\x10\x01\x12\x16\n" +
 	"\x12RUN_STEP_KIND_TEST\x10\x02\x12\x16\n" +
 	"\x12RUN_STEP_KIND_LINT\x10\x03\x12\x15\n" +
-	"\x11RUN_STEP_KIND_RUN\x10\x042d\n" +
+	"\x11RUN_STEP_KIND_RUN\x10\x042\xb7\x01\n" +
 	"\n" +
 	"RunService\x12V\n" +
-	"\rCheckSolution\x12 .katalab.v1.CheckSolutionRequest\x1a!.katalab.v1.CheckSolutionResponse0\x01B\x85\x01\n" +
+	"\rCheckSolution\x12 .katalab.v1.CheckSolutionRequest\x1a!.katalab.v1.CheckSolutionResponse0\x01\x12Q\n" +
+	"\fShowAssembly\x12\x1f.katalab.v1.ShowAssemblyRequest\x1a .katalab.v1.ShowAssemblyResponseB\x85\x01\n" +
 	"\x0ecom.katalab.v1B\bRunProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +
 	"Katalab.V1\xca\x02\n" +
 	"Katalab\\V1\xe2\x02\x16Katalab\\V1\\GPBMetadata\xea\x02\vKatalab::V1b\x06proto3"
@@ -812,36 +947,41 @@ func file_katalab_v1_run_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_run_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_katalab_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_katalab_v1_run_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_katalab_v1_run_proto_goTypes = []any{
 	(RunVerdict)(0),               // 0: katalab.v1.RunVerdict
 	(RunStepKind)(0),              // 1: katalab.v1.RunStepKind
-	(*CheckSolutionRequest)(nil),  // 2: katalab.v1.CheckSolutionRequest
-	(*CheckSolutionResponse)(nil), // 3: katalab.v1.CheckSolutionResponse
-	(*RunWaiting)(nil),            // 4: katalab.v1.RunWaiting
-	(*RunStarted)(nil),            // 5: katalab.v1.RunStarted
-	(*RunResult)(nil),             // 6: katalab.v1.RunResult
-	(*RunCase)(nil),               // 7: katalab.v1.RunCase
-	(*RunStep)(nil),               // 8: katalab.v1.RunStep
-	(*durationpb.Duration)(nil),   // 9: google.protobuf.Duration
+	(*ShowAssemblyRequest)(nil),   // 2: katalab.v1.ShowAssemblyRequest
+	(*ShowAssemblyResponse)(nil),  // 3: katalab.v1.ShowAssemblyResponse
+	(*CheckSolutionRequest)(nil),  // 4: katalab.v1.CheckSolutionRequest
+	(*CheckSolutionResponse)(nil), // 5: katalab.v1.CheckSolutionResponse
+	(*RunWaiting)(nil),            // 6: katalab.v1.RunWaiting
+	(*RunStarted)(nil),            // 7: katalab.v1.RunStarted
+	(*RunResult)(nil),             // 8: katalab.v1.RunResult
+	(*RunCase)(nil),               // 9: katalab.v1.RunCase
+	(*RunStep)(nil),               // 10: katalab.v1.RunStep
+	(*durationpb.Duration)(nil),   // 11: google.protobuf.Duration
 }
 var file_katalab_v1_run_proto_depIdxs = []int32{
-	4,  // 0: katalab.v1.CheckSolutionResponse.waiting:type_name -> katalab.v1.RunWaiting
-	5,  // 1: katalab.v1.CheckSolutionResponse.started:type_name -> katalab.v1.RunStarted
-	6,  // 2: katalab.v1.CheckSolutionResponse.result:type_name -> katalab.v1.RunResult
-	9,  // 3: katalab.v1.RunWaiting.estimate:type_name -> google.protobuf.Duration
-	0,  // 4: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
-	8,  // 5: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
-	7,  // 6: katalab.v1.RunResult.cases:type_name -> katalab.v1.RunCase
-	1,  // 7: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
-	9,  // 8: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
-	2,  // 9: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
-	3,  // 10: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
-	10, // [10:11] is the sub-list for method output_type
-	9,  // [9:10] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	8,  // 0: katalab.v1.ShowAssemblyResponse.result:type_name -> katalab.v1.RunResult
+	6,  // 1: katalab.v1.CheckSolutionResponse.waiting:type_name -> katalab.v1.RunWaiting
+	7,  // 2: katalab.v1.CheckSolutionResponse.started:type_name -> katalab.v1.RunStarted
+	8,  // 3: katalab.v1.CheckSolutionResponse.result:type_name -> katalab.v1.RunResult
+	11, // 4: katalab.v1.RunWaiting.estimate:type_name -> google.protobuf.Duration
+	0,  // 5: katalab.v1.RunResult.verdict:type_name -> katalab.v1.RunVerdict
+	10, // 6: katalab.v1.RunResult.steps:type_name -> katalab.v1.RunStep
+	9,  // 7: katalab.v1.RunResult.cases:type_name -> katalab.v1.RunCase
+	1,  // 8: katalab.v1.RunStep.kind:type_name -> katalab.v1.RunStepKind
+	11, // 9: katalab.v1.RunStep.duration:type_name -> google.protobuf.Duration
+	4,  // 10: katalab.v1.RunService.CheckSolution:input_type -> katalab.v1.CheckSolutionRequest
+	2,  // 11: katalab.v1.RunService.ShowAssembly:input_type -> katalab.v1.ShowAssemblyRequest
+	5,  // 12: katalab.v1.RunService.CheckSolution:output_type -> katalab.v1.CheckSolutionResponse
+	3,  // 13: katalab.v1.RunService.ShowAssembly:output_type -> katalab.v1.ShowAssemblyResponse
+	12, // [12:14] is the sub-list for method output_type
+	10, // [10:12] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_run_proto_init() }
@@ -849,7 +989,7 @@ func file_katalab_v1_run_proto_init() {
 	if File_katalab_v1_run_proto != nil {
 		return
 	}
-	file_katalab_v1_run_proto_msgTypes[1].OneofWrappers = []any{
+	file_katalab_v1_run_proto_msgTypes[3].OneofWrappers = []any{
 		(*CheckSolutionResponse_Waiting)(nil),
 		(*CheckSolutionResponse_Started)(nil),
 		(*CheckSolutionResponse_Result)(nil),
@@ -860,7 +1000,7 @@ func file_katalab_v1_run_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_run_proto_rawDesc), len(file_katalab_v1_run_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

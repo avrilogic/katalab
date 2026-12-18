@@ -27,8 +27,14 @@ import 'monaco-editor/languages/definitions/rust/register.js';
 // Go and Python, for the problems of spec 009; their ids are the languages' names.
 import 'monaco-editor/languages/definitions/go/register.js';
 import 'monaco-editor/languages/definitions/python/register.js';
+import { asmConfiguration, asmLanguage } from './asm-grammar.js';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
+
+// x86-64 in Intel syntax, for the assembly course (spec 011).
+monaco.languages.register({ id: 'asm', extensions: ['.s'] });
+monaco.languages.setMonarchTokensProvider('asm', asmLanguage);
+monaco.languages.setLanguageConfiguration('asm', asmConfiguration);
 
 export { monaco };
 

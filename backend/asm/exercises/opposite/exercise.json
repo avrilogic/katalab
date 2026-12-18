@@ -1,0 +1,8 @@
+{
+  "title": "Subtract and negate",
+  "description": "A function that computes b minus a with sub and neg.",
+  "concepts": [
+    "asm-arithmetic",
+    "registers"
+  ]
+}

@@ -152,3 +152,46 @@ func TestRefused(t *testing.T) {
 		}
 	}
 }
+
+// Assembly: assembled in Intel syntax, linked alone or with the harness, run
+// under asmrun (spec 011).
+func TestAssembly(t *testing.T) {
+	alone := steps(Job{Language: Asm})
+	if len(alone) != 3 || alone[0].args[0] != "as" || !slices.Contains(alone[0].args, "-msyntax=intel") ||
+		alone[1].args[0] != "ld" || alone[2].kind != Run || !slices.Equal(alone[2].args, []string{asmRun, "./program"}) {
+		t.Errorf("alone: %+v", alone)
+	}
+	with := steps(Job{Language: Asm, Files: map[string]string{"harness.c": "int main(void) { return 0; }"}})
+	if with[1].args[0] != "gcc" || !slices.Contains(with[1].args, "harness.c") || !slices.Contains(with[1].args, "-no-pie") {
+		t.Errorf("with a harness: %+v", with[1])
+	}
+	box := &script{answers: []Outcome{{}, {}, {ExitCode: 139, Output: []byte("The program crashed: SIGSEGV")}}}
+	res, err := service(box).Check(t.Context(), Job{Language: Asm, Source: "_start: mov rax, [0]"})
+	if err != nil || res.Verdict != ProgramFailed || !strings.Contains(string(box.commands[0].Stdin), "exercise.s") {
+		t.Errorf("%+v %v", res, err)
+	}
+}
+
+// Story 3 of spec 011: "Show the assembly" compiles to Intel syntax at the
+// level asked for, never runs, and hands the listing back apart.
+func TestShowAssembly(t *testing.T) {
+	c := assemblySteps(Job{Language: C, Assembly: "2", Relax: []string{"unused-parameter"}})
+	if len(c) != 1 || c[0].args[0] != "gcc" || !slices.Contains(c[0].args, "-O2") || !slices.Contains(c[0].args, "-masm=intel") ||
+		!slices.Contains(c[0].args, "-Wno-unused-parameter") || slices.ContainsFunc(c[0].args, func(a string) bool { return strings.HasPrefix(a, "-fsanitize") }) {
+		t.Errorf("C: %v", c[0].args)
+	}
+	r := assemblySteps(Job{Language: Rust, Assembly: "0"})
+	if r[0].args[0] != "rustc" || !slices.Contains(r[0].args, "--emit=asm") || !slices.Contains(r[0].args, "-Copt-level=0") {
+		t.Errorf("Rust: %v", r[0].args)
+	}
+	box := &script{answers: []Outcome{{}, {Output: []byte("main:\n\tret\n")}}}
+	res, err := service(box).Check(t.Context(), Job{Language: C, Source: "int main(void) { return 0; }", Assembly: "1"})
+	if err != nil || res.Verdict != Solved || res.Assembly != "main:\n\tret\n" || len(res.Steps) != 1 || box.commands[1].Args[0] != "awk" {
+		t.Errorf("%+v %v %+v", res, err, box.commands)
+	}
+	for _, j := range []Job{{Language: C, Source: "x", Assembly: "3"}, {Language: Go, Source: "x", Assembly: "1"}} {
+		if _, err := service(&script{}).Check(t.Context(), j); !kernel.Is(err, kernel.Invalid) {
+			t.Errorf("%+v: %v", j, err)
+		}
+	}
+}

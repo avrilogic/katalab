@@ -53,6 +53,7 @@ never in this one: [runner.md](runner.md).
 | `cmd/katalab-runner` | the runner service |
 | `exercises` | the exercises with their solutions |
 | `problems`, `design` | the algorithms course ([problems.md](problems.md)) and the system design course ([system-design.md](system-design.md)) |
+| `asm` | the assembly course ([assembly.md](assembly.md)) |
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
 | `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |

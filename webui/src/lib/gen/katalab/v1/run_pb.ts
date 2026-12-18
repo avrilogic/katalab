@@ -12,7 +12,70 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/run.proto.
  */
 export const file_katalab_v1_run: GenFile = /*@__PURE__*/
-  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJfChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCRIOCgZzdWJtaXQYBCABKAginwEKFUNoZWNrU29sdXRpb25SZXNwb25zZRIpCgd3YWl0aW5nGAEgASgLMhYua2F0YWxhYi52MS5SdW5XYWl0aW5nSAASKQoHc3RhcnRlZBgCIAEoCzIWLmthdGFsYWIudjEuUnVuU3RhcnRlZEgAEicKBnJlc3VsdBgDIAEoCzIVLmthdGFsYWIudjEuUnVuUmVzdWx0SABCBwoFZXZlbnQiSwoKUnVuV2FpdGluZxIQCghwb3NpdGlvbhgBIAEoBRIrCghlc3RpbWF0ZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIMCgpSdW5TdGFydGVkIs4BCglSdW5SZXN1bHQSJwoHdmVyZGljdBgBIAEoDjIWLmthdGFsYWIudjEuUnVuVmVyZGljdBINCgVsaW1pdBgCIAEoCRIiCgVzdGVwcxgDIAMoCzITLmthdGFsYWIudjEuUnVuU3RlcBIiCgVjYXNlcxgEIAMoCzITLmthdGFsYWIudjEuUnVuQ2FzZRIOCgZwYXNzZWQYBSABKAUSDQoFdG90YWwYBiABKAUSDgoGZmFpbGVkGAcgASgFEhIKCmNvbXBsZXhpdHkYCCABKAkisgEKB1J1bkNhc2USDQoFaW5kZXgYASABKAUSDwoHZXhhbXBsZRgCIAEoCBIOCgZwYXNzZWQYAyABKAgSDQoFc2hvd24YBCABKAgSDQoFaW5wdXQYBSABKAkSEAoIZXhwZWN0ZWQYBiABKAkSDgoGYWN0dWFsGAcgASgJEgwKBHNpemUYCCABKAkSCgoCbXMYCSABKAUSDAoEc2xvdxgKIAEoCBIPCgdjb3JyZWN0GAsgASgIIoABCgdSdW5TdGVwEiUKBGtpbmQYASABKA4yFy5rYXRhbGFiLnYxLlJ1blN0ZXBLaW5kEg4KBm91dHB1dBgCIAEoCRIRCgl0cnVuY2F0ZWQYAyABKAgSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24qzgIKClJ1blZlcmRpY3QSGwoXUlVOX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJSVU5fVkVSRElDVF9TT0xWRUQQARIgChxSVU5fVkVSRElDVF9ET0VTX05PVF9DT01QSUxFEAISHAoYUlVOX1ZFUkRJQ1RfVEVTVFNfRkFJTEVEEAMSGwoXUlVOX1ZFUkRJQ1RfTElOVF9GQUlMRUQQBBIeChpSVU5fVkVSRElDVF9QUk9HUkFNX0ZBSUxFRBAFEhoKFlJVTl9WRVJESUNUX1RJTUVfTElNSVQQBhIcChhSVU5fVkVSRElDVF9NRU1PUllfTElNSVQQBxIcChhSVU5fVkVSRElDVF9PVVRQVVRfTElNSVQQCBIcChhSVU5fVkVSRElDVF9XUk9OR19BTlNXRVIQCRIYChRSVU5fVkVSRElDVF9UT09fU0xPVxAKKowBCgtSdW5TdGVwS2luZBIdChlSVU5fU1RFUF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTUlVOX1NURVBfS0lORF9CVUlMRBABEhYKElJVTl9TVEVQX0tJTkRfVEVTVBACEhYKElJVTl9TVEVQX0tJTkRfTElOVBADEhUKEVJVTl9TVEVQX0tJTkRfUlVOEAQyZAoKUnVuU2VydmljZRJWCg1DaGVja1NvbHV0aW9uEiAua2F0YWxhYi52MS5DaGVja1NvbHV0aW9uUmVxdWVzdBohLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlc3BvbnNlMAFChQEKDmNvbS5rYXRhbGFiLnYxQghSdW5Qcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
+  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJJChNTaG93QXNzZW1ibHlSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRINCgVsZXZlbBgDIAEoCSJbChRTaG93QXNzZW1ibHlSZXNwb25zZRIlCgZyZXN1bHQYASABKAsyFS5rYXRhbGFiLnYxLlJ1blJlc3VsdBIPCgdsaXN0aW5nGAIgASgJEgsKA2N1dBgDIAEoCCJfChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCRIOCgZzdWJtaXQYBCABKAginwEKFUNoZWNrU29sdXRpb25SZXNwb25zZRIpCgd3YWl0aW5nGAEgASgLMhYua2F0YWxhYi52MS5SdW5XYWl0aW5nSAASKQoHc3RhcnRlZBgCIAEoCzIWLmthdGFsYWIudjEuUnVuU3RhcnRlZEgAEicKBnJlc3VsdBgDIAEoCzIVLmthdGFsYWIudjEuUnVuUmVzdWx0SABCBwoFZXZlbnQiSwoKUnVuV2FpdGluZxIQCghwb3NpdGlvbhgBIAEoBRIrCghlc3RpbWF0ZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIMCgpSdW5TdGFydGVkIs4BCglSdW5SZXN1bHQSJwoHdmVyZGljdBgBIAEoDjIWLmthdGFsYWIudjEuUnVuVmVyZGljdBINCgVsaW1pdBgCIAEoCRIiCgVzdGVwcxgDIAMoCzITLmthdGFsYWIudjEuUnVuU3RlcBIiCgVjYXNlcxgEIAMoCzITLmthdGFsYWIudjEuUnVuQ2FzZRIOCgZwYXNzZWQYBSABKAUSDQoFdG90YWwYBiABKAUSDgoGZmFpbGVkGAcgASgFEhIKCmNvbXBsZXhpdHkYCCABKAkisgEKB1J1bkNhc2USDQoFaW5kZXgYASABKAUSDwoHZXhhbXBsZRgCIAEoCBIOCgZwYXNzZWQYAyABKAgSDQoFc2hvd24YBCABKAgSDQoFaW5wdXQYBSABKAkSEAoIZXhwZWN0ZWQYBiABKAkSDgoGYWN0dWFsGAcgASgJEgwKBHNpemUYCCABKAkSCgoCbXMYCSABKAUSDAoEc2xvdxgKIAEoCBIPCgdjb3JyZWN0GAsgASgIIoABCgdSdW5TdGVwEiUKBGtpbmQYASABKA4yFy5rYXRhbGFiLnYxLlJ1blN0ZXBLaW5kEg4KBm91dHB1dBgCIAEoCRIRCgl0cnVuY2F0ZWQYAyABKAgSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24qzgIKClJ1blZlcmRpY3QSGwoXUlVOX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJSVU5fVkVSRElDVF9TT0xWRUQQARIgChxSVU5fVkVSRElDVF9ET0VTX05PVF9DT01QSUxFEAISHAoYUlVOX1ZFUkRJQ1RfVEVTVFNfRkFJTEVEEAMSGwoXUlVOX1ZFUkRJQ1RfTElOVF9GQUlMRUQQBBIeChpSVU5fVkVSRElDVF9QUk9HUkFNX0ZBSUxFRBAFEhoKFlJVTl9WRVJESUNUX1RJTUVfTElNSVQQBhIcChhSVU5fVkVSRElDVF9NRU1PUllfTElNSVQQBxIcChhSVU5fVkVSRElDVF9PVVRQVVRfTElNSVQQCBIcChhSVU5fVkVSRElDVF9XUk9OR19BTlNXRVIQCRIYChRSVU5fVkVSRElDVF9UT09fU0xPVxAKKowBCgtSdW5TdGVwS2luZBIdChlSVU5fU1RFUF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTUlVOX1NURVBfS0lORF9CVUlMRBABEhYKElJVTl9TVEVQX0tJTkRfVEVTVBACEhYKElJVTl9TVEVQX0tJTkRfTElOVBADEhUKEVJVTl9TVEVQX0tJTkRfUlVOEAQytwEKClJ1blNlcnZpY2USVgoNQ2hlY2tTb2x1dGlvbhIgLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlcXVlc3QaIS5rYXRhbGFiLnYxLkNoZWNrU29sdXRpb25SZXNwb25zZTABElEKDFNob3dBc3NlbWJseRIfLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVxdWVzdBogLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVzcG9uc2VChQEKDmNvbS5rYXRhbGFiLnYxQghSdW5Qcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
+
+/**
+ * @generated from message katalab.v1.ShowAssemblyRequest
+ */
+export type ShowAssemblyRequest = Message<"katalab.v1.ShowAssemblyRequest"> & {
+  /**
+   * @generated from field: string exercise_id = 1;
+   */
+  exerciseId: string;
+
+  /**
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * Optimization: "0" none, "1" some, "2" full.
+   *
+   * @generated from field: string level = 3;
+   */
+  level: string;
+};
+
+/**
+ * Describes the message katalab.v1.ShowAssemblyRequest.
+ * Use `create(ShowAssemblyRequestSchema)` to create a new message.
+ */
+export const ShowAssemblyRequestSchema: GenMessage<ShowAssemblyRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 0);
+
+/**
+ * @generated from message katalab.v1.ShowAssemblyResponse
+ */
+export type ShowAssemblyResponse = Message<"katalab.v1.ShowAssemblyResponse"> & {
+  /**
+   * The verdict and the compiler's messages; solved when it compiled.
+   *
+   * @generated from field: katalab.v1.RunResult result = 1;
+   */
+  result?: RunResult | undefined;
+
+  /**
+   * The listing without debug sections, with the .file and .loc lines that
+   * tie instructions to lines of the source.
+   *
+   * @generated from field: string listing = 2;
+   */
+  listing: string;
+
+  /**
+   * The listing was longer than 512 KiB and ends early.
+   *
+   * @generated from field: bool cut = 3;
+   */
+  cut: boolean;
+};
+
+/**
+ * Describes the message katalab.v1.ShowAssemblyResponse.
+ * Use `create(ShowAssemblyResponseSchema)` to create a new message.
+ */
+export const ShowAssemblyResponseSchema: GenMessage<ShowAssemblyResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 1);
 
 /**
  * @generated from message katalab.v1.CheckSolutionRequest
@@ -55,7 +118,7 @@ export type CheckSolutionRequest = Message<"katalab.v1.CheckSolutionRequest"> & 
  * Use `create(CheckSolutionRequestSchema)` to create a new message.
  */
 export const CheckSolutionRequestSchema: GenMessage<CheckSolutionRequest> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 0);
+  messageDesc(file_katalab_v1_run, 2);
 
 /**
  * Any number of `waiting`, then `running`, then one `result`.
@@ -92,7 +155,7 @@ export type CheckSolutionResponse = Message<"katalab.v1.CheckSolutionResponse"> 
  * Use `create(CheckSolutionResponseSchema)` to create a new message.
  */
 export const CheckSolutionResponseSchema: GenMessage<CheckSolutionResponse> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 1);
+  messageDesc(file_katalab_v1_run, 3);
 
 /**
  * @generated from message katalab.v1.RunWaiting
@@ -118,7 +181,7 @@ export type RunWaiting = Message<"katalab.v1.RunWaiting"> & {
  * Use `create(RunWaitingSchema)` to create a new message.
  */
 export const RunWaitingSchema: GenMessage<RunWaiting> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 2);
+  messageDesc(file_katalab_v1_run, 4);
 
 /**
  * @generated from message katalab.v1.RunStarted
@@ -131,7 +194,7 @@ export type RunStarted = Message<"katalab.v1.RunStarted"> & {
  * Use `create(RunStartedSchema)` to create a new message.
  */
 export const RunStartedSchema: GenMessage<RunStarted> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 3);
+  messageDesc(file_katalab_v1_run, 5);
 
 /**
  * @generated from message katalab.v1.RunResult
@@ -190,7 +253,7 @@ export type RunResult = Message<"katalab.v1.RunResult"> & {
  * Use `create(RunResultSchema)` to create a new message.
  */
 export const RunResultSchema: GenMessage<RunResult> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 4);
+  messageDesc(file_katalab_v1_run, 6);
 
 /**
  * @generated from message katalab.v1.RunCase
@@ -263,7 +326,7 @@ export type RunCase = Message<"katalab.v1.RunCase"> & {
  * Use `create(RunCaseSchema)` to create a new message.
  */
 export const RunCaseSchema: GenMessage<RunCase> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 5);
+  messageDesc(file_katalab_v1_run, 7);
 
 /**
  * @generated from message katalab.v1.RunStep
@@ -300,7 +363,7 @@ export type RunStep = Message<"katalab.v1.RunStep"> & {
  * Use `create(RunStepSchema)` to create a new message.
  */
 export const RunStepSchema: GenMessage<RunStep> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 6);
+  messageDesc(file_katalab_v1_run, 8);
 
 /**
  * @generated from enum katalab.v1.RunVerdict
@@ -432,6 +495,21 @@ export const RunService: GenService<{
     methodKind: "server_streaming";
     input: typeof CheckSolutionRequestSchema;
     output: typeof CheckSolutionResponseSchema;
+  },
+  /**
+   * ShowAssembly compiles the source of a C or Rust exercise to assembly in
+   * Intel syntax and runs nothing (spec 011, story 3). It waits in the line
+   * like a run, beside the account's own run, and is noted nowhere.
+   *
+   * invalid_argument: a level other than 0, 1 or 2, an exercise in another
+   * language, or a source as for CheckSolution.
+   *
+   * @generated from rpc katalab.v1.RunService.ShowAssembly
+   */
+  showAssembly: {
+    methodKind: "unary";
+    input: typeof ShowAssemblyRequestSchema;
+    output: typeof ShowAssemblyResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_katalab_v1_run, 0);

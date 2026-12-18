@@ -1,0 +1,9 @@
+{
+  "title": "Exit with 42",
+  "description": "A program of its own that ends with the exit code 42.",
+  "concepts": [
+    "syscalls",
+    "registers"
+  ],
+  "exit": 42
+}

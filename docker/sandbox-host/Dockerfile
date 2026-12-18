@@ -30,6 +30,10 @@ COPY clings.h /opt/clings/include/clings.h
 # (spec 009, story 6: about 60 MB, measured 2026-12-17).
 RUN apt-get update && apt-get install -y --no-install-recommends python3 g++ \
     && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
+# asmrun runs the programs of the assembly course under ptrace, to name the
+# line of a crash (spec 011). binutils (as, ld, addr2line) come with gcc.
+COPY asmrun.c /opt/katalab/asmrun.c
+RUN gcc -O2 -Wall -Wextra -Werror -o /opt/katalab/asmrun /opt/katalab/asmrun.c && rm /opt/katalab/asmrun.c
 # Go without its tests and documents. The sandbox has 64 MB to write and no
 # network, so the build cache is made here, for the whole standard library,
 # and is read-only there: building then takes a fifth of a second. go vet

@@ -1,0 +1,8 @@
+{
+  "title": "The second element",
+  "description": "Load the second number of an array from memory.",
+  "concepts": [
+    "addressing",
+    "registers"
+  ]
+}

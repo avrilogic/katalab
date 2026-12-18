@@ -67,12 +67,12 @@ func (h *Handler) Check(ctx context.Context, r *pb.CheckRequest) (*pb.CheckRespo
 	}
 	res, err := h.Service.Check(ctx, check.Job{
 		Language: check.Language(r.Language), Source: r.Source, HasTests: r.HasTests, StrictLints: r.StrictLints,
-		Files: r.Files, Relax: r.Relax,
+		Files: r.Files, Relax: r.Relax, Assembly: r.Assembly,
 	})
 	if err != nil {
 		return nil, err
 	}
-	out := &pb.CheckResponse{Verdict: string(res.Verdict), Limit: res.Limit}
+	out := &pb.CheckResponse{Verdict: string(res.Verdict), Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut}
 	var took int64
 	for _, s := range res.Steps {
 		out.Steps = append(out.Steps, &pb.CheckStep{

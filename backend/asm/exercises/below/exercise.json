@@ -1,0 +1,8 @@
+{
+  "title": "Unsigned below",
+  "description": "Compare two numbers as unsigned and see where signed jumps go wrong.",
+  "concepts": [
+    "asm-flow",
+    "registers"
+  ]
+}

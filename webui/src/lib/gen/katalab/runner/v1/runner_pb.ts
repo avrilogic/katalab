@@ -12,14 +12,14 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/runner/v1/runner.proto.
  */
 export const file_katalab_runner_v1_runner: GenFile = /*@__PURE__*/
-  fileDesc("Ch5rYXRhbGFiL3J1bm5lci92MS9ydW5uZXIucHJvdG8SEWthdGFsYWIucnVubmVyLnYxItEBCgxDaGVja1JlcXVlc3QSEAoIbGFuZ3VhZ2UYASABKAkSDgoGc291cmNlGAIgASgJEhEKCWhhc190ZXN0cxgDIAEoCBIUCgxzdHJpY3RfbGludHMYBCABKAgSOQoFZmlsZXMYBSADKAsyKi5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1JlcXVlc3QuRmlsZXNFbnRyeRINCgVyZWxheBgGIAMoCRosCgpGaWxlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiXAoNQ2hlY2tSZXNwb25zZRIPCgd2ZXJkaWN0GAEgASgJEg0KBWxpbWl0GAIgASgJEisKBXN0ZXBzGAMgAygLMhwua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tTdGVwInwKCUNoZWNrU3RlcBIMCgRraW5kGAEgASgJEhEKCWV4aXRfY29kZRgCIAEoBRIOCgZvdXRwdXQYAyABKAkSEQoJdHJ1bmNhdGVkGAQgASgIEisKCGR1cmF0aW9uGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIhIKEEdldFN0YXR1c1JlcXVlc3QiagoRR2V0U3RhdHVzUmVzcG9uc2USDQoFcmVhZHkYASABKAgSDgoGcmVhc29uGAIgASgJEhAKCGNhcGFjaXR5GAMgASgFEhEKCXNhbmRib3hlcxgEIAEoBRIRCglsYW5ndWFnZXMYBSADKAkyswEKDVJ1bm5lclNlcnZpY2USSgoFQ2hlY2sSHy5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1JlcXVlc3QaIC5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1Jlc3BvbnNlElYKCUdldFN0YXR1cxIjLmthdGFsYWIucnVubmVyLnYxLkdldFN0YXR1c1JlcXVlc3QaJC5rYXRhbGFiLnJ1bm5lci52MS5HZXRTdGF0dXNSZXNwb25zZUKyAQoVY29tLmthdGFsYWIucnVubmVyLnYxQgtSdW5uZXJQcm90b1ABWiZrYXRhbGFiL2dlbi9rYXRhbGFiL3J1bm5lci92MTtydW5uZXJ2MaICA0tSWKoCEUthdGFsYWIuUnVubmVyLlYxygIRS2F0YWxhYlxSdW5uZXJcVjHiAh1LYXRhbGFiXFJ1bm5lclxWMVxHUEJNZXRhZGF0YeoCE0thdGFsYWI6OlJ1bm5lcjo6VjFiBnByb3RvMw", [file_google_protobuf_duration]);
+  fileDesc("Ch5rYXRhbGFiL3J1bm5lci92MS9ydW5uZXIucHJvdG8SEWthdGFsYWIucnVubmVyLnYxIuMBCgxDaGVja1JlcXVlc3QSEAoIbGFuZ3VhZ2UYASABKAkSDgoGc291cmNlGAIgASgJEhEKCWhhc190ZXN0cxgDIAEoCBIUCgxzdHJpY3RfbGludHMYBCABKAgSOQoFZmlsZXMYBSADKAsyKi5rYXRhbGFiLnJ1bm5lci52MS5DaGVja1JlcXVlc3QuRmlsZXNFbnRyeRINCgVyZWxheBgGIAMoCRIQCghhc3NlbWJseRgHIAEoCRosCgpGaWxlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiewoNQ2hlY2tSZXNwb25zZRIPCgd2ZXJkaWN0GAEgASgJEg0KBWxpbWl0GAIgASgJEisKBXN0ZXBzGAMgAygLMhwua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tTdGVwEhAKCGFzc2VtYmx5GAQgASgJEgsKA2N1dBgFIAEoCCJ8CglDaGVja1N0ZXASDAoEa2luZBgBIAEoCRIRCglleGl0X2NvZGUYAiABKAUSDgoGb3V0cHV0GAMgASgJEhEKCXRydW5jYXRlZBgEIAEoCBIrCghkdXJhdGlvbhgFIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiISChBHZXRTdGF0dXNSZXF1ZXN0ImoKEUdldFN0YXR1c1Jlc3BvbnNlEg0KBXJlYWR5GAEgASgIEg4KBnJlYXNvbhgCIAEoCRIQCghjYXBhY2l0eRgDIAEoBRIRCglzYW5kYm94ZXMYBCABKAUSEQoJbGFuZ3VhZ2VzGAUgAygJMrMBCg1SdW5uZXJTZXJ2aWNlEkoKBUNoZWNrEh8ua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tSZXF1ZXN0GiAua2F0YWxhYi5ydW5uZXIudjEuQ2hlY2tSZXNwb25zZRJWCglHZXRTdGF0dXMSIy5rYXRhbGFiLnJ1bm5lci52MS5HZXRTdGF0dXNSZXF1ZXN0GiQua2F0YWxhYi5ydW5uZXIudjEuR2V0U3RhdHVzUmVzcG9uc2VCsgEKFWNvbS5rYXRhbGFiLnJ1bm5lci52MUILUnVubmVyUHJvdG9QAVoma2F0YWxhYi9nZW4va2F0YWxhYi9ydW5uZXIvdjE7cnVubmVydjGiAgNLUliqAhFLYXRhbGFiLlJ1bm5lci5WMcoCEUthdGFsYWJcUnVubmVyXFYx4gIdS2F0YWxhYlxSdW5uZXJcVjFcR1BCTWV0YWRhdGHqAhNLYXRhbGFiOjpSdW5uZXI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
 
 /**
  * @generated from message katalab.runner.v1.CheckRequest
  */
 export type CheckRequest = Message<"katalab.runner.v1.CheckRequest"> & {
   /**
-   * "rust" or "c".
+   * One of the languages GetStatus names.
    *
    * @generated from field: string language = 1;
    */
@@ -58,6 +58,14 @@ export type CheckRequest = Message<"katalab.runner.v1.CheckRequest"> & {
    * @generated from field: repeated string relax = 6;
    */
   relax: string[];
+
+  /**
+   * If set, "0", "1" or "2": only compile, to assembly in Intel syntax at
+   * this level of optimization, and never run. C and Rust only (spec 011).
+   *
+   * @generated from field: string assembly = 7;
+   */
+  assembly: string;
 };
 
 /**
@@ -90,6 +98,19 @@ export type CheckResponse = Message<"katalab.runner.v1.CheckResponse"> & {
    * @generated from field: repeated katalab.runner.v1.CheckStep steps = 3;
    */
   steps: CheckStep[];
+
+  /**
+   * The listing of a request with assembly, without debug sections; up to
+   * 512 KiB. cut says it was longer.
+   *
+   * @generated from field: string assembly = 4;
+   */
+  assembly: string;
+
+  /**
+   * @generated from field: bool cut = 5;
+   */
+  cut: boolean;
 };
 
 /**

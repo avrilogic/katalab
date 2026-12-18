@@ -66,6 +66,24 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 		return err
 	}
 	log.Info("run", "verdict", res.Verdict, "waited_ms", started.Sub(arrived).Milliseconds())
+	return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Result{Result: result(res)}})
+}
+
+// ShowAssembly implements katalabv1connect.RunServiceHandler.
+func (h Handler) ShowAssembly(ctx context.Context, r *pb.ShowAssemblyRequest) (*pb.ShowAssemblyResponse, error) {
+	arrived := time.Now()
+	res, err := h.Service.ShowAssembly(ctx, rpcx.Actor(ctx), rpcx.Client(ctx, h.TrustProxy), r.ExerciseId, r.Source, r.Level)
+	log := slog.With("exercise", r.ExerciseId, "level", r.Level, "ms", time.Since(arrived).Milliseconds())
+	if err != nil {
+		log.Info("assembly without verdict", "reason", err)
+		return nil, err
+	}
+	log.Info("assembly", "verdict", res.Verdict, "bytes", len(res.Assembly))
+	return &pb.ShowAssemblyResponse{Result: result(res), Listing: res.Assembly, Cut: res.Cut}, nil
+}
+
+// result turns what the runner answered into the contract.
+func result(res run.Result) *pb.RunResult {
 	out := &pb.RunResult{Verdict: verdicts[res.Verdict], Limit: res.Limit, Passed: int32(res.Passed), Total: int32(res.Total), Failed: int32(res.Failed), Complexity: res.Complexity}
 	for _, c := range res.Cases {
 		out.Cases = append(out.Cases, &pb.RunCase{
@@ -78,5 +96,5 @@ func (h Handler) CheckSolution(ctx context.Context, r *pb.CheckSolutionRequest, 
 			Kind: kinds[s.Kind], Output: s.Output, Truncated: s.Truncated, Duration: durationpb.New(s.Duration),
 		})
 	}
-	return stream.Send(&pb.CheckSolutionResponse{Event: &pb.CheckSolutionResponse_Result{Result: out}})
+	return out
 }

@@ -39,6 +39,9 @@ type Exercise struct {
 type Job struct {
 	Exercise Exercise
 	Source   string
+	// Assembly, if set, asks for the compiler's listing at this level
+	// instead of a run (spec 011, story 3).
+	Assembly string
 }
 
 // Result is what a runner answers. Verdict and Kind are its words; rpc
@@ -53,6 +56,10 @@ type Result struct {
 	Failed        int
 	// Complexity the problem expects, for "too slow".
 	Complexity string
+	// Assembly is the listing of a job with Assembly set; Cut says it was
+	// longer than the runner's budget.
+	Assembly string
+	Cut      bool
 }
 
 // Step is one command the runner ran.
@@ -146,7 +153,7 @@ var (
 // submit: for a problem, every case runs and may solve it; otherwise only
 // the examples run, and nothing is noted.
 func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exercise, source, reviewFor string, submit bool, progress Progress) (Result, error) {
-	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, submit, progress)
+	res, err := s.check(ctx, Who{ID: actor.ID, Guest: actor.Guest, Address: address}, exercise, source, submit, "", progress)
 	if e, _ := s.catalogue.Exercise(exercise); e.Problem != nil && !submit {
 		return res, err
 	}
@@ -163,11 +170,34 @@ func (s *Service) Check(ctx context.Context, actor kernel.Actor, address, exerci
 func (s *Service) Passes(ctx context.Context, actor kernel.Actor, address, exercise, source string) (bool, error) {
 	beside := actor.ID
 	beside[0] ^= 0xff
-	res, err := s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, true, func(Outlook) error { return nil })
+	res, err := s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, true, "", func(Outlook) error { return nil })
 	return res.Verdict == Solved, err
 }
 
-func (s *Service) check(ctx context.Context, who Who, exercise, source string, submit bool, progress Progress) (Result, error) {
+// ShowAssembly compiles the source of a C or Rust exercise to assembly at
+// level "0", "1" or "2", and runs nothing (spec 011, story 3). It waits in
+// the line beside the actor's own run and is noted nowhere.
+func (s *Service) ShowAssembly(ctx context.Context, actor kernel.Actor, address, exercise, source, level string) (Result, error) {
+	if level != "0" && level != "1" && level != "2" {
+		return Result{}, kernel.Fail(kernel.Invalid, "the level of optimization is 0, 1 or 2, not %q", level)
+	}
+	e, ok := s.catalogue.Exercise(exercise)
+	if !ok {
+		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
+	}
+	if e.Problem != nil || (e.Language != "c" && e.Language != "rust") {
+		return Result{}, kernel.Fail(kernel.Invalid, "the assembly can be shown for exercises in C and Rust only")
+	}
+	// A runner from before spec 011 would run the program instead.
+	if !slices.Contains(s.Languages(ctx), "asm") {
+		return Result{}, kernel.Fail(kernel.Unavailable, "showing the assembly is not available at the moment; try again later")
+	}
+	beside := actor.ID
+	beside[0] ^= 0x0f
+	return s.check(ctx, Who{ID: beside, Guest: actor.Guest, Address: address}, exercise, source, false, level, func(Outlook) error { return nil })
+}
+
+func (s *Service) check(ctx context.Context, who Who, exercise, source string, submit bool, assembly string, progress Progress) (Result, error) {
 	e, ok := s.catalogue.Exercise(exercise)
 	if !ok {
 		return Result{}, kernel.Fail(kernel.NotFound, "there is no exercise %q", exercise)
@@ -205,7 +235,7 @@ func (s *Service) check(ctx context.Context, who Who, exercise, source string, s
 		}
 		if runner != nil {
 			if e.Problem == nil {
-				return s.run(ctx, t, runner, Job{Exercise: e, Source: source})
+				return s.run(ctx, t, runner, Job{Exercise: e, Source: source, Assembly: assembly})
 			}
 			return s.problem(ctx, t, runner, e, source, submit)
 		}

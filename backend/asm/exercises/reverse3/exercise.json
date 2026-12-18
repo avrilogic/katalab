@@ -1,0 +1,8 @@
+{
+  "title": "Reverse with the stack",
+  "description": "Reverse three numbers in memory with push and pop.",
+  "concepts": [
+    "asm-stack",
+    "addressing"
+  ]
+}

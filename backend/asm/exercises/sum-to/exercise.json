@@ -1,0 +1,8 @@
+{
+  "title": "Sum up to n",
+  "description": "Add the numbers from 1 to n in a loop.",
+  "concepts": [
+    "asm-flow",
+    "asm-arithmetic"
+  ]
+}

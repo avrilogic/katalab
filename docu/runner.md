@@ -36,6 +36,21 @@ flowchart LR
    - **Python** (spec 009): Python 3 of Debian with its standard library only,
      isolated (`-I`), no bytecode files. Compiling the text first turns a
      syntax error into "does not compile".
+   - **Assembly** (spec 011): `as` of binutils in Intel syntax without `%`
+     before registers, then `ld` for a program of its own (`_start`, no C
+     library) or `gcc -no-pie` with the exercise's `harness.c`. The program
+     runs under `/opt/katalab/asmrun` (`docker/sandbox-host/asmrun.c`), which
+     traces it with `ptrace`: a crash is named with its signal, the address,
+     the line of `exercise.s` and its text, and `expected_exit.txt` and
+     `expected_output.txt` are compared. `ptrace` works under gVisor as user
+     `nobody` without capabilities (proven 2026-12-18); the program cannot
+     attach to its tracer, and if it kills it, it dies with it.
+   - **Show the assembly** (spec 011, story 3): a job with `assembly` set to
+     0, 1 or 2 is compiled to Intel syntax and never run: C with the flags of
+     its run but without the sanitizers and `-Werror`, Rust with
+     `--emit=asm`. Debug sections are cut in the sandbox with `awk`; the
+     listing comes back in its own field with 512 KiB of its own, apart from
+     the 64 KiB of output.
    Input files of an exercise go in together with the source, and a few C
    exercises name warnings that do not count. `tokio` is prebuilt.
 3. The first command that fails decides the verdict. Time and output are

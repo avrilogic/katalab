@@ -1,0 +1,9 @@
+{
+  "title": "Add two numbers",
+  "description": "A function that returns the sum of its two arguments.",
+  "concepts": [
+    "asm-arithmetic",
+    "calling-convention",
+    "registers"
+  ]
+}

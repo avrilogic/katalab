@@ -81,5 +81,6 @@ describe('the administration', () => {
 				}
 			}
 		}
-	});
+		// Every page of the administration four times takes about a minute.
+	}, 120_000);
 });

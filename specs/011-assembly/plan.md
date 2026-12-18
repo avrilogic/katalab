@@ -43,8 +43,8 @@ flowchart LR
    code. If the program dies of a signal, it prints the signal, the address of
    the instruction, its line and the text of that line
    (`addr2line` of binutils, already in the image), and exits with 128 plus the
-   signal (FR, story 1 scenario 4). Where the files hold `expected_exit` or
-   `expected_output`, it compares those and says what differs. In step 2 it
+   signal (FR, story 1 scenario 4). Where the files hold `expected_exit.txt` or
+   `expected_output.txt`, it compares those and says what differs. In step 2 it
    also writes the trace.
 
 The assembler and linker of the existing suite are enough; the image grows
@@ -60,8 +60,9 @@ program, reading files of the host, output without end.
 
 - C: the build command of the exercise with `-S -masm=intel -O<level>
   -fno-asynchronous-unwind-tables`, without the sanitizers (their calls would
-  drown the learner's code; this is the one deviation from "the same flags",
-  noted here).
+  drown the learner's code) and without `-Werror` (some warnings come only
+  with optimization, and a listing is no verdict). These are the deviations
+  from "the same flags", noted here.
 - Rust: the build command with `--emit=asm -C opt-level=<level> -C
   llvm-args=-x86-asm-syntax=intel -C debuginfo=1`.
 

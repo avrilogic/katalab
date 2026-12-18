@@ -1,0 +1,8 @@
+{
+  "title": "Six arguments",
+  "description": "Use all six argument registers of the calling convention.",
+  "concepts": [
+    "calling-convention",
+    "asm-arithmetic"
+  ]
+}

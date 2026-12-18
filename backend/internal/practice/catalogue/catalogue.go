@@ -3,6 +3,7 @@
 package catalogue
 
 import (
+	"katalab/asm"
 	"slices"
 	"strings"
 
@@ -57,6 +58,7 @@ func Embedded() Catalogue {
 			}
 		}
 	}
+	c.assembly()
 	c.problems()
 	c.design()
 	for _, x := range exercises.LoadExplainers() {
@@ -73,6 +75,20 @@ func (c *Catalogue) add(e practice.Exercise) {
 		c.tags[e.ID] = append(c.tags[e.ID], practice.Tag{Concept: k, Main: i == 0})
 	}
 	c.exercises = append(c.exercises, e)
+}
+
+// assembly adds the assembly course; it is in no language of the profile's
+// choice, as algorithms is (spec 011).
+func (c *Catalogue) assembly() {
+	ac, all := asm.Load()
+	for _, l := range ac.Lessons {
+		for _, id := range l.Exercises {
+			e := all[id]
+			c.add(practice.Exercise{
+				ID: ac.ID + "/" + id, Name: e.Title, Course: ac.ID, CourseName: ac.Name, NoReview: true, Concepts: e.Concepts,
+			})
+		}
+	}
 }
 
 // problems adds the algorithms course: one exercise per problem, whatever

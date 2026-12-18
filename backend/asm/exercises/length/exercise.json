@@ -1,0 +1,8 @@
+{
+  "title": "Length of a string",
+  "description": "Count the bytes of a string up to its zero byte.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

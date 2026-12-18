@@ -3,18 +3,19 @@
 ## Step 1: write assembly and run it, show the assembly (stories 1 and 3)
 
 - [X] T001 Prove single-stepping under gVisor (plan.md, 2026-12-18)
-- [ ] T002 `asmrun` in the sandbox image: run under ptrace, crash with signal, address, line; compare expected exit code and output
-- [ ] T003 Language `asm` in `check` with its commands; tests of the commands
-- [ ] T004 Hostile programs in assembly
-- [ ] T005 Concepts of assembly in `concepts.json`; content package `backend/asm` with loader and content test
-- [ ] T006 The first 15 exercises; test with the runner: solution passes, starter fails
-- [ ] T007 Course, run and practice catalogues; the course offered once a runner names `asm`
-- [ ] T008 Editor colours for assembly
-- [ ] T009 Contract and runner: `assembly` in the check, `RunService.ShowAssembly`
-- [ ] T010 Listing parser in the web app with tests; "Show the assembly" on C and Rust exercises with linked lines and the level
-- [ ] T011 API and browser tests for the scenarios of stories 1 and 3; SC-003 timed
-- [ ] T012 Documentation: runner.md, a page for the course, architecture
+- [X] T002 `asmrun` in the sandbox image: run under ptrace, crash with signal, address, line; compare expected exit code and output
+- [X] T003 Language `asm` in `check` with its commands; tests of the commands
+- [X] T004 Hostile programs in assembly
+- [X] T005 Concepts of assembly in `concepts.json`; content package `backend/asm` with loader and content test
+- [X] T006 The first 15 exercises; test with the runner: solution passes, starter fails
+- [X] T007 Course, run and practice catalogues; the course offered once a runner names `asm`
+- [X] T008 Editor colours for assembly
+- [X] T009 Contract and runner: `assembly` in the check, `RunService.ShowAssembly`
+- [X] T010 Listing parser in the web app with tests; "Show the assembly" on C and Rust exercises with linked lines and the level
+- [X] T011 API and browser tests for the scenarios of stories 1 and 3; SC-003 timed
+- [X] T012 Documentation: runner.md, a page for the course, architecture
 - [ ] T013 Roll out the runner image, then live
+- [ ] T013a The tutor on "Show the assembly": explain an instruction with source and listing (story 3, scenario 4)
 
 ## Step 2: the stepper and the rest of the first wave (story 2)
 

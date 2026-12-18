@@ -1,0 +1,8 @@
+{
+  "title": "Sum of an array",
+  "description": "Walk through an array of numbers and add them up.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

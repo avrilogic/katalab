@@ -70,6 +70,13 @@
     {"id": "api-design", "name": "Interfaces", "area": "design", "explanation": "The calls a system offers: resources, parameters, results, errors and what may be retried."},
     {"id": "data-modeling", "name": "Data models", "area": "design", "explanation": "Which data is kept where: tables or keys, what is read together, indexes, and the choice of a database."},
     {"id": "bits", "name": "Bits and bytes", "area": "lowlevel", "explanation": "What the bits of a value mean: signed and unsigned, masks, shifts and bit fields."},
-    {"id": "linkage", "name": "Linking and storage", "area": "lowlevel", "explanation": "static and extern, where a variable lives and for how long, and what the linker joins."}
+    {"id": "linkage", "name": "Linking and storage", "area": "lowlevel", "explanation": "static and extern, where a variable lives and for how long, and what the linker joins."},
+    {"id": "registers", "name": "Registers", "area": "lowlevel", "explanation": "The few named places inside the processor where values are worked on: rax to r15, their 32, 16 and 8 bit parts, and rip."},
+    {"id": "asm-arithmetic", "name": "Arithmetic in assembly", "area": "lowlevel", "explanation": "add, sub, imul, idiv, neg and the shifts: what each changes, where a quotient and a remainder go, and how numbers overflow."},
+    {"id": "addressing", "name": "Addressing memory", "area": "lowlevel", "explanation": "Reading and writing memory: base, index, scale and displacement, sizes like qword ptr, and addresses relative to rip."},
+    {"id": "asm-flow", "name": "Flags and jumps", "area": "lowlevel", "explanation": "cmp and test set the flags; conditional jumps, setcc and cmov read them, signed and unsigned alike, to make ifs and loops."},
+    {"id": "asm-stack", "name": "The stack", "area": "lowlevel", "explanation": "push, pop, call and ret move rsp; locals and saved registers live below the return address, and rsp stays aligned to 16 bytes at a call."},
+    {"id": "calling-convention", "name": "Calling convention", "area": "lowlevel", "explanation": "The System V rules of Linux: arguments in rdi, rsi, rdx, rcx, r8 and r9, the result in rax, which registers a function must keep."},
+    {"id": "syscalls", "name": "System calls", "area": "lowlevel", "explanation": "Asking the kernel: the number in rax, arguments in rdi, rsi and rdx, then syscall, for write, read and exit."}
   ]
 }

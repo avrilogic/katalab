@@ -1,0 +1,113 @@
+package rpc_test
+
+import (
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"katalab/asm"
+	"katalab/exercises"
+	pb "katalab/gen/katalab/runner/v1"
+)
+
+// Spec 011, FR-003: every exercise of the assembly course passes with its
+// model solution and fails with its starter, in the real sandbox.
+func TestAssemblyExercises(t *testing.T) {
+	c := runner(t)
+	course, all := asm.Load()
+	var wg sync.WaitGroup
+	places := make(chan struct{}, 4)
+	for _, l := range course.Lessons {
+		for _, id := range l.Exercises {
+			e := all[id]
+			for _, which := range []string{"solution", "starter"} {
+				source := e.Solution
+				if which == "starter" {
+					source = e.Starter
+				}
+				wg.Go(func() {
+					places <- struct{}{}
+					defer func() { <-places }()
+					res, err := c.Check(t.Context(), &pb.CheckRequest{Language: "asm", Source: source, Files: e.Files()})
+					if err != nil {
+						t.Errorf("%s %s: %v", id, which, err)
+						return
+					}
+					out := ""
+					for _, s := range res.Steps {
+						out += s.Output
+					}
+					if (res.Verdict == "solved") != (which == "solution") {
+						t.Errorf("%s %s: %s\n%s", id, which, res.Verdict, out)
+					}
+				})
+			}
+		}
+	}
+	wg.Wait()
+}
+
+// Story 1, scenarios 2 and 4: an assembler error names its line, and a crash
+// names the signal, the address and the line.
+func TestAssemblyErrors(t *testing.T) {
+	c := runner(t)
+	res, out := run(t, c, &pb.CheckRequest{Language: "asm", Source: ".globl _start\n_start:\n    mov rax, rbx, rcx\n"})
+	if res.Verdict != "does_not_compile" || !strings.Contains(out, "exercise.s:3") {
+		t.Errorf("%s\n%s", res.Verdict, out)
+	}
+	res, out = run(t, c, &pb.CheckRequest{Language: "asm", Source: ".globl _start\n_start:\n    xor eax, eax\n    mov rax, [rax]\n"})
+	if res.Verdict != "program_failed" || !strings.Contains(out, "SIGSEGV") || !strings.Contains(out, "line 4") ||
+		!strings.Contains(out, "mov rax, [rax]") || !strings.Contains(out, "address 0x0") {
+		t.Errorf("%s\n%s", res.Verdict, out)
+	}
+}
+
+// Spec 011, story 3 and SC-003: the assembly of every exercise of Clings and
+// Rustlings, from its solution, at every level, within 2 seconds, never run.
+func TestShowAssembly(t *testing.T) {
+	c := runner(t)
+	type took struct {
+		id string
+		d  time.Duration
+	}
+	var mu sync.Mutex
+	var all []took
+	var wg sync.WaitGroup
+	places := make(chan struct{}, 2)
+	for _, e := range exercises.All() {
+		for _, level := range []string{"0", "2"} {
+			wg.Go(func() {
+				places <- struct{}{}
+				defer func() { <-places }()
+				start := time.Now()
+				res, err := c.Check(t.Context(), &pb.CheckRequest{Language: e.Language, Source: e.Solution, Files: e.Files, Relax: e.Relax, Assembly: level})
+				d := time.Since(start)
+				if err != nil {
+					t.Errorf("%s -O%s: %v", e.ID, level, err)
+					return
+				}
+				if res.Verdict != "solved" || !strings.Contains(res.Assembly, ".loc") || len(res.Steps) != 1 || res.Steps[0].Kind != "build" {
+					t.Errorf("%s -O%s: %s, %d bytes, cut %v\n%.1000s", e.ID, level, res.Verdict, len(res.Assembly), res.Cut, res.Steps[0].Output)
+				}
+				mu.Lock()
+				all = append(all, took{e.ID + " -O" + level, d})
+				mu.Unlock()
+			})
+		}
+	}
+	wg.Wait()
+	slices.SortFunc(all, func(a, b took) int { return int(b.d - a.d) })
+	for _, x := range all[:min(5, len(all))] {
+		t.Logf("slowest: %s %s", x.id, x.d.Round(time.Millisecond))
+		if x.d > 2*time.Second {
+			t.Errorf("%s took %s (SC-003: 2 s)", x.id, x.d.Round(time.Millisecond))
+		}
+	}
+	// A program that would print is not run.
+	res, _ := run(t, c, &pb.CheckRequest{Language: "c", Source: "#include <stdio.h>\nint main(void) { puts(\"RAN\"); return 0; }\n", Assembly: "1"})
+	if strings.Contains(res.Steps[0].Output, "RAN") || !strings.Contains(res.Assembly, "puts") {
+		t.Errorf("%+v", res)
+	}
+}

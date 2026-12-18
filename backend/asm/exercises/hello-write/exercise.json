@@ -1,0 +1,10 @@
+{
+  "title": "Hello with write",
+  "description": "Print a line with the system call write, then exit with 0.",
+  "concepts": [
+    "syscalls",
+    "addressing"
+  ],
+  "exit": 0,
+  "output": "Hello, KataLab!\n"
+}

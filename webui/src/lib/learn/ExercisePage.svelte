@@ -34,6 +34,7 @@
 	import { talkOf } from '#lib/tutor/talk.svelte.js';
 	import Tutor from '#lib/tutor/Tutor.svelte';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import Cpu from '@lucide/svelte/icons/cpu';
 	import Silk from '#lib/silk/Silk.svelte';
 	import { session } from '#lib/session.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -119,6 +120,13 @@
 	});
 
 	const guest = $derived(!session.me);
+	// "Show the assembly" (spec 011, story 3): C and Rust exercises, for
+	// members; the page of the listing comes only when it is opened.
+	const assemblyView = () => import('#lib/asm/AssemblyView.svelte');
+	let assembly = $state(false);
+	const canAssemble = $derived(!guest && !!desk && !desk.problemInfo && (desk.language === 'c' || desk.language === 'rust'));
+	let pointed = $state(0);
+	let linked = $state(0);
 	/** The concepts of the exercise, the main one first. */
 	const concepts = $derived((desk?.concepts ?? []).map((id) => ({ id, name: learn.concepts.find((c) => c.id === id)?.name ?? id })));
 	/** Exercises whose opened hint is noted for the concept map, once each. */
@@ -345,6 +353,11 @@
 					<Button size="sm" variant="outline" onclick={() => ask(o, selected)}><Sparkles /> {o.name}</Button>
 				{/each}
 			{/if}
+			{#if canAssemble && !assembly}
+				<Button size="sm" variant="outline" onclick={() => (assembly = true)} title="What the compiler makes of this code"
+					><Cpu /> Show the assembly</Button
+				>
+			{/if}
 			{#if desk?.problemInfo}
 				<Button size="sm" variant="outline" onclick={actions.run} disabled={!desk} title={keysFor('run')}>
 					{#if desk?.busy}<Spinner />{:else}<Play />{/if} Run examples
@@ -375,8 +388,31 @@
 				><Alert.Description>{error}</Alert.Description></Alert.Root
 			>
 		{/if}
-		<div class="h-[60vh] min-h-0 lg:h-auto lg:flex-1">
-			{#if desk}<Editor bind:this={editor} {desk} marks={desk.result?.marks ?? []} pointed={talk?.marks} onselect={(l) => (selected = l)} />{/if}
+		<div class="flex h-[60vh] min-h-0 flex-col md:flex-row lg:h-auto lg:flex-1">
+			<div class="min-h-0 min-w-0 flex-1">
+				{#if desk}<Editor
+						bind:this={editor}
+						{desk}
+						marks={desk.result?.marks ?? []}
+						pointed={talk?.marks}
+						onselect={(l) => (selected = l)}
+						{linked}
+						onpoint={(l) => (pointed = l)}
+					/>{/if}
+			</div>
+			{#if assembly && canAssemble && desk}
+				<div class="min-h-0 min-w-0 flex-1 border-t md:border-t-0 md:border-l">
+					{#await assemblyView() then { default: AssemblyView }}
+						<AssemblyView
+							exercise={desk.id}
+							source={desk.draft.source}
+							line={pointed}
+							onhover={(l) => (linked = l)}
+							onclose={() => ((assembly = false), (linked = 0))}
+						/>
+					{/await}
+				</div>
+			{/if}
 		</div>
 	</section>
 

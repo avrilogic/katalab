@@ -26,6 +26,8 @@ const (
 const (
 	// RunServiceCheckSolutionProcedure is the procedure name of the RunService's CheckSolution RPC.
 	RunServiceCheckSolutionProcedure = "/katalab.v1.RunService/CheckSolution"
+	// RunServiceShowAssemblyProcedure is the procedure name of the RunService's ShowAssembly RPC.
+	RunServiceShowAssemblyProcedure = "/katalab.v1.RunService/ShowAssembly"
 )
 
 var (
@@ -34,6 +36,13 @@ var (
 			StreamType: connect.StreamTypeServer,
 			Schema:     v1.File_katalab_v1_run_proto.Services().ByName("RunService").Methods().ByName("CheckSolution"),
 			Procedure:  RunServiceCheckSolutionProcedure,
+		}
+	})
+	runServiceShowAssemblySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_run_proto.Services().ByName("RunService").Methods().ByName("ShowAssembly"),
+			Procedure:  RunServiceShowAssemblyProcedure,
 		}
 	})
 )
@@ -50,6 +59,13 @@ type RunServiceClient interface {
 	// resource_exhausted: the line is full, or too many runs per minute.
 	// unavailable: no runner with working isolation, or the runner was lost.
 	CheckSolution(context.Context, *v1.CheckSolutionRequest) (RunServiceCheckSolutionClientStream, error)
+	// ShowAssembly compiles the source of a C or Rust exercise to assembly in
+	// Intel syntax and runs nothing (spec 011, story 3). It waits in the line
+	// like a run, beside the account's own run, and is noted nowhere.
+	//
+	// invalid_argument: a level other than 0, 1 or 2, an exercise in another
+	// language, or a source as for CheckSolution.
+	ShowAssembly(context.Context, *v1.ShowAssemblyRequest) (*v1.ShowAssemblyResponse, error)
 }
 
 // NewRunServiceClient constructs a client for the katalab.v1.RunService service. Multiple service
@@ -90,6 +106,13 @@ type RunServiceHandler interface {
 	// resource_exhausted: the line is full, or too many runs per minute.
 	// unavailable: no runner with working isolation, or the runner was lost.
 	CheckSolution(context.Context, *v1.CheckSolutionRequest, RunServiceCheckSolutionServerStream) error
+	// ShowAssembly compiles the source of a C or Rust exercise to assembly in
+	// Intel syntax and runs nothing (spec 011, story 3). It waits in the line
+	// like a run, beside the account's own run, and is noted nowhere.
+	//
+	// invalid_argument: a level other than 0, 1 or 2, an exercise in another
+	// language, or a source as for CheckSolution.
+	ShowAssembly(context.Context, *v1.ShowAssemblyRequest) (*v1.ShowAssemblyResponse, error)
 }
 
 // RegisterRunServiceHandler registers svc as the katalab.v1.RunService implementation on server.
@@ -97,6 +120,7 @@ func RegisterRunServiceHandler(server *connect.Server, svc RunServiceHandler) {
 	adapter := runServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: runServiceCheckSolutionSpec(), Handler: adapter.checkSolution},
+		connect.Method{Spec: runServiceShowAssemblySpec(), Handler: adapter.showAssembly},
 	)
 }
 
@@ -122,6 +146,10 @@ func (UnimplementedRunServiceHandler) CheckSolution(context.Context, *v1.CheckSo
 	return connect.NewError(connect.CodeUnimplemented, "katalab.v1.RunService.CheckSolution is not implemented")
 }
 
+func (UnimplementedRunServiceHandler) ShowAssembly(context.Context, *v1.ShowAssemblyRequest) (*v1.ShowAssemblyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.RunService.ShowAssembly is not implemented")
+}
+
 type runServiceClient struct {
 	client *connect.Client
 }
@@ -134,6 +162,14 @@ func (c *runServiceClient) CheckSolution(ctx context.Context, req *v1.CheckSolut
 	return RunServiceCheckSolutionClientStream{stream: stream}, nil
 }
 
+func (c *runServiceClient) ShowAssembly(ctx context.Context, req *v1.ShowAssemblyRequest) (*v1.ShowAssemblyResponse, error) {
+	var res v1.ShowAssemblyResponse
+	if err := c.client.CallUnary(ctx, runServiceShowAssemblySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type runServiceHandler struct{ svc RunServiceHandler }
 
 func (h runServiceHandler) checkSolution(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -142,4 +178,16 @@ func (h runServiceHandler) checkSolution(ctx context.Context, _ connect.Spec, st
 		return err
 	}
 	return h.svc.CheckSolution(ctx, &req, RunServiceCheckSolutionServerStream{stream: stream})
+}
+
+func (h runServiceHandler) showAssembly(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ShowAssemblyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ShowAssembly(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

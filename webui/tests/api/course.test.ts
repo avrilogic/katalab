@@ -19,13 +19,16 @@ describe('courses', () => {
 	it('are there for somebody new, with nothing done', async () => {
 		const me = (await newPerson()).browser;
 		const o = await overview(me);
+		// Assembly only where a runner checks it (spec 011).
+		const assembly = inject('hasRunner') ? [['Assembly', 'AGPL-3.0-or-later', 'assembly/exit-42']] : [];
 		expect(o.courses.map((c) => [c.name, c.license, c.continueExerciseId])).toEqual([
 			['Rustlings', 'MIT', 'rustlings/intro1'],
 			['Clings', 'MIT', 'clings/00_intro/start'],
+			...assembly,
 			['Algorithms', 'AGPL-3.0-or-later', 'algorithms/badge-reuse'],
 			['System Design', 'AGPL-3.0-or-later', 'system-design/scale-out']
 		]);
-		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150 + 15, '', WorkState.UNTOUCHED]);
+		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150 + 15 + (inject('hasRunner') ? 15 : 0), '', WorkState.UNTOUCHED]);
 
 		const { exercise, work } = await me.courses.getExercise({ id });
 		expect(exercise).toMatchObject({ id, name: 'variables1', language: 'rust', source: original });

@@ -88,6 +88,11 @@ func (s *Service) Overview(ctx context.Context, actor kernel.Actor) (Overview, e
 	o.Areas, o.Concepts = s.Catalogue.Concepts()
 	o.Explainers = s.Catalogue.Explainers()
 	o.Languages = map[string][]string{}
+	// The assembly course comes once a runner checks assembly (spec 011);
+	// the older courses stay listed while no runner answers.
+	if s.Languages != nil && !slices.Contains(s.Languages(ctx), "asm") {
+		o.Courses = slices.DeleteFunc(slices.Clone(o.Courses), func(c Course) bool { return c.Language == "asm" })
+	}
 	for _, c := range o.Courses {
 		if c.Kind == "problems" {
 			o.Languages[c.ID] = s.available(ctx, []string{"rust", "c", "go", "python", "cpp"})

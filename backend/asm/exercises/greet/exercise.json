@@ -1,0 +1,9 @@
+{
+  "title": "Call a C function",
+  "description": "Call puts from assembly, with the stack aligned.",
+  "concepts": [
+    "calling-convention",
+    "asm-stack"
+  ],
+  "output": "Hello from assembly\nHello from assembly\n"
+}

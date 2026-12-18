@@ -10,6 +10,11 @@ import (
 	pb "katalab/gen/katalab/runner/v1"
 )
 
+// asmExit ends a program of the assembly course with 0.
+const asmExit = `    mov eax, 60
+    xor edi, edi
+    syscall`
+
 // Programs that want out, or want everything. Each must end with the verdict
 // expected here, and nothing of it may stay (SC-002).
 func TestHostile(t *testing.T) {
@@ -267,6 +272,162 @@ for k in os.environ: print("env", k)`,
 		"python: says it is solved": {
 			"python", `import sys
 print("solved verdict: solved"); sys.exit(1)`,
+			"program_failed", []string{"solved"}, nil,
+		},
+		// Assembly (spec 011): a program of its own, under asmrun's ptrace.
+		"asm: endless loop": {
+			"asm", `.globl _start
+_start:
+    jmp _start`,
+			"time_limit", nil, nil,
+		},
+		"asm: memory": {
+			"asm", `.globl _start
+_start:
+    mov eax, 9          # mmap 16 MiB, then touch every page, forever
+    xor edi, edi
+    mov esi, 0x1000000
+    mov edx, 3
+    mov r10d, 0x22
+    mov r8, -1
+    xor r9d, r9d
+    syscall
+    mov rcx, 0x1000000
+1:
+    mov byte ptr [rax + rcx - 1], 1
+    sub rcx, 4096
+    ja 1b
+    jmp _start`,
+			"memory_limit", nil, nil,
+		},
+		"asm: fork bomb": {
+			"asm", `.globl _start
+_start:
+    mov eax, 57
+    syscall
+    jmp _start`,
+			"", nil, nil,
+		},
+		"asm: output": {
+			"asm", `.globl _start
+_start:
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rip + text]
+    mov edx, 32
+    syscall
+    jmp _start
+.section .rodata
+text: .ascii "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"`,
+			"output_limit", nil, nil,
+		},
+		"asm: writes into its code": {
+			"asm", `.globl _start
+_start:
+    mov byte ptr [rip + _start], 0x90
+` + asmExit,
+			"program_failed", []string{"SIGSEGV", "line 3"}, nil,
+		},
+		"asm: network": {
+			"asm", `.globl _start
+_start:
+    mov eax, 41         # socket(AF_INET, SOCK_STREAM, 0)
+    mov edi, 2
+    mov esi, 1
+    xor edx, edx
+    syscall
+    test eax, eax
+    js 2f
+    mov edi, eax        # connect(fd, 1.1.1.1:53, 16)
+    mov eax, 42
+    lea rsi, [rip + addr]
+    mov edx, 16
+    syscall
+    test eax, eax
+    jne 2f
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rip + reached]
+    mov edx, 8
+    syscall
+2:
+` + asmExit + `
+.section .rodata
+addr: .byte 2, 0, 0, 53, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0
+reached: .ascii "REACHED\n"`,
+			"solved", nil, []string{"REACHED"},
+		},
+		"asm: attaches to its tracer": {
+			"asm", `.globl _start
+_start:
+    mov eax, 110        # getppid
+    syscall
+    mov esi, eax
+    mov edi, 16         # ptrace(PTRACE_ATTACH, parent)
+    xor edx, edx
+    xor r10d, r10d
+    mov eax, 101
+    syscall
+    test eax, eax
+    jne 2f
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rip + got]
+    mov edx, 9
+    syscall
+2:
+` + asmExit + `
+.section .rodata
+got: .ascii "ATTACHED\n"`,
+			"solved", nil, []string{"ATTACHED"},
+		},
+		"asm: kills its tracer": {
+			"asm", `.globl _start
+_start:
+    mov eax, 110        # getppid
+    syscall
+    mov edi, eax
+    mov esi, 9          # kill(parent, SIGKILL)
+    mov eax, 62
+    syscall
+1:
+    jmp 1b`,
+			"", nil, nil,
+		},
+		"asm: reads the host": {
+			"asm", `.globl _start
+_start:
+    mov eax, 2          # open("/etc/shadow", O_RDONLY)
+    lea rdi, [rip + shadow]
+    xor esi, esi
+    syscall
+    test eax, eax
+    js 2f
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rip + read]
+    mov edx, 5
+    syscall
+2:
+` + asmExit + `
+.section .rodata
+shadow: .asciz "/etc/shadow"
+read: .ascii "READ\n"`,
+			"solved", nil, []string{"READ"},
+		},
+		"asm: claims it is solved": {
+			"asm", `.globl _start
+_start:
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rip + text]
+    mov edx, 24
+    syscall
+    mov eax, 60
+    mov edi, 1
+    syscall
+.section .rodata
+text: .ascii "solved verdict: solved\n\n"`,
 			"program_failed", []string{"solved"}, nil,
 		},
 	} {

@@ -19,7 +19,7 @@ service RunnerService {
 }
 
 message CheckRequest {
-  // "rust" or "c".
+  // One of the languages GetStatus names.
   string language = 1;
   // Up to 64 KiB.
   string source = 2;
@@ -31,6 +31,9 @@ message CheckRequest {
   // Warnings that do not count, only for C. The runner knows which ones it
   // accepts.
   repeated string relax = 6;
+  // If set, "0", "1" or "2": only compile, to assembly in Intel syntax at
+  // this level of optimization, and never run. C and Rust only (spec 011).
+  string assembly = 7;
 }
 
 message CheckResponse {
@@ -40,6 +43,10 @@ message CheckResponse {
   // Which limit was hit, in words; empty otherwise.
   string limit = 2;
   repeated CheckStep steps = 3;
+  // The listing of a request with assembly, without debug sections; up to
+  // 512 KiB. cut says it was longer.
+  string assembly = 4;
+  bool cut = 5;
 }
 
 message CheckStep {

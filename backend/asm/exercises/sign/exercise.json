@@ -1,0 +1,8 @@
+{
+  "title": "Sign of a number",
+  "description": "Return -1, 0 or 1 depending on the sign.",
+  "concepts": [
+    "asm-flow",
+    "registers"
+  ]
+}

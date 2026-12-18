@@ -1,0 +1,8 @@
+{
+  "title": "Average of three",
+  "description": "Divide the sum of three numbers by three with idiv.",
+  "concepts": [
+    "asm-arithmetic",
+    "registers"
+  ]
+}

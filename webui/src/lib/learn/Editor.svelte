@@ -12,7 +12,9 @@
 		desk,
 		marks,
 		pointed = [],
-		onselect
+		onselect,
+		linked = 0,
+		onpoint
 	}: {
 		desk: Desk;
 		marks: Mark[];
@@ -20,6 +22,10 @@
 		pointed?: Lines[];
 		/** The lines of the selection, or nothing if nothing is selected. */
 		onselect?: (lines: Lines | undefined) => void;
+		/** A line that "Show the assembly" points at; 0 for none (spec 011). */
+		linked?: number;
+		/** The line under the mouse, or else that of the cursor; 0 for none. */
+		onpoint?: (line: number) => void;
 	} = $props();
 
 	type Parts = typeof import('./monaco.js');
@@ -31,6 +37,7 @@
 	let failed = $state(false);
 	let lines: ReturnType<Code['createDecorationsCollection']> | undefined;
 	let notes: ReturnType<Code['createDecorationsCollection']> | undefined;
+	let link: ReturnType<Code['createDecorationsCollection']> | undefined;
 
 	onMount(() => {
 		let gone = false;
@@ -42,6 +49,14 @@
 				editor = m.monaco.editor.create(box, { ...m.options, model: null, ariaLabel: 'Code' });
 				lines = editor.createDecorationsCollection();
 				notes = editor.createDecorationsCollection();
+				link = editor.createDecorationsCollection();
+				let cursor = 0;
+				editor.onDidChangeCursorPosition(({ position }) => {
+					cursor = position.lineNumber;
+					onpoint?.(cursor);
+				});
+				editor.onMouseMove(({ target }) => onpoint?.(target.position?.lineNumber ?? cursor));
+				editor.onMouseLeave(() => onpoint?.(cursor));
 				editor.onDidChangeCursorSelection(({ selection: s }) => {
 					// A selection that ends before the first character of a line does not mean that line.
 					const last = s.endColumn === 1 && s.endLineNumber > s.startLineNumber ? s.endLineNumber - 1 : s.endLineNumber;
@@ -131,6 +146,18 @@
 					range: new Range(p.first, 1, p.last, 1),
 					options: { isWholeLine: true, className: 'kata-line-tutor', linesDecorationsClassName: 'kata-note' }
 				}))
+		);
+	});
+
+	$effect(() => {
+		const model = editor?.getModel();
+		if (!parts || !model) return;
+		void desk;
+		const { Range } = parts.monaco;
+		link?.set(
+			linked >= 1 && linked <= model.getLineCount()
+				? [{ range: new Range(linked, 1, linked, 1), options: { isWholeLine: true, className: 'kata-line-tutor' } }]
+				: []
 		);
 	});
 

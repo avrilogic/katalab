@@ -24,7 +24,7 @@ const (
 
 type CheckRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// "rust" or "c".
+	// One of the languages GetStatus names.
 	Language string `protobuf:"bytes,1,opt,name=language,proto3" json:"language,omitempty"`
 	// Up to 64 KiB.
 	Source   string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
@@ -35,7 +35,10 @@ type CheckRequest struct {
 	Files map[string]string `protobuf:"bytes,5,rep,name=files,proto3" json:"files,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Warnings that do not count, only for C. The runner knows which ones it
 	// accepts.
-	Relax         []string `protobuf:"bytes,6,rep,name=relax,proto3" json:"relax,omitempty"`
+	Relax []string `protobuf:"bytes,6,rep,name=relax,proto3" json:"relax,omitempty"`
+	// If set, "0", "1" or "2": only compile, to assembly in Intel syntax at
+	// this level of optimization, and never run. C and Rust only (spec 011).
+	Assembly      string `protobuf:"bytes,7,opt,name=assembly,proto3" json:"assembly,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -112,14 +115,25 @@ func (x *CheckRequest) GetRelax() []string {
 	return nil
 }
 
+func (x *CheckRequest) GetAssembly() string {
+	if x != nil {
+		return x.Assembly
+	}
+	return ""
+}
+
 type CheckResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// solved, does_not_compile, tests_failed, lint_failed, program_failed,
 	// time_limit, memory_limit or output_limit
 	Verdict string `protobuf:"bytes,1,opt,name=verdict,proto3" json:"verdict,omitempty"`
 	// Which limit was hit, in words; empty otherwise.
-	Limit         string       `protobuf:"bytes,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	Steps         []*CheckStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
+	Limit string       `protobuf:"bytes,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Steps []*CheckStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
+	// The listing of a request with assembly, without debug sections; up to
+	// 512 KiB. cut says it was longer.
+	Assembly      string `protobuf:"bytes,4,opt,name=assembly,proto3" json:"assembly,omitempty"`
+	Cut           bool   `protobuf:"varint,5,opt,name=cut,proto3" json:"cut,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -173,6 +187,20 @@ func (x *CheckResponse) GetSteps() []*CheckStep {
 		return x.Steps
 	}
 	return nil
+}
+
+func (x *CheckResponse) GetAssembly() string {
+	if x != nil {
+		return x.Assembly
+	}
+	return ""
+}
+
+func (x *CheckResponse) GetCut() bool {
+	if x != nil {
+		return x.Cut
+	}
+	return false
 }
 
 type CheckStep struct {
@@ -374,22 +402,25 @@ var File_katalab_runner_v1_runner_proto protoreflect.FileDescriptor
 
 const file_katalab_runner_v1_runner_proto_rawDesc = "" +
 	"\n" +
-	"\x1ekatalab/runner/v1/runner.proto\x12\x11katalab.runner.v1\x1a\x1egoogle/protobuf/duration.proto\"\x94\x02\n" +
+	"\x1ekatalab/runner/v1/runner.proto\x12\x11katalab.runner.v1\x1a\x1egoogle/protobuf/duration.proto\"\xb0\x02\n" +
 	"\fCheckRequest\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1b\n" +
 	"\thas_tests\x18\x03 \x01(\bR\bhasTests\x12!\n" +
 	"\fstrict_lints\x18\x04 \x01(\bR\vstrictLints\x12@\n" +
 	"\x05files\x18\x05 \x03(\v2*.katalab.runner.v1.CheckRequest.FilesEntryR\x05files\x12\x14\n" +
-	"\x05relax\x18\x06 \x03(\tR\x05relax\x1a8\n" +
+	"\x05relax\x18\x06 \x03(\tR\x05relax\x12\x1a\n" +
+	"\bassembly\x18\a \x01(\tR\bassembly\x1a8\n" +
 	"\n" +
 	"FilesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"s\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa1\x01\n" +
 	"\rCheckResponse\x12\x18\n" +
 	"\averdict\x18\x01 \x01(\tR\averdict\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\tR\x05limit\x122\n" +
-	"\x05steps\x18\x03 \x03(\v2\x1c.katalab.runner.v1.CheckStepR\x05steps\"\xa9\x01\n" +
+	"\x05steps\x18\x03 \x03(\v2\x1c.katalab.runner.v1.CheckStepR\x05steps\x12\x1a\n" +
+	"\bassembly\x18\x04 \x01(\tR\bassembly\x12\x10\n" +
+	"\x03cut\x18\x05 \x01(\bR\x03cut\"\xa9\x01\n" +
 	"\tCheckStep\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1b\n" +
 	"\texit_code\x18\x02 \x01(\x05R\bexitCode\x12\x16\n" +

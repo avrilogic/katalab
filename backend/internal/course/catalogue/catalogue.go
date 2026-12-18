@@ -4,6 +4,7 @@ package catalogue
 import (
 	"bytes"
 	"encoding/json"
+	"katalab/asm"
 	"strings"
 
 	"katalab/design"
@@ -61,7 +62,7 @@ func Embedded() Catalogue {
 		}
 		c.courses = append(c.courses, to)
 	}
-	c.courses = append(c.courses, c.problems(), c.design())
+	c.courses = append(c.courses, c.assembly(), c.problems(), c.design())
 	all := exercises.LoadConcepts()
 	for _, a := range all.Areas {
 		c.areas = append(c.areas, course.Area{ID: a.ID, Name: a.Name, About: a.About})
@@ -73,6 +74,30 @@ func Embedded() Catalogue {
 		c.explainers = append(c.explainers, course.Explainer{ID: x.ID, Concepts: x.Concepts})
 	}
 	return c
+}
+
+// assembly adds the assembly course: exercises like those of Clings, in
+// x86-64 assembly (spec 011).
+func (c Catalogue) assembly() course.Course {
+	ac, all := asm.Load()
+	to := course.Course{
+		Kind: "exercises", ID: ac.ID, Name: ac.Name, Description: ac.Description, Language: "asm",
+		License: "AGPL-3.0-or-later", Credits: "Written for KataLab",
+	}
+	for _, l := range ac.Lessons {
+		lesson := course.Lesson{ID: l.ID, Name: l.Name, Intro: l.Intro}
+		for _, id := range l.Exercises {
+			e := all[id]
+			ex := course.Exercise{
+				ID: ac.ID + "/" + id, Name: e.Title, Language: "asm", Description: e.Description, Hint: e.Hint,
+				Intro: e.Task, Source: e.Starter, Solution: e.Solution, Concepts: e.Concepts,
+			}
+			lesson.Exercises = append(lesson.Exercises, ex)
+			c.byID[ex.ID] = ex
+		}
+		to.Lessons = append(to.Lessons, lesson)
+	}
+	return to
 }
 
 // problems adds the algorithms course: one summary per problem in its

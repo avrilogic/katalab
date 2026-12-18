@@ -17,6 +17,30 @@ service RunService {
   // resource_exhausted: the line is full, or too many runs per minute.
   // unavailable: no runner with working isolation, or the runner was lost.
   rpc CheckSolution(CheckSolutionRequest) returns (stream CheckSolutionResponse);
+  // ShowAssembly compiles the source of a C or Rust exercise to assembly in
+  // Intel syntax and runs nothing (spec 011, story 3). It waits in the line
+  // like a run, beside the account's own run, and is noted nowhere.
+  //
+  // invalid_argument: a level other than 0, 1 or 2, an exercise in another
+  // language, or a source as for CheckSolution.
+  rpc ShowAssembly(ShowAssemblyRequest) returns (ShowAssemblyResponse);
+}
+
+message ShowAssemblyRequest {
+  string exercise_id = 1;
+  string source = 2;
+  // Optimization: "0" none, "1" some, "2" full.
+  string level = 3;
+}
+
+message ShowAssemblyResponse {
+  // The verdict and the compiler's messages; solved when it compiled.
+  RunResult result = 1;
+  // The listing without debug sections, with the .file and .loc lines that
+  // tie instructions to lines of the source.
+  string listing = 2;
+  // The listing was longer than 512 KiB and ends early.
+  bool cut = 3;
 }
 
 message CheckSolutionRequest {

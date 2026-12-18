@@ -32,6 +32,8 @@ const (
 	Go     Language = "go"
 	Python Language = "python"
 	Cpp    Language = "cpp"
+	// Asm is x86-64 assembly in Intel syntax (spec 011).
+	Asm Language = "asm"
 )
 
 // Job is one source text and how strictly to check it.
@@ -46,6 +48,10 @@ type Job struct {
 	Files map[string]string
 	// Relax names warnings of the C compiler that do not count.
 	Relax []string
+	// Assembly, if set, is the level of optimization ("0", "1" or "2"):
+	// then the source is only compiled, to assembly, and never run
+	// (spec 011, story 3). Only for C and Rust.
+	Assembly string
 }
 
 // Verdict is the outcome of a job.
@@ -89,7 +95,21 @@ type Result struct {
 	// Limit says in words which limit was hit; empty otherwise.
 	Limit string
 	Steps []Step
+	// Assembly is the compiler's listing of a job with Assembly set,
+	// without debug sections; Cut says it was longer than MaxAssembly.
+	Assembly string
+	Cut      bool
 }
+
+// MaxAssembly is the budget of a listing, apart from the output.
+const MaxAssembly = 512 << 10
+
+// listing is the file the compiler writes assembly into.
+const listing = "listing.s"
+
+// noDebug drops the debug sections of a listing; what stays is code, data
+// and the .loc lines that tie instructions to lines of the source.
+const noDebug = `/^[ \t]*\.section[ \t]/ { keep = ($2 !~ /^\.debug/) } /^[ \t]*\.(text|data|bss)/ { keep = 1 } keep`
 
 // Limits the core watches itself. The others belong to the sandbox.
 type Limits struct {
@@ -158,9 +178,20 @@ type step struct {
 
 // File is the name compilers show in their messages.
 // Languages are those the sandbox has, as the runner names them.
-var Languages = []Language{Rust, C, Go, Python, Cpp}
+var Languages = []Language{Rust, C, Go, Python, Cpp, Asm}
 
-var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py", Cpp: "exercise.cpp"}
+var file = map[Language]string{Rust: "exercise.rs", C: "exercise.c", Go: "exercise.go", Python: "exercise.py", Cpp: "exercise.cpp", Asm: "exercise.s"}
+
+// Assembly: GNU as in Intel syntax without % before registers, and either a
+// program of its own (_start, no C library) or a function that harness.c
+// calls. No PIE, so that absolute addresses work as in the books. asmrun runs
+// the program under ptrace and names the line of a crash
+// (docker/sandbox-host/asmrun.c).
+var (
+	asmFlags     = []string{"--64", "-msyntax=intel", "-mnaked-reg", "-g", "--noexecstack"}
+	harnessFlags = strings.Fields(`-std=c2x -O0 -g -Wall -Wextra -Werror -no-pie -fdiagnostics-color=always`)
+	asmRun       = "/opt/katalab/asmrun"
+)
 
 // Flags of g++, like those of gcc: the current standard, warnings as errors,
 // the sanitizers.
@@ -210,6 +241,16 @@ func steps(j Job) []step {
 			{Build, slices.Concat([]string{"g++"}, cppFlags, []string{src, "-o", "program"}), DoesNotCompile},
 			{Run, []string{"./program"}, ProgramFailed},
 		}
+	case Asm:
+		link := []string{"ld", "exercise.o", "-o", "program"}
+		if _, ok := j.Files["harness.c"]; ok {
+			link = slices.Concat([]string{"gcc"}, harnessFlags, []string{"harness.c", "exercise.o", "-o", "program"})
+		}
+		return []step{
+			{Build, slices.Concat([]string{"as"}, asmFlags, []string{src, "-o", "exercise.o"}), DoesNotCompile},
+			{Build, link, DoesNotCompile},
+			{Run, []string{asmRun, "./program"}, ProgramFailed},
+		}
 	case Python:
 		// Isolated: no environment, no user site, no bytecode files.
 		return []step{
@@ -245,8 +286,38 @@ func steps(j Job) []step {
 		step{Run, []string{"./program"}, ProgramFailed})
 }
 
+// assemblySteps compile without running: the build command of the
+// language, told to write assembly in Intel syntax at the level asked for.
+// C leaves out the sanitizers, whose calls would drown the learner's code,
+// and -Werror: some warnings come only with optimization, and a listing is
+// no verdict on the code.
+func assemblySteps(j Job) []step {
+	src := file[j.Language]
+	if j.Language == C {
+		gcc := []string{"gcc"}
+		for _, f := range cFlags {
+			if !strings.HasPrefix(f, "-fsanitize") && f != "-Werror" {
+				gcc = append(gcc, f)
+			}
+		}
+		for _, w := range j.Relax {
+			gcc = append(gcc, "-Wno-"+w)
+		}
+		gcc = append(gcc, "-g1", "-O"+j.Assembly, "-S", "-masm=intel", "-fno-asynchronous-unwind-tables", src, "-o", listing)
+		return []step{{Build, gcc, DoesNotCompile}}
+	}
+	rustc := append([]string{"rustc", "--edition=2024", "--color=always", "--extern=tokio=/opt/crates/libtokio.rlib", "-L/opt/crates"}, rustLints...)
+	rustc = append(rustc, "-Cpanic=abort", "--emit=asm", "-Copt-level="+j.Assembly, "-Cdebuginfo=1",
+		"-Cllvm-args=-x86-asm-syntax=intel", src, "-o", listing)
+	return []step{{Build, rustc, DoesNotCompile}}
+}
+
 func (j Job) validate() error {
 	switch {
+	case j.Assembly != "" && j.Assembly != "0" && j.Assembly != "1" && j.Assembly != "2":
+		return kernel.Fail(kernel.Invalid, "the level of optimization is 0, 1 or 2, not %q", j.Assembly)
+	case j.Assembly != "" && j.Language != C && j.Language != Rust:
+		return kernel.Fail(kernel.Invalid, "the assembly can be shown for C and Rust only")
 	case file[j.Language] == "":
 		return kernel.Fail(kernel.Invalid, "there is no compiler for %q", j.Language)
 	case strings.TrimSpace(j.Source) == "":
@@ -320,7 +391,11 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 
 	building, cancelBuilding := context.WithTimeout(ctx, s.Limits.BuildTime)
 	defer cancelBuilding()
-	for _, st := range steps(j) {
+	list := steps(j)
+	if j.Assembly != "" {
+		list = assemblySteps(j)
+	}
+	for _, st := range list {
 		phase, limit, what := building, s.Limits.BuildTime, "compiling and testing"
 		if st.kind == Run {
 			running, cancel := context.WithTimeout(ctx, s.Limits.RunTime)
@@ -364,6 +439,16 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 			res.Verdict, res.Limit = TimeLimit, fmt.Sprintf("%g seconds for %s", limit.Seconds(), what)
 		}
 		return res, nil
+	}
+	if j.Assembly != "" {
+		out, err := box.Run(building, Command{Args: []string{"awk", noDebug, listing}, MaxOutput: MaxAssembly})
+		if ctx.Err() != nil {
+			return Result{}, context.Cause(ctx)
+		}
+		if err != nil && !errors.Is(building.Err(), context.DeadlineExceeded) {
+			return Result{}, err
+		}
+		res.Assembly, res.Cut = strings.ToValidUTF8(string(out.Output), "�"), out.Overflow
 	}
 	return res, nil
 }

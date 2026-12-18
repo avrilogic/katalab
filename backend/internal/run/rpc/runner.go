@@ -61,7 +61,7 @@ func (r Runner) Check(ctx context.Context, j run.Job) (run.Result, error) {
 	defer cancel()
 	res, err := r.client.Check(ctx, &runnerpb.CheckRequest{
 		Language: j.Exercise.Language, Source: j.Source, HasTests: j.Exercise.HasTests, StrictLints: j.Exercise.StrictLints,
-		Files: j.Exercise.Files, Relax: j.Exercise.Relax,
+		Files: j.Exercise.Files, Relax: j.Exercise.Relax, Assembly: j.Assembly,
 	})
 	if connect.CodeOf(err) == connect.CodeInvalidArgument {
 		return run.Result{}, kernel.Fail(kernel.Invalid, "the runner refused the source text")
@@ -69,7 +69,7 @@ func (r Runner) Check(ctx context.Context, j run.Job) (run.Result, error) {
 	if err != nil {
 		return run.Result{}, err
 	}
-	out := run.Result{Verdict: res.Verdict, Limit: res.Limit}
+	out := run.Result{Verdict: res.Verdict, Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut}
 	for _, s := range res.Steps {
 		out.Steps = append(out.Steps, run.Step{Kind: s.Kind, Output: s.Output, Truncated: s.Truncated, Duration: s.Duration.AsDuration()})
 	}

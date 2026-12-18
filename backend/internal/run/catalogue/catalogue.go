@@ -2,6 +2,7 @@
 package catalogue
 
 import (
+	"katalab/asm"
 	"katalab/exercises"
 	"katalab/internal/run"
 	"katalab/problems"
@@ -24,6 +25,13 @@ func Embedded() Catalogue {
 	for _, e := range exercises.All() {
 		c[e.ID] = run.Exercise{
 			ID: e.ID, Language: e.Language, HasTests: e.HasTests, StrictLints: e.StrictLints, Files: e.Files, Relax: e.Relax,
+		}
+	}
+	ac, exercises := asm.Load()
+	for _, l := range ac.Lessons {
+		for _, id := range l.Exercises {
+			full := ac.ID + "/" + id
+			c[full] = run.Exercise{ID: full, Language: "asm", Files: exercises[id].Files()}
 		}
 	}
 	course, all := problems.Load()
