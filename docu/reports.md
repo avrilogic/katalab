@@ -31,6 +31,9 @@ Both, or the entry does not appear and the call is refused:
 | `KATALAB_POSTGATE_URL` | where the backend reaches postgate, e.g. `http://postgate:8790` |
 | `KATALAB_POSTGATE_KEY` | the key of the tool in postgate (`pgk_…`) |
 
+On `public` both are in the configuration `katalab` of edgegate; the tool in
+postgate is called KataLab, its key is `claude-secrets/katalab-postgate-key`.
+
 ## What postgate gets
 
 | | Guest | Member |

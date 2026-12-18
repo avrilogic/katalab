@@ -27,4 +27,5 @@ build KataLab. Its wire format and limits are followed.
 - [X] T004 Dialog, screenshot, entries in header, foot, menu
 - [X] T005 API and browser tests with a played postgate
 - [X] T006 Documentation, draft for the privacy notice
-- [ ] T007 Key in production, one test report, privacy notice on Jean's word
+- [X] T007 Key in production (2026-12-18), one test report (#8)
+- [ ] T008 Privacy notice, on Jean's word
