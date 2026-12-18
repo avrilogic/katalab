@@ -16,8 +16,8 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 100,000 numbers, each between -10^12 and 10^12.",
-  "complexity": "O(n)",
+  "limits": "Up to 100,000 numbers, each between $-10^{12}$ and $10^{12}$.",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 380,
     "python": 250,

@@ -31,7 +31,9 @@ technology). How the parts fit: `docu/architecture.md`.
 - `{@html}` only for texts out of `backend/exercises`, `backend/problems`,
   `backend/design` and the operator's legal
   texts; what a learner, a program or a language model wrote is text
-  (`docu/tutor.md`).
+  (`docu/tutor.md`). The formulas in them are `webui/src/lib/math/formulas.json`,
+  written by `scripts/formulas.mjs` after a text with a formula changed
+  (`docu/formulas.md`), never by hand.
 - `webui/src/lib/explain/recorded.json` is written by `scripts/explainers.mjs`
   (`docu/explainers.md`), never by hand.
 - A new call is for members only. Opening it to guests or everybody is a line in

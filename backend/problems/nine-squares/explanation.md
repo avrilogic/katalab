@@ -6,5 +6,5 @@ tree of choices small: a cell with one candidate is filled without
 guessing, and a cell with none ends a wrong guess at once.
 
 In the worst case the search is exponential, but real puzzles need few
-guesses; each step costs O(81) to find the next cell, and memory is the
+guesses; each step costs $O(81)$ to find the next cell, and memory is the
 grid and 27 masks.

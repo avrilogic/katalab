@@ -5,5 +5,5 @@ it in one pass: `ones` holds the bits seen once (mod 3), `twos` those
 seen twice. For each code, `ones = (ones ^ c) & ~twos`, then
 `twos = (twos ^ c) & ~ones`. A third sighting clears a bit from both.
 
-Time O(n), memory O(1). A hash map of counts is O(n) memory; counting
-each code by scanning the whole list is O(n²).
+Time $O(n)$, memory $O(1)$. A hash map of counts is $O(n)$ memory; counting
+each code by scanning the whole list is $O(n^2)$.

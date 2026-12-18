@@ -17,7 +17,7 @@
     "type": "int"
   },
   "limits": "Up to 100,000 gains between -100 and 100; at most nine of them are larger than 1 or smaller than -1, so every product fits in 64 bits.",
-  "complexity": "O(n)",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 250,
     "python": 620,

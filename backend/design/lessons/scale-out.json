@@ -39,16 +39,16 @@
       "value": 20,
       "factor": 1.1,
       "unit": "servers",
-      "worked": "At 60 % busy one server takes 0.6 × 500 = 300 requests a second. 6,000 ÷ 300 = **20 servers**. Add one or two more so that the rest stay below 60 % when one fails."
+      "worked": "At 60 % busy one server takes $0.6 \\times 500 = 300$ requests a second. $\\dfrac{6{,}000}{300} =$ **20 servers**. Add one or two more so that the rest stay below 60 % when one fails."
     },
     {
       "id": "busy",
       "kind": "estimate",
-      "question": "An app server answers in 20 ms when it is idle. With time = 20 ms ÷ (1 − busy), how long does a request take when the server is 90 % busy?",
+      "question": "An app server answers in 20 ms when it is idle. The busier it is, the longer a request takes, because it waits in a queue behind others:\n\n$$\\text{time} = \\frac{20\\,\\text{ms}}{1 - \\text{busy}}$$\n\nHow long does a request take when the server is 90 % busy?",
       "value": 200,
       "factor": 1.5,
       "unit": "ms",
-      "worked": "1 − 0.9 = 0.1, and 20 ms ÷ 0.1 = **200 ms**. At 50 % busy it would be 20 ÷ 0.5 = 40 ms. The last few percent of load cost the most time, so plan servers to run well below full."
+      "worked": "$\\dfrac{20\\,\\text{ms}}{1 - 0.9} = \\dfrac{20\\,\\text{ms}}{0.1} =$ **200 ms**. At 50 % busy it would be $\\dfrac{20\\,\\text{ms}}{0.5} = 40\\,\\text{ms}$.\n\nThe fuller the server, the longer the queue that a new request has to wait for. The last few percent of load cost the most time, so plan servers to run well below full."
     },
     {
       "id": "reads",
@@ -77,14 +77,13 @@
     {
       "id": "steps",
       "kind": "order",
-      "question": "Bring the usual steps of a growing web service into their order.",
+      "question": "You start with: one server runs the app and the database.\n\nThen the service grows. Bring the usual next steps into their order.",
       "items": [
-        "One server runs the app and the database",
         "The database moves to a server of its own",
         "A load balancer spreads requests over several app servers",
         "Read replicas take the reads off the database"
       ],
-      "why": "Each step removes the part that was full first: the shared server, then the single app server, then the single database for reads."
+      "why": "Each step relieves the part that was full first: the one server that did everything, then the single app server, then the single database for reads."
     }
   ]
 }

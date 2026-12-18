@@ -5,6 +5,6 @@ that half's top, otherwise into the upper half; then move one top across
 if the sizes drift apart by more than that. The lower median is always
 the top of the lower half.
 
-Each guess costs O(log n): O(n log n) in all, memory O(n). Sorting all
-guesses again after each call costs O(n² log n), and even inserting
-each guess into a sorted list moves O(n) elements per call.
+Each guess costs $O(\log n)$: $O(n \log n)$ in all, memory $O(n)$. Sorting all
+guesses again after each call costs $O(n^2 \log n)$, and even inserting
+each guess into a sorted list moves $O(n)$ elements per call.

@@ -20,5 +20,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 seats; numbers between -10^9 and 10^9, all different."
+  "limits": "Up to 100,000 seats; numbers between $-10^9$ and $10^9$, all different."
 }

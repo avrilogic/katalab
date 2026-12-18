@@ -6,4 +6,4 @@ first, for instance `[680, 920, 150, 230, 410]`. No two plates cost the
 same.
 
 Write `cheapest_plate`, which returns the lowest price. It should need
-about log₂(n) looks, not n.
+about $\log_2(n)$ looks, not n.

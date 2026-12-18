@@ -2,6 +2,7 @@
 	import { closestPair, parseValues, twoPointersCode } from '#lib/explain/algorithms.js';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
+	import Formula from '#lib/math/Formula.svelte';
 	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
@@ -62,9 +63,9 @@
 	{#snippet more()}
 		<h2 class="mb-2 text-xl font-semibold">Why is nothing missed?</h2>
 		<p class="max-w-3xl">
-			Trying every pair takes about n²/2 sums. The pointers need at most n − 1, because each step rules out a whole row of pairs at once: when the
+			Trying every pair takes about <Formula tex="\frac&#123;n^2&#125;&#123;2&#125;" /> sums. The pointers need at most <Formula tex="n - 1" />, because each step rules out a whole row of pairs at once: when the
 			sum is too small, the smallest value cannot reach the target even with the largest partner left, so no pair with it is worth trying. That
-			only holds because the values are sorted; sorting costs n log n, and still beats n² by far.
+			only holds because the values are sorted; sorting costs <Formula tex="n \log n" />, and still beats <Formula tex="n^2" /> by far.
 		</p>
 	{/snippet}
 </Explainer>

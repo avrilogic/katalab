@@ -17,5 +17,5 @@
   "result": {
     "type": "bool"
   },
-  "limits": "1 ≤ n ≤ 10^12."
+  "limits": "$1 \\le n \\le 10^{12}$."
 }

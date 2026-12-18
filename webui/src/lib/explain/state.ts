@@ -16,10 +16,13 @@ export function chosenNumber(key: string, most: number, otherwise: number): numb
 /** The address on its way, so that two quick choices do not undo each other. */
 let pending: URL | undefined;
 
-/** Writes choices into the address, without a new entry in the history. */
-export function choose(choices: Record<string, string>) {
+/** Writes choices into the address, without a new entry in the history; undefined takes one out. */
+export function choose(choices: Record<string, string | undefined>) {
 	const url = new URL((pending ?? page.url).href);
-	for (const [key, id] of Object.entries(choices)) url.searchParams.set(key, id);
+	for (const [key, id] of Object.entries(choices)) {
+		if (id === undefined) url.searchParams.delete(key);
+		else url.searchParams.set(key, id);
+	}
 	pending = url;
 	void goto(url, { replace: true, reset: false }).finally(() => {
 		if (pending === url) pending = undefined;

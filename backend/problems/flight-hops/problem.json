@@ -32,5 +32,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100 airports and 5,000 flights; prices between 1 and 10^4; 0 ≤ stops < n."
+  "limits": "Up to 100 airports and 5,000 flights; prices between 1 and $10^4$; $0 \\le \\text{stops} < n$."
 }

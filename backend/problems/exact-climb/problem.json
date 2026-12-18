@@ -20,8 +20,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 changes between -10^4 and 10^4; -10^9 ≤ gain ≤ 10^9.",
-  "complexity": "O(n)",
+  "limits": "Up to 100,000 changes between $-10^4$ and $10^4$; $-10^9 \\le \\text{gain} \\le 10^9$.",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 820,
     "python": 630,

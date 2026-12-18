@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 seeds between 0 and 10^12.",
-  "complexity": "O(n · 40)",
+  "limits": "Up to 100,000 seeds between 0 and $10^{12}$.",
+  "complexity": "$O(n \\cdot 40)$",
   "limits_ms": {
     "rust": 5730,
     "python": 9990,

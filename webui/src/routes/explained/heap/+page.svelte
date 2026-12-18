@@ -2,6 +2,7 @@
 	import { heapCode, heapSteps, parseValues } from '#lib/explain/algorithms.js';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
+	import Formula from '#lib/math/Formula.svelte';
 	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
@@ -85,7 +86,7 @@
 		<h2 class="mb-2 text-xl font-semibold">Why a heap and not a sorted list?</h2>
 		<p class="max-w-3xl">
 			A heap promises only one thing: no parent is larger than its children. That is enough to keep the smallest on top, and it is cheap to repair:
-			a new value climbs at most the height of the tree, log n steps, and so does the value that sinks after a pop. A sorted list would have to
+			a new value climbs at most the height of the tree, <Formula tex="\log n" /> steps, and so does the value that sinks after a pop. A sorted list would have to
 			move up to n values for every insert. Use a heap when you keep taking the smallest (or largest) while new values arrive: the k largest of
 			a stream, the next event in time, the nearest unvisited node of Dijkstra. Python's <code class="font-mono text-sm">heapq</code>, Rust's
 			<code class="font-mono text-sm">BinaryHeap</code>, Go's <code class="font-mono text-sm">container/heap</code> and C++'s

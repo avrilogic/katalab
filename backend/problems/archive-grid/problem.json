@@ -20,5 +20,5 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 300 × 300 box numbers between -10^9 and 10^9."
+  "limits": "Up to 300 × 300 box numbers between $-10^9$ and $10^9$."
 }

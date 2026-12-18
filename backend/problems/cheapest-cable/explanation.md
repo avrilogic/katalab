@@ -3,4 +3,4 @@ two villages not yet connected. A union-find structure answers "already
 connected?" in nearly constant time. With n - 1 cables taken, all are
 connected.
 
-Sorting dominates: O(E log E).
+Sorting dominates: $O(E \log E)$.

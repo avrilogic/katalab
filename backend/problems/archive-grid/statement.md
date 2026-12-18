@@ -5,4 +5,4 @@ clerk asks whether box `wanted` is there; the archivist wants to look at
 as few labels as possible.
 
 Write `has_box`, which returns whether `wanted` stands in `shelves`. It
-should need about log₂(rows × cols) looks.
+should need about $\log_2(\text{rows} \times \text{cols})$ looks.

@@ -25,6 +25,12 @@
 - [X] T018 API and browser tests for the scenarios of stories 3 and 4
 - [X] T019 All checks of CLAUDE.md, then live (a3c830d, 2026-12-18, steps 1 and 2 together)
 
+## Added on 2026-12-18 (Jean)
+
+- [X] T021 Order checks: where it starts stands above the list, only steps are ordered (growing service, load balancer)
+- [X] T022 The estimate of the busy server: the formula as a fraction, why it grows, the calculation after checking
+- [X] T023 Formulas rendered by KaTeX before the build: lessons, quick checks, problems, explainers
+
 ## Measured
 
 - [X] T020 SC-003 on the public instance, 2026-12-18: Admin → Tutor had no model for "Review my design" and "What should I work on?", so neither was offered; on Jean's word claude-sonnet-5-5 and claude-haiku-5-5 were set. One real review of the link shortener, as a member, with a deliberately incomplete design (requirements, estimates and interface; four boxes): first words after 0.79 s, the whole review after 5.1 s, 0.0117 USD. Eight rubric points came back (six must-haves partly or missing), so the task stayed unsolved, as intended. SC-003 (below 0.05 USD, writing within 5 s) holds.

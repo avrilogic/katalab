@@ -21,5 +21,5 @@
   "result": {
     "type": "list"
   },
-  "limits": "Up to 5,000 people in each queue; numbers between -10^9 and 10^9."
+  "limits": "Up to 5,000 people in each queue; numbers between $-10^9$ and $10^9$."
 }

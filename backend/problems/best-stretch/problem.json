@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Between 1 and 100,000 days; each change between -10^4 and 10^4.",
-  "complexity": "O(n)",
+  "limits": "Between 1 and 100,000 days; each change between $-10^4$ and $10^4$.",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 250,
     "python": 250,

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
+	import Rich from '#lib/math/Rich.svelte';
 	import { choose, chosen } from '#lib/explain/state.js';
 	import { position, product, steps, view } from './approach.js';
 
@@ -39,7 +40,7 @@
 			</h3>
 			<ul class="grid list-disc gap-1 pl-5 text-sm {v.skipped ? 'text-muted-foreground' : ''}">
 				{#each v.step.gives as g (g)}
-					<li>{g}</li>
+					<li><Rich text={g} /></li>
 				{/each}
 			</ul>
 		</div>

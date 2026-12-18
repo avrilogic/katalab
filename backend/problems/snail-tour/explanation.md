@@ -5,5 +5,5 @@ and the left column the same way, as long as the borders have not
 crossed. The checks before the bottom row and the left column matter
 for a single remaining row or column, which must not be read twice.
 
-Every case is read once: O(rows × cols) time, no memory beyond the
+Every case is read once: $O(\text{rows} \times \text{cols})$ time, no memory beyond the
 answer.

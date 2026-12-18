@@ -50,7 +50,7 @@ describe('estimates', () => {
 			'Incoming on average'
 		]);
 		expect(l[0]!.sum).toBe('10⁷ users × 1');
-		expect(l[1]!.result).toContain('≈ 100');
+		expect(l[1]!.result).toContain('about 100');
 		expect(l[4]!.result).toBe('36.5 PB');
 	});
 });

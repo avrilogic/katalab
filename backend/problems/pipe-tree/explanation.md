@@ -4,6 +4,6 @@ the tanks pipe by pipe with union-find: if a pipe connects two tanks that
 are already connected, it closes a loop. With n - 1 pipes and no loop,
 everything is connected.
 
-Nearly O(1) per pipe with path compression: O(n + m) time, O(n) memory.
+Nearly $O(1)$ per pipe with path compression: $O(n + m)$ time, $O(n)$ memory.
 A breadth-first search from tank 0 that must reach all n tanks, after
 the count check, works as well.

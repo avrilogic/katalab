@@ -17,6 +17,6 @@
   "result": {
     "type": "string[]"
   },
-  "limits": "0 ≤ n ≤ 7.",
+  "limits": "$0 \\le n \\le 7$.",
   "any_order": true
 }

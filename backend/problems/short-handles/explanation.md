@@ -5,4 +5,4 @@ walk reaches the end of the name first, the whole name is needed.
 
 Both passes cost the total length of the names, and the trie needs at
 most that many nodes. Comparing every name with every other one costs
-O(n² · length).
+$O(n^2 \cdot \text{length})$.

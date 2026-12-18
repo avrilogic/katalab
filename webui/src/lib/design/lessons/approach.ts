@@ -34,7 +34,7 @@ export const steps: readonly Step[] = [
 		id: 'estimate',
 		name: 'Estimate',
 		gives: [
-			'100,000 new snippets a day: 10⁵ ÷ 10⁵ s ≈ 1 write a second.',
+			'100,000 new snippets a day: $\\dfrac{10^5}{10^5\\,\\text{s}} \\approx 1$ write a second.',
 			'Ten reads for each write: about 10 reads a second (11.6 exactly), maybe 60 at the peak.',
 			'5 KB a snippet: 0.5 GB a day, about 180 GB a year.',
 			'So one database holds years of data, and the reads fit in a small cache.'
@@ -78,7 +78,7 @@ export const steps: readonly Step[] = [
 		id: 'deep',
 		name: 'Deep dive',
 		gives: [
-			'The ids: 8 random characters from 62 give 62⁸ ≈ 2 × 10¹⁴ possible ids; on the rare clash, try again.',
+			'The ids: 8 random characters from 62 give $62^8 \\approx 2 \\times 10^{14}$ possible ids; on the rare clash, try again.',
 			'Expiry: an expired snippet answers 404 at once; the cleanup job removes it later, in batches.'
 		],
 		hurts: 'tradeoffs',

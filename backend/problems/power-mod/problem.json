@@ -25,5 +25,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "0 ≤ base ≤ 10^9; 0 ≤ exponent ≤ 10^18; 1 ≤ modulus ≤ 10^9."
+  "limits": "$0 \\le \\text{base} \\le 10^9$; $0 \\le \\text{exponent} \\le 10^{18}$; $1 \\le \\text{modulus} \\le 10^9$."
 }

@@ -12,7 +12,7 @@
       "value": 11,
       "factor": 3,
       "unit": "PB",
-      "worked": "Photos a day: 10⁶ users × 2 = 2 × 10⁶.\n\nBytes a day: 2 × 10⁶ × 3 × 10⁶ B = 6 × 10¹² B = **6 TB a day**.\n\nA year: 6 TB × 365 = 2,190 TB ≈ 2.2 PB.\n\nFive years: 2.2 PB × 5 ≈ **11 PB**. With 400 days a year it is 6 × 400 × 5 = 12,000 TB = 12 PB: close enough. Copies for safety come on top, often three times as much."
+      "worked": "Photos a day: $10^6 \\times 2 = 2 \\times 10^6$.\n\nBytes a day: $2 \\times 10^6 \\times 3 \\times 10^6\\,\\text{B} = 6 \\times 10^{12}\\,\\text{B} =$ **6 TB a day**.\n\nA year: $6\\,\\text{TB} \\times 365 = 2{,}190\\,\\text{TB} \\approx 2.2\\,\\text{PB}$.\n\nFive years: $2.2\\,\\text{PB} \\times 5 \\approx$ **11 PB**. With 400 days a year it is $6 \\times 400 \\times 5 = 12{,}000\\,\\text{TB} = 12\\,\\text{PB}$: close enough. Copies for safety come on top, often three times as much."
     },
     {
       "id": "average",
@@ -21,7 +21,7 @@
       "value": 2300,
       "factor": 2,
       "unit": "requests a second",
-      "worked": "Requests a day: 10⁷ × 20 = 2 × 10⁸.\n\nWith 10⁵ seconds a day: 2 × 10⁸ ÷ 10⁵ = **2,000 a second**. Exactly: 2 × 10⁸ ÷ 86,400 ≈ 2,315 a second."
+      "worked": "Requests a day: $10^7 \\times 20 = 2 \\times 10^8$.\n\nWith 10⁵ seconds a day: $\\dfrac{2 \\times 10^8}{10^5} =$ **2,000 a second**. Exactly: $\\dfrac{2 \\times 10^8}{86{,}400} \\approx 2{,}315$ a second."
     },
     {
       "id": "plan",
@@ -42,7 +42,7 @@
       "value": 200,
       "factor": 1.5,
       "unit": "MB a second",
-      "worked": "100 a second × 2 MB = **200 MB a second**. In bits: 200 × 8 = 1,600 Mbit/s = 1.6 Gbit/s, more than one 1 Gbit/s link takes."
+      "worked": "$100 \\times 2\\,\\text{MB} =$ **200 MB a second**. In bits: $200 \\times 8 = 1{,}600$ Mbit/s = 1.6 Gbit/s, more than one 1 Gbit/s link takes."
     }
   ]
 }

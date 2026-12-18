@@ -5,6 +5,6 @@ a path is not a sum but its maximum, which also never falls as the path
 grows. Pop the square with the lowest cost from a min-heap; its cost is
 final. Push each neighbour with max(cost, its height).
 
-O(N log N) for N squares, O(N) memory. Binary search over t with a
+$O(N \log N)$ for N squares, $O(N)$ memory. Binary search over t with a
 breadth-first search "can the boat cross at t?" for each guess takes
-O(N log H) for heights up to H, and is just as good.
+$O(N \log H)$ for heights up to H, and is just as good.

@@ -16,5 +16,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 to 100,000 heights between -500 and 10^6 metres, rising strictly and then falling strictly."
+  "limits": "1 to 100,000 heights between -500 and $10^6$ metres, rising strictly and then falling strictly."
 }

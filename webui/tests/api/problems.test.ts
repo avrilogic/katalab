@@ -121,7 +121,7 @@ describe.runIf(inject('hasRunner'))('a problem', () => {
 		const naive = read('best-sale/naive.c');
 		const r = await submit(me, 'algorithms/best-sale/c', naive);
 		expect(r.verdict).toBe(RunVerdict.TOO_SLOW);
-		expect(r.complexity).toBe('O(n)');
+		expect(r.complexity).toBe('$O(n)$');
 		const slow = r.cases.find((c) => c.index === r.failed)!;
 		// Either it answered too late, or the time of the run ran out on it.
 		expect(slow).toMatchObject({ size: 'n = 100,000', shown: false, input: '' });

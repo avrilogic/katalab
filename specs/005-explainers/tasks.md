@@ -20,3 +20,4 @@
 - [x] T016 [US12] Deadlock and priority inversion
 - [x] T017 [US13] From source to program, static and dynamic
 - [x] T018 [US14] C for embedded systems
+- [x] T019 (2026-12-18, Jean) Overview: level, languages and concepts on every card, filters by language, level and topic that combine and stay in the address

@@ -16,8 +16,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 3,000 charges between -10^5 and 10^5.",
-  "complexity": "O(n²)",
+  "limits": "Up to 3,000 charges between $-10^5$ and $10^5$.",
+  "complexity": "$O(n^2)$",
   "limits_ms": {
     "rust": 1020,
     "python": 8900,

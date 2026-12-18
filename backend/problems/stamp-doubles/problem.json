@@ -17,5 +17,5 @@
   "result": {
     "type": "list"
   },
-  "limits": "0 to 5,000 stamps, sorted, with catalogue numbers between -10^9 and 10^9."
+  "limits": "0 to 5,000 stamps, sorted, with catalogue numbers between $-10^9$ and $10^9$."
 }

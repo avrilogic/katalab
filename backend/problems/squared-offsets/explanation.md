@@ -4,5 +4,5 @@ squares, write the larger one into the last free place of the answer
 and move that pointer inwards. Fill the answer from the back to the
 front.
 
-Time O(n), memory only the answer. Squaring everything and sorting it
-again is O(n log n).
+Time $O(n)$, memory only the answer. Squaring everything and sorting it
+again is $O(n \log n)$.

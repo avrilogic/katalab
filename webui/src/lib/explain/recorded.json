@@ -653,6 +653,172 @@
 		"rust-ok": "4",
 		"rust-moved": "error[E0382]: borrow of moved value: `mine`\n  --> owner_moved.rs:12:20\n   |\n10 |     let mine = squares(3);\n   |         ---- move occurs because `mine` has type `Vec<i32>`, which does not implement the `Copy` trait\n11 |     let yours = mine;\n   |                 ---- value moved here\n12 |     println!(\"{}\", mine[2]);\n   |                    ^^^^ value borrowed here after move\n   |\nhelp: consider cloning the value if the performance cost is acceptable\n   |\n11 |     let yours = mine.clone();\n   |                     ++++++++\n\nwarning: unused variable: `yours`\n  --> owner_moved.rs:11:9\n   |\n11 |     let yours = mine;\n   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_yours`\n   |\n   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0382`."
 	},
+	"processors": {
+		"x86": {
+			"kept": [
+				"rbx",
+				"rbp",
+				"r12",
+				"r13",
+				"r14",
+				"r15"
+			],
+			"arguments": [
+				"edi",
+				"esi",
+				"edx",
+				"ecx",
+				"r8d",
+				"r9d"
+			],
+			"bytes": {
+				"copy": 3,
+				"constant": 5,
+				"load": 4,
+				"store": 4,
+				"byte": 3,
+				"element": 4,
+				"global": 7,
+				"add": 3,
+				"subtract": 3,
+				"multiply": 4,
+				"shift": 4,
+				"less": 5,
+				"zero": 5,
+				"jump": 2,
+				"call": 5,
+				"return": 1,
+				"push": 1,
+				"pop": 1,
+				"syscall": 2
+			},
+			"code": {
+				"larger": "larger:\n    mov rax, rsi\n    cmp rdi, rsi\n    cmovg rax, rdi\n    ret",
+				"sum": "sum:\n    test rsi, rsi\n    jle .LBB0_1\n    xor ecx, ecx\n    xor eax, eax\n.LBB0_4:\n    add rax, qword ptr [rdi + 8*rcx]\n    inc rcx\n    cmp rsi, rcx\n    jne .LBB0_4\n    ret\n.LBB0_1:\n    xor eax, eax\n    ret",
+				"call": "twice:\n    push rbx\n    mov rbx, rdi\n    call ask@PLT\n    add rax, rbx\n    pop rbx\n    ret"
+			}
+		},
+		"arm": {
+			"kept": [
+				"x19",
+				"x20",
+				"x21",
+				"x22",
+				"x23",
+				"x24",
+				"x25",
+				"x26",
+				"x27",
+				"x28"
+			],
+			"arguments": [
+				"w0",
+				"w1",
+				"w2",
+				"w3",
+				"w4",
+				"w5",
+				"w6",
+				"w7"
+			],
+			"bytes": {
+				"copy": 4,
+				"constant": 4,
+				"load": 4,
+				"store": 4,
+				"byte": 4,
+				"element": 4,
+				"global": 8,
+				"add": 4,
+				"subtract": 4,
+				"multiply": 4,
+				"shift": 4,
+				"less": 8,
+				"zero": 4,
+				"jump": 4,
+				"call": 4,
+				"return": 4,
+				"push": 4,
+				"pop": 4,
+				"syscall": 4
+			},
+			"code": {
+				"larger": "larger:\n    cmp x0, x1\n    csel x0, x0, x1, gt\n    ret",
+				"sum": "sum:\n    cmp x1, #1\n    b.lt .LBB0_4\n    mov x8, xzr\n.LBB0_2:\n    ldr x9, [x0], #8\n    subs x1, x1, #1\n    add x8, x9, x8\n    b.ne .LBB0_2\n    mov x0, x8\n    ret\n.LBB0_4:\n    mov x8, xzr\n    mov x0, x8\n    ret",
+				"call": "twice:\n    stp x30, x19, [sp, #-16]!\n    mov x19, x0\n    bl ask\n    add x0, x0, x19\n    ldp x30, x19, [sp], #16\n    ret"
+			}
+		},
+		"riscv": {
+			"kept": [
+				"s0",
+				"s1",
+				"s2",
+				"s3",
+				"s4",
+				"s5",
+				"s6",
+				"s7",
+				"s8",
+				"s9",
+				"s10",
+				"s11"
+			],
+			"arguments": [
+				"a0",
+				"a1",
+				"a2",
+				"a3",
+				"a4",
+				"a5",
+				"a6",
+				"a7"
+			],
+			"bytes": {
+				"copy": 2,
+				"constant": 2,
+				"load": 2,
+				"store": 2,
+				"byte": 4,
+				"element": 10,
+				"global": 8,
+				"add": 2,
+				"subtract": 2,
+				"multiply": 4,
+				"shift": 2,
+				"less": 4,
+				"zero": 2,
+				"jump": 2,
+				"call": 8,
+				"return": 2,
+				"push": 4,
+				"pop": 4,
+				"syscall": 4
+			},
+			"code": {
+				"larger": "larger:\n    blt a1, a0, .LBB0_2\n    mv a0, a1\n.LBB0_2:\n    ret",
+				"sum": "sum:\n    li a2, 0\n    blez a1, .LBB0_3\n    slli a1, a1, 3\n    add a1, a1, a0\n.LBB0_2:\n    ld a3, 0(a0)\n    addi a0, a0, 8\n    add a2, a2, a3\n    bne a0, a1, .LBB0_2\n.LBB0_3:\n    mv a0, a2\n    ret",
+				"call": "twice:\n    addi sp, sp, -16\n    sd ra, 8(sp)\n    sd s0, 0(sp)\n    mv s0, a0\n    call ask\n    add a0, a0, s0\n    ld ra, 8(sp)\n    ld s0, 0(sp)\n    addi sp, sp, 16\n    ret"
+			}
+		},
+		"windows": {
+			"kept": [
+				"rbx",
+				"rsi",
+				"rdi",
+				"rbp",
+				"r12",
+				"r13",
+				"r14",
+				"r15"
+			],
+			"arguments": [
+				"ecx",
+				"edx",
+				"r8d",
+				"r9d"
+			]
+		}
+	},
 	"numbers": {
 		"order": {
 			"little": [

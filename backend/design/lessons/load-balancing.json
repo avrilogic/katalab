@@ -39,14 +39,13 @@
       "value": 10,
       "factor": 1.1,
       "unit": "servers",
-      "worked": "Each server should take at most 0.75 × 1,200 = 900 requests a second. 9,000 / 900 = **10 servers**. With one more as a spare for a server that fails, it is 11."
+      "worked": "Each server should take at most $0.75 \\times 1{,}200 = 900$ requests a second. $\\dfrac{9{,}000}{900} =$ **10 servers**. With one more as a spare for a server that fails, it is 11."
     },
     {
       "id": "health",
       "kind": "order",
-      "question": "A server crashes and comes back later. Bring into order what the load balancer does.",
+      "question": "You start with: a load balancer spreads requests over several servers and asks each for its health page every few seconds.\n\nThen one server crashes, and comes back later. Bring into order what happens.",
       "items": [
-        "It asks every server for its health page every few seconds",
         "The crashed server does not answer three times in a row",
         "It takes the server out of the pool",
         "It sends new requests only to the other servers",

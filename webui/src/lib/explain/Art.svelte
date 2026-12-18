@@ -134,5 +134,11 @@
 		<rect x="40" y="30" width="100" height="72" rx="14" style:fill={tone(25)} />
 		<rect x="180" y="30" width="100" height="72" rx="14" style:fill="var(--silk-core)" />
 		<path d="M140 66H180M170 56L182 66L170 76" stroke-width="6" style:stroke="var(--silk-mid)" />
+	{:else if id === 'platforms'}
+		{#each [16, 31, 32] as n, r (r)}
+			{#each Array.from({ length: n }, (_, i) => i) as i (i)}
+				<rect x={26 + (i % 16) * 17} y={10 + r * 40 + (i >= 16 ? 17 : 0)} width="13" height="13" rx="4" style:fill={i === [4, 0, 10][r] ? 'var(--silk-core)' : tone(20 + r * 22)} />
+			{/each}
+		{/each}
 	{/if}
 </svg>

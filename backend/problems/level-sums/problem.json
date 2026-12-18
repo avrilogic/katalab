@@ -17,5 +17,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 2,000 nodes, at most 40 levels; values between -10^4 and 10^4."
+  "limits": "Up to 2,000 nodes, at most 40 levels; values between $-10^4$ and $10^4$."
 }

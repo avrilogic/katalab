@@ -3,6 +3,7 @@
 	import Choice from '#lib/explain/Choice.svelte';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
+	import Formula from '#lib/math/Formula.svelte';
 	import { choose, chosen, chosenNumber, chosenText } from '#lib/explain/state.js';
 	import Steps from '#lib/explain/Steps.svelte';
 
@@ -82,7 +83,7 @@
 			The two programs differ in one line: <code class="font-mono text-sm">popleft</code> takes the oldest waiting cell,
 			<code class="font-mono text-sm">pop</code> the newest. The queue spreads out in rings, all cells one step away, then all two steps away, so
 			the first time it reaches the goal it has a shortest way. The stack runs down one corridor until it ends, which is what you want to find
-			every region of a map or to try all choices, but not for distances. Both look at every cell and every edge at most once: O(cells + edges).
+			every region of a map or to try all choices, but not for distances. Both look at every cell and every edge at most once: <Formula tex="O(\text&#123;cells&#125; + \text&#123;edges&#125;)" />.
 			Mark a cell when it enters the waiting line, not when it leaves, or it may wait many times.
 		</p>
 	{/snippet}

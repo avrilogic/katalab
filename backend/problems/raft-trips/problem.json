@@ -20,8 +20,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 people, each weighing 1 to limit kilograms; limit ≤ 10^4.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 people, each weighing 1 to limit kilograms; $\\text{limit} \\le 10^4$.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 750,
     "python": 700,

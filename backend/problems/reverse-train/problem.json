@@ -17,5 +17,5 @@
   "result": {
     "type": "list"
   },
-  "limits": "Up to 5,000 wagons; numbers between -10^9 and 10^9."
+  "limits": "Up to 5,000 wagons; numbers between $-10^9$ and $10^9$."
 }

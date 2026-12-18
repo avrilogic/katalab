@@ -21,5 +21,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 100,000 operations; weights between -10^9 and 10^9."
+  "limits": "Up to 100,000 operations; weights between $-10^9$ and $10^9$."
 }

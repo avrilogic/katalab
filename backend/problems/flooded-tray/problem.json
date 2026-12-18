@@ -17,5 +17,5 @@
   "result": {
     "type": "int[][]"
   },
-  "limits": "Up to 200 × 200 cells, every row equally long and not empty; heights between 0 and 10^4."
+  "limits": "Up to 200 × 200 cells, every row equally long and not empty; heights between 0 and $10^4$."
 }

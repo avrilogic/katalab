@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 ropes of 1 to 10^4 metres.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 ropes of 1 to $10^4$ metres.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 1610,
     "python": 1400,

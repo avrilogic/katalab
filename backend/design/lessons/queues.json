@@ -36,7 +36,7 @@
       "value": 60,
       "factor": 1.5,
       "unit": "seconds",
-      "worked": "The workers handle 5 × 100 = 500 messages a second. 400 of them are new ones, so the queue shrinks by 500 − 400 = 100 a second: 6,000 ÷ 100 = **60 seconds**. The spare capacity decides, not the full capacity: with 450 coming in it would take 120 seconds."
+      "worked": "The workers handle $5 \\times 100 = 500$ messages a second. 400 of them are new ones, so the queue shrinks by $500 - 400 = 100$ a second: $\\dfrac{6{,}000}{100} =$ **60 seconds**. The spare capacity decides, not the full capacity: with 450 coming in it would take 120 seconds."
     },
     {
       "id": "ack",

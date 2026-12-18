@@ -39,7 +39,7 @@
       "value": 1000,
       "factor": 1.5,
       "unit": "reads a second",
-      "worked": "The misses are 100 % − 95 % = 5 % of the reads: 0.05 × 20,000 = **1,000 reads a second**. Raising the hit rate from 95 % to 99 % would cut that to 200: the last few percent matter most."
+      "worked": "The misses are $100\\,\\% - 95\\,\\% = 5\\,\\%$ of the reads: $0.05 \\times 20{,}000 =$ **1,000 reads a second**. Raising the hit rate from 95 % to 99 % would cut that to 200: the last few percent matter most."
     },
     {
       "id": "aside",

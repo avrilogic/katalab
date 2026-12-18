@@ -6,6 +6,6 @@ recursion, by handling the squares from the highest to the lowest, so
 that the higher neighbours are always done. The answer is the largest
 up(s).
 
-Sorting the squares costs O(r·c · log(r·c)); the rest is O(r·c), with
-O(r·c) memory. Searching every trail from every square without keeping
+Sorting the squares costs $O(r\cdot c \cdot \log(r\cdot c))$; the rest is $O(r\cdot c)$, with
+$O(r\cdot c)$ memory. Searching every trail from every square without keeping
 results is exponential.

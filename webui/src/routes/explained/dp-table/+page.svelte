@@ -2,6 +2,7 @@
 	import { coinWays, parseValues, tableCode } from '#lib/explain/algorithms.js';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
+	import Formula from '#lib/math/Formula.svelte';
 	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
@@ -83,7 +84,7 @@
 			Trying every mix of coins asks the same small questions again and again: "how many ways to pay 3 with 1 and 2?" comes up in every mix that
 			ends with 4 left over. Dynamic programming gives each small question one cell and answers it once, from cells that are already filled.
 			The art is in choosing the cells: here a row stands for the coins allowed so far, so that every mix is counted once, never in two orders.
-			Rows × columns cells, each in constant time: O(coins × amount), and since a row only reads itself and the row above, one row of memory is
+			Rows × columns cells, each in constant time: <Formula tex="O(\text&#123;coins&#125; \times \text&#123;amount&#125;)" />, and since a row only reads itself and the row above, one row of memory is
 			enough.
 		</p>
 	{/snippet}

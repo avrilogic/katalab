@@ -5,4 +5,4 @@ digits and the carry, append `sum % 10` to the result and keep
 when both end, a carry of 1 still becomes a last digit.
 
 A dummy head saves the special case of the first digit. Time
-O(max(m, n)); the result needs O(max(m, n)) new nodes.
+$O(\max(m, n))$; the result needs $O(\max(m, n))$ new nodes.

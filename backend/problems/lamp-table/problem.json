@@ -17,5 +17,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "0 ≤ n ≤ 10,000."
+  "limits": "$0 \\le n \\le 10{,}000$."
 }

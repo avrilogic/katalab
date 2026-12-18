@@ -24,7 +24,7 @@
       "value": 4545455,
       "factor": 1.5,
       "unit": "keys",
-      "worked": "After the change, each of the 11 servers holds a fair share: 50,000,000 ÷ 11 ≈ **4.5 million keys**. Only these move, all of them to the new server. With hash mod n, a key stays only if hash mod 10 equals hash mod 11, which is 10 of every 110 hashes: 50,000,000 × 100 ÷ 110 ≈ 45 million keys would move, ten times as many."
+      "worked": "After the change, each of the 11 servers holds a fair share: $\\dfrac{50{,}000{,}000}{11} \\approx$ **4.5 million keys**. Only these move, all of them to the new server. With hash mod n, a key stays only if hash mod 10 equals hash mod 11, which is 10 of every 110 hashes: $50{,}000{,}000 \\times \\dfrac{100}{110} \\approx$ 45 million keys would move, ten times as many."
     },
     {
       "id": "lookup",

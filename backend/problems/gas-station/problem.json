@@ -20,5 +20,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 to 100,000 stations; charge and drain between 0 and 10^4."
+  "limits": "1 to 100,000 stations; charge and drain between 0 and $10^4$."
 }

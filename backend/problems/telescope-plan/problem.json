@@ -20,8 +20,8 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 100,000 observations; 0 ≤ start ≤ 10^15, 1 ≤ length ≤ 10^4.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 observations; $0 \\le \\text{start} \\le 10^{15}$, $1 \\le \\text{length} \\le 10^4$.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 1020,
     "python": 2020,

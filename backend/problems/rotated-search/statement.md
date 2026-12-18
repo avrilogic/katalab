@@ -4,4 +4,4 @@ list increases, drops once, and increases again: `[40, 52, 3, 17, 28]`.
 The numbers are different from each other.
 
 Write `find_seat`, which returns the position of `wanted` in the list,
-or -1. It should need about log₂(n) looks, not n.
+or -1. It should need about $\log_2(n)$ looks, not n.

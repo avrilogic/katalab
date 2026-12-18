@@ -6,4 +6,4 @@ below 0, as a reading that would do so is not allowed; clamp it. Every
 count between low and high is reachable, so at the end the line can be
 balanced exactly when low is 0.
 
-O(n) time, O(1) memory. Trying all readings costs O(3^k) for k smudges.
+$O(n)$ time, $O(1)$ memory. Trying all readings costs $O(3^k)$ for k smudges.

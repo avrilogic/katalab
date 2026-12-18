@@ -5,4 +5,4 @@ tour may also end on the summit or start there. Reading a waypoint from
 the slow memory card costs time, so the app should read few of them.
 
 Write `summit_index`, which returns the position of the summit, the
-highest waypoint, counting from 0. It should need about log₂(n) looks.
+highest waypoint, counting from 0. It should need about $\log_2(n)$ looks.

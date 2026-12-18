@@ -17,5 +17,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 ≤ n ≤ 10."
+  "limits": "$1 \\le n \\le 10$."
 }

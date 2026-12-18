@@ -5,6 +5,6 @@ if not, the rest stays as it is. Otherwise reverse those k nodes as in
 its new end, the group's old first node, to what follows. That node is
 the `tail` for the next group.
 
-Every node is counted once and turned once: O(n) time, O(1) extra
+Every node is counted once and turned once: $O(n)$ time, $O(1)$ extra
 memory. In Rust, take the group off the front with `take()`, reverse it,
 and walk a `&mut` link k steps to the new end.

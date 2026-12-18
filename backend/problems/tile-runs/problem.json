@@ -20,8 +20,8 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 100,000 tiles with numbers between 0 and 10^9; 1 ≤ w ≤ 1,000.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 tiles with numbers between 0 and $10^9$; $1 \\le w \\le 1{,}000$.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 540,
     "python": 250,

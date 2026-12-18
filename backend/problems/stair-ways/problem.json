@@ -17,5 +17,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "0 ≤ steps ≤ 80; the answer fits into a 64-bit integer."
+  "limits": "$0 \\le \\text{steps} \\le 80$; the answer fits into a 64-bit integer."
 }

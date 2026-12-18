@@ -17,7 +17,7 @@
     "type": "int"
   },
   "limits": "Up to 100,000 steps with tolls between 0 and 1,000.",
-  "complexity": "O(n)",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 250,
     "python": 250,

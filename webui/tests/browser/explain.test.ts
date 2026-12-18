@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700', '/two-pointers', '/sliding-window?step=6', '/binary-search?step=2', '/heap?step=9', '/graph-search?step=12', '/graph-search?algorithm=dfs&step=40', '/dp-table?step=14', '/registers?step=5', '/flags?step=3', '/addressing?step=7&form=ints&index=3', '/stack-frame?step=8', '/calling-convention?arguments=6&step=8', '/syscall?step=8&exit=42'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700', '/two-pointers', '/sliding-window?step=6', '/binary-search?step=2', '/heap?step=9', '/graph-search?step=12', '/graph-search?algorithm=dfs&step=40', '/dp-table?step=14', '/registers?step=5', '/flags?step=3', '/addressing?step=7&form=ints&index=3', '/stack-frame?step=8', '/calling-convention?arguments=6&step=8', '/syscall?step=8&exit=42', '?language=asm&level=intermediate', '?tag=registers', '/platforms', '/platforms?platform=arm&register=x30&function=call', '/platforms?platform=riscv&register=zero&function=sum'].map(
 	(p) => '/explained' + p
 );
 
@@ -300,5 +300,58 @@ describe('the explainers', () => {
 		expect(await page.getByTestId('output').textContent()).toContain('HI!');
 		expect(await page.getByTestId('output').textContent()).toContain('[exit code 42]');
 		expect(await faults(page)).toEqual([]);
+	});
+
+	it('are found by language, level and topic, and the address keeps that', async () => {
+		const page = await visitor('/explained');
+		const count = () => page.getByTestId('count').textContent();
+		const path = () => new URL(page.url()).search;
+		await page.getByRole('radio', { name: /^Low level and assembly/ }).waitFor({ state: 'attached' });
+		const all = await page.locator('[data-testid^="explainer-"]').count();
+		await expect.poll(count).toBe(`${all} pages`);
+		// By keyboard: the arrow before "All" goes round to the last one, Assembly.
+		await page.getByRole('radio', { name: /^All/ }).first().focus();
+		await page.keyboard.press('ArrowLeft');
+		await expect.poll(path).toBe('?language=asm');
+		await page.getByTestId('explainer-platforms').waitFor();
+		await page.getByTestId('explainer-registers').waitFor();
+		expect(await page.getByTestId('explainer-heap').count()).toBe(0);
+		await page.getByText('Beginner', { exact: false }).first().click();
+		await expect.poll(path).toBe('?language=asm&level=beginner');
+		await expect.poll(count).toBe(`2 of ${all} pages`);
+		await page.getByTestId('explainer-registers').getByRole('link', { name: 'Bits and bytes' }).click();
+		await expect.poll(path).toBe('?language=asm&tag=bits&level=beginner');
+		// The address is enough to see the same.
+		const other = await visitor('/explained' + path());
+		await other.getByTestId('explainer-flags').waitFor();
+		expect(await other.locator('[data-testid^="explainer-"]').count()).toBe(2);
+		expect(await other.getByRole('radio', { name: /^Bits and bytes/ }).isChecked()).toBe(true);
+		await other.getByRole('link', { name: 'Show all' }).click();
+		await expect.poll(() => other.getByTestId('count').textContent()).toBe(`${all} pages`);
+		await page.goto('/explained?language=python&tag=ownership');
+		await page.getByText('No page fits all of these together.', { exact: false }).waitFor();
+	});
+
+	it('look a register up, by mouse, by keyboard and from the other pages', async () => {
+		const page = await visitor('/explained/registers');
+		await page.getByRole('link', { name: 'the registers and instructions of each platform' }).click();
+		const shown = () => page.getByTestId('register').getByRole('heading', { level: 2 }).textContent();
+		await expect.poll(shown).toBe('rdi');
+		await page.getByTestId('registers').getByText('rbx', { exact: true }).hover();
+		await expect.poll(shown).toBe('rbx');
+		await page.mouse.move(0, 0);
+		await expect.poll(shown).toBe('rdi');
+		await page.getByRole('radio', { name: 'rdi', exact: true }).focus();
+		await page.keyboard.press('ArrowRight');
+		await expect.poll(shown).toBe('rsi');
+		expect(page.url()).toContain('register=rsi');
+		await page.getByRole('radio', { name: /^RISC-V/ }).check({ force: true });
+		await expect.poll(shown).toBe('a0');
+		await page.getByTestId('registers').getByText('ra', { exact: true }).click();
+		await page.getByTestId('register').getByText('on the stack, call puts it there').waitFor();
+		await page.getByText('A call in between').click();
+		await page.getByTestId('compiled').getByText('stp x30, x19', { exact: false }).waitFor();
+		await page.goto('/concepts/registers');
+		await page.getByRole('link', { name: 'Which registers and instructions does each platform have?' }).waitFor();
 	});
 });

@@ -34,5 +34,8 @@
 	{ "id": "addressing", "href": "/explained/addressing", "title": "How does an instruction find its memory?", "about": "base, index, scale and displacement; lea" },
 	{ "id": "stack-frame", "href": "/explained/stack-frame", "title": "What happens on the stack in a call?", "about": "return address, saved rbp and locals in a call, step by step" },
 	{ "id": "calling-convention", "href": "/explained/calling-convention", "title": "Where do the arguments of a function go?", "about": "the System V calling convention: rdi, rsi, rdx, rcx, r8, r9 and rax" },
-	{ "id": "syscall", "href": "/explained/syscall", "title": "How does a program talk to the kernel?", "about": "the system calls write and exit in assembly" }
+	{ "id": "syscall", "href": "/explained/syscall", "title": "How does a program talk to the kernel?", "about": "the system calls write and exit in assembly" },
+	{ "id": "platforms-x86", "href": "/explained/platforms?platform=x86", "title": "Which registers and instructions does each platform have?", "about": "reference: the registers of x86-64 and their roles, and common instructions beside ARM64 and RISC-V" },
+	{ "id": "platforms-arm", "href": "/explained/platforms?platform=arm", "title": "Which registers and instructions does each platform have?", "about": "reference: the registers of ARM64 (AArch64), x0 to x30, sp and the link register, and common instructions" },
+	{ "id": "platforms-riscv", "href": "/explained/platforms?platform=riscv", "title": "Which registers and instructions does each platform have?", "about": "reference: the registers of RISC-V (RV64), a0 to a7, s0 to s11, ra and zero, and common instructions" }
 ]

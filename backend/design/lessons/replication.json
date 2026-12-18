@@ -36,7 +36,7 @@
       "value": 4,
       "factor": 1.1,
       "unit": "copies",
-      "worked": "A read sees the latest write when the copies it asks and the copies that were written always share at least one: R + W > N. Here 2 + W > 5, so W > 3, and the smallest is **W = 4**. Then a write still works when 1 of the 5 copies is down."
+      "worked": "A read sees the latest write when the copies it asks and the copies that were written always share at least one: $R + W > N$. Here $2 + W > 5$, so $W > 3$, and the smallest is **W = 4**. Then a write still works when 1 of the 5 copies is down."
     },
     {
       "id": "failover",

@@ -153,5 +153,10 @@ as further reading, nothing else of them. Every entry names its concepts
 
 ## Complexity Tracking
 
-None. No new module, table of its own or dependency: the design rides on
-`works`, the review on the tutor's messages.
+None. No new module or table of its own: the design rides on `works`, the
+review on the tutor's messages.
+
+One development dependency, added on 2026-12-18 on Jean's wish: KaTeX 0.19
+renders the formulas of lessons, problems and explainers before the app is
+built, because "20 ms ÷ (1 − busy)" was misread as a plus. Why KaTeX and not
+MathJax: [docu/formulas.md](../../docu/formulas.md).

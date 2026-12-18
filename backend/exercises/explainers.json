@@ -22,5 +22,6 @@
   {"id": "addressing", "concepts": ["addressing", "registers"]},
   {"id": "stack-frame", "concepts": ["asm-stack", "calling-convention"]},
   {"id": "calling-convention", "concepts": ["calling-convention", "registers"]},
-  {"id": "syscall", "concepts": ["syscalls", "registers"]}
+  {"id": "syscall", "concepts": ["syscalls", "registers"]},
+  {"id": "platforms", "concepts": ["registers", "calling-convention", "asm-arithmetic"]}
 ]

@@ -21,4 +21,9 @@
 			</p>
 		{/snippet}
 	</MachineView>
+	{#snippet more()}
+		<p>
+			Other processors, other registers: <a class="font-semibold underline underline-offset-4" href="/explained/platforms">the rules of x86-64, ARM64 and RISC-V beside each other</a>.
+		</p>
+	{/snippet}
 </Explainer>

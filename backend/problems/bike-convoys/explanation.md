@@ -6,5 +6,5 @@ time for those behind. Count the new convoys. Compare the times as
 fractions, `(finish - a) · speed_b` against `(finish - b) · speed_a`,
 so no rounding can join or split riders.
 
-Sorting is O(n log n), the walk O(n). Simulating the ride hour by hour
+Sorting is $O(n \log n)$, the walk $O(n)$. Simulating the ride hour by hour
 is slow and needs fractions of hours anyway.

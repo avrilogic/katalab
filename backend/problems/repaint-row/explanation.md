@@ -5,4 +5,4 @@ While the window needs more than k repaints, move its left end on.
 
 The largest count may stay too high after the left end moves; that is
 harmless, because only a larger count can give a longer answer. Each end
-moves n times: O(n) time, O(26) memory. Trying every stretch costs O(n²).
+moves n times: $O(n)$ time, $O(26)$ memory. Trying every stretch costs $O(n^2)$.

@@ -10,4 +10,4 @@ operation is not `"push"`. The log never pops or asks on an empty
 stack; a weight below 0 is a crate of helium balloons.
 
 Write `stack_log`, which returns the answers to all `"min"` operations,
-in order. Every operation should take O(1) time.
+in order. Every operation should take $O(1)$ time.

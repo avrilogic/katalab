@@ -17,5 +17,5 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 2,000 boxes, at most 40 levels; numbers between -(2^63 - 1) and 2^63 - 1."
+  "limits": "Up to 2,000 boxes, at most 40 levels; numbers between -($2^{63}$ - 1) and $2^{63}$ - 1."
 }

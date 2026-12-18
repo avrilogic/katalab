@@ -28,8 +28,8 @@
   "result": {
     "type": "bool"
   },
-  "limits": "Up to 100,000 groups of 1 to 10 people; 0 ≤ board ≤ 10^6, 1 ≤ ride ≤ 1,000; 1 ≤ capacity ≤ 10^9.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 groups of 1 to 10 people; $0 \\le \\text{board} \\le 10^6$, $1 \\le \\text{ride} \\le 1{,}000$; $1 \\le \\text{capacity} \\le 10^9$.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 2490,
     "python": 1980,

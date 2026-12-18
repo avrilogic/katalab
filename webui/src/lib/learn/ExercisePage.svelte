@@ -24,6 +24,7 @@
 	import Editor from '#lib/learn/Editor.svelte';
 	import { languageNames, learn, nextUnsolved, preferredLanguage, slowWords, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
 	import Markdown from '#lib/learn/Markdown.svelte';
+	import Rich from '#lib/math/Rich.svelte';
 	import Output from '#lib/learn/Output.svelte';
 	import Search from '#lib/learn/Search.svelte';
 	import { actionOf, keysFor, shortcuts, type Action } from '#lib/learn/shortcuts.js';
@@ -449,7 +450,7 @@
 							{/if}
 						{/if}
 					</div>
-					{#if slowWords(r)}<p class="mt-2 text-sm" data-testid="too-slow">{slowWords(r)}</p>{/if}
+					{#if slowWords(r)}<p class="mt-2 text-sm" data-testid="too-slow"><Rich text={slowWords(r)} /></p>{/if}
 					{#if r.trace}
 						{@const t = r.trace}
 						<div class="mt-3 border-t pt-3">

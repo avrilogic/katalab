@@ -5,6 +5,6 @@ heaviest goes alone. Either way one raft is used and the heavy pointer
 moves.
 
 Pairing the heaviest with the lightest is never worse: whoever else
-could join them is at least as heavy. Sorting is O(n log n), the walk
-O(n). Searching the lightest and heaviest left anew for every raft is
-O(n²).
+could join them is at least as heavy. Sorting is $O(n \log n)$, the walk
+$O(n)$. Searching the lightest and heaviest left anew for every raft is
+$O(n^2)$.

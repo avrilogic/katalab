@@ -30,4 +30,9 @@
 			</div>
 		{/snippet}
 	</MachineView>
+	{#snippet more()}
+		<p>
+			All registers, what each is for, and the same on ARM64 and RISC-V: <a class="font-semibold underline underline-offset-4" href="/explained/platforms">the registers and instructions of each platform</a>.
+		</p>
+	{/snippet}
 </Explainer>

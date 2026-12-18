@@ -60,9 +60,41 @@ programs and their choices, `asm-explainers.test.ts` what the texts claim
 the code. The exercises themselves run on the real processor in the runner,
 with the stepper of `webui/src/lib/asm`.
 
+## The reference of registers and instructions
+
+`/explained/platforms` sets x86-64, ARM64 and RISC-V side by side.
+`platforms.ts` says what each register is for. What a compiler can confirm, the
+script asks clang: where the arguments 1 to 8 go, which registers a function
+saves before it uses them (Windows on x86-64 too), and three small functions
+compiled for each. The instructions of the table are
+`examples/arch_ops.<platform>.s`; the assembler has read every one, and their
+sizes are recorded. `platforms.test.ts` holds the lists against that.
+
+## Filters of the overview
+
+`/explained` filters by language, level and topic; the filters combine and stay
+in the address (`?language=asm&level=beginner&tag=registers`, or `area=memory`).
+`filter.ts` holds the rules. Topics are the concepts of
+`backend/exercises/explainers.json` and their areas ([practice.md](practice.md)).
+Language and level stand in `explainers.ts`:
+
+| Level | The page |
+|---|---|
+| beginner | needs no more than the first lessons of a course |
+| intermediate | expects functions, pointers or ownership, or the first patterns |
+| advanced | puts several of these together, or goes below the language |
+
+The languages are those the page shows or explains; Assembly wherever it shows
+machine code. C++ stands beside C where all that the page says about C holds
+there too.
+
+## Formulas
+
+`<Formula tex="n \log n" />` on a page; see [formulas.md](formulas.md).
+
 ## Adding one
 
-1. An entry in `explainers.ts`: question, summary, the rule to remember, tools,
+1. An entry in `explainers.ts`: question, summary, the rule to remember, level, languages, tools,
    the lessons that practise it. Start page, overview, search and the exercise
    pages of these lessons follow from it.
 2. A page `webui/src/routes/explained/<id>/+page.svelte` inside of

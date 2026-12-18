@@ -195,6 +195,49 @@ function onArduino(file) {
 }
 const minute = (file) => valueIn(run(['clang', ...flagsOf('avr'), '-ffreestanding', '-w', '-S', '-emit-llvm', '-o', '-', file]), 'minute');
 
+/** The processors of the page about registers and instructions, and the registers it asks the compiler about. */
+const numbered = (name, from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${name}${from + i}`);
+const x86Registers = ['rax', 'rbx', 'rcx', 'rdx', 'rsi', 'rdi', 'rbp', ...numbered('r', 8, 15)];
+const processors = {
+	x86: { target: 'x86_64-linux-gnu', comment: /#.*/, registers: x86Registers },
+	arm: { target: 'aarch64-linux-gnu', comment: /\/\/.*/, registers: [...numbered('x', 0, 17), ...numbered('x', 19, 28)] },
+	riscv: { target: 'riscv64-linux-gnu', comment: /#.*/, registers: [...numbered('a', 0, 7), ...numbered('t', 0, 6), ...numbered('s', 0, 11)] },
+	// Only for what differs there.
+	windows: { target: 'x86_64-pc-windows-msvc', comment: /#.*/, registers: x86Registers }
+};
+/** A C file for one processor, at a level that keeps a loop a loop. */
+function compiledFor({ target, comment }, file, source) {
+	const intel = target.startsWith('x86') ? ['-masm=intel'] : [];
+	const flags = [`--target=${target}`, '-O1', '-w', '-ffreestanding', '-fno-asynchronous-unwind-tables', '-fomit-frame-pointer', ...intel];
+	return run(['clang', ...flags, '-S', '-o', '-', '-x', 'c', file], false, source)
+		.split('\n')
+		.map((l) => l.replace(comment, '').trimEnd())
+		.filter((l) => /^(?!\.Lfunc)\.?[A-Za-z_]\w*:/.test(l) || /^\s+[a-z]/.test(l))
+		.map((l) => l.replace(/^\s+/, '    ').replace(/\t/g, ' '));
+}
+/** The registers that a function saves before it uses them: those that its caller counts on. */
+function kept(processor) {
+	const source = processor.registers.map((r) => `void use_${r}(void) { __asm__ volatile("" ::: "${r}"); }`).join('\n');
+	const functions = compiledFor(processor, '-', source).join('\n').split(/^use_/m).slice(1);
+	if (functions.length !== processor.registers.length) throw new Error(`${processor.target}: ${functions.length} functions`);
+	return processor.registers.filter((r, i) => new RegExp(`^ .*\\b${r}\\b`, 'm').test(functions[i]));
+}
+/** Where the numbers 1 to 9 go as the arguments of a call; what is missing lies on the stack. */
+function argumentsOf(processor) {
+	const source = `void f(${Array(9).fill('long long').join(', ')});\nvoid g(void) { f(1, 2, 3, 4, 5, 6, 7, 8, 9); }`;
+	const code = compiledFor(processor, '-', source);
+	const moves = code.map((l) => l.match(/^ +(?:mov|li) (\w+), #?(\d)$/)).filter(Boolean);
+	// A register that is stored at once was only on the way to the stack.
+	const passed = moves.filter(([, register]) => !code.some((l) => new RegExp(`^ +(str|sd) ${register.replace('w', '[wx]')},`).test(l)));
+	return passed.sort((a, b) => a[2] - b[2]).map((m) => m[1]);
+}
+/** How many bytes each piece of arch_ops takes, from one label to the next. */
+function opSizes(name, { target }) {
+	run(['clang', `--target=${target}`, '-c', '-o', '/tmp/ops.o', `arch_ops.${name}.s`]);
+	const at = [...run(['readelf', '-sW', '/tmp/ops.o']).matchAll(/: ([0-9a-f]{16}) .* op_(\w+)$/gm)].map((m) => [m[2], parseInt(m[1], 16)]).sort((a, b) => a[1] - b[1]);
+	return Object.fromEntries(at.slice(0, -1).map(([op, from], i) => [op, at[i + 1][1] - from]));
+}
+
 try {
 	const recorded = {
 		tools: {
@@ -286,6 +329,19 @@ try {
 			'rust-ok': rust('owner_ok.rs'),
 			'rust-moved': run(['rustc', '--edition', '2024', '-o', '/tmp/a', 'owner_moved.rs'], true).trimEnd()
 		},
+		processors: Object.fromEntries(
+			Object.entries(processors).map(([name, p]) => [
+				name,
+				{
+					kept: kept(p),
+					arguments: argumentsOf(p),
+					...(name !== 'windows' && {
+						bytes: opSizes(name, p),
+						code: Object.fromEntries(['larger', 'sum', 'call'].map((f) => [f, compiledFor(p, `arch_${f}.c`).join('\n')]))
+					})
+				}
+			])
+		),
 		numbers: {
 			order: { little: bytes('x86_64-linux-gnu'), big: bytes('s390x-linux-gnu') },
 			signed: program('byte.c'),

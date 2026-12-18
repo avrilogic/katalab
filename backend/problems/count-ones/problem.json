@@ -17,5 +17,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "0 ≤ n < 2^62."
+  "limits": "$0 \\le n < 2^{62}$."
 }

@@ -5,5 +5,5 @@ available, ok(i + 1, j). Otherwise pattern[j] must match code[i], and
 ok(i + 1, j + 1) decides. Fill the table from the ends backwards;
 ok(n, m) is true.
 
-O(n · m) time and memory. Trying the choices of every `*` without the
+$O(n \cdot m)$ time and memory. Trying the choices of every `*` without the
 table can take exponential time, for example on many `a*` in a row.

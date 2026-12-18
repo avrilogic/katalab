@@ -16,5 +16,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 to 100,000 different prices between -10^9 and 10^9."
+  "limits": "1 to 100,000 different prices between $-10^9$ and $10^9$."
 }

@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 ballots, each a trail number between 0 and 10^9.",
-  "complexity": "O(n)",
+  "limits": "Up to 100,000 ballots, each a trail number between 0 and $10^9$.",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 250,
     "python": 250,

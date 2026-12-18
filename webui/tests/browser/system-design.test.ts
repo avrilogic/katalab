@@ -62,11 +62,38 @@ describe('a lesson', () => {
 		const estimate = page.locator('[data-testid=check][data-kind=estimate]').first();
 		await estimate.getByRole('textbox').fill('5,000');
 		await estimate.getByRole('button', { name: 'Check' }).click();
-		await estimate.getByTestId('feedback').getByText('0.05 × 20,000').waitFor();
+		await estimate.getByTestId('feedback').getByText('1,000 reads a second').waitFor();
+		expect(await estimate.getByTestId('feedback').locator('.katex').count()).toBeGreaterThan(0);
 
 		await answerAll(page, 'system-design/caching');
 		await page.getByTestId('completion').getByText('The lesson is done.').waitFor();
 		await page.getByRole('link', { name: /^Next:/ }).waitFor();
+	});
+
+	it.each(modes)('shows formulas as formulas, and where an order starts, for %s', async (colorScheme) => {
+		const page = await visitor('/system-design/scale-out', { colorScheme, viewport: { width: 360, height: 740 } });
+		const busy = page.getByTestId('check').filter({ hasText: 'when the server is 90 % busy' });
+		// A fraction with a line, and nothing of LaTeX or a sign for division beside it.
+		await busy.locator('.katex-display .mfrac .frac-line').waitFor();
+		expect(await busy.innerText()).not.toMatch(/\$|÷/);
+		await busy.getByRole('textbox').fill('200');
+		await busy.getByRole('button', { name: 'Check' }).click();
+		await busy.getByTestId('feedback').getByText('200 ms', { exact: true }).waitFor();
+		await busy.scrollIntoViewIfNeeded();
+		await shot(page, `formula-${colorScheme}`);
+		const order = page.locator('[data-testid=check][data-kind=order]');
+		await order.getByText('You start with: one server runs the app and the database.').waitFor();
+		expect(await order.getByTestId('item').count()).toBe(3);
+		await order.scrollIntoViewIfNeeded();
+		await shot(page, `order-${colorScheme}`);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+		expect(await faults(page)).toEqual([]);
+		await page.goto('/algorithms/kth-loudest/python');
+		await page.getByText('Limits.').locator('..').locator('.katex').first().waitFor();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+		await page.goto('/explained/two-pointers');
+		await page.locator('.mfrac').waitFor();
+		expect(await faults(page)).toEqual([]);
 	});
 
 	it('works without the server once loaded, and is noted when the connection is back (SC-004)', async () => {

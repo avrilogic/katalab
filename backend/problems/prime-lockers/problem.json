@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "0 ≤ n ≤ 5,000,000.",
-  "complexity": "O(n log log n)",
+  "limits": "$0 \\le n \\le 5{,}000{,}000$.",
+  "complexity": "$O(n \\log \\log n)$",
   "limits_ms": {
     "rust": 2260,
     "python": 810,

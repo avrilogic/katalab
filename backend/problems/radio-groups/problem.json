@@ -21,5 +21,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 ≤ n ≤ 10,000 hikers and up to 20,000 links; a link may be listed twice."
+  "limits": "$1 \\le n \\le 10{,}000$ hikers and up to 20,000 links; a link may be listed twice."
 }

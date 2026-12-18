@@ -17,8 +17,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 guesses between -10^6 and 10^6.",
-  "complexity": "O(n log n)",
+  "limits": "Up to 100,000 guesses between $-10^6$ and $10^6$.",
+  "complexity": "$O(n \\log n)$",
   "limits_ms": {
     "rust": 950,
     "python": 1100,

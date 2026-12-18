@@ -16,5 +16,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 200 × 200 squares, heights between 0 and 10^6."
+  "limits": "Up to 200 × 200 squares, heights between 0 and $10^6$."
 }

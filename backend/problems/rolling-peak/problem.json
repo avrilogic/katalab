@@ -20,8 +20,8 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 300,000 heights between -10^9 and 10^9; 1 ≤ k ≤ the number of heights.",
-  "complexity": "O(n)",
+  "limits": "Up to 300,000 heights between $-10^9$ and $10^9$; 1 ≤ k ≤ the number of heights.",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 440,
     "python": 1100,

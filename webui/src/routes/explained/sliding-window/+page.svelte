@@ -2,6 +2,7 @@
 	import { longestWithin, parseValues, windowCode } from '#lib/explain/algorithms.js';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
+	import Formula from '#lib/math/Formula.svelte';
 	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
@@ -71,7 +72,7 @@
 	{#snippet more()}
 		<h2 class="mb-2 text-xl font-semibold">Why is it fast?</h2>
 		<p class="max-w-3xl">
-			Every value enters the window once on the right and leaves it at most once on the left, so the work is about 2n, not the n² of trying every
+			Every value enters the window once on the right and leaves it at most once on the left, so the work is about <Formula tex="2n" />, not the <Formula tex="n^2" /> of trying every
 			start and end. It works because the values are not negative: a window that is over the budget only gets worse when it grows, so its left
 			end can safely move on. With negative values a longer window could become cheaper again, and the window would need another idea, such as
 			prefix sums.

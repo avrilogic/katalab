@@ -16,5 +16,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 100,000 carts; each value between -10^9 and 10^9, never 0."
+  "limits": "Up to 100,000 carts; each value between $-10^9$ and $10^9$, never 0."
 }

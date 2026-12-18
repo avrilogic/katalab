@@ -129,5 +129,5 @@
 		<h2 class="text-2xl font-semibold">Explained</h2>
 		<a href="/explained" class="font-semibold underline-offset-4 hover:underline">All {explainers.length} pages</a>
 	</div>
-	<Cards most={3} />
+	<Cards list={explainers.slice(0, 3)} />
 </section>

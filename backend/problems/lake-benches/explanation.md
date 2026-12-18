@@ -5,5 +5,5 @@ So one of them is left out: solve the row without the first bench and the
 row without the last, and take the better. One bench alone is its own
 answer.
 
-Two passes: O(n) time, O(1) memory. Cutting the ring at every bench and
-solving each row costs O(n²).
+Two passes: $O(n)$ time, $O(1)$ memory. Cutting the ring at every bench and
+solving each row costs $O(n^2)$.

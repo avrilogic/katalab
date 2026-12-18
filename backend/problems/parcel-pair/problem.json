@@ -20,5 +20,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 100,000 parcels; weights and limit between -10^9 and 10^9."
+  "limits": "Up to 100,000 parcels; weights and limit between $-10^9$ and $10^9$."
 }

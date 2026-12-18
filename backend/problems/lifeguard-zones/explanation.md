@@ -6,5 +6,5 @@ position: such a zone ends before every later position too, so it is
 never needed again. The top is now the narrowest zone that covers the
 position, or the heap is empty.
 
-Each zone is pushed and popped once: O((n + q) log n) with the sorts.
-Checking every zone for every swimmer is O(n · q).
+Each zone is pushed and popped once: $O((n + q) \log n)$ with the sorts.
+Checking every zone for every swimmer is $O(n \cdot q)$.

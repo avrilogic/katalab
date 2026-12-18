@@ -17,5 +17,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "0 ≤ tiles ≤ 10^18."
+  "limits": "$0 \\le \\text{tiles} \\le 10^{18}$."
 }

@@ -20,8 +20,8 @@
   "result": {
     "type": "int"
   },
-  "limits": "1 to 100,000 crates of 1 to 10^4 kg; 1 ≤ days ≤ the number of crates.",
-  "complexity": "O(n log(sum))",
+  "limits": "1 to 100,000 crates of 1 to $10^4$ kg; 1 ≤ days ≤ the number of crates.",
+  "complexity": "$O(n \\log(\\text{sum}))$",
   "limits_ms": {
     "rust": 590,
     "python": 2990,

@@ -24,7 +24,7 @@
       "value": 2000,
       "factor": 1.5,
       "unit": "requests a second",
-      "worked": "The misses are 100 % − 96 % = 4 %: 0.04 × 50,000 = **2,000 requests a second**. Without the CDN the origin would need to take all 50,000, 25 times as many."
+      "worked": "The misses are $100\\,\\% - 96\\,\\% = 4\\,\\%$: $0.04 \\times 50{,}000 =$ **2,000 requests a second**. Without the CDN the origin would need to take all 50,000, 25 times as many."
     },
     {
       "id": "far",
@@ -33,7 +33,7 @@
       "value": 39,
       "factor": 1.5,
       "unit": "ms",
-      "worked": "A hit takes 15 ms. A miss takes 15 ms to the edge plus 240 ms to the origin: 255 ms. On average 0.9 × 15 + 0.1 × 255 = 13.5 + 25.5 = **39 ms**, against 240 ms without the CDN."
+      "worked": "A hit takes 15 ms. A miss takes 15 ms to the edge plus 240 ms to the origin: 255 ms. On average $0.9 \\times 15 + 0.1 \\times 255 = 13.5 + 25.5 =$ **39 ms**, against 240 ms without the CDN."
     },
     {
       "id": "miss",

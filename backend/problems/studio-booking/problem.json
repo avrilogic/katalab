@@ -20,5 +20,5 @@
   "result": {
     "type": "int[][]"
   },
-  "limits": "Up to 10,000 blocks; 0 ≤ start ≤ end ≤ 10^6 in every block and in the booking."
+  "limits": "Up to 10,000 blocks; $0 \\le \\text{start} \\le \\text{end} \\le 10^6$ in every block and in the booking."
 }

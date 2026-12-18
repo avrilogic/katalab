@@ -17,5 +17,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 2,000 lanterns, at most 40 levels; numbers between -10^6 and 10^6."
+  "limits": "Up to 2,000 lanterns, at most 40 levels; numbers between $-10^6$ and $10^6$."
 }

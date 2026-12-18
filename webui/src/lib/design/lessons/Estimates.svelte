@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
+	import Fraction from '#lib/math/Fraction.svelte';
 	import { choose, chosen } from '#lib/explain/state.js';
 	import { actions, estimate, lines, peaks, sizes, users, years } from './estimates.js';
 
@@ -32,7 +33,7 @@
 				<li class="grid gap-0.5 rounded-xl bg-muted px-3 py-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-3">
 					<span class="text-sm text-muted-foreground">{l.label}</span>
 					<span class="text-sm">
-						<span class="font-mono">{l.sum}</span>
+						<span class="font-mono">{#if l.by}<Fraction top={l.sum} bottom={l.by} />{:else}{l.sum}{/if}</span>
 						<span aria-hidden="true">=</span><span class="sr-only">gives</span>
 						<span class="font-mono font-semibold tabular-nums">{l.result}</span>
 					</span>

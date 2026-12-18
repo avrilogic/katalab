@@ -17,5 +17,5 @@
   "result": {
     "type": "int[]"
   },
-  "limits": "Up to 500 sensors with up to 500 readings each; times between -10^9 and 10^9."
+  "limits": "Up to 500 sensors with up to 500 readings each; times between $-10^9$ and $10^9$."
 }

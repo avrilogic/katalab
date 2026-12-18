@@ -106,8 +106,9 @@ export function count(n: number): string {
 
 export interface Line {
 	label: string;
-	/** The arithmetic, in powers of ten. */
+	/** The arithmetic, in powers of ten; with `by` it is a fraction. */
 	sum: string;
+	by?: string;
 	result: string;
 }
 
@@ -118,8 +119,9 @@ export function lines(i: Input): Line[] {
 		{ label: 'Items a day', sum: `${power(i.users)} users × ${i.actions}`, result: `${power(r.perDay)} (${count(r.perDay)})` },
 		{
 			label: 'Average a second',
-			sum: `${power(r.perDay)} ÷ 10⁵ s`,
-			result: `≈ ${count(r.roughAverage)} (exactly ${count(r.average)} with 86,400 s)`
+			sum: power(r.perDay),
+			by: '10⁵ s',
+			result: `about ${count(r.roughAverage)} (exactly ${count(r.average)} with 86,400 s)`
 		},
 		{ label: 'Peak a second', sum: `${count(r.average)} × ${i.peak}`, result: count(r.peak) },
 		{ label: 'Storage a day', sum: `${power(r.perDay)} × ${bytes(i.bytes)}`, result: bytes(r.bytesPerDay) },

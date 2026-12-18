@@ -16,5 +16,5 @@
   "result": {
     "type": "int"
   },
-  "limits": "Up to 100,000 strokes; 0 ≤ start < end ≤ 10^9."
+  "limits": "Up to 100,000 strokes; $0 \\le \\text{start} < \\text{end} \\le 10^9$."
 }

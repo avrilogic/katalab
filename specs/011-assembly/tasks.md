@@ -30,3 +30,7 @@
 
 - [X] T020 Explainers: registers, stack frame, calling convention, two's complement and flags, addressing, a system call; linked both ways
 - [X] T021 Browser tests, then live
+
+## Added on 2026-12-18 (Jean)
+
+- [X] T022 Reference explainer "Which registers and instructions does each platform have?": x86-64, ARM64 and RISC-V side by side, roles of the registers, common operations, three functions compiled for each; linked from the lessons, the explainers of registers, calls and system calls, and the concept map

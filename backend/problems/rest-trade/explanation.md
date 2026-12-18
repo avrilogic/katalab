@@ -5,4 +5,4 @@ hold = max(hold, free − price) (keep it, or buy if she is free),
 sold = hold + price, free = max(free, sold). The rest day is in the rule
 that a purchase comes only from "free", never straight from "sold".
 
-O(n) time, O(1) memory. Trying every plan of trades is exponential.
+$O(n)$ time, $O(1)$ memory. Trying every plan of trades is exponential.

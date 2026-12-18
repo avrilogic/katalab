@@ -1,6 +1,6 @@
 import { describe, expect, inject, it } from 'vitest';
 import { mailTo, newAddress, newPerson } from '../api/client.js';
-import { browser, code, device, file, open, problems, ready, result, saved, saving, shot, type, visitor, type Person } from './app.js';
+import { browser, code, device, file, open, problems, heading, ready, result, saved, saving, shot, type, visitor, type Person } from './app.js';
 
 const url = inject('url');
 const solution = file('rustlings/01_variables/variables1.solution.rs');
@@ -308,6 +308,8 @@ describe('learning', () => {
 		const visit = async () => {
 			const start = Date.now();
 			await first.goto('/rustlings/variables1');
+			// ready() gives the heading one second; the whole visit is measured below.
+			await heading(first).waitFor();
 			await ready(first, 'variables1');
 			return Date.now() - start;
 		};

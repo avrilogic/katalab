@@ -15,7 +15,7 @@
       "value": 200,
       "factor": 1.25,
       "unit": "requests",
-      "worked": "The client sends 100 requests in the last second of one minute; the window still has room for all of them. One second later a new window starts with a fresh count, and 100 more go through. That is 100 + 100 = **200 requests** in two seconds, twice the limit. A sliding window would refuse the second 100, because 100 already fall into the last minute."
+      "worked": "The client sends 100 requests in the last second of one minute; the window still has room for all of them. One second later a new window starts with a fresh count, and 100 more go through. That is $100 + 100 =$ **200 requests** in two seconds, twice the limit. A sliding window would refuse the second 100, because 100 already fall into the last minute."
     },
     {
       "id": "burst",

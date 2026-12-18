@@ -5,5 +5,5 @@ goal if, for each of the three levels, some kept preset has exactly the
 goal's value there. Merging more presets than needed does no harm, as
 none of the kept ones goes above the goal.
 
-One pass: O(n) time, O(1) memory. Trying every set of presets would cost
-O(2^n).
+One pass: $O(n)$ time, $O(1)$ memory. Trying every set of presets would cost
+$O(2^n)$.

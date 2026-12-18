@@ -4,5 +4,5 @@ its length. Then move on from the block that ends first: it cannot
 overlap anything further in the other list, while the other block
 still might.
 
-Every step moves one pointer: O(n + m) time, O(1) memory. Comparing
-every block with every other one is O(n · m).
+Every step moves one pointer: $O(n + m)$ time, $O(1)$ memory. Comparing
+every block with every other one is $O(n \cdot m)$.

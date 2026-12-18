@@ -18,7 +18,7 @@
     "type": "int"
   },
   "limits": "Up to 100,000 digits; the count is returned modulo 1,000,000,007.",
-  "complexity": "O(n)",
+  "complexity": "$O(n)$",
   "limits_ms": {
     "rust": 250,
     "python": 310,

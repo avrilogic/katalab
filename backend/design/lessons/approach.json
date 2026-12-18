@@ -55,7 +55,7 @@
       "value": 180,
       "factor": 2,
       "unit": "GB",
-      "worked": "A day: 10⁵ × 5 × 10³ B = 5 × 10⁸ B = 0.5 GB.\n\nA year: 0.5 GB × 365 ≈ **180 GB** (exactly 182.5 GB). One database server holds that for years."
+      "worked": "A day: $10^5 \\times 5 \\times 10^3\\,\\text{B} = 5 \\times 10^8\\,\\text{B} = 0.5\\,\\text{GB}$.\n\nA year: $0.5\\,\\text{GB} \\times 365 \\approx$ **180 GB** (exactly 182.5 GB). One database server holds that for years."
     },
     {
       "id": "nonfunctional",
