@@ -10,7 +10,7 @@
 - [X] T006 Check components (choice, order, estimate) with the same rule in TypeScript; completion that retries offline
 - [X] T007 Lesson models and pages: 4 basics, 7 building blocks, each with a pure model and its tests
 - [X] T008 API and browser tests for the scenarios of stories 1 and 2
-- [ ] T009 All checks of CLAUDE.md, then live
+- [X] T009 All checks of CLAUDE.md, then live
 
 ## Step 2: design tasks and the review (stories 3 and 4)
 
@@ -23,4 +23,4 @@
 - [X] T016 Task page: steps beside the canvas, submit, review list, tutor conversation, diagram difference to take over, rubric and example without the tutor
 - [X] T017 Admin: weight of a review in the tutor settings
 - [X] T018 API and browser tests for the scenarios of stories 3 and 4
-- [ ] T019 All checks of CLAUDE.md, then live
+- [X] T019 All checks of CLAUDE.md, then live (a3c830d, 2026-12-18, steps 1 and 2 together)
