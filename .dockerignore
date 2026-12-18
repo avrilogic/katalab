@@ -16,3 +16,6 @@ webui/.svelte-kit
 !backend/problems/**/*.md
 # The legal texts are served from the image.
 !legal/*.md
+# And those of system design and assembly (specs 010, 011).
+!backend/design/**/*.md
+!backend/asm/**/*.md
