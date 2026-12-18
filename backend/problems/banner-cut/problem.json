@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "minimum window substring (sliding window)",
   "concepts": [
+    "sliding-window",
     "strings",
     "collections"
   ],

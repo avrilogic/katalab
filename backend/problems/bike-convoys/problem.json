@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "car fleet (sorting and a monotonic stack)",
   "concepts": [
+    "stack",
     "collections",
     "numbers"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "partition equal subset sum (subset sum)",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "even_loads",

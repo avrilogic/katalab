@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "minimum cost to connect ropes (min-heap)",
   "concepts": [
+    "priority-queue",
     "collections",
     "generics-traits"
   ],

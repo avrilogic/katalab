@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "search in a rotated sorted array",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "find_seat",

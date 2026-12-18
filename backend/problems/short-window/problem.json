@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "minimum size subarray sum",
   "concepts": [
+    "sliding-window",
     "collections"
   ],
   "function": "shortest_shift",

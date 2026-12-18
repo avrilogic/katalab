@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "remove duplicates from a sorted list",
   "concepts": [
+    "linked-list",
     "pointers",
     "heap"
   ],

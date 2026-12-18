@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "last stone weight (max-heap)",
   "concepts": [
+    "priority-queue",
     "collections"
   ],
   "function": "last_block",

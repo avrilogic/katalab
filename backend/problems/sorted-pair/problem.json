@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "two sum on a sorted array (two pointers)",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "sorted_pair",

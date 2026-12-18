@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "reverse linked list",
   "concepts": [
+    "linked-list",
     "pointers",
     "ownership"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "trapping rain water (two pointers)",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "trapped_water",

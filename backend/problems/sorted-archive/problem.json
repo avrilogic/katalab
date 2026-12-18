@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "validate binary search tree",
   "concepts": [
+    "trees",
     "structs-enums",
     "numbers"
   ],

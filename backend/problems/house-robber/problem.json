@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "house robber",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "best_route",

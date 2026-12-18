@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "single number II (bit counting modulo 3)",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "numbers"
   ],

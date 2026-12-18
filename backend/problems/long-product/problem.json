@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "multiply strings",
   "concepts": [
+    "math-geometry",
     "strings",
     "numbers"
   ],

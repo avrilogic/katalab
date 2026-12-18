@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "number of distinct substrings (suffix trie)",
   "concepts": [
+    "tries",
     "strings",
     "collections"
   ],

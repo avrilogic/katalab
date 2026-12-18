@@ -25,6 +25,16 @@ type Service struct {
 	// Languages may be nil. It names the languages the runners check now;
 	// a problem is offered in those only.
 	Languages func(ctx context.Context) []string
+	// Completed may be nil. It is told when a lesson or a design task is
+	// done for the first time, which counts like a passed run elsewhere.
+	Completed func(ctx context.Context, actor kernel.Actor, id string)
+}
+
+// completed passes a first completion on.
+func (s *Service) completed(ctx context.Context, actor kernel.Actor, id string, err error) {
+	if err == nil && s.Completed != nil {
+		s.Completed(ctx, actor, id)
+	}
 }
 
 // available filters the languages of a problem by what the runners check.
@@ -209,6 +219,7 @@ func (s *Service) CompleteLesson(ctx context.Context, actor kernel.Actor, id str
 			return w, err
 		}
 		if w, err = s.saved(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+			s.completed(ctx, actor, id, err)
 			return w, err
 		}
 	}
@@ -237,6 +248,7 @@ func (s *Service) TickDesign(ctx context.Context, actor kernel.Actor, id string)
 			return w, err
 		}
 		if w, err = s.saved(ctx, actor, w); !kernel.Is(err, kernel.Conflict) || try == 4 {
+			s.completed(ctx, actor, id, err)
 			return w, err
 		}
 	}

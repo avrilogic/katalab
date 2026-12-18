@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "same tree",
   "concepts": [
+    "trees",
     "structs-enums"
   ],
   "function": "same_tree",

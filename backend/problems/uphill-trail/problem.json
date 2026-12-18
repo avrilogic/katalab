@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "longest increasing path in a matrix (DFS with memo)",
   "concepts": [
+    "dp-2d",
     "collections"
   ],
   "function": "longest_trail",

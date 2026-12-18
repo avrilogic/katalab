@@ -249,3 +249,42 @@ func TestProfileKey(t *testing.T) {
 		t.Error("importance did not change the key")
 	}
 }
+
+// Problems and system design are in no language of the profile: they fit
+// every one, take their own minutes and are not brought back for reviews.
+func TestEntriesInAnyLanguage(t *testing.T) {
+	named := append(slices.Clone(named), Concept{"graphs", "Graphs", "algorithms"})
+	any := []Exercise{
+		{ID: "algorithms/maze", Course: "algorithms", CourseName: "Algorithms", Minutes: 15, NoReview: true, Concepts: []string{"graphs"}},
+	}
+	p := Fresh()
+	p.Language = C
+	c := Choice{Profile: p, Concepts: named, Exercises: append(slices.Clone(shelf), any...), Explainers: pages}
+	list := Candidates(c)
+	i := slices.IndexFunc(list, func(e Entry) bool { return e.Target == "algorithms/maze" })
+	if i < 0 || list[i].Minutes != 15 || list[i].Reason != "A good place to start in Algorithms." {
+		t.Fatalf("problem for a C profile: %v", targets(list))
+	}
+	// The chosen language comes first; any language only after it, unless
+	// nothing else matters.
+	if list[0].Target != "c/decl" {
+		t.Errorf("start: %v", targets(list))
+	}
+	c.Profile.Importance = map[string]int{"basics": 0, "memory": 0, "concurrency": 0, "algorithms": Very}
+	if got := targets(Pick(Candidates(c), 20, nil)); len(got) == 0 || got[0] != "algorithms/maze" {
+		t.Errorf("only algorithms matter: %v", got)
+	}
+	c.Profile = p
+	// Solved long ago: no review for it.
+	solved := map[string]bool{"algorithms/maze": true}
+	at := map[string]time.Time{"algorithms/maze": start}
+	h := &history{at: start}
+	h.add("algorithms/maze", RunPassed)
+	tags := map[string][]Tag{"algorithms/maze": {{"graphs", true}}}
+	c.Solved = solved
+	c.Reviews = Reviews(Facts{Actions: h.actions, Solved: at, Tags: tags, Concepts: named})
+	c.Now = start.AddDate(0, 2, 0)
+	if slices.ContainsFunc(Candidates(c), func(e Entry) bool { return e.Why == Again }) {
+		t.Error("a problem came back for a review")
+	}
+}

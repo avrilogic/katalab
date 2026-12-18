@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "best time to buy and sell a stock with cooldown (state machine DP)",
   "concepts": [
+    "dp-2d",
     "collections"
   ],
   "function": "best_with_rest",

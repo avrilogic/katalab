@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "boats to save people (sorting and two pointers)",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "fewest_rafts",

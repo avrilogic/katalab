@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "interval list intersections (two pointers)",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "shared_minutes",

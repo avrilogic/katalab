@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "number of closed islands (flood fill from the border)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "inner_islets",

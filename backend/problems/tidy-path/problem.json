@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "simplify path (stack of directory names)",
   "concepts": [
+    "stack",
     "strings",
     "collections"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "regular expression matching ('.' and '*')",
   "concepts": [
+    "dp-2d",
     "strings",
     "collections"
   ],

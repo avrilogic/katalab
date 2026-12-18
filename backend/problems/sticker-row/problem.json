@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "candy (two passes)",
   "concepts": [
+    "greedy",
     "collections"
   ],
   "function": "fewest_stickers",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "min cost to connect all points (Prim's minimum spanning tree)",
   "concepts": [
+    "advanced-graphs",
     "collections",
     "numbers"
   ],

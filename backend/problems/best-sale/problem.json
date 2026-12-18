@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "best time to buy and sell a stock",
   "concepts": [
+    "sliding-window",
     "collections"
   ],
   "function": "best_profit",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "daily temperatures (monotonic stack)",
   "concepts": [
+    "stack",
     "collections"
   ],
   "function": "days_until_warmer",

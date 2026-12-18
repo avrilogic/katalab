@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "word search (backtracking on a grid)",
   "concepts": [
+    "backtracking",
     "strings",
     "collections"
   ],

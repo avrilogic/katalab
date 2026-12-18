@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "longest increasing subsequence (patience sorting)",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "longest_rise",

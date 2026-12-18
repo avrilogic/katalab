@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "remove the n-th node from the end",
   "concepts": [
+    "linked-list",
     "pointers"
   ],
   "function": "drop_from_end",

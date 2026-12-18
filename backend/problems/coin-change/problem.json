@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "coin change (fewest coins)",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "fewest_coins",

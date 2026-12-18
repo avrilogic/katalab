@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "reorder list (middle, reverse, merge)",
   "concepts": [
+    "linked-list",
     "pointers"
   ],
   "function": "alternate_ends",

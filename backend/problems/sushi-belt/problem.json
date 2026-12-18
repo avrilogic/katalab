@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "find minimum in a rotated sorted array (binary search)",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "cheapest_plate",

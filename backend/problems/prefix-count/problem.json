@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "implement a trie (prefix tree)",
   "concepts": [
+    "tries",
     "structs-enums",
     "collections"
   ],

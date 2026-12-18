@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "min stack (stack of minimums)",
   "concepts": [
+    "stack",
     "collections",
     "strings"
   ],

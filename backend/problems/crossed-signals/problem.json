@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "interleaving strings",
   "concepts": [
+    "dp-2d",
     "strings",
     "collections"
   ],

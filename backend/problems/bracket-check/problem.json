@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "valid parentheses (stack)",
   "concepts": [
+    "stack",
     "strings",
     "collections"
   ],

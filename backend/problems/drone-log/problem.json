@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "reconstruct itinerary (Eulerian path, Hierholzer)",
   "concepts": [
+    "advanced-graphs",
     "strings",
     "collections"
   ],

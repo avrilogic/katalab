@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "maximum depth of a binary tree",
   "concepts": [
+    "trees",
     "structs-enums",
     "smart-pointers"
   ],

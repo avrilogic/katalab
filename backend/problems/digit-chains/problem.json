@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "add two numbers stored as linked lists",
   "concepts": [
+    "linked-list",
     "pointers",
     "heap"
   ],

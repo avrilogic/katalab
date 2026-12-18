@@ -11,10 +11,10 @@
   {"id": "deadlock", "concepts": ["threads"]},
   {"id": "linking", "concepts": ["linkage", "macros", "modules"]},
   {"id": "embedded", "concepts": ["bits", "undefined-behaviour", "memory-layout"]},
-  {"id": "two-pointers", "concepts": ["collections", "control-flow"]},
-  {"id": "sliding-window", "concepts": ["collections", "control-flow"]},
-  {"id": "binary-search", "concepts": ["collections", "control-flow"]},
-  {"id": "heap", "concepts": ["collections"]},
-  {"id": "graph-search", "concepts": ["collections"]},
-  {"id": "dp-table", "concepts": ["collections"]}
+  {"id": "two-pointers", "concepts": ["two-pointers", "sliding-window", "collections"]},
+  {"id": "sliding-window", "concepts": ["sliding-window", "two-pointers", "collections"]},
+  {"id": "binary-search", "concepts": ["binary-search", "collections"]},
+  {"id": "heap", "concepts": ["priority-queue", "advanced-graphs", "intervals"]},
+  {"id": "graph-search", "concepts": ["graphs", "advanced-graphs", "trees"]},
+  {"id": "dp-table", "concepts": ["dp-1d", "dp-2d"]}
 ]

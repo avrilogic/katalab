@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "3sum (sorting and two pointers)",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "neutral_trios",

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "remove duplicates from sorted array (two pointers)",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "distinct_codes",

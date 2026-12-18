@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "subarray sum equals k (prefix sums and hash map)",
   "concepts": [
+    "arrays-hashing",
     "collections"
   ],
   "function": "count_stretches",

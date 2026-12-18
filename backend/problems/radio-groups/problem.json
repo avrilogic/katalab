@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "number of connected components in an undirected graph (union-find)",
   "concepts": [
+    "graphs",
     "collections",
     "structs-enums"
   ],

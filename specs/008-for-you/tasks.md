@@ -37,3 +37,10 @@
 - [X] T026 Pages: review mode of the exercise page, tutor and streak on For You, streak switch on the account page
 - [X] T027 API tests for every acceptance scenario of stories 5 to 7; browser tests
 - [X] T028 Privacy draft: the concept map goes to the tutor's provider when the learner asks it on For You
+
+## Step 4: algorithms and system design (after specs 009 and 010)
+
+- [X] T029 Concepts of the area *Algorithms*, one per pattern; the 150 problems with the pattern as main concept; the explainers of the patterns tagged with them
+- [X] T030 The practice catalogue knows problems (one per problem, any language) and the lessons and tasks of system design, with minutes of their own and no reviews yet
+- [X] T031 A lesson or a design task done, and a full design review, count like a passed run; a run in one language counts for the problem
+- [X] T032 The first list: courses of the chosen language first, those in any language after them; rule, catalogue and API tests

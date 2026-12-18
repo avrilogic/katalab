@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "add and search words with wildcards (trie)",
   "concepts": [
+    "tries",
     "strings",
     "structs-enums"
   ],

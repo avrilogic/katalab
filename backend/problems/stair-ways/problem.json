@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "climbing stairs (Fibonacci)",
   "concepts": [
+    "dp-1d",
     "functions",
     "numbers"
   ],

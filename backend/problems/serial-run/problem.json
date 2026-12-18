@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "longest consecutive sequence (hash set)",
   "concepts": [
+    "arrays-hashing",
     "collections"
   ],
   "function": "longest_run",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "sum of two integers without + or −",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "numbers"
   ],

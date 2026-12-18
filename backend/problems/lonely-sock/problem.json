@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "single number (xor)",
   "concepts": [
+    "bit-manipulation",
     "bits"
   ],
   "function": "lonely_sock",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "merge k sorted lists (min-heap)",
   "concepts": [
+    "priority-queue",
     "collections",
     "generics-traits"
   ],

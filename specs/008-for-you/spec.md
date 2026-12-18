@@ -249,3 +249,4 @@ Each step can go live by itself.
 - Placement test at the start that sets levels at once.
 - Comparison with others, leaderboards, teams.
 - Exercises that the tutor writes for a weak concept.
+- Reviews of problems and of system design: a review mode on their pages.

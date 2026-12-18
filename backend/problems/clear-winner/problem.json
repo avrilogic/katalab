@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "majority element (Boyer-Moore voting)",
   "concepts": [
+    "arrays-hashing",
     "collections",
     "control-flow"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "integer square root (sqrt(x), binary search)",
   "concepts": [
+    "binary-search",
     "numbers",
     "control-flow"
   ],

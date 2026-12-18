@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "longest repeating character replacement (sliding window)",
   "concepts": [
+    "sliding-window",
     "strings",
     "collections"
   ],

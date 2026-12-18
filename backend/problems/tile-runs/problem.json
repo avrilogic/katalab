@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "hand of straights (greedy from the smallest)",
   "concepts": [
+    "greedy",
     "collections"
   ],
   "function": "all_in_runs",

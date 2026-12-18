@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "permutations (backtracking)",
   "concepts": [
+    "backtracking",
     "strings",
     "collections"
   ],

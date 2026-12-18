@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "Pacific Atlantic water flow (search from the borders)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "both_rivers",

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "merge two sorted lists",
   "concepts": [
+    "linked-list",
     "pointers",
     "ownership"
   ],

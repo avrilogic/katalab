@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "find the median of a data stream (two heaps)",
   "concepts": [
+    "priority-queue",
     "collections",
     "generics-traits"
   ],

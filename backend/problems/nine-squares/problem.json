@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "sudoku solver (backtracking)",
   "concepts": [
+    "backtracking",
     "collections",
     "bits"
   ],

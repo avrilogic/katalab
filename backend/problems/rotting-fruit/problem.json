@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "rotting oranges (multi-source BFS)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "minutes_to_mould",

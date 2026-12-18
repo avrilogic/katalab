@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "maximum sum of a fixed-size window (sliding window)",
   "concepts": [
+    "sliding-window",
     "collections"
   ],
   "function": "best_days",

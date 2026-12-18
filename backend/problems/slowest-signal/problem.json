@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "network delay time (Dijkstra)",
   "concepts": [
+    "advanced-graphs",
     "collections",
     "structs-enums"
   ],

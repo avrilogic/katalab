@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "evaluate reverse Polish notation",
   "concepts": [
+    "stack",
     "strings",
     "collections"
   ],

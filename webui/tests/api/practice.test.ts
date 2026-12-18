@@ -198,7 +198,9 @@ describe("today's list", () => {
 		const basics = new Set(concepts.filter((c) => c.areaId === 'basics').map((c) => c.id));
 		for (const e of after.entries) {
 			expect(basics.has(e.concepts[0]!), `${e.target} is of the basics`).toBe(false);
-			if (e.kind === TodayKind.EXERCISE) expect(e.target.startsWith('rustlings/'), e.target).toBe(true);
+			// Rust, or a course in any language: algorithms and system design.
+			if (e.kind === TodayKind.EXERCISE) expect(/^(rustlings|algorithms|system-design)\//.test(e.target), e.target).toBe(true);
+			expect(e.target.startsWith('clings/'), e.target).toBe(false);
 		}
 	});
 
@@ -342,3 +344,57 @@ async function checkReview(b: Browser, exerciseId: string, source: string, revie
 		if (event.case === 'result') return event.value.verdict;
 	}
 }
+
+describe('algorithms and system design', () => {
+	const problem = (path: string) => readFileSync(new URL(`../../../backend/problems/${path}`, import.meta.url), 'utf8');
+
+	it('have areas of their own for the sliders, and every problem, lesson and task a main concept there', async () => {
+		const { areas, concepts, all } = await catalogue(new Browser());
+		const area = new Map(concepts.map((c) => [c.id, c.areaId]));
+		expect(areas.map((a) => a.id)).toEqual(expect.arrayContaining(['algorithms', 'design']));
+		const problems = all.filter((e) => e.course === 'algorithms');
+		const design = all.filter((e) => e.course === 'system-design');
+		expect([problems.length, design.length]).toEqual([150, 15]);
+		for (const e of problems) expect(area.get(e.concepts[0]!), e.id).toBe('algorithms');
+		for (const e of design) expect(area.get(e.concepts[0]!), e.id).toBe('design');
+		expect(problems.find((e) => e.id === 'algorithms/anagram-tags')!.concepts[0]).toBe('arrays-hashing');
+	});
+
+	it('count on the concept map and tick entries of today, whatever language a problem is solved in', async () => {
+		const me = (await newPerson()).browser;
+		await me.practice.saveProfile({
+			profile: { importance: { basics: 0, memory: 0, errors: 0, concurrency: 0, types: 0, lowlevel: 0, algorithms: 4, design: 2 }, minutes: 40, language: 'c', streak: true },
+			version: 0n
+		});
+		let t = (await me.practice.getToday({ day: today() })).today!;
+		const exercises = t.entries.filter((e) => e.kind === TodayKind.EXERCISE);
+		expect(exercises.length).toBeGreaterThan(0);
+		for (const e of exercises) expect(/^(algorithms|system-design)\//.test(e.target), e.target).toBe(true);
+		const first = t.entries.find((e) => e.target.startsWith('algorithms/'))!;
+		expect(first).toMatchObject({ why: TodayWhy.START, minutes: expect.any(Number) });
+		expect(first.minutes).toBeGreaterThanOrEqual(10);
+
+		// Solved in Python, though the profile says C: it counts for the problem.
+		const id = first.target.split('/')[1]!;
+		let verdict: RunVerdict | undefined;
+		for await (const { event } of me.runs.checkSolution({ exerciseId: `${first.target}/python`, source: problem(`${id}/solution.py`), submit: true })) {
+			if (event.case === 'result') verdict = event.value.verdict;
+		}
+		expect(verdict).toBe(RunVerdict.SOLVED);
+		t = (await me.practice.getToday({ day: today() })).today!;
+		expect(t.entries.find((e) => e.target === first.target)!.state).toBe(TodayState.DONE);
+		let map = await me.practice.getConceptMap({});
+		const level = map.levels.find((l) => l.conceptId === first.concepts[0])!;
+		expect(level.value).toBe(1);
+		expect(level.reasons.join(' ')).toContain('first try');
+
+		// A lesson done counts like a run that passed.
+		const lesson = 'system-design/caching';
+		const checks = (await me.courses.getExercise({ id: lesson })).exercise!.lesson!.checks;
+		await me.courses.completeLesson({ exerciseId: lesson, answers: checks.map((c) => ({ checkId: c.id, choice: c.correct, order: c.items.map((_, i) => i), number: c.value })) });
+		map = await me.practice.getConceptMap({});
+		const caching = map.levels.find((l) => l.conceptId === 'caching')!;
+		expect(caching.value).toBe(1);
+		expect(caching.reasons.join(' ')).not.toContain('before KataLab counted');
+	});
+});

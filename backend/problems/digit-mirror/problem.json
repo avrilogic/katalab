@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "reverse integer (32-bit overflow)",
   "concepts": [
+    "bit-manipulation",
     "numbers",
     "control-flow"
   ],

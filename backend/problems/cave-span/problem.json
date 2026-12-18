@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "diameter of a binary tree",
   "concepts": [
+    "trees",
     "structs-enums",
     "smart-pointers"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "maximum subarray (Kadane)",
   "concepts": [
+    "greedy",
     "numbers",
     "collections"
   ],

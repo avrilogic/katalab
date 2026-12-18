@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "k-th smallest element in a binary search tree",
   "concepts": [
+    "trees",
     "structs-enums",
     "collections"
   ],

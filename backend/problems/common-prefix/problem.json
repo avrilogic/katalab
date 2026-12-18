@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "longest common prefix",
   "concepts": [
+    "tries",
     "strings"
   ],
   "function": "shared_prefix",

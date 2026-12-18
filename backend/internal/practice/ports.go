@@ -39,6 +39,10 @@ type Catalogue interface {
 	Tags() map[string][]Tag
 	// Exists tells whether there is such an exercise, tagged or not.
 	Exists(exercise string) bool
+	// CountsFor returns the exercise that work on this one counts for on the
+	// map: a problem in one language counts for the problem, everything else
+	// for itself.
+	CountsFor(exercise string) string
 	// Areas returns the ids of the areas that have concepts.
 	Areas() []string
 	// Exercises returns every exercise in the order of its course.

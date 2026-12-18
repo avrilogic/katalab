@@ -92,6 +92,12 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 		runners = append(runners, runrpc.NewRunner(url, cfg.RunnerToken))
 	}
 	practise := &practice.Service{Store: practicepg.NewStore(db), Catalogue: practicecatalogue.Embedded(), Progress: progress{courses}, Now: now}
+	// A lesson or design task done counts on the map like a passed run.
+	courses.Completed = func(ctx context.Context, actor kernel.Actor, id string) {
+		if err := practise.Ran(ctx, actor, id, true); err != nil {
+			slog.Error("noting a completion for the concept map", "err", err)
+		}
+	}
 	checks := run.New(catalogue.Embedded(), recorder{courses, practise}, runners, now)
 	courses.Languages = checks.Languages
 	checks.Harness = harness.Writer{}
@@ -105,6 +111,9 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	// A review that covers every must-have completes a design task; where the
 	// tutor cannot review, the learner's own tick does (spec 010).
 	ask.Reviewed = func(ctx context.Context, actor kernel.Actor, exercise string) error {
+		if err := practise.Ran(ctx, actor, exercise, true); err != nil {
+			slog.Error("noting a review for the concept map", "err", err)
+		}
 		return courses.Solved(ctx, actor, exercise)
 	}
 	courses.CanReview = ask.CanReview

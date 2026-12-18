@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "partition labels (greedy by last occurrence)",
   "concepts": [
+    "greedy",
     "strings",
     "collections"
   ],

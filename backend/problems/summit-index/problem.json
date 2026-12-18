@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "peak index in a mountain array (binary search)",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "summit_index",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "set matrix zeroes",
   "concepts": [
+    "math-geometry",
     "collections",
     "control-flow"
   ],

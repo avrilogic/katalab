@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "minimum interval to include each query (sweep with a heap)",
   "concepts": [
+    "intervals",
     "collections",
     "generics-traits"
   ],

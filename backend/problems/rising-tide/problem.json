@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "swim in rising water (Dijkstra on the highest step)",
   "concepts": [
+    "advanced-graphs",
     "collections",
     "generics-traits"
   ],

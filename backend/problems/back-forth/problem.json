@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "target sum (counting sign choices)",
   "concepts": [
+    "dp-2d",
     "collections"
   ],
   "function": "count_endings",

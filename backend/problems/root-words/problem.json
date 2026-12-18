@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "replace words (trie of roots)",
   "concepts": [
+    "tries",
     "strings",
     "structs-enums"
   ],

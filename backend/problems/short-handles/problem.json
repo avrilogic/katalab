@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "shortest unique prefix (trie with counts)",
   "concepts": [
+    "tries",
     "strings",
     "structs-enums"
   ],

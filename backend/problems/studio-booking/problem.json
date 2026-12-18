@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "insert interval",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "add_booking",

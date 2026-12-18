@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "top k frequent elements",
   "concepts": [
+    "priority-queue",
     "collections"
   ],
   "function": "most_requested",

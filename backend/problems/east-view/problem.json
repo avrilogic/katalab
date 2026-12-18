@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "binary tree right side view",
   "concepts": [
+    "trees",
     "collections",
     "structs-enums"
   ],

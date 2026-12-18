@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "subsets with a given sum (backtracking)",
   "concepts": [
+    "backtracking",
     "functions",
     "collections"
   ],

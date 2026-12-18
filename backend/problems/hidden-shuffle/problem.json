@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "permutation in string (sliding window)",
   "concepts": [
+    "sliding-window",
     "strings",
     "collections"
   ],

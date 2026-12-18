@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "k-th smallest element of two sorted arrays (median of two sorted arrays, binary search)",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "kth_fastest",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "asteroid collision (stack)",
   "concepts": [
+    "stack",
     "collections"
   ],
   "function": "remaining_carts",

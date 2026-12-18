@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "binary tree maximum path sum",
   "concepts": [
+    "trees",
     "structs-enums",
     "numbers"
   ],

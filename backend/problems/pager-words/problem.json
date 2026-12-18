@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "letter combinations of a phone number (backtracking)",
   "concepts": [
+    "backtracking",
     "strings",
     "collections"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "course schedule (cycle detection, topological order)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "can_plan",

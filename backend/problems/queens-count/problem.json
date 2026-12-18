@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "n-queens (counting)",
   "concepts": [
+    "backtracking",
     "functions",
     "control-flow"
   ],

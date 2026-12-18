@@ -13,6 +13,17 @@ streak ([plan](../specs/008-for-you/plan.md)).
 | `backend/exercises/tags/<course>.json` | exercise (its id within the course) → one to three concepts, the main one first |
 | `backend/exercises/explainers.json` | the concepts of each explainer of `webui/src/lib/explain/explainers.ts`; a unit test keeps the two lists equal |
 
+The algorithms course and the system design course name their concepts in
+their own files: `backend/problems/<id>/problem.json` (the main concept is
+the pattern's, in the area *Algorithms*; the others are side tags) and the
+lessons and tasks in `backend/design`. The concept map counts a problem once,
+whatever language it is solved in: runs of `algorithms/<id>/<language>` count
+for `algorithms/<id>` (`Catalogue.CountsFor`). A lesson or a design task done
+counts like a run that passed at the first try. Both courses are in no
+language, so they fit every choice of language; they come after the courses
+of that language in the first list. They are not brought back for reviews
+yet: their pages have no review mode.
+
 The tag files are outside the course folders on purpose: `scripts/exercises.py`
 writes those anew. A new exercise without tags fails the test of the
 `exercises` package; a whole course without a tag file loads and simply stays

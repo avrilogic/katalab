@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "distinct subsequences",
   "concepts": [
+    "dp-2d",
     "strings",
     "numbers"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "merge intervals",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "painted_length",

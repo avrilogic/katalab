@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"katalab/internal/kernel"
 )
@@ -56,6 +57,30 @@ func (s *Service) Reset(ctx context.Context, actor kernel.Actor, concept string)
 	return s.record(ctx, actor, Action{Kind: Reset, Concept: concept})
 }
 
+// counted moves actions and solutions to the exercises they count for: a
+// problem solved in two languages is one problem, solved when it was solved
+// first. The stored actions keep what was run.
+func (s *Service) counted(actions []Action, solved map[string]time.Time) ([]Action, map[string]time.Time) {
+	out := make([]Action, len(actions))
+	for i, a := range actions {
+		if a.Exercise != "" {
+			a.Exercise = s.Catalogue.CountsFor(a.Exercise)
+		}
+		if a.For != "" {
+			a.For = s.Catalogue.CountsFor(a.For)
+		}
+		out[i] = a
+	}
+	at := make(map[string]time.Time, len(solved))
+	for id, t := range solved {
+		id = s.Catalogue.CountsFor(id)
+		if old, ok := at[id]; !ok || t.Before(old) {
+			at[id] = t
+		}
+	}
+	return out, at
+}
+
 // Overview is the concept map of a member.
 type Overview struct {
 	Levels []Level
@@ -85,6 +110,7 @@ func (s *Service) Map(ctx context.Context, actor kernel.Actor) (Overview, error)
 		return Overview{}, err
 	}
 	concepts := s.Catalogue.Concepts()
+	actions, solved = s.counted(actions, solved)
 	levels := Map(Facts{Actions: actions, Solved: solved, Tags: s.Catalogue.Tags(), Concepts: concepts, Intervals: intervals}, s.Now())
 	return Overview{Levels: levels, Gains: Gains(levels, concepts, profile.Importance)}, nil
 }
@@ -136,6 +162,7 @@ func (s *Service) choice(ctx context.Context, actor kernel.Actor) (Choice, []Act
 		return Choice{}, nil, err
 	}
 	concepts := s.Catalogue.Concepts()
+	actions, at = s.counted(actions, at)
 	solved := make(map[string]bool, len(at))
 	for id := range at {
 		solved[id] = true

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "squares of a sorted array (two pointers)",
   "concepts": [
+    "two-pointers",
     "collections",
     "numbers"
   ],

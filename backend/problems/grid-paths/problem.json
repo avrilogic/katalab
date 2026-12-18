@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "unique paths with obstacles",
   "concepts": [
+    "dp-2d",
     "collections"
   ],
   "function": "grid_paths",

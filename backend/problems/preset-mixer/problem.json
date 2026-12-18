@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "merge triplets to form a target (greedy filter)",
   "concepts": [
+    "greedy",
     "collections"
   ],
   "function": "can_reach",

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "happy number (cycle detection)",
   "concepts": [
+    "math-geometry",
     "numbers",
     "control-flow"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "capacity to ship packages within d days (binary search on the answer)",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "smallest_load",

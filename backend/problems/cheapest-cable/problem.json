@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "minimum spanning tree (Kruskal with union-find)",
   "concepts": [
+    "advanced-graphs",
     "collections",
     "structs-enums"
   ],

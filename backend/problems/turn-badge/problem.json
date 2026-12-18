@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "rotate image (matrix)",
   "concepts": [
+    "math-geometry",
     "collections",
     "control-flow"
   ],

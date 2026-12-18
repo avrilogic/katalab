@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "count primes (sieve of Eratosthenes)",
   "concepts": [
+    "math-geometry",
     "numbers",
     "collections"
   ],

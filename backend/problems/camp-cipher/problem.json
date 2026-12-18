@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "decode ways",
   "concepts": [
+    "dp-1d",
     "strings",
     "numbers"
   ],

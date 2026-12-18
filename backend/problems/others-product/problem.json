@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "product of array except self (prefix and suffix products)",
   "concepts": [
+    "arrays-hashing",
     "collections"
   ],
   "function": "best_bypass",

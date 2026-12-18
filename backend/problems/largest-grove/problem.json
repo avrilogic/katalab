@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "max area of island (flood fill)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "largest_grove",

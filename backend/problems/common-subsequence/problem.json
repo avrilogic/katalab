@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "longest common subsequence",
   "concepts": [
+    "dp-2d",
     "strings",
     "collections"
   ],

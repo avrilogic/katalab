@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "balanced binary tree",
   "concepts": [
+    "trees",
     "structs-enums",
     "option"
   ],

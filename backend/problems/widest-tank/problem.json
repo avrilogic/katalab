@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "container with most water",
   "concepts": [
+    "two-pointers",
     "collections"
   ],
   "function": "widest_tank",

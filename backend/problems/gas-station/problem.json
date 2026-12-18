@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "gas station",
   "concepts": [
+    "greedy",
     "collections"
   ],
   "function": "start_station",

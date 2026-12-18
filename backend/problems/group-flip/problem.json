@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "reverse nodes in k-group",
   "concepts": [
+    "linked-list",
     "pointers",
     "ownership"
   ],

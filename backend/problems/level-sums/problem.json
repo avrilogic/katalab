@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "binary tree level order traversal",
   "concepts": [
+    "trees",
     "collections",
     "structs-enums"
   ],

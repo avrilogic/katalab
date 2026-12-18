@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "car pooling (sweep line)",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "seats_enough",

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "number of islands (flood fill)",
   "concepts": [
+    "graphs",
     "collections"
   ],
   "function": "count_islands",

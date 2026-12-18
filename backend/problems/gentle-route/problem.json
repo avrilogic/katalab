@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "path with minimum effort (Dijkstra on the largest step)",
   "concepts": [
+    "advanced-graphs",
     "collections",
     "generics-traits"
   ],

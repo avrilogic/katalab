@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "edit distance (Levenshtein)",
   "concepts": [
+    "dp-2d",
     "strings",
     "collections"
   ],

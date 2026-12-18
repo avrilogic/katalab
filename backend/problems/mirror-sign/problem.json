@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "valid palindrome (two pointers)",
   "concepts": [
+    "two-pointers",
     "strings"
   ],
   "function": "is_mirror",

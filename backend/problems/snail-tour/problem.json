@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "spiral matrix",
   "concepts": [
+    "math-geometry",
     "collections",
     "control-flow"
   ],

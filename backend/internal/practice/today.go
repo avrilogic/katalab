@@ -12,8 +12,14 @@ import (
 type Exercise struct {
 	ID, Name, Course, CourseName string
 	Language                     Language
+	// Language is empty where any language does: problems and system design.
 	// Quiz exercises take longer.
 	Quiz bool
+	// Minutes overrides the usual estimate where it is not 0.
+	Minutes int
+	// NoReview keeps it out of reviews: only exercises in one language have
+	// a review mode so far.
+	NoReview bool
 	// Concepts, the main one first.
 	Concepts []string
 }
@@ -117,15 +123,20 @@ func (c Choice) matters(concepts []string) bool {
 	return len(concepts) > 0 && c.Profile.Of(c.area(concepts[0])) > 0
 }
 
+// fits: in the chosen language, or in any.
+func (c Choice) fits(e Exercise) bool {
+	return e.Language == "" || c.Profile.Language == Both || c.Profile.Language == e.Language
+}
+
 // open: unsolved, in the chosen language, of an area that matters.
 func (c Choice) open(e Exercise) bool {
-	return !c.Solved[e.ID] && (c.Profile.Language == Both || c.Profile.Language == e.Language) && c.matters(e.Concepts)
+	return !c.Solved[e.ID] && c.fits(e) && c.matters(e.Concepts)
 }
 
 func (c Choice) courses() []string {
 	var list []string
 	for _, e := range c.Exercises {
-		if !slices.Contains(list, e.Course) && (c.Profile.Language == Both || c.Profile.Language == e.Language) {
+		if !slices.Contains(list, e.Course) && c.fits(e) {
 			list = append(list, e.Course)
 		}
 	}
@@ -136,6 +147,9 @@ func exercise(e Exercise, why Why, reason string) Entry {
 	m := exerciseMinutes
 	if e.Quiz {
 		m = quizMinutes
+	}
+	if e.Minutes > 0 {
+		m = e.Minutes
 	}
 	return Entry{Kind: ExerciseEntry, Target: e.ID, Why: why, Reason: reason, Concepts: e.Concepts, Minutes: m, State: Open}
 }
@@ -165,26 +179,43 @@ func Candidates(c Choice) []Entry {
 	// Nothing known yet: the first exercises and one explainer about them.
 	known := len(c.Levels) > 0 || slices.ContainsFunc(c.Exercises, func(e Exercise) bool { return c.Solved[e.ID] })
 	if !known {
-		var firsts [][]Exercise
+		// The courses of the chosen language first, those in any language
+		// after them; each group takes turns.
+		var groups [2][][]Exercise
 		for _, course := range courses {
 			var some []Exercise
+			neutral := false
 			for _, e := range c.Exercises {
 				if e.Course == course && c.open(e) && len(some) < most {
 					some = append(some, e)
+					neutral = e.Language == ""
 				}
 			}
-			firsts = append(firsts, some)
+			if neutral {
+				groups[1] = append(groups[1], some)
+			} else {
+				groups[0] = append(groups[0], some)
+			}
 		}
-		for i := range most {
-			for _, some := range firsts {
-				if i < len(some) {
-					add(exercise(some[i], Start, "A good place to start in "+some[i].CourseName+"."))
+		explained := false
+		for _, firsts := range groups {
+			for i := range most {
+				for _, some := range firsts {
+					if i < len(some) {
+						add(exercise(some[i], Start, "A good place to start in "+some[i].CourseName+"."))
+					}
+				}
+				if !explained && len(list) > 0 {
+					if x, ok := c.explainerFor(slices.Concat(firsts...)); ok {
+						add(explainer(x, Start, "A first look at "+strings.ToLower(c.name(x.Concepts[0]))+", with something to try out."))
+					}
+					explained = true
 				}
 			}
-			if i == 0 {
-				if x, ok := c.explainerFor(slices.Concat(firsts...)); ok {
-					add(explainer(x, Start, "A first look at "+strings.ToLower(c.name(x.Concepts[0]))+", with something to try out."))
-				}
+		}
+		if !explained {
+			if x, ok := c.explainerFor(nil); ok {
+				add(explainer(x, Start, "A first look at "+strings.ToLower(c.name(x.Concepts[0]))+", with something to try out."))
 			}
 		}
 		return list
@@ -274,8 +305,7 @@ func (c Choice) due() []Entry {
 	list := Due(c.Reviews, c.Now)
 	list = slices.DeleteFunc(list, func(r Review) bool {
 		e, ok := byID[r.Exercise]
-		return !ok || len(e.Concepts) == 0 || c.Profile.Of(c.area(e.Concepts[0])) == 0 ||
-			(c.Profile.Language != Both && c.Profile.Language != e.Language)
+		return !ok || e.NoReview || len(e.Concepts) == 0 || c.Profile.Of(c.area(e.Concepts[0])) == 0 || !c.fits(e)
 	})
 	slices.SortStableFunc(list, func(a, b Review) int {
 		return cmp.Compare(c.Profile.Of(c.area(byID[b.Exercise].Concepts[0])), c.Profile.Of(c.area(byID[a.Exercise].Concepts[0])))
@@ -297,7 +327,7 @@ func (c Choice) due() []Entry {
 		if r.Passed+r.Failed > 0 {
 			for _, s := range c.Exercises {
 				sr, solved := c.Reviews[s.ID]
-				if s.ID != e.ID && solved && !used[s.ID] && sr.Passed+sr.Failed == 0 && sr.Due.After(c.Now) &&
+				if s.ID != e.ID && !s.NoReview && solved && !used[s.ID] && sr.Passed+sr.Failed == 0 && sr.Due.After(c.Now) &&
 					len(s.Concepts) > 0 && s.Concepts[0] == e.Concepts[0] && s.Language == e.Language {
 					entry = exercise(s, Again, fmt.Sprintf("Instead of %s once more, another one on %s.", e.Name, strings.ToLower(c.name(e.Concepts[0]))))
 					break

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "binary search",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "find_shelf",

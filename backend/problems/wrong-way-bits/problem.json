@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "reverse bits",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "numbers"
   ],

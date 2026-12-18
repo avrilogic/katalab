@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "jump game",
   "concepts": [
+    "greedy",
     "collections"
   ],
   "function": "can_cross",

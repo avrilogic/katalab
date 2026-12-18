@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "non-overlapping intervals (greedy by end)",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "fewest_cancellations",

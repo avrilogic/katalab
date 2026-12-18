@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "missing number",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "numbers"
   ],

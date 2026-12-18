@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "maximum xor of two numbers (bitwise trie)",
   "concepts": [
+    "tries",
     "bits",
     "collections"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "min cost climbing stairs",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "cheapest_climb",

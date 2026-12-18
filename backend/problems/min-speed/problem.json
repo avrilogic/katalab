@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "binary search on the answer (Koko eating bananas)",
   "concepts": [
+    "binary-search",
     "numbers",
     "collections"
   ],

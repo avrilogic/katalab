@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "sliding window maximum (monotonic deque)",
   "concepts": [
+    "sliding-window",
     "collections"
   ],
   "function": "window_peaks",

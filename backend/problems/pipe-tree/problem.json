@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "graph valid tree (union-find)",
   "concepts": [
+    "graphs",
     "collections",
     "structs-enums"
   ],

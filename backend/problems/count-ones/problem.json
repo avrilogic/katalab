@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "number of 1 bits",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "numbers"
   ],

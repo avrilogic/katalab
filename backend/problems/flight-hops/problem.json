@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "cheapest flights within k stops (Bellman-Ford rounds)",
   "concepts": [
+    "advanced-graphs",
     "collections"
   ],
   "function": "cheapest_trip",

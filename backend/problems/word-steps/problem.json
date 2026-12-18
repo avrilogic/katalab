@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "word ladder (breadth-first search)",
   "concepts": [
+    "graphs",
     "strings",
     "collections"
   ],

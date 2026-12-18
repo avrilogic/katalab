@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "house robber II (houses on a circle)",
   "concepts": [
+    "dp-1d",
     "collections"
   ],
   "function": "best_circle",

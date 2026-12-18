@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "meeting rooms: can attend all meetings (sort intervals)",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "all_fit",

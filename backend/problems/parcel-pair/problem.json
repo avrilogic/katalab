@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "two sum (hash map)",
   "concepts": [
+    "arrays-hashing",
     "collections"
   ],
   "function": "parcel_pair",

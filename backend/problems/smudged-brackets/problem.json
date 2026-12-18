@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "valid parenthesis string with wildcards (greedy range)",
   "concepts": [
+    "greedy",
     "strings"
   ],
   "function": "could_balance",

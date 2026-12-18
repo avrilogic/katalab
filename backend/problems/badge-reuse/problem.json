@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "contains duplicate (hash set)",
   "concepts": [
+    "arrays-hashing",
     "collections"
   ],
   "function": "has_repeat",

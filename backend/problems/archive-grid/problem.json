@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "search a 2-D matrix (binary search)",
   "concepts": [
+    "binary-search",
     "collections"
   ],
   "function": "has_box",

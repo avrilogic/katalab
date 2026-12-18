@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "fast exponentiation (modular power)",
   "concepts": [
+    "math-geometry",
     "numbers",
     "bits"
   ],

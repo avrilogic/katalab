@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "valid anagram (counting)",
   "concepts": [
+    "arrays-hashing",
     "strings",
     "collections"
   ],

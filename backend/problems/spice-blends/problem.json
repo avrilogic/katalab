@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "group anagrams (hash map with a sorted key)",
   "concepts": [
+    "arrays-hashing",
     "strings",
     "collections"
   ],

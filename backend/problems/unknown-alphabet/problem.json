@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "alien dictionary (topological sort)",
   "concepts": [
+    "advanced-graphs",
     "strings",
     "collections"
   ],

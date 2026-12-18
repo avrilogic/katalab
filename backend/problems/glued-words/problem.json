@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "word break",
   "concepts": [
+    "dp-1d",
     "strings",
     "collections"
   ],

@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "generate parentheses (backtracking)",
   "concepts": [
+    "backtracking",
     "strings",
     "control-flow"
   ],

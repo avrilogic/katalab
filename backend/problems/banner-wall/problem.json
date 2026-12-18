@@ -3,6 +3,7 @@
   "difficulty": "hard",
   "classic": "largest rectangle in a histogram (monotonic stack)",
   "concepts": [
+    "stack",
     "collections"
   ],
   "function": "largest_banner",

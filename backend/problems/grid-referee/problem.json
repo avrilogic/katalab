@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "valid sudoku (hash sets per row, column and box)",
   "concepts": [
+    "arrays-hashing",
     "collections",
     "bits"
   ],

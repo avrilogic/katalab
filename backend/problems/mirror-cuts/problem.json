@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "palindrome partitioning (backtracking)",
   "concepts": [
+    "backtracking",
     "strings",
     "control-flow"
   ],

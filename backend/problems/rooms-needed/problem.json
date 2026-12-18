@@ -3,6 +3,7 @@
   "difficulty": "medium",
   "classic": "minimum meeting rooms (sweep line)",
   "concepts": [
+    "intervals",
     "collections"
   ],
   "function": "rooms_needed",

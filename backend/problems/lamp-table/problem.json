@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "counting bits (dynamic programming on bits)",
   "concepts": [
+    "bit-manipulation",
     "bits",
     "collections"
   ],

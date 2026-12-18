@@ -3,6 +3,7 @@
   "difficulty": "easy",
   "classic": "middle of the linked list (fast and slow pointers)",
   "concepts": [
+    "linked-list",
     "pointers"
   ],
   "function": "from_middle",
