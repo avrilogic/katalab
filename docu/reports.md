@@ -48,6 +48,14 @@ A screenshot is made a JPEG of at most 600 KiB in the browser
 (`webui/src/lib/report/image.ts`). So a report fits into the limit of 1 MiB
 that every call has, and data hidden in a photo, like its place, stays behind.
 
+## Deleting
+
+The privacy notice promises: at the latest one year after a report is settled,
+or when the person asks. postgate deletes closed reports by itself after
+`POSTGATE_RETENTION_DAYS` (180 on `public`); keep that below 365. A report that
+nobody closes stays, and wishes are done by hand.
+Deleting an account leaves its reports in postgate.
+
 ## Limits
 
 Constants in `backend/internal/report`: 10 reports an hour for a member, 3 for

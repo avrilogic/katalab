@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 14. Dezember 2026
+Stand: 18. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -69,15 +69,16 @@ berechnet und an niemanden übermittelt. Dazu gehören auch Ihre Einstellungen
 unter „What matters to me“ und Ihre Listen unter „For you“. Rechtsgrundlage
 ist Art. 6 Abs. 1 lit. b DSGVO.
 
-**E-Mails** bekommen Sie nur zur Bestätigung der Adresse und wenn jemand für
-Ihre Adresse ein neues Passwort anfordert. Sie gehen über meinen eigenen
+**E-Mails** bekommen Sie nur zur Bestätigung der Adresse, wenn jemand für
+Ihre Adresse ein neues Passwort anfordert und wenn ich auf eine Meldung von
+Ihnen antworte (Abschnitt 8). Sie gehen über meinen eigenen
 Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
 wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht.
 
 **Löschen:** Unter *Account* löschen Sie Ihr Konto mit allen Daten sofort. In
 den verschlüsselten täglichen Sicherungen der Datenbank, die ebenfalls auf
 meinen eigenen Geräten liegen, sind sie nach spätestens acht Tagen ebenfalls
-gelöscht.
+gelöscht. Für Meldungen, die Sie mir geschickt haben, gilt Abschnitt 8.
 
 ## 6. Anmelden mit Google (freiwillig)
 
@@ -122,7 +123,26 @@ in die USA Art. 49 Abs. 1 lit. a DSGVO), für die Begrenzung Art. 6 Abs. 1 lit. 
 Sie können die Einwilligung jederzeit für die Zukunft widerrufen, indem Sie den
 Tutor nicht mehr benutzen und Ihre Gespräche unter *Account* löschen.
 
-## 8. Ihre Rechte
+## 8. Probleme melden (freiwillig)
+
+Über „Report a problem“ können Sie mir Fehler, Ideen und Fragen schicken. Sie
+gehen an postgate, mein eigenes Postfach für Meldungen, auf meinem eigenen
+Server, nicht an Dritte. Gespeichert werden Ihr Text, ein Bildschirmfoto, wenn
+Sie eines hinzufügen, und, wenn Sie den Haken lassen, die Seite, die Übung, das
+letzte Ergebnis und die Kennung Ihres Browsers; das Formular zeigt diese Angaben
+vorher an. Mit Konto kommt dessen Kennung dazu, nicht Ihr Name und nicht Ihre
+E-Mail-Adresse; eine Antwort bekommen Sie per E-Mail. Ohne Konto können Sie
+angeben, wie ich Sie erreiche.
+
+Meldungen lösche ich spätestens ein Jahr nach ihrer Erledigung, auf Ihren Wunsch
+früher. Sie werden nicht automatisch mit dem Konto gelöscht. Um die Zahl der
+Meldungen ohne Konto zu begrenzen, wird Ihre IP-Adresse kurz im Arbeitsspeicher
+gehalten.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; mein Interesse ist, Fehler zu
+finden und zu beheben.
+
+## 9. Ihre Rechte
 
 Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
 Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und
@@ -151,5 +171,10 @@ how many questions you asked the tutor, not their text), KataLab derives how
 well you master each concept and shows it to you on your concept map. Nobody
 else sees it, administrators included; you can start it again at any time, it
 is deleted with your account, and it is computed on my server only.
-A picture you mark as helpful may be shown to others, without your name. There is no tracking and no advertising.
+A picture you mark as helpful may be shown to others, without your name.
+Problems you report go to postgate, my own inbox on my own server: your text, a
+screenshot if you add one, and the page, exercise, last result and browser if
+you agree; with an account also its identifier, not your name or address. I
+delete reports at the latest one year after they are settled, or earlier if you
+ask; deleting your account does not delete them by itself. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).

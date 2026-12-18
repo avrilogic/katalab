@@ -28,4 +28,5 @@ build KataLab. Its wire format and limits are followed.
 - [X] T005 API and browser tests with a played postgate
 - [X] T006 Documentation, draft for the privacy notice
 - [X] T007 Key in production (2026-12-18), one test report (#8)
-- [ ] T008 Privacy notice, on Jean's word
+- [X] T008 Privacy notice, published on Jean's word (2026-12-18): reports are
+  deleted at the latest one year after they are settled (postgate does it after 180 days)
