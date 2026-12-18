@@ -360,7 +360,7 @@ describe('algorithms and system design', () => {
 		expect(problems.find((e) => e.id === 'algorithms/anagram-tags')!.concepts[0]).toBe('arrays-hashing');
 	});
 
-	it('count on the concept map and tick entries of today, whatever language a problem is solved in', async () => {
+	it.runIf(inject('hasRunner'))('count on the concept map and tick entries of today, whatever language a problem is solved in', async () => {
 		const me = (await newPerson()).browser;
 		await me.practice.saveProfile({
 			profile: { importance: { basics: 0, memory: 0, errors: 0, concurrency: 0, types: 0, lowlevel: 0, algorithms: 4, design: 2 }, minutes: 40, language: 'c', streak: true },
