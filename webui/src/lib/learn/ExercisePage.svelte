@@ -22,6 +22,7 @@
 	import { explainersOf, hrefOf } from '#lib/explain/explainers.js';
 	import Compare from '#lib/learn/Compare.svelte';
 	import Editor from '#lib/learn/Editor.svelte';
+	import { reporting } from '#lib/report/report.svelte.js';
 	import { languageNames, learn, nextUnsolved, preferredLanguage, slowWords, stepNames, verdicts, type Desk } from '#lib/learn/learn.svelte.js';
 	import Markdown from '#lib/learn/Markdown.svelte';
 	import Rich from '#lib/math/Rich.svelte';
@@ -187,9 +188,15 @@
 		if (!action) return;
 		e.preventDefault();
 		e.stopPropagation();
-		const dialog = searching || helping || resetting || comparing;
+		const dialog = searching || helping || resetting || comparing || reporting.open;
 		if (!dialog || action === 'search' || action === 'help') actions[action]();
 	}
+
+	// A report may say how the last run went.
+	$effect(() => {
+		reporting.lastResult = desk?.problem || (desk?.result ? verdicts[desk.result.verdict] : '');
+		return () => (reporting.lastResult = '');
+	});
 
 	async function compare() {
 		try {

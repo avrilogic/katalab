@@ -4,6 +4,7 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import Bug from '@lucide/svelte/icons/bug';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CircleUser from '@lucide/svelte/icons/circle-user';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -15,6 +16,7 @@
 	import { accounts, errorText } from '#lib/api.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
 	import { live } from '#lib/live.svelte.js';
+	import { reporting } from '#lib/report/report.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -71,6 +73,9 @@
 		return href === '/' ? p === '/' || !!page.route.id?.startsWith('/[course]') : p === href || p.startsWith(href + '/');
 	}
 
+	// Comes with the first report, not with every page.
+	const reportDialog = () => import('#lib/report/ReportDialog.svelte');
+
 	async function signOut() {
 		try {
 			await accounts.signOut({});
@@ -83,6 +88,9 @@
 
 <ModeWatcher disableHeadScriptInjection />
 <Toaster richColors />
+{#if reporting.wanted && reporting.possible}
+	{#await reportDialog() then { default: ReportDialog }}<ReportDialog />{/await}
+{/if}
 
 {#if failed}
 	<div class="grid min-h-screen place-content-center gap-4 p-8 text-center">
@@ -111,6 +119,12 @@
 				{/each}
 			</nav>
 			<div class="ml-auto flex items-center gap-1">
+				{#if reporting.possible}
+					<!-- On a phone: in the menu of the account and at the foot of the page. -->
+					<Button variant="ghost" size="icon-sm" class="max-sm:hidden" title="Report a problem" aria-label="Report a problem" onclick={() => reporting.start()}
+						><Bug /></Button
+					>
+				{/if}
 				<ModePicker />
 				{#if session.me}
 					<DropdownMenu.Root>
@@ -127,6 +141,7 @@
 								<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(admin.href)}>{admin.label}</DropdownMenu.Item>
 							{/if}
 							<DropdownMenu.Item onSelect={() => goto('/account')}>Account</DropdownMenu.Item>
+							{#if reporting.possible}<DropdownMenu.Item onSelect={() => reporting.start()}>Report a problem</DropdownMenu.Item>{/if}
 							<DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>
 						</DropdownMenu.Content>
 					</DropdownMenu.Root>

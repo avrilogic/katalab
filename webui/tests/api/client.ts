@@ -5,6 +5,7 @@ import { AccountService } from '../../src/lib/gen/katalab/v1/account_pb.js';
 import { CourseService } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { LiveService } from '../../src/lib/gen/katalab/v1/live_pb.js';
 import { PracticeService } from '../../src/lib/gen/katalab/v1/practice_pb.js';
+import { ReportService } from '../../src/lib/gen/katalab/v1/report_pb.js';
 import { SiteService } from '../../src/lib/gen/katalab/v1/site_pb.js';
 import { RunService } from '../../src/lib/gen/katalab/v1/run_pb.js';
 import { TutorAdminService, TutorProviderKind, TutorService } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
@@ -64,6 +65,7 @@ export class Browser {
 	runs = createClient(RunService, this.transport);
 	live = createClient(LiveService, this.transport);
 	practice = createClient(PracticeService, this.transport);
+	reports = createClient(ReportService, this.transport);
 	tutor = createClient(TutorService, this.transport);
 	tutorAdmin = createClient(TutorAdminService, this.transport);
 }

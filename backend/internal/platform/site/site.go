@@ -26,7 +26,7 @@ func (h Handler) GetSite(ctx context.Context, _ *pb.GetSiteRequest) (*pb.GetSite
 	}
 	s := h.Site
 	return &pb.GetSiteResponse{
-		Guests: s.Guests, Registration: s.Registration, Google: s.Google, Mail: s.Mail, Imprint: s.Imprint, Privacy: s.Privacy, Tutor: tutor,
+		Guests: s.Guests, Registration: s.Registration, Google: s.Google, Mail: s.Mail, Imprint: s.Imprint, Privacy: s.Privacy, Reports: s.Reports, Tutor: tutor,
 	}, nil
 }
 

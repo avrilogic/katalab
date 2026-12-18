@@ -16,6 +16,7 @@ flowchart LR
             AC[account<br/>sessions]
             LI[live<br/>pages of an account]
             PR[practice<br/>concept map]
+            RE[report<br/>bugs, ideas, answers]
         end
         PG[pg<br/>SQL]
         CAT[catalogue<br/>exercises in the binary]
@@ -32,6 +33,7 @@ flowchart LR
     PG --> DB
     RPC -- Check --> R
     TU -- question --> M[language models]
+    RE -- report --> PO[postgate]
 ```
 
 Arrows of use point inwards: adapters know the core, the core knows nobody,
@@ -59,6 +61,7 @@ never in this one: [runner.md](runner.md).
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
 | `internal/practice` | core of the concept map: `level.go` (the rule from actions to levels, pure), `service.go`. `pg`, `rpc`, `catalogue` are its adapters ([practice.md](practice.md)) |
+| `internal/report` | core of reporting problems: `report.go` (rules, limits, delivering answers). `postgate` is the inbox, `pg` remembers how far the answers are read ([reports.md](reports.md)) |
 | `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |

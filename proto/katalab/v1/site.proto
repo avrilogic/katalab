@@ -23,4 +23,6 @@ message GetSiteResponse {
   string privacy = 6;
   // There is a tutor to ask, for members.
   bool tutor = 7;
+  // Bugs and ideas can be reported (ReportService).
+  bool reports = 8;
 }

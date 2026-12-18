@@ -118,6 +118,7 @@ func serve(ctx context.Context) error {
 		return err
 	}
 	defer pool.Close()
+	cfg.Version = version
 	app := webui.Embedded()
 	if app == nil {
 		slog.Warn("no web app built in; serving the API only")

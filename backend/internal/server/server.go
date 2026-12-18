@@ -40,6 +40,10 @@ import (
 	practicecatalogue "katalab/internal/practice/catalogue"
 	practicepg "katalab/internal/practice/pg"
 	practicerpc "katalab/internal/practice/rpc"
+	"katalab/internal/report"
+	reportpg "katalab/internal/report/pg"
+	"katalab/internal/report/postgate"
+	reportrpc "katalab/internal/report/rpc"
 	"katalab/internal/run"
 	"katalab/internal/run/catalogue"
 	"katalab/internal/run/harness"
@@ -125,9 +129,10 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 			slog.Error("noting a question for the concept map", "err", err)
 		}
 	}
+	inbox := reports(stopping, cfg, db, people)
 	about := site.Handler{Tutor: ask.Available, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
-		Imprint: imprint, Privacy: privacy,
+		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil,
 	}}
 	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
 	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: checks}
@@ -142,6 +147,8 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 
 	katalabv1connect.RegisterTutorServiceHandler(rpc, tutorrpc.Handler{Service: ask, TrustProxy: cfg.TrustProxy})
 	katalabv1connect.RegisterTutorAdminServiceHandler(rpc, tutorrpc.Admin{Service: ask})
+
+	katalabv1connect.RegisterReportServiceHandler(rpc, reportrpc.Handler{Service: inbox, TrustProxy: cfg.TrustProxy})
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
@@ -271,6 +278,49 @@ func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, course
 		}
 	}
 	return s, nil
+}
+
+// answersEvery is how often postgate is asked for answers to reports.
+const answersEvery = 20 * time.Second
+
+// reports wires the bug reports. Without postgate nobody can send any; without
+// a mail server the answers stay in postgate.
+func reports(stopping context.Context, cfg config.Config, db *pgxpool.Pool, people *account.Service) *report.Service {
+	s := &report.Service{Store: reportpg.NewStore(db), Now: now}
+	if cfg.PostgateURL == "" {
+		return s
+	}
+	s.Inbox = postgate.New(cfg.PostgateURL, cfg.PostgateKey, cfg.Version)
+	if people.Mailer == nil {
+		return s
+	}
+	s.Answer = func(ctx context.Context, id uuid.UUID, subject, text string) error {
+		all, err := people.Store.List(ctx)
+		if err != nil {
+			return err
+		}
+		for _, a := range all {
+			if a.ID == id {
+				return people.Mailer.Send(ctx, account.Mail{To: a.Email, Subject: subject, Text: text})
+			}
+		}
+		return nil // the account is gone
+	}
+	go func() {
+		tick := time.NewTicker(answersEvery)
+		defer tick.Stop()
+		for {
+			if err := s.Deliver(stopping); err != nil && stopping.Err() == nil {
+				slog.Warn("reading the answers to reports", "err", err)
+			}
+			select {
+			case <-stopping.Done():
+				return
+			case <-tick.C:
+			}
+		}
+	}()
+	return s
 }
 
 // headers every answer carries.

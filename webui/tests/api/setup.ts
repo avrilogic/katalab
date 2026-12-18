@@ -13,6 +13,7 @@ import type { AddressInfo } from 'node:net';
 import type { TestProject } from 'vitest/node';
 import { startGoogle } from './google.js';
 import { startModel } from './model.js';
+import { startPostgate } from './postgate.js';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
@@ -22,6 +23,7 @@ declare module 'vitest' {
 		google: string;
 		model: string;
 		mailbox: string;
+		postgate: string;
 	}
 }
 
@@ -59,6 +61,7 @@ export default async function setup(project: TestProject) {
 	const url = `http://127.0.0.1:${port}`;
 	const google = await startGoogle();
 	const model = await startModel();
+	const postgate = await startPostgate();
 	const env = {
 		...process.env,
 		KATALAB_DATABASE_URL:
@@ -79,6 +82,8 @@ export default async function setup(project: TestProject) {
 		KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret',
 		KATALAB_SECRET_KEY: 'only-for-tests-only-for-tests-0000',
 		KATALAB_TUTOR_URLS: `${model.url}/v1, https://api.anthropic.com`,
+		KATALAB_POSTGATE_URL: postgate.url,
+		KATALAB_POSTGATE_KEY: 'pgk_test',
 		KATALAB_RUNNERS: runner,
 		KATALAB_RUNNER_TOKEN: process.env.KATALAB_TEST_RUNNER_TOKEN ?? 'development-only-runner-token-0000'
 	};
@@ -104,10 +109,12 @@ export default async function setup(project: TestProject) {
 	project.provide('hasRunner', hasRunner);
 	project.provide('google', google.url);
 	project.provide('model', model.url);
+	project.provide('postgate', postgate.url);
 	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://localhost:8025');
 	return () => {
 		backend.kill();
 		google.stop();
 		model.stop();
+		postgate.stop();
 	};
 }

@@ -41,6 +41,13 @@ type Config struct {
 	SecretKey string
 	// TutorURLs are the addresses a provider may have.
 	TutorURLs []string
+
+	// PostgateURL and PostgateKey are the operator's inbox for bug reports;
+	// empty means that there is none.
+	PostgateURL, PostgateKey string
+
+	// Version of this build, for reports. It is no setting: main sets it.
+	Version string
 }
 
 // Load reads KATALAB_* variables through get, usually os.Getenv.
@@ -72,6 +79,9 @@ func Load(get func(string) string) (Config, error) {
 		return c, err
 	}
 	if err := c.loadTutor(get); err != nil {
+		return c, err
+	}
+	if err := c.loadReports(get); err != nil {
 		return c, err
 	}
 	c.RunnerToken = get("KATALAB_RUNNER_TOKEN")
@@ -134,6 +144,21 @@ func (c *Config) loadTutor(get func(string) string) error {
 			return fmt.Errorf("KATALAB_TUTOR_URLS: %q is no address like https://api.example.org/v1", s)
 		}
 		c.TutorURLs = append(c.TutorURLs, s)
+	}
+	return nil
+}
+
+// loadReports reads where bug reports go.
+func (c *Config) loadReports(get func(string) string) error {
+	c.PostgateURL, c.PostgateKey = strings.TrimRight(strings.TrimSpace(get("KATALAB_POSTGATE_URL")), "/"), strings.TrimSpace(get("KATALAB_POSTGATE_KEY"))
+	if (c.PostgateURL == "") != (c.PostgateKey == "") {
+		return errors.New("KATALAB_POSTGATE_URL and KATALAB_POSTGATE_KEY belong together")
+	}
+	if c.PostgateURL == "" {
+		return nil
+	}
+	if u, err := url.Parse(c.PostgateURL); err != nil || u.Host == "" || u.User != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return errors.New("KATALAB_POSTGATE_URL is no address like https://postgate.example.org")
 	}
 	return nil
 }

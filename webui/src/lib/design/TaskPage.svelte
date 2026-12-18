@@ -4,6 +4,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import Legal from '#lib/components/Legal.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -302,6 +303,7 @@
 					</Tabs.Content>
 				{/if}
 			</Tabs.Root>
+			<Legal class="px-2 pb-1" />
 		{/if}
 	</section>
 </div>

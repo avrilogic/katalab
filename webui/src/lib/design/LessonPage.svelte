@@ -4,6 +4,7 @@
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import Legal from '#lib/components/Legal.svelte';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { courses as api, errorText } from '#lib/api.js';
 	import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
@@ -122,4 +123,5 @@
 	{:else if !error}
 		<p class="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> Loading…</p>
 	{/if}
+	<Legal class="mt-12" />
 </div>

@@ -1,0 +1,59 @@
+# Reporting problems
+
+People report bugs, ideas and questions from any page. The backend passes
+them on to postgate, the operator's inbox for all tools, and keeps nothing.
+Spec: [specs/012-bug-reports](../specs/012-bug-reports/spec.md).
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant K as katalab
+    participant P as postgate
+    participant M as Mail server
+    B->>K: ReportService.SubmitReport
+    Note over K: rules, limits
+    K->>P: SubmitReport (key of the tool)
+    P-->>K: number
+    K-->>B: #12
+    loop every 20 seconds
+        K->>P: PullUpdates after the last one read
+        P-->>K: answer, id of the account
+        K->>M: mail to the member
+    end
+```
+
+## Switching it on
+
+Both, or the entry does not appear and the call is refused:
+
+| Variable | Value |
+|---|---|
+| `KATALAB_POSTGATE_URL` | where the backend reaches postgate, e.g. `http://postgate:8790` |
+| `KATALAB_POSTGATE_KEY` | the key of the tool in postgate (`pgk_…`) |
+
+## What postgate gets
+
+| | Guest | Member |
+|---|---|---|
+| Kind, title, text | yes | yes |
+| Screenshot | if added | if added |
+| Page, exercise, last result, browser | if the box is ticked | if the box is ticked |
+| Who | the contact, if given | the id of the account, no name, no address |
+| Answer | by hand, over the contact | by mail, by itself |
+
+A screenshot is made a JPEG of at most 600 KiB in the browser
+(`webui/src/lib/report/image.ts`). So a report fits into the limit of 1 MiB
+that every call has, and data hidden in a photo, like its place, stays behind.
+
+## Limits
+
+Constants in `backend/internal/report`: 10 reports an hour for a member, 3 for
+a guest by network address, 30 for all guests together. postgate has a limit
+per day of its own.
+
+## Answers
+
+`report_feed` holds how far the feed of postgate has been read. A mail that
+fails is tried again for a day, and the answers after it wait. Without a mail
+server the answers stay in postgate. Changes of the state without a text send
+no mail.

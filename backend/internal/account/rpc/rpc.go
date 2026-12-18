@@ -43,6 +43,8 @@ var (
 		katalabv1connect.CourseServiceCompleteLessonProcedure,
 		katalabv1connect.CourseServiceTickDesignProcedure,
 		katalabv1connect.CourseServiceGetDesignExampleProcedure,
+		// Who finds a bug should not need an account to say so (spec 012).
+		katalabv1connect.ReportServiceSubmitReportProcedure,
 	}
 	// welcoming are the calls of guests that leave a trace, like solving
 	// something; the first of them makes the guest's cookie.

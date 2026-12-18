@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+// ReportService takes what people have to say about KataLab: a bug, an idea,
+// a question. The backend passes it on to the operator's postgate and keeps
+// nothing of it. GetSite says whether there is one.
+//
+// Open to guests too: who finds a bug should not need an account first. They
+// have a tighter limit.
+service ReportService {
+  // SubmitReport passes a report on and returns its number.
+  //
+  // failed_precondition: this installation takes no reports.
+  // invalid_argument: a field breaks a rule; the message names it.
+  // resource_exhausted: too many reports for now.
+  // unavailable: postgate does not answer; nothing is lost, try again with
+  // the same request_id.
+  rpc SubmitReport(SubmitReportRequest) returns (SubmitReportResponse);
+}
+
+enum ReportKind {
+  REPORT_KIND_UNSPECIFIED = 0;
+  REPORT_KIND_BUG = 1;
+  REPORT_KIND_IDEA = 2;
+  REPORT_KIND_QUESTION = 3;
+}
+
+message SubmitReportRequest {
+  // A UUID made by the page. The same one for a retry of the same report, so
+  // that it arrives once; a new one when anything has changed.
+  string request_id = 1;
+  ReportKind kind = 2;
+  // One line, at most 200 characters.
+  string title = 3;
+  // At most 10,000 characters.
+  string text = 4;
+  // How to reach a guest who wants an answer; at most 200 characters. Of a
+  // member postgate gets the id of the account and nothing else; answers come
+  // by mail.
+  string contact = 5;
+  // Where it happened. The page shows these and sends them only if the person
+  // agrees.
+  ReportDetails details = 6;
+  // PNG, JPEG or WebP, at most 600 KiB; only if the person added one.
+  bytes screenshot = 7;
+}
+
+message ReportDetails {
+  // Path and query.
+  string page = 1;
+  string exercise_id = 2;
+  // What the page said about the last run, e.g. "Tests failed".
+  string last_result = 3;
+  // The browser's name for itself.
+  string browser = 4;
+}
+
+message SubmitReportResponse {
+  // Shown as #N.
+  int32 number = 1;
+}

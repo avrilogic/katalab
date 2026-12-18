@@ -39,7 +39,8 @@
 		{ name: 'Practising without an account', on: site?.guests },
 		{ name: 'Making an account by oneself', on: site?.registration },
 		{ name: 'Signing in with Google', on: site?.google },
-		{ name: 'Sending mails', on: site?.mail }
+		{ name: 'Sending mails', on: site?.mail },
+		{ name: 'Reporting problems', on: site?.reports }
 	]);
 </script>
 

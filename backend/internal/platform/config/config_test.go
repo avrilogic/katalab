@@ -2,6 +2,7 @@ package config
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -106,5 +107,25 @@ func TestLoadTutor(t *testing.T) {
 	env["KATALAB_SECRET_KEY"] = "short"
 	if _, err := Load(get); err == nil {
 		t.Error("a short secret was accepted")
+	}
+}
+
+func TestLoadReports(t *testing.T) {
+	for _, c := range []struct {
+		url, key string
+		ok       bool
+	}{
+		{"", "", true},
+		{"https://postgate.example.org/", "pgk_x", true},
+		{"https://postgate.example.org", "", false},
+		{"", "pgk_x", false},
+		{"postgate:8790", "pgk_x", false},
+		{"https://user:pw@a", "pgk_x", false},
+	} {
+		env := map[string]string{"KATALAB_DATABASE_URL": "postgres://x", "KATALAB_POSTGATE_URL": c.url, "KATALAB_POSTGATE_KEY": c.key}
+		got, err := Load(func(k string) string { return env[k] })
+		if (err == nil) != c.ok || c.ok && got.PostgateURL != strings.TrimRight(c.url, "/") {
+			t.Errorf("%q %q: %q %v", c.url, c.key, got.PostgateURL, err)
+		}
 	}
 }
