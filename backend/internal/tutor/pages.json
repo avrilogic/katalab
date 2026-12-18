@@ -28,5 +28,11 @@
 	{ "id": "heap", "href": "/explained/heap", "title": "How does a heap keep the smallest on top?", "about": "pushing into and popping from a min-heap, as a tree and as a list" },
 	{ "id": "graph-search-bfs", "href": "/explained/graph-search?algorithm=bfs", "title": "How do breadth first and depth first search differ?", "about": "breadth first search with a queue in a maze, shortest way" },
 	{ "id": "graph-search-dfs", "href": "/explained/graph-search?algorithm=dfs", "title": "How do breadth first and depth first search differ?", "about": "depth first search with a stack in a maze" },
-	{ "id": "dp-table", "href": "/explained/dp-table", "title": "How does a table of dynamic programming fill?", "about": "a table of dynamic programming filled cell by cell: ways to pay with coins" }
+	{ "id": "dp-table", "href": "/explained/dp-table", "title": "How does a table of dynamic programming fill?", "about": "a table of dynamic programming filled cell by cell: ways to pay with coins" },
+	{ "id": "registers", "href": "/explained/registers", "title": "What is in a register?", "about": "rax, eax, ax, ah and al: which bytes a write changes" },
+	{ "id": "flags", "href": "/explained/flags", "title": "How does cmp decide a jump?", "about": "the flags ZF, SF, CF and OF after cmp, and signed and unsigned jumps" },
+	{ "id": "addressing", "href": "/explained/addressing", "title": "How does an instruction find its memory?", "about": "base, index, scale and displacement; lea" },
+	{ "id": "stack-frame", "href": "/explained/stack-frame", "title": "What happens on the stack in a call?", "about": "return address, saved rbp and locals in a call, step by step" },
+	{ "id": "calling-convention", "href": "/explained/calling-convention", "title": "Where do the arguments of a function go?", "about": "the System V calling convention: rdi, rsi, rdx, rcx, r8, r9 and rax" },
+	{ "id": "syscall", "href": "/explained/syscall", "title": "How does a program talk to the kernel?", "about": "the system calls write and exit in assembly" }
 ]

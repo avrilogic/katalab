@@ -91,7 +91,11 @@ describe('the list', () => {
 	const lessonIds = (course: string) =>
 		course === 'algorithms'
 			? (JSON.parse(readFileSync('../backend/problems/course.json', 'utf8')) as { patterns: { id: string }[] }).patterns.map((p) => p.id)
-			: (JSON.parse(readFileSync(`../backend/exercises/${course}/course.json`, 'utf8')) as { lessons: { id: string }[] }).lessons.map((l) => l.id);
+			: (
+					JSON.parse(readFileSync(course === 'assembly' ? '../backend/asm/course.json' : `../backend/exercises/${course}/course.json`, 'utf8')) as {
+						lessons: { id: string }[];
+					}
+				).lessons.map((l) => l.id);
 	it('names lessons that exist', () => {
 		for (const e of explainers) for (const [course, lesson] of e.lessons) expect(lessonIds(course)).toContain(lesson);
 		expect(explainersOf('rustlings', '16_lifetimes').map((e) => e.id)).toEqual(['lifetimes']);

@@ -232,6 +232,73 @@ export const explainers: Explainer[] = [
 			['algorithms', 'dp-1d'],
 			['algorithms', 'dp-2d']
 		]
+	},
+	{
+		id: 'registers',
+		question: 'What is in a register?',
+		summary: 'Write into rax, eax, ax, ah and al and watch which of its eight bytes change.',
+		rule: 'A write to 8 or 16 bits keeps the rest of the register; a write to 32 bits clears the upper half; a write to 64 bits takes all of it.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'registers'],
+			['assembly', 'bits']
+		]
+	},
+	{
+		id: 'flags',
+		question: 'How does cmp decide a jump?',
+		summary: 'Compare two numbers, see the four flags it sets, and which jumps then go, signed and unsigned.',
+		rule: 'cmp subtracts and keeps only the flags. Signed jumps (jl, jg) read SF and OF, unsigned ones (jb, ja) read CF: the same bits, two answers.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'flow'],
+			['assembly', 'bits']
+		]
+	},
+	{
+		id: 'addressing',
+		question: 'How does an instruction find its memory?',
+		summary: 'Read from an array of long, of int and of structs, and watch base, index, scale and displacement make the address.',
+		rule: 'An address is base + index × scale + displacement, with a scale of 1, 2, 4 or 8. lea computes it without reading.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'memory'],
+			['assembly', 'structs'],
+			['assembly', 'strings']
+		]
+	},
+	{
+		id: 'stack-frame',
+		question: 'What happens on the stack in a call?',
+		summary: 'Call a function and watch the return address, the saved rbp and a local appear on the stack, and go again.',
+		rule: 'call pushes where to come back to, the function builds its frame below it, leave and ret take it all down again in the opposite order.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'functions'],
+			['assembly', 'frames']
+		]
+	},
+	{
+		id: 'calling-convention',
+		question: 'Where do the arguments of a function go?',
+		summary: 'Call a function with one to six arguments and see them arrive in rdi, rsi, rdx, rcx, r8 and r9, and the result leave in rax.',
+		rule: 'On Linux: arguments in rdi, rsi, rdx, rcx, r8, r9, the result in rax. rbx, rbp and r12 to r15 must come back as they were.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'functions'],
+			['assembly', 'tables']
+		]
+	},
+	{
+		id: 'syscall',
+		question: 'How does a program talk to the kernel?',
+		summary: 'Write a line and end the program with two system calls, without any library, and see what each register carries.',
+		rule: 'The number of the call in rax, its arguments in rdi, rsi and rdx, then syscall. write is 1, exit is 60.',
+		tools: 'The steps are computed in your browser by a small model of the processor, from the program beside them.',
+		lessons: [
+			['assembly', 'memory'],
+			['assembly', 'kernel']
+		]
 	}
 ];
 

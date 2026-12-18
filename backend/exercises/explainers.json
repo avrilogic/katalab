@@ -16,5 +16,11 @@
   {"id": "binary-search", "concepts": ["binary-search", "collections"]},
   {"id": "heap", "concepts": ["priority-queue", "advanced-graphs", "intervals"]},
   {"id": "graph-search", "concepts": ["graphs", "advanced-graphs", "trees"]},
-  {"id": "dp-table", "concepts": ["dp-1d", "dp-2d"]}
+  {"id": "dp-table", "concepts": ["dp-1d", "dp-2d"]},
+  {"id": "registers", "concepts": ["registers", "bits"]},
+  {"id": "flags", "concepts": ["asm-flow", "bits"]},
+  {"id": "addressing", "concepts": ["addressing", "registers"]},
+  {"id": "stack-frame", "concepts": ["asm-stack", "calling-convention"]},
+  {"id": "calling-convention", "concepts": ["calling-convention", "registers"]},
+  {"id": "syscall", "concepts": ["syscalls", "registers"]}
 ]

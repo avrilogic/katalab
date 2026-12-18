@@ -46,6 +46,20 @@ against trying everything. `Steps.svelte` walks through the steps,
 Their `lessons` are patterns (`['algorithms', '<pattern>']`); the pattern on
 the course page and every problem of it link to them.
 
+## The machine of the assembly course
+
+Six explainers of spec 011 step through small programs in assembly:
+registers, flags, addressing, the stack frame, the calling convention and a
+system call. `machine.ts` is a tiny model of an x86-64 processor in the
+browser: it reads the program as it stands on the page, knows only the
+instructions these programs use, and keeps every state. Addresses of code
+are the numbers of lines, which the pages say. `asm-explainers.ts` holds the
+programs and their choices, `asm-explainers.test.ts` what the texts claim
+(which bytes a write changes, which jump goes, where the frame lies), and
+`MachineView.svelte` draws registers, flags, stack, memory and output beside
+the code. The exercises themselves run on the real processor in the runner,
+with the stepper of `webui/src/lib/asm`.
+
 ## Adding one
 
 1. An entry in `explainers.ts`: question, summary, the rule to remember, tools,

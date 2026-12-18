@@ -106,5 +106,33 @@
 				<rect x={34 + c * 32} y={16 + r * 26} width="26" height="20" rx="6" style:fill={r * 8 + c === 19 ? 'var(--silk-core)' : filled ? tone(30) : tone(85)} />
 			{/each}
 		{/each}
+	{:else if id === 'registers'}
+		{#each [0, 1, 2, 3, 4, 5, 6, 7] as i (i)}
+			<rect x={22 + i * 36} y="44" width="30" height="44" rx="9" style:fill={i === 7 ? 'var(--silk-core)' : i >= 4 ? tone(35) : tone(15)} />
+		{/each}
+		<path d="M166 102H310" stroke-width="5" style:stroke="var(--silk-mid)" />
+	{:else if id === 'flags'}
+		{#each [0, 1, 2, 3] as i (i)}
+			<circle cx={70 + i * 60} cy="66" r="20" style:fill={i === 1 ? 'var(--silk-core)' : tone(25)} />
+		{/each}
+	{:else if id === 'addressing'}
+		{#each [0, 1, 2, 3, 4, 5] as i (i)}
+			<rect x={40 + i * 42} y="64" width="34" height="40" rx="9" style:fill={i === 3 ? 'var(--silk-core)' : tone(25)} />
+		{/each}
+		<path d="M57 50C110 16 160 16 183 56" stroke-width="5" style:stroke="var(--silk-mid)" />
+	{:else if id === 'stack-frame'}
+		{#each [0, 1, 2, 3] as i (i)}
+			<rect x="100" y={14 + i * 26} width="120" height="20" rx="7" style:fill={i === 0 ? 'var(--silk-core)' : tone(20 + i * 15)} />
+		{/each}
+		<path d="M240 100L240 26M232 36L240 24L248 36" stroke-width="5" style:stroke="var(--silk-mid)" />
+	{:else if id === 'calling-convention'}
+		{#each [0, 1, 2, 3, 4, 5] as i (i)}
+			<rect x={30 + i * 44} y="30" width="36" height="28" rx="8" style:fill={tone(20 + i * 8)} />
+		{/each}
+		<rect x="128" y="84" width="64" height="30" rx="10" style:fill="var(--silk-core)" />
+	{:else if id === 'syscall'}
+		<rect x="40" y="30" width="100" height="72" rx="14" style:fill={tone(25)} />
+		<rect x="180" y="30" width="100" height="72" rx="14" style:fill="var(--silk-core)" />
+		<path d="M140 66H180M170 56L182 66L170 76" stroke-width="6" style:stroke="var(--silk-mid)" />
 	{/if}
 </svg>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { code, faults, modes, ready, shot, type, visitor } from './app.js';
 
-const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700', '/two-pointers', '/sliding-window?step=6', '/binary-search?step=2', '/heap?step=9', '/graph-search?step=12', '/graph-search?algorithm=dfs&step=40', '/dp-table?step=14'].map(
+const pages = ['', '/data-types', '/optimizer', '/lifetimes', '/padding', '/numbers', '/numbers?view=order', '/numbers?view=tenths', '/numbers?view=traps', '/ownership?step=2', '/ownership?program=leak&step=5', '/ownership?program=local&step=3', '/ownership?language=rust&program=moved&step=4', '/types', '/types?language=java', '/types?language=shared', '/ffi', '/ffi?function=big&platform=arm', '/threads', '/threads?order=ababab', '/threads?version=mutex&order=aab', '/deadlock?moves=ab', '/deadlock?order=same', '/deadlock?view=mars&radio=8', '/deadlock?view=mars&protocol=on', '/linking', '/linking?stage=object', '/linking?view=libraries', '/linking?view=libraries&library=dynamic', '/linking?view=failures', '/embedded', '/embedded?reading=guarded', '/embedded?view=register', '/embedded?view=int', '/embedded?view=memory&buffer=1700', '/two-pointers', '/sliding-window?step=6', '/binary-search?step=2', '/heap?step=9', '/graph-search?step=12', '/graph-search?algorithm=dfs&step=40', '/dp-table?step=14', '/registers?step=5', '/flags?step=3', '/addressing?step=7&form=ints&index=3', '/stack-frame?step=8', '/calling-convention?arguments=6&step=8', '/syscall?step=8&exit=42'].map(
 	(p) => '/explained' + p
 );
 
@@ -275,5 +275,30 @@ describe('the explainers', () => {
 		await page.getByTestId('pattern').getByRole('heading', { name: 'Heap and priority queue' }).waitFor();
 		await page.goto('/algorithms/kth-loudest/python');
 		await page.getByRole('link', { name: 'Explained: How does a heap keep the smallest on top?' }).waitFor();
+	});
+
+	it('step through a program of assembly: bytes, flags, the stack and the kernel', async () => {
+		const page = await visitor('/explained/registers?step=4');
+		await page.getByTestId('bytes').locator('li').first().waitFor();
+		expect((await page.getByTestId('bytes').locator('li').allTextContents()).map((t) => t.replace(/\s+/g, ''))).toEqual(['ff', 'ff', 'ff', 'ff', 'ffeax', 'ffeax', '99ah', '56al']);
+		await page.getByRole('button', { name: 'Next step' }).click();
+		await page.getByTestId('registers').getByText('0x7', { exact: true }).waitFor();
+
+		await page.goto('/explained/flags?a=-1&b=1&step=3');
+		await page.locator('[data-jump="jl"][data-taken="true"]').waitFor();
+		await page.locator('[data-jump="jb"][data-taken="false"]').waitFor();
+		expect(await page.locator('[data-flag="SF"]').getAttribute('data-on')).toBe('true');
+
+		await page.goto('/explained/stack-frame?step=8');
+		const stack = page.getByTestId('stack');
+		await stack.getByText('return address').waitFor();
+		await stack.getByText('saved rbp').waitFor();
+		await page.goto('/explained/stack-frame?step=99');
+		await page.getByTestId('registers').locator('[data-register="rbx"]').getByText('0xa').waitFor();
+
+		await page.goto('/explained/syscall?exit=42&step=99');
+		expect(await page.getByTestId('output').textContent()).toContain('HI!');
+		expect(await page.getByTestId('output').textContent()).toContain('[exit code 42]');
+		expect(await faults(page)).toEqual([]);
 	});
 });

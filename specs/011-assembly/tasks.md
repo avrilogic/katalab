@@ -28,5 +28,5 @@
 
 ## Step 3: explainers (story 4)
 
-- [ ] T020 Explainers: registers, stack frame, calling convention, two's complement and flags, addressing, a system call; linked both ways
-- [ ] T021 Browser tests, then live
+- [X] T020 Explainers: registers, stack frame, calling convention, two's complement and flags, addressing, a system call; linked both ways
+- [X] T021 Browser tests, then live
