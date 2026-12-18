@@ -103,8 +103,12 @@ there too.
 4. Examples in the script, claims in the test.
 
 Controls are `Choice` (radio buttons) and at most a handful of them. `chosen`
-and `choose` of `state.ts` keep the state in the address, so every state can be
-shared as a link.
+and `choose` of `state.svelte.ts` keep the state in the address, so every state
+can be shared as a link. Read the address through them (or `asked`), never from
+`page.url`: that follows a choice only after some frames, and the page would show
+the choice before in between. All parts of a page share this one state; the
+`useSearchParams` of runed keeps a copy per call, and two parts of a page that
+write quickly would undo each other.
 
 The topics agreed for later are in the [spec](../specs/005-explainers/spec.md).
 

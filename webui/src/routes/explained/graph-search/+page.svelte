@@ -4,7 +4,7 @@
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import Formula from '#lib/math/Formula.svelte';
-	import { choose, chosen, chosenNumber, chosenText } from '#lib/explain/state.js';
+	import { choose, chosen, chosenNumber, chosenText } from '#lib/explain/state.svelte.js';
 	import Steps from '#lib/explain/Steps.svelte';
 
 	const total = maze.rows * maze.cols;

@@ -3,7 +3,7 @@
 	import Choice from '#lib/explain/Choice.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import MachineView from '#lib/explain/MachineView.svelte';
-	import { choose, chosen, chosenNumber } from '#lib/explain/state.js';
+	import { choose, chosen, chosenNumber } from '#lib/explain/state.svelte.js';
 
 	const arg = $derived(chosen(frameArguments, 'argument'));
 	const source = $derived(frameProgram(arg.id));

@@ -2,7 +2,7 @@
 	import { firstAtLeast, parseValues, searchCode } from '#lib/explain/algorithms.js';
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
+	import { choose, chosenNumber, chosenText } from '#lib/explain/state.svelte.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
 

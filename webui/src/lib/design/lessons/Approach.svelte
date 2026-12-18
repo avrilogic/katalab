@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
 	import Rich from '#lib/math/Rich.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { position, product, steps, view } from './approach.js';
 
 	const modes = [

@@ -4,7 +4,7 @@
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import { callSays, codeOf, crossing, functions, platforms, textSays } from '#lib/explain/ffi.js';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	const fn = $derived(chosen(functions, 'function'));
 	const platform = $derived(chosen(platforms, 'platform'));

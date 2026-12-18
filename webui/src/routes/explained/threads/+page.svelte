@@ -1,17 +1,16 @@
 <script lang="ts">
 	import Lock from '@lucide/svelte/icons/lock';
 	import Rotate from '@lucide/svelte/icons/rotate-ccw';
-	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Choice from '#lib/explain/Choice.svelte';
 	import Code from '#lib/explain/Code.svelte';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen, chosenText } from '#lib/explain/state.svelte.js';
 	import { finished, lucky, machine, nextOf, play, rustSays, threads, unlucky, versions, waits, type Action } from '#lib/explain/threads.js';
 
 	const version = $derived(chosen(versions, 'version'));
-	const order = $derived((page.url.searchParams.get('order') ?? '').slice(0, 20));
+	const order = $derived(chosenText('order', '').slice(0, 20));
 	const now = $derived(play(version, order));
 	const over = $derived(finished(version, now));
 	const set = (to: string) => choose({ order: to });

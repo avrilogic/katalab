@@ -4,7 +4,7 @@
 	import { boards, layoutOf, orders, paddingSays, rowsOf, rustSays } from '#lib/explain/memory.js';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	const order = $derived(chosen(orders, 'order'));
 	const board = $derived(chosen(boards, 'machine'));

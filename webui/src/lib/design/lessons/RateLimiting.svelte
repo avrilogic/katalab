@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { buckets, compare, limit, patterns, slotMs, slots, windowSlots } from './rate-limiting.js';
 
 	const pattern = $derived(chosen(patterns, 'pattern', 'edge'));

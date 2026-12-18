@@ -3,7 +3,7 @@
 	import Code from '#lib/explain/Code.svelte';
 	import { machines, sizesOf, usual, valuesOf } from '#lib/explain/content.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	const machine = $derived(chosen(machines, 'machine'));
 	const common = Object.fromEntries(sizesOf(usual));

@@ -7,7 +7,7 @@
 	import { lives, saysOf, type Life } from '#lib/explain/content.js';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	type Variant = { id: string; name: string; title: string; text: string; marked?: number; gone?: number; lives: Life[] };
 	const line = 26; // px, as in Code.svelte

@@ -9,7 +9,7 @@
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import { drawn, languages, lineOf, origins } from '#lib/explain/ownership.js';
-	import { choose, chosen, chosenNumber } from '#lib/explain/state.js';
+	import { choose, chosen, chosenNumber } from '#lib/explain/state.svelte.js';
 
 	const language = $derived(chosen(languages, 'language'));
 	const program = $derived(chosen(language.programs, 'program'));

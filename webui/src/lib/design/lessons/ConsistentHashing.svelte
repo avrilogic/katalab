@@ -3,7 +3,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Choice from '#lib/explain/Choice.svelte';
-	import { choose, chosen, chosenNumber } from '#lib/explain/state.js';
+	import { choose, chosen, chosenNumber } from '#lib/explain/state.svelte.js';
 	import Meter from '../Meter.svelte';
 	import { change, fewest, keyCount, most, points, step } from './consistent-hashing.js';
 

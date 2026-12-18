@@ -9,7 +9,7 @@
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import { builds, failures, kilobytes, prints, stages, symbols, ways } from '#lib/explain/linking.js';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	const views = [
 		{ id: 'way', name: 'The way there' },

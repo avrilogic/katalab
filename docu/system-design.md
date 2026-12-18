@@ -38,7 +38,7 @@ lesson counts as done.
 
 The models follow the explainers of spec 005: an interesting state when the
 page opens, a handful of `Choice` controls, the state in the address
-(`chosen`, `choose` of `lib/explain/state.ts`), and every result in words as
+(`chosen`, `choose` of `lib/explain/state.svelte.ts`), and every result in words as
 well.
 
 ## A design task

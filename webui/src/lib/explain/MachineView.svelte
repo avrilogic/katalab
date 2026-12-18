@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Code from './Code.svelte';
 	import { known, load, type MachineState, type Reg } from './machine.js';
-	import { choose } from './state.js';
+	import { choose } from './state.svelte.js';
 	import Steps from './Steps.svelte';
 
 	// A program of the explainers of assembly, step by step: the code with

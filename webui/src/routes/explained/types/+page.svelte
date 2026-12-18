@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { inRow, languages, relatives, shared } from '#lib/explain/types.js';
 
 	const views = [...languages.map(({ id, name }) => ({ id: id as string, name })), { id: 'shared', name: 'What they share' }];

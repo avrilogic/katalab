@@ -48,7 +48,7 @@ describe('the explainers', () => {
 		expect(Date.now() - start).toBeLessThan(400);
 		await page.keyboard.press('ArrowRight');
 		await page.getByText('228').waitFor();
-		expect(page.url()).toContain('machine=linux-arm');
+		await expect.poll(() => page.url()).toContain('machine=linux-arm');
 		await page.context().setOffline(false);
 		// The address is enough to see the same.
 		const other = await visitor(new URL(page.url()).pathname + new URL(page.url()).search);
@@ -332,6 +332,31 @@ describe('the explainers', () => {
 		await page.getByText('No page fits all of these together.', { exact: false }).waitFor();
 	});
 
+	it('never show the choice before while the address changes', async () => {
+		const page = await visitor('/explained/platforms?register=r8');
+		const box = page.getByTestId('register');
+		await box.getByRole('heading', { level: 2, name: 'r8', exact: true }).waitFor();
+		// Every text the box had, however short.
+		await box.evaluate((el) => {
+			const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+			const note = () => {
+				const name = el.querySelector('h2')!.textContent!;
+				if (seen.at(-1) !== name) seen.push(name);
+			};
+			note();
+			new MutationObserver(note).observe(el, { childList: true, subtree: true, characterData: true });
+		});
+		const registers = page.getByTestId('registers');
+		for (const name of ['rbx', 'rdi', 'r12']) {
+			await registers.getByText(name, { exact: true }).hover();
+			await expect.poll(() => box.getByRole('heading', { level: 2 }).textContent()).toBe(name);
+			await registers.getByText(name, { exact: true }).click();
+			await expect.poll(() => page.url()).toContain(`register=${name}`);
+			await page.waitForTimeout(100);
+		}
+		expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['r8', 'rbx', 'rdi', 'r12']);
+	});
+
 	it('look a register up, by mouse, by keyboard and from the other pages', async () => {
 		const page = await visitor('/explained/registers');
 		await page.getByRole('link', { name: 'the registers and instructions of each platform' }).click();
@@ -344,7 +369,7 @@ describe('the explainers', () => {
 		await page.getByRole('radio', { name: 'rdi', exact: true }).focus();
 		await page.keyboard.press('ArrowRight');
 		await expect.poll(shown).toBe('rsi');
-		expect(page.url()).toContain('register=rsi');
+		await expect.poll(() => page.url()).toContain('register=rsi');
 		await page.getByRole('radio', { name: /^RISC-V/ }).check({ force: true });
 		await expect.poll(shown).toBe('a0');
 		await page.getByTestId('registers').getByText('ra', { exact: true }).click();

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
 	import Fraction from '#lib/math/Fraction.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { actions, estimate, lines, peaks, sizes, users, years } from './estimates.js';
 
 	const user = $derived(chosen(users, 'users', '10m'));

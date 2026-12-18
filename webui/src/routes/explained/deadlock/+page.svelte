@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Rotate from '@lucide/svelte/icons/rotate-ccw';
-	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Choice from '#lib/explain/Choice.svelte';
 	import Code from '#lib/explain/Code.svelte';
@@ -25,7 +24,7 @@
 	} from '#lib/explain/deadlock.js';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen, chosenText } from '#lib/explain/state.svelte.js';
 
 	const views = [
 		{ id: 'locks', name: 'Two locks' },
@@ -34,7 +33,7 @@
 	const view = $derived(chosen(views, 'view'));
 
 	const order = $derived(chosen(orders, 'order'));
-	const table = $derived(play(order, (page.url.searchParams.get('moves') ?? '').slice(0, 12)));
+	const table = $derived(play(order, chosenText('moves', '').slice(0, 12)));
 	const moves = $derived(table.history.map((h) => h.person).join(''));
 	const set = (to: string) => choose({ moves: to });
 	const belts = { a: 'blue', b: 'orange' };

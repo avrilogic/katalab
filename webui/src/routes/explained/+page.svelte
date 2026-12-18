@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
 	import Cards from '#lib/explain/Cards.svelte';
 	import Choice from '#lib/explain/Choice.svelte';
 	import { explainers, languages, levels } from '#lib/explain/explainers.js';
 	import { addressOf, filterOf, known, passing, type Filter, type Topics } from '#lib/explain/filter.js';
-	import { choose } from '#lib/explain/state.js';
+	import { asked as address, choose } from '#lib/explain/state.svelte.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
 
 	// Only for the topics; languages and levels work without the server.
@@ -14,7 +13,7 @@
 		if (!learn.loaded) learn.load().catch(() => (failed = true));
 	});
 	const topics = $derived<Topics>({ areas: learn.areas, concepts: learn.concepts, of: learn.explainerConcepts });
-	const asked = $derived(filterOf(page.url.searchParams));
+	const asked = $derived(filterOf(address()));
 	const filter = $derived(known(asked, topics));
 	const waits = $derived(!!(asked.area || asked.tag) && !learn.loaded && !failed);
 	const list = $derived(passing(explainers, filter, topics));

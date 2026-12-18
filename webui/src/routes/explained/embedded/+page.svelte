@@ -25,7 +25,7 @@
 	} from '#lib/explain/embedded.js';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	const view = $derived(chosen(views, 'view'));
 	const reader = $derived(chosen(readers, 'reading'));

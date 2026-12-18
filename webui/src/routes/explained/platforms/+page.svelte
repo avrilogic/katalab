@@ -16,7 +16,7 @@
 		registers,
 		whoDoes
 	} from '#lib/explain/platforms.js';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { noFill } from '#lib/no-fill.js';
 
 	const platform = $derived(chosen(platforms, 'platform'));

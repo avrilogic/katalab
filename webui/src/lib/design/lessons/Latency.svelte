@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import { calls, logPosition, noticeMs, outcome, sources, steps, time } from './latency.js';
 
 	const source = $derived(chosen(sources, 'from', 'far'));

@@ -4,7 +4,7 @@
 	import { assemblyOf, functions, instructions, levels } from '#lib/explain/content.js';
 	import { example } from '#lib/explain/examples.js';
 	import Explainer from '#lib/explain/Explainer.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 
 	type Version = { id: string; name: string; file: string };
 	const fn = $derived(chosen(functions, 'function'));

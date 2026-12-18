@@ -3,7 +3,7 @@
 	import Code from '#lib/explain/Code.svelte';
 	import Explainer from '#lib/explain/Explainer.svelte';
 	import Formula from '#lib/math/Formula.svelte';
-	import { choose, chosenNumber, chosenText } from '#lib/explain/state.js';
+	import { choose, chosenNumber, chosenText } from '#lib/explain/state.svelte.js';
 	import Steps from '#lib/explain/Steps.svelte';
 	import ValuesField from '#lib/explain/ValuesField.svelte';
 

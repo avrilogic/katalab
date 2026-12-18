@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Choice from '#lib/explain/Choice.svelte';
-	import { choose, chosen } from '#lib/explain/state.js';
+	import { choose, chosen } from '#lib/explain/state.svelte.js';
 	import Meter from '../Meter.svelte';
 	import { burstFactor, burstFrom, burstSeconds, limits, patterns, perWorker, rates, run, seconds, workerCounts } from './queues.js';
 
