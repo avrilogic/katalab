@@ -131,7 +131,7 @@ directives, comments with `#` and `;`).
 
 ## The stepper (story 2, step 2)
 
-`asmrun` single-steps the first 10,000 instructions inside the learner's
+`asmrun` single-steps the first 5,000 instructions inside the learner's
 code (it continues through the C library and the harness without recording
 them), then lets the program run on (scenario 4: the verdict is not
 affected). Per step it keeps the address, the registers that changed, the
@@ -178,6 +178,7 @@ runner names it among its languages.
 | Deviation | Why |
 |---|---|
 | A program of our own in the sandbox image (`asmrun`) | Crash reports with line and the trace need `ptrace`; `gdb` would add about 30 MB and a scripting layer for less control. |
+| 5,000 steps instead of the suggested 10,000 (FR-005, SC-002) | Under gVisor one single step costs about 0.26 ms, the stop and the continue of the program, whatever the tracer does in between (measured 2026-12-18: 10,000 steps 2.6 s alone, 4.6 s for a whole run). 5,000 keep a whole run within 3 s; no exercise needs more than a few hundred unless a test value is large or the code loops by mistake. Code between breakpoints (the C library, the harness) runs at full speed and is not counted. |
 | A second output budget (assembly, trace) | The 64 KiB of output are for what a learner prints; a listing of Rust or a trace of 10,000 steps is larger and is data, not output. |
 
 ## Later

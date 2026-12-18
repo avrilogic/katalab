@@ -165,10 +165,22 @@ func TestAssembly(t *testing.T) {
 	if with[1].args[0] != "gcc" || !slices.Contains(with[1].args, "harness.c") || !slices.Contains(with[1].args, "-no-pie") {
 		t.Errorf("with a harness: %+v", with[1])
 	}
-	box := &script{answers: []Outcome{{}, {}, {ExitCode: 139, Output: []byte("The program crashed: SIGSEGV")}}}
+	// The trace is fetched also after a crash, by a command of its own.
+	box := &script{answers: []Outcome{{}, {}, {ExitCode: 139, Output: []byte("The program crashed: SIGSEGV")}, {Output: []byte("{\"v\":1}\n")}}}
 	res, err := service(box).Check(t.Context(), Job{Language: Asm, Source: "_start: mov rax, [0]"})
-	if err != nil || res.Verdict != ProgramFailed || !strings.Contains(string(box.commands[0].Stdin), "exercise.s") {
+	if err != nil || res.Verdict != ProgramFailed || !strings.Contains(string(box.commands[0].Stdin), "exercise.s") ||
+		res.Trace != "{\"v\":1}\n" || !slices.Equal(box.commands[3].Args, []string{"cat", "trace.jsonl"}) || box.commands[3].MaxOutput != MaxTrace {
 		t.Errorf("%+v %v", res, err)
+	}
+	// A trace that cannot be read is no trace, and no failure.
+	box = &script{answers: []Outcome{{}, {}, {}, {ExitCode: 1}}}
+	if res, err := service(box).Check(t.Context(), Job{Language: Asm, Source: "x"}); err != nil || res.Verdict != Solved || res.Trace != "" {
+		t.Errorf("%+v %v", res, err)
+	}
+	// Other languages have none.
+	box = &script{}
+	if _, err := service(box).Check(t.Context(), Job{Language: C, Source: "x"}); err != nil || len(box.commands) != 2 {
+		t.Errorf("C: %d commands", len(box.commands))
 	}
 }
 

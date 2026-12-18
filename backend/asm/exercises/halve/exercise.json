@@ -1,0 +1,8 @@
+{
+  "title": "Halve with the sign",
+  "description": "Divide by two with sar, and see how it rounds.",
+  "concepts": [
+    "asm-arithmetic",
+    "registers"
+  ]
+}

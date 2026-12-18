@@ -5,6 +5,8 @@ package rpc
 import (
 	"context"
 	"log/slog"
+	"maps"
+	"slices"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -95,6 +97,21 @@ func result(res run.Result) *pb.RunResult {
 		out.Steps = append(out.Steps, &pb.RunStep{
 			Kind: kinds[s.Kind], Output: s.Output, Truncated: s.Truncated, Duration: durationpb.New(s.Duration),
 		})
+	}
+	if t := res.Trace; t != nil {
+		out.Trace = &pb.RunTrace{End: t.End}
+		for _, st := range t.Steps {
+			step := &pb.TraceStep{Line: int32(st.Line), Flags: st.Flags}
+			for _, name := range run.Registers {
+				if v, ok := st.Registers[name]; ok {
+					step.Registers = append(step.Registers, &pb.TraceRegister{Name: name, Value: v})
+				}
+			}
+			for _, a := range slices.Sorted(maps.Keys(st.Stack)) {
+				step.Stack = append(step.Stack, &pb.TraceWord{Address: a, Value: st.Stack[a]})
+			}
+			out.Trace.Steps = append(out.Trace.Steps, step)
+		}
 	}
 	return out
 }

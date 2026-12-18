@@ -1,0 +1,8 @@
+{
+  "title": "A jump table",
+  "description": "Jump through a table of addresses, as a switch does.",
+  "concepts": [
+    "asm-flow",
+    "addressing"
+  ]
+}

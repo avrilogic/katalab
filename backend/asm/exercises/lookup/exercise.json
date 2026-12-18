@@ -1,0 +1,8 @@
+{
+  "title": "A table in memory",
+  "description": "Answer from a table instead of a chain of comparisons.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

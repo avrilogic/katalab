@@ -99,7 +99,14 @@ type Result struct {
 	// without debug sections; Cut says it was longer than MaxAssembly.
 	Assembly string
 	Cut      bool
+	// Trace is what asmrun recorded of a program in assembly for the
+	// stepper (spec 011, story 2): JSON lines, up to MaxTrace.
+	Trace string
 }
+
+// MaxTrace is the budget of a trace, apart from the output. asmrun stops at
+// 2 MiB itself; the rest is room for its last line.
+const MaxTrace = 2<<20 + 4<<10
 
 // MaxAssembly is the budget of a listing, apart from the output.
 const MaxAssembly = 512 << 10
@@ -286,6 +293,18 @@ func steps(j Job) []step {
 		step{Run, []string{"./program"}, ProgramFailed})
 }
 
+// trace fetches what asmrun recorded, whatever the program did. A sandbox
+// that is gone or a file that is missing mean no trace, not a failed run.
+func (s *Service) trace(ctx context.Context, box Sandbox) string {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	out, err := box.Run(ctx, Command{Args: []string{"cat", "trace.jsonl"}, MaxOutput: MaxTrace})
+	if err != nil || out.ExitCode != 0 || out.Overflow || !utf8.Valid(out.Output) {
+		return ""
+	}
+	return string(out.Output)
+}
+
 // assemblySteps compile without running: the build command of the
 // language, told to write assembly in Intel syntax at the level asked for.
 // C leaves out the sanitizers, whose calls would drown the learner's code,
@@ -414,6 +433,9 @@ func (s *Service) run(ctx context.Context, box Sandbox, j Job) (Result, error) {
 		done := Step{
 			Kind: st.kind, ExitCode: out.ExitCode, Truncated: out.Overflow, Duration: out.Duration,
 			Output: strings.ToValidUTF8(string(out.Output), "�"),
+		}
+		if st.kind == Run && j.Language == Asm {
+			res.Trace = s.trace(ctx, box)
 		}
 		failed := timeout || out.Overflow || out.ExitCode != 0
 		if st.kind == Build && !failed {

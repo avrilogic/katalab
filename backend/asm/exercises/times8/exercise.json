@@ -1,0 +1,8 @@
+{
+  "title": "Times eight",
+  "description": "Multiply by eight with a shift.",
+  "concepts": [
+    "asm-arithmetic",
+    "registers"
+  ]
+}

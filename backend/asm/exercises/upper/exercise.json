@@ -1,0 +1,8 @@
+{
+  "title": "Upper case",
+  "description": "Turn the small letters of a string into capitals, in place.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Reverse a string",
+  "description": "Reverse a string in place with two pointers.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

@@ -127,6 +127,15 @@
 	const canAssemble = $derived(!guest && !!desk && !desk.problemInfo && (desk.language === 'c' || desk.language === 'rust'));
 	let pointed = $state(0);
 	let linked = $state(0);
+	// The stepper of a run in assembly (spec 011, story 2).
+	const stepperView = () => import('#lib/asm/Stepper.svelte');
+	let stepped = $state(0);
+	let showSteps = $state(false);
+	$effect(() => {
+		void desk?.result;
+		stepped = 0;
+		showSteps = false;
+	});
 	/** The concepts of the exercise, the main one first. */
 	const concepts = $derived((desk?.concepts ?? []).map((id) => ({ id, name: learn.concepts.find((c) => c.id === id)?.name ?? id })));
 	/** Exercises whose opened hint is noted for the concept map, once each. */
@@ -398,6 +407,7 @@
 						onselect={(l) => (selected = l)}
 						{linked}
 						onpoint={(l) => (pointed = l)}
+						stepped={showSteps ? stepped : 0}
 					/>{/if}
 			</div>
 			{#if assembly && canAssemble && desk}
@@ -440,6 +450,21 @@
 						{/if}
 					</div>
 					{#if slowWords(r)}<p class="mt-2 text-sm" data-testid="too-slow">{slowWords(r)}</p>{/if}
+					{#if r.trace}
+						{@const t = r.trace}
+						<div class="mt-3 border-t pt-3">
+							<Button size="sm" variant="outline" onclick={() => (showSteps = !showSteps)} aria-expanded={showSteps}
+								>{showSteps ? 'Hide the steps' : 'Show the steps'}</Button
+							>
+							{#if showSteps}
+								<div class="mt-3">
+									{#await stepperView() then { default: Stepper }}
+										<Stepper states={t.states} end={t.end} onstep={(l) => (stepped = l)} />
+									{/await}
+								</div>
+							{/if}
+						</div>
+					{/if}
 					{#if r.total > 0}
 						<p class="mt-2 text-sm" data-testid="cases-summary">
 							{r.passed} of {r.total}

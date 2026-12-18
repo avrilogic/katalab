@@ -1,0 +1,8 @@
+{
+  "title": "Count the ones",
+  "description": "Count the bits that are set in a number.",
+  "concepts": [
+    "bits",
+    "asm-flow"
+  ]
+}

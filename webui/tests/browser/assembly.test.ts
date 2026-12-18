@@ -53,3 +53,49 @@ describe.runIf(inject('hasRunner'))('show the assembly', () => {
 		expect(await page.getByRole('button', { name: 'Show the assembly' }).count()).toBe(0);
 	});
 });
+
+describe.runIf(inject('hasRunner'))('the stepper', () => {
+	it.each(modes)('steps back and shows the counter and the flags as they were, for %s', async (colorScheme) => {
+		const page = await visitor('/assembly/sum-to', { colorScheme });
+		await page.getByTestId('editor').getByText('.globl sum_to').waitFor();
+		await page.getByTestId('editor').click();
+		await type(page, asm('sum-to/solution.s'));
+		await page.getByRole('button', { name: 'Run' }).click();
+		await result(page).getByText('Solved').first().waitFor({ timeout: 20_000 });
+		await page.getByRole('button', { name: 'Show the steps' }).click();
+		const stepper = page.getByTestId('stepper');
+		await stepper.getByTestId('step').getByText('Step 1 of 5000').waitFor();
+		await expect.poll(() => page.getByTestId('editor').locator('.kata-line-step').count()).toBe(1);
+		// The first call is sum_to(1): before step 6 dec has made rdi 0 and set ZF.
+		for (let i = 0; i < 5; i++) await stepper.getByRole('button', { name: 'Forward' }).click();
+		await stepper.getByTestId('step').getByText('Step 6 of').waitFor();
+		const rdi = () => stepper.locator('[data-register="rdi"]').textContent();
+		const zf = () => stepper.locator('[data-flag="ZF"]').getAttribute('data-on');
+		expect([await rdi(), await zf()]).toEqual(['rdi 0x0', 'true']);
+		// Three steps back: the counter and the zero flag as they were.
+		await stepper.focus();
+		for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
+		await stepper.getByTestId('step').getByText('Step 3 of').waitFor();
+		expect([await rdi(), await zf()]).toEqual(['rdi 0x1', 'false']);
+		await page.keyboard.press('End');
+		await stepper.getByTestId('step').getByText('Step 5000 of 5000').waitFor();
+		await page.keyboard.press('Home');
+		await stepper.getByTestId('step').getByText('Step 1 of').waitFor();
+		await stepper.getByRole('radio', { name: 'Signed', exact: true }).click();
+		await stepper.locator('[data-flag="ZF"]').waitFor();
+		expect(await faults(page)).toEqual([]);
+		await shot(page, `stepper-${colorScheme}`);
+	});
+
+	it('fits a phone', async () => {
+		const page = await visitor('/assembly/sign', { viewport: { width: 360, height: 740 } });
+		await page.getByTestId('editor').getByText('.globl sign').waitFor();
+		await page.getByTestId('editor').click();
+		await type(page, asm('sign/solution.s'));
+		await page.getByRole('button', { name: 'Run' }).click();
+		await result(page).getByText('Solved').first().waitFor({ timeout: 20_000 });
+		await page.getByRole('button', { name: 'Show the steps' }).click();
+		await page.getByTestId('stepper').waitFor();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	});
+});

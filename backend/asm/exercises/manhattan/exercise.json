@@ -1,0 +1,8 @@
+{
+  "title": "Fields of a struct",
+  "description": "Read two fields of a struct and add their sizes.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

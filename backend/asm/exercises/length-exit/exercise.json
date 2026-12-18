@@ -1,0 +1,9 @@
+{
+  "title": "The length as exit code",
+  "description": "Count the bytes of a string and end with that as exit code.",
+  "concepts": [
+    "syscalls",
+    "asm-flow"
+  ],
+  "exit": 15
+}

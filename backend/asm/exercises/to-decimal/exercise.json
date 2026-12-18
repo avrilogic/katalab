@@ -1,0 +1,8 @@
+{
+  "title": "Write a number in decimal",
+  "description": "Turn a number into its decimal digits, with the stack in between.",
+  "concepts": [
+    "asm-stack",
+    "asm-arithmetic"
+  ]
+}

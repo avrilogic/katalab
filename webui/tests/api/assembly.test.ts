@@ -60,6 +60,40 @@ describe.runIf(inject('hasRunner'))('assembly that runs', () => {
 	});
 });
 
+describe.runIf(inject('hasRunner'))('the steps of a run', () => {
+	it('come with a run in assembly: every state, on lines of the source, to the end or the crash', async () => {
+		const me = (await newPerson()).browser;
+		const source = asm('sum-array/solution.s');
+		const solved = await check(me, 'assembly/sum-array', source);
+		expect(solved.verdict).toBe(RunVerdict.SOLVED);
+		const t = solved.trace!;
+		expect(t.end).toBe('exit');
+		expect(t.steps.length).toBeGreaterThan(10);
+		const lines = source.split('\n').length;
+		for (const s of t.steps) expect(s.line).toBeGreaterThanOrEqual(1), expect(s.line).toBeLessThanOrEqual(lines);
+		// The first step has every register and the flags; later ones what changed.
+		expect(t.steps[0]!.registers.map((r) => r.name)).toContain('rsp');
+		expect(t.steps[0]!.registers).toHaveLength(17);
+		expect(t.steps[0]!.flags).toBeDefined();
+		expect(t.steps[1]!.registers.length).toBeLessThan(17);
+
+		const crash = await check(me, 'assembly/second', '.globl second\nsecond:\n    xor eax, eax\n    mov rax, [rax]\n    ret\n');
+		expect(crash.trace!.end).toBe('SIGSEGV');
+		expect(crash.trace!.steps.at(-1)!.line).toBe(4);
+
+		// Other languages have no steps.
+		expect((await check(me, 'clings/11_pointers/deref', exercise('clings/11_pointers/deref.solution.c'))).trace).toBeUndefined();
+	});
+
+	it('stop after 5,000 steps and leave the verdict alone', async () => {
+		const me = (await newPerson()).browser;
+		const r = await check(me, 'assembly/sum-to', asm('sum-to/solution.s'));
+		expect(r.verdict).toBe(RunVerdict.SOLVED);
+		expect(r.trace!.end).toBe('steps');
+		expect(r.trace!.steps).toHaveLength(5000);
+	});
+});
+
 describe('show the assembly', () => {
 	it('is for members, for exercises in C and Rust, at levels 0 to 2', async () => {
 		await refused(new Browser().runs.showAssembly({ exerciseId: 'clings/00_intro/start', source: 'int main(void) { return 0; }', level: '0' }), Code.Unauthenticated);

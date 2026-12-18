@@ -1,0 +1,8 @@
+{
+  "title": "Numbers of 32 bits",
+  "description": "Add up an array of int, sign-extending each to 64 bits.",
+  "concepts": [
+    "addressing",
+    "registers"
+  ]
+}

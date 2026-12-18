@@ -1,0 +1,8 @@
+{
+  "title": "Factorial, recursively",
+  "description": "A function that calls itself, with its own frame each time.",
+  "concepts": [
+    "asm-stack",
+    "calling-convention"
+  ]
+}

@@ -72,7 +72,7 @@ func (h *Handler) Check(ctx context.Context, r *pb.CheckRequest) (*pb.CheckRespo
 	if err != nil {
 		return nil, err
 	}
-	out := &pb.CheckResponse{Verdict: string(res.Verdict), Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut}
+	out := &pb.CheckResponse{Verdict: string(res.Verdict), Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut, Trace: res.Trace}
 	var took int64
 	for _, s := range res.Steps {
 		out.Steps = append(out.Steps, &pb.CheckStep{

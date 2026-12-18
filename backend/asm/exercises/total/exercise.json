@@ -1,0 +1,8 @@
+{
+  "title": "An array of structs",
+  "description": "Add up price times count over an array of 16-byte structs.",
+  "concepts": [
+    "addressing",
+    "asm-arithmetic"
+  ]
+}

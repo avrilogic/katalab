@@ -1,0 +1,3 @@
+.globl upper
+upper:
+    ret

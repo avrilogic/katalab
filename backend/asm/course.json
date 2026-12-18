@@ -41,6 +41,67 @@
         "reverse3",
         "greet"
       ]
+    },
+    {
+      "id": "bits",
+      "name": "Bits and shifts",
+      "exercises": [
+        "times8",
+        "halve",
+        "low-byte",
+        "ones",
+        "power-of-two",
+        "flip-bytes"
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "Strings and bytes",
+      "exercises": [
+        "upper",
+        "count-char",
+        "copy-bytes",
+        "same-text",
+        "reverse-text"
+      ]
+    },
+    {
+      "id": "frames",
+      "name": "Recursion and the stack frame",
+      "exercises": [
+        "factorial",
+        "fib",
+        "keep-across",
+        "to-decimal"
+      ]
+    },
+    {
+      "id": "structs",
+      "name": "Arrays and structs in memory",
+      "exercises": [
+        "manhattan",
+        "largest",
+        "total",
+        "sum32",
+        "matrix-at"
+      ]
+    },
+    {
+      "id": "kernel",
+      "name": "Programs of their own",
+      "exercises": [
+        "three-lines",
+        "length-exit"
+      ]
+    },
+    {
+      "id": "tables",
+      "name": "Tables and calls both ways",
+      "exercises": [
+        "lookup",
+        "dispatch",
+        "apply-all"
+      ]
     }
   ]
 }

@@ -132,8 +132,11 @@ type CheckResponse struct {
 	Steps []*CheckStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
 	// The listing of a request with assembly, without debug sections; up to
 	// 512 KiB. cut says it was longer.
-	Assembly      string `protobuf:"bytes,4,opt,name=assembly,proto3" json:"assembly,omitempty"`
-	Cut           bool   `protobuf:"varint,5,opt,name=cut,proto3" json:"cut,omitempty"`
+	Assembly string `protobuf:"bytes,4,opt,name=assembly,proto3" json:"assembly,omitempty"`
+	Cut      bool   `protobuf:"varint,5,opt,name=cut,proto3" json:"cut,omitempty"`
+	// For assembly: what the stepper shows, as asmrun wrote it (JSON lines,
+	// up to about 2 MiB). It comes from the sandbox; the backend checks it.
+	Trace         string `protobuf:"bytes,6,opt,name=trace,proto3" json:"trace,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,6 +204,13 @@ func (x *CheckResponse) GetCut() bool {
 		return x.Cut
 	}
 	return false
+}
+
+func (x *CheckResponse) GetTrace() string {
+	if x != nil {
+		return x.Trace
+	}
+	return ""
 }
 
 type CheckStep struct {
@@ -414,13 +424,14 @@ const file_katalab_runner_v1_runner_proto_rawDesc = "" +
 	"\n" +
 	"FilesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa1\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x01\n" +
 	"\rCheckResponse\x12\x18\n" +
 	"\averdict\x18\x01 \x01(\tR\averdict\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\tR\x05limit\x122\n" +
 	"\x05steps\x18\x03 \x03(\v2\x1c.katalab.runner.v1.CheckStepR\x05steps\x12\x1a\n" +
 	"\bassembly\x18\x04 \x01(\tR\bassembly\x12\x10\n" +
-	"\x03cut\x18\x05 \x01(\bR\x03cut\"\xa9\x01\n" +
+	"\x03cut\x18\x05 \x01(\bR\x03cut\x12\x14\n" +
+	"\x05trace\x18\x06 \x01(\tR\x05trace\"\xa9\x01\n" +
 	"\tCheckStep\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1b\n" +
 	"\texit_code\x18\x02 \x01(\x05R\bexitCode\x12\x16\n" +

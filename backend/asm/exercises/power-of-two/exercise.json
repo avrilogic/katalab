@@ -1,0 +1,8 @@
+{
+  "title": "A power of two",
+  "description": "Tell with one trick of bits whether a number is a power of two.",
+  "concepts": [
+    "bits",
+    "asm-flow"
+  ]
+}

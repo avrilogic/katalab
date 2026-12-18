@@ -1,8 +1,8 @@
 # The assembly course
 
 What [spec 011](../specs/011-assembly/spec.md) has built so far: a course of
-exercises in x86-64 assembly for Linux in Intel syntax, and "Show the
-assembly" beside every exercise in C and Rust
+exercises in x86-64 assembly for Linux in Intel syntax with a stepper, and
+"Show the assembly" beside every exercise in C and Rust
 ([plan](../specs/011-assembly/plan.md)).
 
 ## Content
@@ -34,6 +34,29 @@ reviews yet.
 `docu/runner.md` has the commands. In short: assemble, link alone or with
 the harness, run under `asmrun`, which names a crash with signal, address,
 line and its text, and compares the expected exit code and output.
+
+## The stepper
+
+Every run in assembly brings the steps of its program (story 2). `asmrun`
+puts a breakpoint on each instruction of `exercise.s`, and from the first
+one it reaches it single-steps while the program stays in `exercise.s`;
+code elsewhere (the C library, the harness) runs at full speed between
+breakpoints. For each step it writes one JSON line into `trace.jsonl`: the
+line, the registers and flags that changed, and the changed words of the 16
+above `rsp`. After 5,000 steps or 2 MiB it stops tracing and lets the
+program run on; a crash ends the trace with its signal. The runner fetches
+the file with a command of its own, whatever the verdict.
+
+The backend checks the form (`run.ParseTrace`: header, lines within the
+source, known registers, hex values, counts, the end) and hands it on in
+`RunResult.trace`; a trace that is not one is dropped. Nothing of it is
+stored. The page rebuilds every state once (`webui/src/lib/asm/stepper.ts`),
+so going back and forth is an index: buttons, a slider, the keys ← → Home
+End, values as hex, signed, unsigned or characters, and the current line
+marked in the editor.
+
+One step costs about 0.26 ms under gVisor, which is why the cap is 5,000
+and not 10,000 (plan, *Complexity Tracking*).
 
 ## Show the assembly
 

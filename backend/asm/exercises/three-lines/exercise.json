@@ -1,0 +1,10 @@
+{
+  "title": "Digits from a loop",
+  "description": "Print 1, 2 and 3 on lines of their own, made in a buffer.",
+  "concepts": [
+    "syscalls",
+    "addressing"
+  ],
+  "exit": 0,
+  "output": "1\n2\n3\n"
+}

@@ -69,7 +69,7 @@ func (r Runner) Check(ctx context.Context, j run.Job) (run.Result, error) {
 	if err != nil {
 		return run.Result{}, err
 	}
-	out := run.Result{Verdict: res.Verdict, Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut}
+	out := run.Result{Verdict: res.Verdict, Limit: res.Limit, Assembly: res.Assembly, Cut: res.Cut, TraceText: res.Trace}
 	for _, s := range res.Steps {
 		out.Steps = append(out.Steps, run.Step{Kind: s.Kind, Output: s.Output, Truncated: s.Truncated, Duration: s.Duration.AsDuration()})
 	}

@@ -1,0 +1,8 @@
+{
+  "title": "Copy bytes",
+  "description": "A small memcpy: copy n bytes from one place to another.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

@@ -2,6 +2,7 @@ package rpc_test
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -109,5 +110,45 @@ func TestShowAssembly(t *testing.T) {
 	res, _ := run(t, c, &pb.CheckRequest{Language: "c", Source: "#include <stdio.h>\nint main(void) { puts(\"RAN\"); return 0; }\n", Assembly: "1"})
 	if strings.Contains(res.Steps[0].Output, "RAN") || !strings.Contains(res.Assembly, "puts") {
 		t.Errorf("%+v", res)
+	}
+}
+
+// Spec 011, story 2 and SC-002: a run in assembly brings the trace of its
+// steps: to the end, to a crash, or cut at 5,000 steps without changing
+// the verdict, all within 3 seconds.
+func TestAssemblyTrace(t *testing.T) {
+	c := runner(t)
+	loop := func(n int) string {
+		return ".globl _start\n_start:\n    mov ecx, " + strconv.Itoa(n) + "\n1:\n    dec ecx\n    jnz 1b\n    mov eax, 60\n    xor edi, edi\n    syscall\n"
+	}
+	for _, x := range []struct {
+		name, source, verdict, end string
+		steps                      int
+	}{
+		{"short", loop(3), "solved", `{"end":"exit","steps":10}`, 10},
+		{"crash", ".globl _start\n_start:\n    xor eax, eax\n    mov rax, [rax]\n", "program_failed", `{"end":"SIGSEGV","steps":2}`, 2},
+		{"long", loop(100000), "solved", `{"end":"steps","steps":5000}`, 5000},
+	} {
+		start := time.Now()
+		res, err := c.Check(t.Context(), &pb.CheckRequest{Language: "asm", Source: x.source})
+		took := time.Since(start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines := strings.Split(strings.TrimSpace(res.Trace), "\n")
+		if res.Verdict != x.verdict || lines[0] != `{"v":1}` || lines[len(lines)-1] != x.end || len(lines) != x.steps+2 {
+			t.Errorf("%s: %s, %d lines, last %q", x.name, res.Verdict, len(lines), lines[len(lines)-1])
+		}
+		t.Logf("%s: %d bytes of trace in %s", x.name, len(res.Trace), took.Round(time.Millisecond))
+		if took > 3*time.Second {
+			t.Errorf("%s took %s (SC-002: 3 s)", x.name, took.Round(time.Millisecond))
+		}
+	}
+	// Through a harness: only the lines of exercise.s.
+	e := asm.Load
+	_, all := e()
+	res, err := c.Check(t.Context(), &pb.CheckRequest{Language: "asm", Source: all["sum-array"].Solution, Files: all["sum-array"].Files()})
+	if err != nil || res.Verdict != "solved" || !strings.Contains(res.Trace, `"l":`) || strings.Contains(res.Trace, `"l":0`) {
+		t.Errorf("%v %s\n%.500s", err, res.GetVerdict(), res.GetTrace())
 	}
 }

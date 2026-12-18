@@ -14,16 +14,16 @@
 - [X] T010 Listing parser in the web app with tests; "Show the assembly" on C and Rust exercises with linked lines and the level
 - [X] T011 API and browser tests for the scenarios of stories 1 and 3; SC-003 timed
 - [X] T012 Documentation: runner.md, a page for the course, architecture
-- [ ] T013 Roll out the runner image, then live
+- [X] T013 Roll out the runner image, then live (sha-e669b12 on VM 103, app d05d0fc, 2026-12-18)
 - [ ] T013a The tutor on "Show the assembly": explain an instruction with source and listing (story 3, scenario 4)
 
 ## Step 2: the stepper and the rest of the first wave (story 2)
 
-- [ ] T014 Trace in `asmrun`: 10,000 steps in the learner's code, deltas, lines; budget and form check
-- [ ] T015 Contract: trace in the run result; check of its form in the backend
-- [ ] T016 Stepper on the exercise page: registers, flags, stack, views, keys, 360 pixels
-- [ ] T017 The other 25 exercises of the first wave
-- [ ] T018 API and browser tests for story 2; SC-002 measured
+- [X] T014 Trace in `asmrun`: 5,000 steps (plan: why not 10,000) in the learner's code, deltas, lines; budget and form check
+- [X] T015 Contract: trace in the run result; check of its form in the backend
+- [X] T016 Stepper on the exercise page: registers, flags, stack, views, keys, 360 pixels
+- [X] T017 The other 25 exercises of the first wave
+- [X] T018 API and browser tests for story 2; SC-002 measured
 - [ ] T019 Runner image, then live
 
 ## Step 3: explainers (story 4)

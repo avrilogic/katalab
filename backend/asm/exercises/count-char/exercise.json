@@ -1,0 +1,8 @@
+{
+  "title": "Count a character",
+  "description": "Count how often a character occurs in a string.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

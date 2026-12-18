@@ -14,7 +14,8 @@
 		pointed = [],
 		onselect,
 		linked = 0,
-		onpoint
+		onpoint,
+		stepped = 0
 	}: {
 		desk: Desk;
 		marks: Mark[];
@@ -26,6 +27,8 @@
 		linked?: number;
 		/** The line under the mouse, or else that of the cursor; 0 for none. */
 		onpoint?: (line: number) => void;
+		/** The line of the stepper's current instruction; 0 for none (spec 011). */
+		stepped?: number;
 	} = $props();
 
 	type Parts = typeof import('./monaco.js');
@@ -38,6 +41,7 @@
 	let lines: ReturnType<Code['createDecorationsCollection']> | undefined;
 	let notes: ReturnType<Code['createDecorationsCollection']> | undefined;
 	let link: ReturnType<Code['createDecorationsCollection']> | undefined;
+	let step: ReturnType<Code['createDecorationsCollection']> | undefined;
 
 	onMount(() => {
 		let gone = false;
@@ -50,6 +54,7 @@
 				lines = editor.createDecorationsCollection();
 				notes = editor.createDecorationsCollection();
 				link = editor.createDecorationsCollection();
+				step = editor.createDecorationsCollection();
 				let cursor = 0;
 				editor.onDidChangeCursorPosition(({ position }) => {
 					cursor = position.lineNumber;
@@ -159,6 +164,16 @@
 				? [{ range: new Range(linked, 1, linked, 1), options: { isWholeLine: true, className: 'kata-line-tutor' } }]
 				: []
 		);
+	});
+
+	$effect(() => {
+		const model = editor?.getModel();
+		if (!parts || !model) return;
+		void desk;
+		const { Range } = parts.monaco;
+		const on = stepped >= 1 && stepped <= model.getLineCount();
+		step?.set(on ? [{ range: new Range(stepped, 1, stepped, 1), options: { isWholeLine: true, className: 'kata-line-step', linesDecorationsClassName: 'kata-note' } }] : []);
+		if (on) editor?.revealLineInCenterIfOutsideViewport(stepped);
 	});
 
 	export function reveal(line: number, column: number) {

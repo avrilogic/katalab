@@ -60,6 +60,10 @@ type Result struct {
 	// longer than the runner's budget.
 	Assembly string
 	Cut      bool
+	// TraceText is what the runner sent for the stepper; Trace is that,
+	// checked (spec 011, story 2).
+	TraceText string
+	Trace     *Trace
 }
 
 // Step is one command the runner ran.
@@ -235,7 +239,12 @@ func (s *Service) check(ctx context.Context, who Who, exercise, source string, s
 		}
 		if runner != nil {
 			if e.Problem == nil {
-				return s.run(ctx, t, runner, Job{Exercise: e, Source: source, Assembly: assembly})
+				res, err := s.run(ctx, t, runner, Job{Exercise: e, Source: source, Assembly: assembly})
+				if res.TraceText != "" {
+					res.Trace = ParseTrace(res.TraceText, strings.Count(source, "\n")+1)
+					res.TraceText = ""
+				}
+				return res, err
 			}
 			return s.problem(ctx, t, runner, e, source, submit)
 		}

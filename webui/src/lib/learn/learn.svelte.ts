@@ -1,3 +1,4 @@
+import { states, type State } from '#lib/asm/stepper.js';
 import { courses as api, errorText, runs } from '#lib/api.js';
 import { WorkState } from '#lib/gen/katalab/v1/course_pb.js';
 import { RunStepKind, RunVerdict } from '#lib/gen/katalab/v1/run_pb.js';
@@ -98,6 +99,8 @@ export interface Result {
 	complexity: string;
 	/** Every case ran, not only the examples. */
 	submitted: boolean;
+	/** For assembly: the states of the stepper and how the trace ended (spec 011). */
+	trace?: { states: State[]; end: string };
 }
 
 /** Everything the page knows about one exercise; stays while it is open. */
@@ -172,7 +175,7 @@ export class Desk {
 					this.estimate = Number(event.value.estimate?.seconds ?? 0n);
 				} else if (event.case === 'started') this.run = 'running';
 				else if (event.case === 'result') {
-					const { verdict, limit, steps, cases, passed, total, failed, complexity } = event.value;
+					const { verdict, limit, steps, cases, passed, total, failed, complexity, trace } = event.value;
 					this.result = {
 						verdict,
 						limit,
@@ -189,7 +192,8 @@ export class Desk {
 							truncated: s.truncated,
 							ms: s.duration ? Number(s.duration.seconds) * 1000 + s.duration.nanos / 1e6 : 0
 						})),
-						marks: marks(plain(steps.at(-1)?.output ?? ''))
+						marks: marks(plain(steps.at(-1)?.output ?? '')),
+						trace: trace?.steps.length ? { states: states(trace), end: trace.end } : undefined
 					};
 					this.tries = after(this.tries, verdict);
 					// The examples of a problem passing is not solving it.

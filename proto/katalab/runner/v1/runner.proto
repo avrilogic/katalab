@@ -47,6 +47,9 @@ message CheckResponse {
   // 512 KiB. cut says it was longer.
   string assembly = 4;
   bool cut = 5;
+  // For assembly: what the stepper shows, as asmrun wrote it (JSON lines,
+  // up to about 2 MiB). It comes from the sandbox; the backend checks it.
+  string trace = 6;
 }
 
 message CheckStep {

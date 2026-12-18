@@ -1,0 +1,8 @@
+{
+  "title": "The largest element",
+  "description": "Find the largest number of an array.",
+  "concepts": [
+    "addressing",
+    "asm-flow"
+  ]
+}

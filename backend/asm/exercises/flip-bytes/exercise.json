@@ -1,0 +1,8 @@
+{
+  "title": "Little and big endian",
+  "description": "Turn the order of the bytes of a number around.",
+  "concepts": [
+    "bits",
+    "addressing"
+  ]
+}

@@ -88,6 +88,38 @@ message RunResult {
   int32 failed = 7;
   // What the problem expects when the verdict is TOO_SLOW: "O(n)".
   string complexity = 8;
+  // For a program in assembly (spec 011): the steps of the stepper. Not
+  // stored anywhere.
+  RunTrace trace = 9;
+}
+
+// RunTrace is the state before each instruction of exercise.s, as changes
+// against the step before; the first step has every register.
+message RunTrace {
+  repeated TraceStep steps = 1;
+  // exit, steps or bytes when the trace was full, the signal of a crash
+  // such as SIGSEGV, or empty when it broke off.
+  string end = 2;
+}
+
+message TraceStep {
+  // The line of exercise.s.
+  int32 line = 1;
+  repeated TraceRegister registers = 2;
+  // Set when the flags changed.
+  optional uint64 flags = 3;
+  repeated TraceWord stack = 4;
+}
+
+message TraceRegister {
+  // rax to r15 and rip.
+  string name = 1;
+  uint64 value = 2;
+}
+
+message TraceWord {
+  uint64 address = 1;
+  uint64 value = 2;
 }
 
 message RunCase {

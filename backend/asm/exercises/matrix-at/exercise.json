@@ -1,0 +1,8 @@
+{
+  "title": "An element of a matrix",
+  "description": "Find an element of a matrix stored row by row.",
+  "concepts": [
+    "addressing",
+    "asm-arithmetic"
+  ]
+}

@@ -1,0 +1,3 @@
+.globl copy
+copy:
+    ret

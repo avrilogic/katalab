@@ -1,0 +1,8 @@
+{
+  "title": "Keep it across a call",
+  "description": "Call a C function twice and keep values in registers it must not change.",
+  "concepts": [
+    "calling-convention",
+    "asm-stack"
+  ]
+}

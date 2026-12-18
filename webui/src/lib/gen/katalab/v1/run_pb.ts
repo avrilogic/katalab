@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/run.proto.
  */
 export const file_katalab_v1_run: GenFile = /*@__PURE__*/
-  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJJChNTaG93QXNzZW1ibHlSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRINCgVsZXZlbBgDIAEoCSJbChRTaG93QXNzZW1ibHlSZXNwb25zZRIlCgZyZXN1bHQYASABKAsyFS5rYXRhbGFiLnYxLlJ1blJlc3VsdBIPCgdsaXN0aW5nGAIgASgJEgsKA2N1dBgDIAEoCCJfChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCRIOCgZzdWJtaXQYBCABKAginwEKFUNoZWNrU29sdXRpb25SZXNwb25zZRIpCgd3YWl0aW5nGAEgASgLMhYua2F0YWxhYi52MS5SdW5XYWl0aW5nSAASKQoHc3RhcnRlZBgCIAEoCzIWLmthdGFsYWIudjEuUnVuU3RhcnRlZEgAEicKBnJlc3VsdBgDIAEoCzIVLmthdGFsYWIudjEuUnVuUmVzdWx0SABCBwoFZXZlbnQiSwoKUnVuV2FpdGluZxIQCghwb3NpdGlvbhgBIAEoBRIrCghlc3RpbWF0ZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIMCgpSdW5TdGFydGVkIs4BCglSdW5SZXN1bHQSJwoHdmVyZGljdBgBIAEoDjIWLmthdGFsYWIudjEuUnVuVmVyZGljdBINCgVsaW1pdBgCIAEoCRIiCgVzdGVwcxgDIAMoCzITLmthdGFsYWIudjEuUnVuU3RlcBIiCgVjYXNlcxgEIAMoCzITLmthdGFsYWIudjEuUnVuQ2FzZRIOCgZwYXNzZWQYBSABKAUSDQoFdG90YWwYBiABKAUSDgoGZmFpbGVkGAcgASgFEhIKCmNvbXBsZXhpdHkYCCABKAkisgEKB1J1bkNhc2USDQoFaW5kZXgYASABKAUSDwoHZXhhbXBsZRgCIAEoCBIOCgZwYXNzZWQYAyABKAgSDQoFc2hvd24YBCABKAgSDQoFaW5wdXQYBSABKAkSEAoIZXhwZWN0ZWQYBiABKAkSDgoGYWN0dWFsGAcgASgJEgwKBHNpemUYCCABKAkSCgoCbXMYCSABKAUSDAoEc2xvdxgKIAEoCBIPCgdjb3JyZWN0GAsgASgIIoABCgdSdW5TdGVwEiUKBGtpbmQYASABKA4yFy5rYXRhbGFiLnYxLlJ1blN0ZXBLaW5kEg4KBm91dHB1dBgCIAEoCRIRCgl0cnVuY2F0ZWQYAyABKAgSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24qzgIKClJ1blZlcmRpY3QSGwoXUlVOX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJSVU5fVkVSRElDVF9TT0xWRUQQARIgChxSVU5fVkVSRElDVF9ET0VTX05PVF9DT01QSUxFEAISHAoYUlVOX1ZFUkRJQ1RfVEVTVFNfRkFJTEVEEAMSGwoXUlVOX1ZFUkRJQ1RfTElOVF9GQUlMRUQQBBIeChpSVU5fVkVSRElDVF9QUk9HUkFNX0ZBSUxFRBAFEhoKFlJVTl9WRVJESUNUX1RJTUVfTElNSVQQBhIcChhSVU5fVkVSRElDVF9NRU1PUllfTElNSVQQBxIcChhSVU5fVkVSRElDVF9PVVRQVVRfTElNSVQQCBIcChhSVU5fVkVSRElDVF9XUk9OR19BTlNXRVIQCRIYChRSVU5fVkVSRElDVF9UT09fU0xPVxAKKowBCgtSdW5TdGVwS2luZBIdChlSVU5fU1RFUF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTUlVOX1NURVBfS0lORF9CVUlMRBABEhYKElJVTl9TVEVQX0tJTkRfVEVTVBACEhYKElJVTl9TVEVQX0tJTkRfTElOVBADEhUKEVJVTl9TVEVQX0tJTkRfUlVOEAQytwEKClJ1blNlcnZpY2USVgoNQ2hlY2tTb2x1dGlvbhIgLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlcXVlc3QaIS5rYXRhbGFiLnYxLkNoZWNrU29sdXRpb25SZXNwb25zZTABElEKDFNob3dBc3NlbWJseRIfLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVxdWVzdBogLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVzcG9uc2VChQEKDmNvbS5rYXRhbGFiLnYxQghSdW5Qcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
+  fileDesc("ChRrYXRhbGFiL3YxL3J1bi5wcm90bxIKa2F0YWxhYi52MSJJChNTaG93QXNzZW1ibHlSZXF1ZXN0EhMKC2V4ZXJjaXNlX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRINCgVsZXZlbBgDIAEoCSJbChRTaG93QXNzZW1ibHlSZXNwb25zZRIlCgZyZXN1bHQYASABKAsyFS5rYXRhbGFiLnYxLlJ1blJlc3VsdBIPCgdsaXN0aW5nGAIgASgJEgsKA2N1dBgDIAEoCCJfChRDaGVja1NvbHV0aW9uUmVxdWVzdBITCgtleGVyY2lzZV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSEgoKcmV2aWV3X2ZvchgDIAEoCRIOCgZzdWJtaXQYBCABKAginwEKFUNoZWNrU29sdXRpb25SZXNwb25zZRIpCgd3YWl0aW5nGAEgASgLMhYua2F0YWxhYi52MS5SdW5XYWl0aW5nSAASKQoHc3RhcnRlZBgCIAEoCzIWLmthdGFsYWIudjEuUnVuU3RhcnRlZEgAEicKBnJlc3VsdBgDIAEoCzIVLmthdGFsYWIudjEuUnVuUmVzdWx0SABCBwoFZXZlbnQiSwoKUnVuV2FpdGluZxIQCghwb3NpdGlvbhgBIAEoBRIrCghlc3RpbWF0ZRgCIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIMCgpSdW5TdGFydGVkIvMBCglSdW5SZXN1bHQSJwoHdmVyZGljdBgBIAEoDjIWLmthdGFsYWIudjEuUnVuVmVyZGljdBINCgVsaW1pdBgCIAEoCRIiCgVzdGVwcxgDIAMoCzITLmthdGFsYWIudjEuUnVuU3RlcBIiCgVjYXNlcxgEIAMoCzITLmthdGFsYWIudjEuUnVuQ2FzZRIOCgZwYXNzZWQYBSABKAUSDQoFdG90YWwYBiABKAUSDgoGZmFpbGVkGAcgASgFEhIKCmNvbXBsZXhpdHkYCCABKAkSIwoFdHJhY2UYCSABKAsyFC5rYXRhbGFiLnYxLlJ1blRyYWNlIj0KCFJ1blRyYWNlEiQKBXN0ZXBzGAEgAygLMhUua2F0YWxhYi52MS5UcmFjZVN0ZXASCwoDZW5kGAIgASgJIosBCglUcmFjZVN0ZXASDAoEbGluZRgBIAEoBRIsCglyZWdpc3RlcnMYAiADKAsyGS5rYXRhbGFiLnYxLlRyYWNlUmVnaXN0ZXISEgoFZmxhZ3MYAyABKARIAIgBARIkCgVzdGFjaxgEIAMoCzIVLmthdGFsYWIudjEuVHJhY2VXb3JkQggKBl9mbGFncyIsCg1UcmFjZVJlZ2lzdGVyEgwKBG5hbWUYASABKAkSDQoFdmFsdWUYAiABKAQiKwoJVHJhY2VXb3JkEg8KB2FkZHJlc3MYASABKAQSDQoFdmFsdWUYAiABKAQisgEKB1J1bkNhc2USDQoFaW5kZXgYASABKAUSDwoHZXhhbXBsZRgCIAEoCBIOCgZwYXNzZWQYAyABKAgSDQoFc2hvd24YBCABKAgSDQoFaW5wdXQYBSABKAkSEAoIZXhwZWN0ZWQYBiABKAkSDgoGYWN0dWFsGAcgASgJEgwKBHNpemUYCCABKAkSCgoCbXMYCSABKAUSDAoEc2xvdxgKIAEoCBIPCgdjb3JyZWN0GAsgASgIIoABCgdSdW5TdGVwEiUKBGtpbmQYASABKA4yFy5rYXRhbGFiLnYxLlJ1blN0ZXBLaW5kEg4KBm91dHB1dBgCIAEoCRIRCgl0cnVuY2F0ZWQYAyABKAgSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24qzgIKClJ1blZlcmRpY3QSGwoXUlVOX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJSVU5fVkVSRElDVF9TT0xWRUQQARIgChxSVU5fVkVSRElDVF9ET0VTX05PVF9DT01QSUxFEAISHAoYUlVOX1ZFUkRJQ1RfVEVTVFNfRkFJTEVEEAMSGwoXUlVOX1ZFUkRJQ1RfTElOVF9GQUlMRUQQBBIeChpSVU5fVkVSRElDVF9QUk9HUkFNX0ZBSUxFRBAFEhoKFlJVTl9WRVJESUNUX1RJTUVfTElNSVQQBhIcChhSVU5fVkVSRElDVF9NRU1PUllfTElNSVQQBxIcChhSVU5fVkVSRElDVF9PVVRQVVRfTElNSVQQCBIcChhSVU5fVkVSRElDVF9XUk9OR19BTlNXRVIQCRIYChRSVU5fVkVSRElDVF9UT09fU0xPVxAKKowBCgtSdW5TdGVwS2luZBIdChlSVU5fU1RFUF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTUlVOX1NURVBfS0lORF9CVUlMRBABEhYKElJVTl9TVEVQX0tJTkRfVEVTVBACEhYKElJVTl9TVEVQX0tJTkRfTElOVBADEhUKEVJVTl9TVEVQX0tJTkRfUlVOEAQytwEKClJ1blNlcnZpY2USVgoNQ2hlY2tTb2x1dGlvbhIgLmthdGFsYWIudjEuQ2hlY2tTb2x1dGlvblJlcXVlc3QaIS5rYXRhbGFiLnYxLkNoZWNrU29sdXRpb25SZXNwb25zZTABElEKDFNob3dBc3NlbWJseRIfLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVxdWVzdBogLmthdGFsYWIudjEuU2hvd0Fzc2VtYmx5UmVzcG9uc2VChQEKDmNvbS5rYXRhbGFiLnYxQghSdW5Qcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_duration]);
 
 /**
  * @generated from message katalab.v1.ShowAssemblyRequest
@@ -246,6 +246,14 @@ export type RunResult = Message<"katalab.v1.RunResult"> & {
    * @generated from field: string complexity = 8;
    */
   complexity: string;
+
+  /**
+   * For a program in assembly (spec 011): the steps of the stepper. Not
+   * stored anywhere.
+   *
+   * @generated from field: katalab.v1.RunTrace trace = 9;
+   */
+  trace?: RunTrace | undefined;
 };
 
 /**
@@ -254,6 +262,116 @@ export type RunResult = Message<"katalab.v1.RunResult"> & {
  */
 export const RunResultSchema: GenMessage<RunResult> = /*@__PURE__*/
   messageDesc(file_katalab_v1_run, 6);
+
+/**
+ * RunTrace is the state before each instruction of exercise.s, as changes
+ * against the step before; the first step has every register.
+ *
+ * @generated from message katalab.v1.RunTrace
+ */
+export type RunTrace = Message<"katalab.v1.RunTrace"> & {
+  /**
+   * @generated from field: repeated katalab.v1.TraceStep steps = 1;
+   */
+  steps: TraceStep[];
+
+  /**
+   * exit, steps or bytes when the trace was full, the signal of a crash
+   * such as SIGSEGV, or empty when it broke off.
+   *
+   * @generated from field: string end = 2;
+   */
+  end: string;
+};
+
+/**
+ * Describes the message katalab.v1.RunTrace.
+ * Use `create(RunTraceSchema)` to create a new message.
+ */
+export const RunTraceSchema: GenMessage<RunTrace> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 7);
+
+/**
+ * @generated from message katalab.v1.TraceStep
+ */
+export type TraceStep = Message<"katalab.v1.TraceStep"> & {
+  /**
+   * The line of exercise.s.
+   *
+   * @generated from field: int32 line = 1;
+   */
+  line: number;
+
+  /**
+   * @generated from field: repeated katalab.v1.TraceRegister registers = 2;
+   */
+  registers: TraceRegister[];
+
+  /**
+   * Set when the flags changed.
+   *
+   * @generated from field: optional uint64 flags = 3;
+   */
+  flags?: bigint | undefined;
+
+  /**
+   * @generated from field: repeated katalab.v1.TraceWord stack = 4;
+   */
+  stack: TraceWord[];
+};
+
+/**
+ * Describes the message katalab.v1.TraceStep.
+ * Use `create(TraceStepSchema)` to create a new message.
+ */
+export const TraceStepSchema: GenMessage<TraceStep> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 8);
+
+/**
+ * @generated from message katalab.v1.TraceRegister
+ */
+export type TraceRegister = Message<"katalab.v1.TraceRegister"> & {
+  /**
+   * rax to r15 and rip.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint64 value = 2;
+   */
+  value: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.TraceRegister.
+ * Use `create(TraceRegisterSchema)` to create a new message.
+ */
+export const TraceRegisterSchema: GenMessage<TraceRegister> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 9);
+
+/**
+ * @generated from message katalab.v1.TraceWord
+ */
+export type TraceWord = Message<"katalab.v1.TraceWord"> & {
+  /**
+   * @generated from field: uint64 address = 1;
+   */
+  address: bigint;
+
+  /**
+   * @generated from field: uint64 value = 2;
+   */
+  value: bigint;
+};
+
+/**
+ * Describes the message katalab.v1.TraceWord.
+ * Use `create(TraceWordSchema)` to create a new message.
+ */
+export const TraceWordSchema: GenMessage<TraceWord> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_run, 10);
 
 /**
  * @generated from message katalab.v1.RunCase
@@ -326,7 +444,7 @@ export type RunCase = Message<"katalab.v1.RunCase"> & {
  * Use `create(RunCaseSchema)` to create a new message.
  */
 export const RunCaseSchema: GenMessage<RunCase> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 7);
+  messageDesc(file_katalab_v1_run, 11);
 
 /**
  * @generated from message katalab.v1.RunStep
@@ -363,7 +481,7 @@ export type RunStep = Message<"katalab.v1.RunStep"> & {
  * Use `create(RunStepSchema)` to create a new message.
  */
 export const RunStepSchema: GenMessage<RunStep> = /*@__PURE__*/
-  messageDesc(file_katalab_v1_run, 8);
+  messageDesc(file_katalab_v1_run, 12);
 
 /**
  * @generated from enum katalab.v1.RunVerdict

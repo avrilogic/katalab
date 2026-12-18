@@ -1,0 +1,8 @@
+{
+  "title": "The lowest byte",
+  "description": "Keep only the lowest eight bits of a number.",
+  "concepts": [
+    "bits",
+    "registers"
+  ]
+}

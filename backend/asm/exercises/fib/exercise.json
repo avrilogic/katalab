@@ -1,0 +1,8 @@
+{
+  "title": "Fibonacci",
+  "description": "The Fibonacci numbers with a loop of two registers.",
+  "concepts": [
+    "asm-flow",
+    "asm-arithmetic"
+  ]
+}

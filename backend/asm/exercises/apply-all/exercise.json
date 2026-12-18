@@ -1,0 +1,8 @@
+{
+  "title": "A function from C",
+  "description": "Call a function whose address C hands over, for every element.",
+  "concepts": [
+    "calling-convention",
+    "asm-stack"
+  ]
+}

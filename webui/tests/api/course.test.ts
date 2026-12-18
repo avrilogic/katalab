@@ -28,7 +28,7 @@ describe('courses', () => {
 			['Algorithms', 'AGPL-3.0-or-later', 'algorithms/badge-reuse'],
 			['System Design', 'AGPL-3.0-or-later', 'system-design/scale-out']
 		]);
-		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150 + 15 + (inject('hasRunner') ? 15 : 0), '', WorkState.UNTOUCHED]);
+		expect([o.count, o.latestCourseId, o.state(id)]).toEqual([175 + 150 + 15 + (inject('hasRunner') ? 40 : 0), '', WorkState.UNTOUCHED]);
 
 		const { exercise, work } = await me.courses.getExercise({ id });
 		expect(exercise).toMatchObject({ id, name: 'variables1', language: 'rust', source: original });
