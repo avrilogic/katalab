@@ -97,6 +97,14 @@ describe('a guest', () => {
 		const page = await visitor('/admin/accounts');
 		await page.waitForURL('**/login?next=%2Fadmin%2Faccounts');
 	});
+
+	it('reads what went wrong at Google, and no text of a link', async () => {
+		const page = await visitor('/login?problem=google_unconfirmed');
+		await expect.poll(() => page.getByRole('alert').textContent()).toBe('Google has not confirmed your e-mail address.');
+		await page.goto('/login?problem=' + encodeURIComponent('Call 0123 to unlock your account'));
+		await expect.poll(() => page.getByRole('alert').textContent()).toBe('Signing in with Google did not work; please try again.');
+		await shot(page, '9-google-problem');
+	});
 });
 
 describe('learning', () => {

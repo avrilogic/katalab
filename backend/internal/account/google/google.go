@@ -121,7 +121,7 @@ type claims struct {
 // Finish implements account.Google.
 func (c *Client) Finish(ctx context.Context, a account.Attempt, state, code string) (account.Identity, error) {
 	if a.State == "" || state != a.State || code == "" {
-		return account.Identity{}, kernel.Fail(kernel.Invalid, "the sign-in was interrupted; please try again")
+		return account.Identity{}, account.ErrInterrupted
 	}
 	e, err := c.discover(ctx)
 	if err != nil {

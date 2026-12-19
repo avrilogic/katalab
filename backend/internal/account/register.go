@@ -55,7 +55,7 @@ func (s *Service) link(ctx context.Context, l Link, valid time.Duration, page st
 // the same for an address that has one already; only the mail differs.
 func (s *Service) Register(ctx context.Context, name, email, password, client string) error {
 	if !s.Options.Registration {
-		return kernel.Fail(kernel.Precondition, "registration is switched off")
+		return ErrClosed
 	}
 	email, err := cleanEmail(email)
 	if err != nil {
@@ -198,14 +198,20 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) (Ac
 	return s.start(ctx, a)
 }
 
-func noGoogle() error {
-	return kernel.Fail(kernel.Precondition, "signing in with Google is not set up")
-}
+// Why nobody is signed in with Google, where the kind alone does not say it.
+var (
+	ErrNoGoogle    = kernel.Fail(kernel.Precondition, "signing in with Google is not set up")
+	ErrInterrupted = kernel.Fail(kernel.Invalid, "the sign-in was interrupted; please try again")
+	ErrUnconfirmed = kernel.Fail(kernel.Forbidden, "Google has not confirmed your e-mail address")
+	ErrBadAddress  = kernel.Fail(kernel.Invalid, "Google did not send a valid e-mail address")
+	ErrOtherGoogle = kernel.Fail(kernel.Forbidden, "this account is connected with another Google account")
+	ErrClosed      = kernel.Fail(kernel.Precondition, "registration is switched off")
+)
 
 // BeginGoogle returns where to send the browser.
 func (s *Service) BeginGoogle(ctx context.Context) (string, Attempt, error) {
 	if s.Google == nil {
-		return "", Attempt{}, noGoogle()
+		return "", Attempt{}, ErrNoGoogle
 	}
 	return s.Google.Begin(ctx)
 }
@@ -214,7 +220,7 @@ func (s *Service) BeginGoogle(ctx context.Context) (string, Attempt, error) {
 // address means the same account; an unknown one gets a new account.
 func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code string) (Account, string, error) {
 	if s.Google == nil {
-		return Account{}, "", noGoogle()
+		return Account{}, "", ErrNoGoogle
 	}
 	who, err := s.Google.Finish(ctx, at, state, code)
 	if err != nil {
@@ -228,17 +234,17 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code stri
 		return Account{}, "", err
 	}
 	if !who.Verified {
-		return Account{}, "", kernel.Fail(kernel.Forbidden, "Google has not confirmed your e-mail address")
+		return Account{}, "", ErrUnconfirmed
 	}
 	email, err := cleanEmail(who.Email)
 	if err != nil {
-		return Account{}, "", err
+		return Account{}, "", ErrBadAddress
 	}
 	a, err = s.Store.ByEmail(ctx, email)
 	switch {
 	case err == nil:
 		if a.GoogleSub != "" {
-			return Account{}, "", kernel.Fail(kernel.Forbidden, "this account is connected with another Google account")
+			return Account{}, "", ErrOtherGoogle
 		}
 		if err := s.Store.LinkGoogle(ctx, a.ID, who.Sub); err != nil {
 			return Account{}, "", err
@@ -248,7 +254,7 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code stri
 	case !kernel.Is(err, kernel.NotFound):
 		return Account{}, "", err
 	case !s.Options.Registration:
-		return Account{}, "", kernel.Fail(kernel.Precondition, "registration is switched off")
+		return Account{}, "", ErrClosed
 	}
 	name, err := cleanName(who.Name)
 	if err != nil {

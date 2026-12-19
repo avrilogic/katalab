@@ -183,6 +183,8 @@ process. A new password ends all other sessions.
 - **Google:** authorisation code flow with PKCE. State, nonce and verifier are
   in a cookie for ten minutes. `/auth/google/start` and `/callback` are the only
   plain HTTP addresses besides the probes and the web app.
+  What goes wrong comes to the sign-in page as a code, whose words are in
+  `webui/src/lib/google.ts`: a text in the address is never shown.
 
 ## The waiting line
 

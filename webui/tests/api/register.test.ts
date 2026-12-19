@@ -104,27 +104,27 @@ describe('signing in with Google', () => {
 		const before = (await p.browser.accounts.getMe({})).account!;
 		const who = { ...gina(), email: p.email.toUpperCase() };
 		const stranger = new Browser();
-		expect(await withGoogle(stranger, { ...who, email_verified: false })).toContain('problem=Google+has+not+confirmed');
+		expect(await withGoogle(stranger, { ...who, email_verified: false })).toBe('/login?problem=google_unconfirmed');
 		await refused(stranger.accounts.getMe({}), Code.Unauthenticated);
 
 		const b = new Browser();
 		await withGoogle(b, who);
 		expect((await b.accounts.getMe({})).account).toMatchObject({ id: before.id, hasPassword: true, hasGoogle: true });
-		expect(await withGoogle(new Browser(), { ...gina(), email: p.email })).toContain('another+Google+account');
+		expect(await withGoogle(new Browser(), { ...gina(), email: p.email })).toBe('/login?problem=google_other');
 	});
 
 	it('refuses what does not belong to this try', async () => {
-		const wrong: Record<string, string>[] = [{ state: 'made-up' }, { nonce: 'made-up' }, { challenge: 'made-up' }];
-		for (const change of wrong) {
+		const wrong = { state: 'google_interrupted', nonce: 'google_failed', challenge: 'google_offline' };
+		for (const [what, problem] of Object.entries(wrong)) {
 			const b = new Browser();
-			expect(await withGoogle(b, gina(), '/', change)).toMatch(/^\/login\?problem=/);
+			expect(await withGoogle(b, gina(), '/', { [what]: 'made-up' })).toBe('/login?problem=' + problem);
 			await refused(b.accounts.getMe({}), Code.Unauthenticated);
 		}
 		const b = new Browser();
-		expect(await withGoogle(b, { ...gina(), aud: 'another-client' })).toMatch(/problem=/);
-		expect(await withGoogle(b, { ...gina(), exp: 1 })).toMatch(/problem=/);
+		expect(await withGoogle(b, { ...gina(), aud: 'another-client' })).toBe('/login?problem=google_failed');
+		expect(await withGoogle(b, { ...gina(), exp: 1 })).toBe('/login?problem=google_failed');
 		// Somebody else's link: this browser has not begun anything.
-		expect(await new Browser().follow('/auth/google/callback?state=x&code=y')).toMatch(/problem=/);
+		expect(await new Browser().follow('/auth/google/callback?state=x&code=y')).toBe('/login?problem=google_interrupted');
 		expect(await new Browser().follow('/auth/google/callback?error=access_denied')).toBe('/login');
 	});
 

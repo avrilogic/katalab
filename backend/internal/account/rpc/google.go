@@ -74,12 +74,45 @@ func ownPath(next string) string {
 	return next
 }
 
-// problem sends the browser to the sign-in page, which shows the text.
-func problem(w http.ResponseWriter, r *http.Request, err error) {
-	text := "Signing in with Google did not work; please try again"
-	if ke := (*kernel.Error)(nil); errors.As(err, &ke) {
-		text = ke.Msg
+// Codes of what went wrong. The page has the words for them
+// (webui/src/lib/google.ts): a text in the address would let every link put
+// its own words on the sign-in page.
+const (
+	codeOff         = "google_off"
+	codeOffline     = "google_offline"
+	codeInterrupted = "google_interrupted"
+	codeUnconfirmed = "google_unconfirmed"
+	codeBadAddress  = "google_bad_address"
+	codeOther       = "google_other"
+	codeClosed      = "google_closed"
+	codeExists      = "google_exists"
+	codeFailed      = "google_failed"
+)
+
+func code(err error) string {
+	switch {
+	case errors.Is(err, account.ErrNoGoogle):
+		return codeOff
+	case errors.Is(err, account.ErrInterrupted):
+		return codeInterrupted
+	case errors.Is(err, account.ErrUnconfirmed):
+		return codeUnconfirmed
+	case errors.Is(err, account.ErrBadAddress):
+		return codeBadAddress
+	case errors.Is(err, account.ErrOtherGoogle):
+		return codeOther
+	case errors.Is(err, account.ErrClosed):
+		return codeClosed
+	case kernel.Is(err, kernel.Unavailable):
+		return codeOffline
+	case kernel.Is(err, kernel.Exists):
+		return codeExists
 	}
+	return codeFailed
+}
+
+// problem sends the browser to the sign-in page, which says what went wrong.
+func problem(w http.ResponseWriter, r *http.Request, err error) {
 	slog.Warn("google sign-in", "err", err)
-	http.Redirect(w, r, "/login?problem="+url.QueryEscape(text), http.StatusSeeOther)
+	http.Redirect(w, r, "/login?problem="+code(err), http.StatusSeeOther)
 }

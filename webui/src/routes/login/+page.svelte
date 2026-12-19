@@ -8,12 +8,13 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
+	import { googleProblem } from '#lib/google.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let email = $state('');
 	let password = $state('');
-	// What went wrong at Google comes back in the address.
-	let error = $state(page.url.searchParams.get('problem') ?? '');
+	// What went wrong at Google comes back in the address, as a code.
+	let error = $state(googleProblem(page.url.searchParams.get('problem')));
 	let busy = $state(false);
 	/** For You is where a member starts. */
 	const next = $derived(page.url.searchParams.get('next') ?? '/for-you');
