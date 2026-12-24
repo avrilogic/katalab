@@ -38,4 +38,4 @@ of the known kind. It changes nothing before a click on the page.
 - [X] T004 Pages `/google` and `/google/undo`
 - [X] T005 API and browser tests
 - [X] T006 Documentation, draft for the privacy notice
-- [ ] T007 Privacy notice and roll-out, on Jean's word
+- [X] T007 Privacy notice and roll-out, on Jean's word
