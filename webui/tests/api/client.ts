@@ -94,9 +94,8 @@ export async function signedIn(who = inject('admin')): Promise<Browser> {
 }
 
 /** A browser signed in with a new, ordinary account. */
-export async function newPerson() {
+export async function newPerson(email = newAddress()) {
 	const admin = await signedIn();
-	const email = newAddress();
 	const { password } = await admin.accounts.createAccount({ email, name: 'Person' });
 	return { browser: await signedIn({ email, password }), email, password };
 }

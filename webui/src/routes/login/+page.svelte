@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { match } from '$app/paths';
 	import { page } from '$app/state';
 	import Bare from '#lib/components/Bare.svelte';
 	import GoogleButton from '#lib/components/GoogleButton.svelte';
@@ -9,6 +8,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
 	import { googleProblem } from '#lib/google.js';
+	import { ownPage } from '#lib/own-page.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let email = $state('');
@@ -25,10 +25,8 @@
 		error = '';
 		try {
 			await accounts.signIn({ email, password });
-			// Only pages of this app.
-			const known = next.startsWith('/') && !next.startsWith('//') && (await match(next));
 			// A fresh page, in case somebody else was signed in before.
-			location.assign(known ? next : '/');
+			location.assign(await ownPage(next));
 		} catch (err) {
 			error = errorText(err);
 			busy = false;

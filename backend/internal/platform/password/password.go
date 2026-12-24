@@ -73,6 +73,10 @@ func (Secrets) NewPassword() string { return strings.ToLower(rand.Text()) }
 // NewToken returns a random session token.
 func (Secrets) NewToken() string { return rand.Text() }
 
+// NewCode returns ten letters and digits (50 bits). There is no 0, 1, 8 or 9
+// among them, so an O is an O.
+func (Secrets) NewCode() string { return rand.Text()[:10] }
+
 // HashToken returns what the store keeps of a token. The token is random, so
 // a fast hash is enough.
 func (Secrets) HashToken(token string) []byte {

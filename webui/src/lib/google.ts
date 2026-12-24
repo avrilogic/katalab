@@ -13,6 +13,9 @@ const words: Record<string, string> = {
 	google_other: 'This account is connected with another Google account.',
 	google_closed: 'Registration is switched off.',
 	google_exists: 'There is already an account for your e-mail address.',
+	google_no_mail: 'Google cannot tell whether your e-mail address is still yours, and this server sends no mails to find out; ask its operator.',
+	google_many_mails: 'Too many mails for now; look into your mailbox, or try again in an hour.',
+	google_mail_failed: 'The mail to your e-mail address could not be sent; try again later.',
 	google_failed: 'Signing in with Google did not work; please try again.'
 };
 

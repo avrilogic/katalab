@@ -44,3 +44,30 @@ func TestThrottleForgets(t *testing.T) {
 		t.Error("a key whose window has passed must be gone")
 	}
 }
+
+// What Google says about the address, by its own rule.
+func TestGoogleSpeaksForAddress(t *testing.T) {
+	for _, c := range []struct {
+		who  account.Identity
+		want bool
+	}{
+		{account.Identity{Email: "a@gmail.com", Verified: true}, true},
+		{account.Identity{Email: "A@Gmail.COM", Verified: true}, true},
+		{account.Identity{Email: "a@gmail.com"}, true}, // Google hosts it, whatever else it says
+		{account.Identity{Email: "a@company.example", Verified: true, HostedDomain: "company.example"}, true},
+		{account.Identity{Email: "a@second.example", Verified: true, HostedDomain: "company.example"}, true},
+
+		{account.Identity{Email: "a@company.example", Verified: true}, false}, // hd is missing: checked once, long ago
+		{account.Identity{Email: "a@company.example", HostedDomain: "company.example"}, false},
+		{account.Identity{Email: "a@company.example"}, false},
+		{account.Identity{Email: "a@googlemail.com", Verified: true}, false}, // not in Google's rule
+		{account.Identity{Email: "a@notgmail.com", Verified: true}, false},
+		{account.Identity{Email: "a@gmail.com.example", Verified: true}, false},
+		{account.Identity{Email: "gmail.com", Verified: true}, false},
+		{account.Identity{Verified: true}, false},
+	} {
+		if got := c.who.SpeaksForAddress(); got != c.want {
+			t.Errorf("%+v: %v, want %v", c.who, got, c.want)
+		}
+	}
+}

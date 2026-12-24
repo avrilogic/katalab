@@ -154,6 +154,15 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 	return err
 }
 
+const deleteSessionsOf = `-- name: DeleteSessionsOf :exec
+DELETE FROM sessions WHERE account_id = $1
+`
+
+func (q *Queries) DeleteSessionsOf(ctx context.Context, accountID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteSessionsOf, accountID)
+	return err
+}
+
 const guestByToken = `-- name: GuestByToken :one
 UPDATE guests SET seen_at = $1 WHERE token_hash = $2 AND seen_at > $3 RETURNING id
 `
@@ -215,7 +224,7 @@ func (q *Queries) InsertGuest(ctx context.Context, arg InsertGuestParams) error 
 }
 
 const insertLink = `-- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, expires_at) VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
 `
 
 type InsertLinkParams struct {
@@ -224,6 +233,7 @@ type InsertLinkParams struct {
 	Email        string
 	Name         string
 	PasswordHash string
+	GoogleSub    string
 	ExpiresAt    time.Time
 }
 
@@ -234,6 +244,7 @@ func (q *Queries) InsertLink(ctx context.Context, arg InsertLinkParams) error {
 		arg.Email,
 		arg.Name,
 		arg.PasswordHash,
+		arg.GoogleSub,
 		arg.ExpiresAt,
 	)
 	return err
@@ -321,7 +332,7 @@ func (q *Queries) SetPasswordHash(ctx context.Context, arg SetPasswordHashParams
 }
 
 const takeLink = `-- name: TakeLink :one
-DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at
+DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at, google_sub
 `
 
 type TakeLinkParams struct {
@@ -340,6 +351,16 @@ func (q *Queries) TakeLink(ctx context.Context, arg TakeLinkParams) (MailLink, e
 		&i.Name,
 		&i.PasswordHash,
 		&i.ExpiresAt,
+		&i.GoogleSub,
 	)
 	return i, err
+}
+
+const unlinkGoogle = `-- name: UnlinkGoogle :exec
+UPDATE accounts SET google_sub = NULL WHERE id = $1
+`
+
+func (q *Queries) UnlinkGoogle(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, unlinkGoogle, id)
+	return err
 }

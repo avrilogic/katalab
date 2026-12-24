@@ -60,3 +60,53 @@ func TestAccountsAndSessions(t *testing.T) {
 		t.Errorf("sign-out: %v", err)
 	}
 }
+
+func TestGoogle(t *testing.T) {
+	ctx, s := context.Background(), pg.NewStore(testdb.New(t))
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	a := account.Account{ID: uuid.NewV7(), Email: "a@example.test", Name: "A", PasswordHash: "h", CreatedAt: now}
+	other := account.Account{ID: uuid.NewV7(), Email: "b@example.test", Name: "B", GoogleSub: "sub-b", CreatedAt: now}
+	for _, v := range []account.Account{a, other} {
+		if err := s.Insert(ctx, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.StartSession(ctx, account.Session{TokenHash: []byte(v.Name), AccountID: v.ID, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.LinkGoogle(ctx, a.ID, "sub-a"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.ByGoogle(ctx, "sub-a"); err != nil || got.ID != a.ID {
+		t.Errorf("connected: %v, %v", got.ID, err)
+	}
+	if err := s.UnlinkGoogle(ctx, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ByGoogle(ctx, "sub-a"); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("disconnected: %v", err)
+	}
+	if _, err := s.BySession(ctx, []byte("A"), now); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("its sessions must end: %v", err)
+	}
+	if got, err := s.BySession(ctx, []byte("B"), now); err != nil || got.GoogleSub != "sub-b" {
+		t.Errorf("somebody else's must stay: %v", err)
+	}
+
+	code := account.Link{TokenHash: []byte("code"), Purpose: account.ProvingGoogle, Email: a.Email, Name: "A", GoogleSub: "sub-a", ExpiresAt: now.Add(time.Hour)}
+	if err := s.PutLink(ctx, code, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.TakeLink(ctx, code.TokenHash, account.UndoingGoogle, now); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("for another purpose: %v", err)
+	}
+	if _, err := s.TakeLink(ctx, code.TokenHash, code.Purpose, code.ExpiresAt); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("too late: %v", err)
+	}
+	if got, err := s.TakeLink(ctx, code.TokenHash, code.Purpose, now); err != nil || got.GoogleSub != "sub-a" {
+		t.Errorf("in time: %+v, %v", got, err)
+	}
+	if _, err := s.TakeLink(ctx, code.TokenHash, code.Purpose, now); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("twice: %v", err)
+	}
+}

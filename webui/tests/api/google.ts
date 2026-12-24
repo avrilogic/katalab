@@ -4,9 +4,11 @@ import type { AddressInfo } from 'node:net';
 
 /**
  * An OpenID provider that plays Google. A test tells it at /issue who signs
- * in and gets the code that Google would put into the address.
+ * in and gets the code that Google would put into the address; a test with a
+ * browser tells it at /next who the next visitor is.
  */
 export async function startGoogle() {
+	let next: object | undefined;
 	const codes = new Map<string, { claims: object; challenge: string; redirect: string }>();
 	const server = createServer(async (req, res) => {
 		const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -20,12 +22,19 @@ export async function startGoogle() {
 			return answer(200, { issuer, authorization_endpoint: `${issuer}/auth`, token_endpoint: `${issuer}/token` });
 		}
 		if (url.pathname === '/auth') {
-			// A browser test: whoever comes is this person.
+			// A browser test: whoever comes is this person, of a Workspace,
+			// unless the test has said who.
 			const q = url.searchParams;
-			const claims = { sub: 'browser-test', email: q.get('login') ?? `g-${randomUUID()}@example.test`, email_verified: true, name: 'Gina Google' };
+			const gina = { sub: 'browser-test', email: `g-${randomUUID()}@example.test`, email_verified: true, hd: 'example.test', name: 'Gina Google' };
+			const claims = next ?? gina;
+			next = undefined;
 			const code = issue({ claims, nonce: q.get('nonce')!, challenge: q.get('code_challenge')!, redirect: q.get('redirect_uri')! });
 			res.writeHead(303, { Location: `${q.get('redirect_uri')}?state=${q.get('state')}&code=${code}` }).end();
 			return;
+		}
+		if (url.pathname === '/next') {
+			next = JSON.parse(body);
+			return answer(200, {});
 		}
 		if (url.pathname === '/issue') return answer(200, { code: issue(JSON.parse(body)) });
 		if (url.pathname === '/token') {

@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 18. Dezember 2026
+Stand: 24. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -70,10 +70,12 @@ unter „What matters to me“ und Ihre Listen unter „For you“. Rechtsgrundl
 ist Art. 6 Abs. 1 lit. b DSGVO.
 
 **E-Mails** bekommen Sie nur zur Bestätigung der Adresse, wenn jemand für
-Ihre Adresse ein neues Passwort anfordert und wenn ich auf eine Meldung von
+Ihre Adresse ein neues Passwort anfordert, wenn Ihr Konto mit einem
+Google-Konto verbunden wurde und wenn ich auf eine Meldung von
 Ihnen antworte (Abschnitt 8). Sie gehen über meinen eigenen
 Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
-wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht.
+wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht; bei einer
+Anmeldung mit Google, die auf ihren Code wartet, ist es eine Stunde.
 
 **Löschen:** Unter *Account* löschen Sie Ihr Konto mit allen Daten sofort. In
 den verschlüsselten täglichen Sicherungen der Datenbank, die ebenfalls auf
@@ -85,12 +87,15 @@ gelöscht. Für Meldungen, die Sie mir geschickt haben, gilt Abschnitt 8.
 Wenn Sie „Continue with Google“ wählen, leitet Ihr Browser Sie zu Google
 weiter (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland).
 Google erfährt dabei, dass Sie sich bei KataLab anmelden. Ich bekomme von
-Google Ihren Namen, Ihre E-Mail-Adresse, ob sie bestätigt ist, und eine
-Kennung, an der ich Sie wiedererkenne; mehr frage ich nicht ab. Für die
-Verarbeitung bei Google gilt die
+Google Ihren Namen, Ihre E-Mail-Adresse, ob sie bestätigt ist, bei Konten einer
+Organisation deren Domain, und eine Kennung, an der ich Sie wiedererkenne;
+mehr frage ich nicht ab. Für die Verarbeitung bei Google gilt die
 [Datenschutzerklärung von Google](https://policies.google.com/privacy).
 Während der Anmeldung merkt sich das Cookie `katalab_google` für höchstens
-zehn Minuten den Vorgang. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+zehn Minuten den Vorgang. Kann Google nicht sagen, ob Ihre Adresse noch Ihnen
+gehört, schicke ich einmalig einen Code an sie; darauf wartet das Cookie
+`katalab_google_code` höchstens eine Stunde. Rechtsgrundlage ist Art. 6 Abs. 1
+lit. b DSGVO.
 
 ## 7. KI-Tutor (freiwillig)
 

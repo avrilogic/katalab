@@ -37,6 +37,12 @@ const (
 	// AccountServiceResetPasswordProcedure is the procedure name of the AccountService's ResetPassword
 	// RPC.
 	AccountServiceResetPasswordProcedure = "/katalab.v1.AccountService/ResetPassword"
+	// AccountServiceConfirmGoogleProcedure is the procedure name of the AccountService's ConfirmGoogle
+	// RPC.
+	AccountServiceConfirmGoogleProcedure = "/katalab.v1.AccountService/ConfirmGoogle"
+	// AccountServiceDisconnectGoogleProcedure is the procedure name of the AccountService's
+	// DisconnectGoogle RPC.
+	AccountServiceDisconnectGoogleProcedure = "/katalab.v1.AccountService/DisconnectGoogle"
 	// AccountServiceSignOutProcedure is the procedure name of the AccountService's SignOut RPC.
 	AccountServiceSignOutProcedure = "/katalab.v1.AccountService/SignOut"
 	// AccountServiceGetMeProcedure is the procedure name of the AccountService's GetMe RPC.
@@ -91,6 +97,20 @@ var (
 			Procedure:  AccountServiceResetPasswordProcedure,
 		}
 	})
+	accountServiceConfirmGoogleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ConfirmGoogle"),
+			Procedure:  AccountServiceConfirmGoogleProcedure,
+		}
+	})
+	accountServiceDisconnectGoogleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DisconnectGoogle"),
+			Procedure:  AccountServiceDisconnectGoogleProcedure,
+		}
+	})
 	accountServiceSignOutSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -138,7 +158,7 @@ var (
 // AccountServiceClient is a client for the katalab.v1.AccountService service.
 type AccountServiceClient interface {
 	// SignIn checks e-mail and password and sets the session cookie. This and
-	// the next four calls work without a session.
+	// the next six calls work without a session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
 	// Register sends a mail with a link to /confirm. The answer does not tell
 	// whether the address has an account already.
@@ -152,6 +172,14 @@ type AccountServiceClient interface {
 	// ResetPassword sets a password with such a link, ends every session and
 	// signs in.
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
+	// ConfirmGoogle finishes a sign-in with Google whose address had to be
+	// proven: with the code of the mail, in the browser that began, which has a
+	// cookie for it. `not_found`: this browser has not begun, or too long ago.
+	// `invalid_argument`: the code is wrong or too old.
+	ConfirmGoogle(context.Context, *v1.ConfirmGoogleRequest) (*v1.ConfirmGoogleResponse, error)
+	// DisconnectGoogle undoes a connection with the link /google/undo of the
+	// mail about it, and ends every session. `not_found`: too old or used.
+	DisconnectGoogle(context.Context, *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error)
 	// SignOut ends the session of this browser.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
@@ -177,7 +205,7 @@ func NewAccountServiceClient(client *connect.Client) AccountServiceClient {
 // AccountServiceHandler is an implementation of the katalab.v1.AccountService service.
 type AccountServiceHandler interface {
 	// SignIn checks e-mail and password and sets the session cookie. This and
-	// the next four calls work without a session.
+	// the next six calls work without a session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
 	// Register sends a mail with a link to /confirm. The answer does not tell
 	// whether the address has an account already.
@@ -191,6 +219,14 @@ type AccountServiceHandler interface {
 	// ResetPassword sets a password with such a link, ends every session and
 	// signs in.
 	ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error)
+	// ConfirmGoogle finishes a sign-in with Google whose address had to be
+	// proven: with the code of the mail, in the browser that began, which has a
+	// cookie for it. `not_found`: this browser has not begun, or too long ago.
+	// `invalid_argument`: the code is wrong or too old.
+	ConfirmGoogle(context.Context, *v1.ConfirmGoogleRequest) (*v1.ConfirmGoogleResponse, error)
+	// DisconnectGoogle undoes a connection with the link /google/undo of the
+	// mail about it, and ends every session. `not_found`: too old or used.
+	DisconnectGoogle(context.Context, *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error)
 	// SignOut ends the session of this browser.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
@@ -217,6 +253,8 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceConfirmRegistrationSpec(), Handler: adapter.confirmRegistration},
 		connect.Method{Spec: accountServiceRequestPasswordSpec(), Handler: adapter.requestPassword},
 		connect.Method{Spec: accountServiceResetPasswordSpec(), Handler: adapter.resetPassword},
+		connect.Method{Spec: accountServiceConfirmGoogleSpec(), Handler: adapter.confirmGoogle},
+		connect.Method{Spec: accountServiceDisconnectGoogleSpec(), Handler: adapter.disconnectGoogle},
 		connect.Method{Spec: accountServiceSignOutSpec(), Handler: adapter.signOut},
 		connect.Method{Spec: accountServiceGetMeSpec(), Handler: adapter.getMe},
 		connect.Method{Spec: accountServiceChangePasswordSpec(), Handler: adapter.changePassword},
@@ -247,6 +285,14 @@ func (UnimplementedAccountServiceHandler) RequestPassword(context.Context, *v1.R
 
 func (UnimplementedAccountServiceHandler) ResetPassword(context.Context, *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ResetPassword is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ConfirmGoogle(context.Context, *v1.ConfirmGoogleRequest) (*v1.ConfirmGoogleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ConfirmGoogle is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DisconnectGoogle(context.Context, *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.DisconnectGoogle is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error) {
@@ -312,6 +358,22 @@ func (c *accountServiceClient) RequestPassword(ctx context.Context, req *v1.Requ
 func (c *accountServiceClient) ResetPassword(ctx context.Context, req *v1.ResetPasswordRequest) (*v1.ResetPasswordResponse, error) {
 	var res v1.ResetPasswordResponse
 	if err := c.client.CallUnary(ctx, accountServiceResetPasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ConfirmGoogle(ctx context.Context, req *v1.ConfirmGoogleRequest) (*v1.ConfirmGoogleResponse, error) {
+	var res v1.ConfirmGoogleResponse
+	if err := c.client.CallUnary(ctx, accountServiceConfirmGoogleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DisconnectGoogle(ctx context.Context, req *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error) {
+	var res v1.DisconnectGoogleResponse
+	if err := c.client.CallUnary(ctx, accountServiceDisconnectGoogleSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -421,6 +483,30 @@ func (h accountServiceHandler) resetPassword(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.ResetPassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) confirmGoogle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConfirmGoogleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConfirmGoogle(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) disconnectGoogle(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DisconnectGoogleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DisconnectGoogle(ctx, &req)
 	if err != nil {
 		return err
 	}

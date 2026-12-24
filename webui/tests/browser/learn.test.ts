@@ -82,6 +82,42 @@ describe('a guest', () => {
 		await page.getByRole('link', { name: 'Create account' }).waitFor();
 	});
 
+	it('types in a code when Google does not speak for the address, and can undo a connection', async () => {
+		const comes = (email: string, more: object = {}) => {
+			const claims = { sub: crypto.randomUUID(), email, email_verified: true, name: 'Fred', ...more };
+			return fetch(inject('google') + '/next', { method: 'POST', body: JSON.stringify(claims) });
+		};
+		const who = await newPerson();
+		await comes(who.email);
+		const page = await visitor('/rustlings/if2');
+		await ready(page, 'if2');
+		await page.getByRole('link', { name: 'Sign in' }).click();
+		await page.getByRole('link', { name: 'Continue with Google' }).click();
+		await expect.poll(() => heading(page).textContent()).toBe('Look into your mailbox');
+		await shot(page, '9-google-code');
+		await page.getByLabel('Code').fill('AAAAA-AAAAA');
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		await expect.poll(() => page.getByRole('alert').textContent()).toBe('this code is wrong or too old');
+		await page.getByLabel('Code').fill((await mailTo(who.email)).match(/^\w{5}-\w{5}$/m)![0]);
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		await page.waitForURL('**/rustlings/if2');
+		await page.getByRole('button', { name: 'Account' }).waitFor();
+
+		const second = await newPerson();
+		await comes(second.email, { hd: 'example.test' });
+		const other = await visitor('/login');
+		await other.getByRole('link', { name: 'Continue with Google' }).click();
+		await other.getByRole('button', { name: 'Account' }).waitFor();
+		await other.goto((await mailTo(second.email)).match(/http\S+/)![0]);
+		await expect.poll(() => heading(other).textContent()).toBe('Disconnect Google?');
+		expect(new URL(other.url()).hash).toBe('');
+		await shot(other, '9-google-undo');
+		await other.getByRole('button', { name: 'Disconnect Google' }).click();
+		await expect.poll(() => heading(other).textContent()).toBe('Google is disconnected');
+		await other.getByRole('link', { name: 'Sign in' }).click();
+		await other.getByLabel('Password').waitFor();
+	});
+
 	it('gets over a new version that comes while the page loads', async () => {
 		const page = await visitor();
 		// The first page belongs to the old version, whose scripts are gone.

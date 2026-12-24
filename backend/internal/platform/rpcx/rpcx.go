@@ -7,6 +7,7 @@ import (
 	"errors"
 	"log/slog"
 	"net"
+	"net/http"
 	"net/netip"
 	"strings"
 	"time"
@@ -65,6 +66,11 @@ func Client(ctx context.Context, trustProxy bool) string {
 		return ""
 	}
 	return address(info.PeerAddr, info.RequestHeader().Values("X-Forwarded-For"), trustProxy)
+}
+
+// ClientOf is Client for plain HTTP.
+func ClientOf(r *http.Request, trustProxy bool) string {
+	return address(r.RemoteAddr, r.Header.Values("X-Forwarded-For"), trustProxy)
 }
 
 func address(peer string, forwarded []string, trustProxy bool) string {

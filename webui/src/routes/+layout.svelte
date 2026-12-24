@@ -23,7 +23,7 @@
 	let { children } = $props();
 
 	/** Pages with nothing around them. */
-	const bare = $derived(['/login', '/register', '/confirm', '/password'].includes(page.url.pathname));
+	const bare = $derived(['/login', '/register', '/confirm', '/password', '/google', '/google/undo'].includes(page.url.pathname));
 	/** Pages that need an account. */
 	const members = $derived(page.url.pathname === '/account' || isAdminPath(page.url.pathname));
 	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));

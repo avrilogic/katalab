@@ -24,6 +24,10 @@ const CookieName = "katalab_session"
 // first run.
 const GuestCookie = "katalab_guest"
 
+// proofCookie is the browser's half of the proof that an address belongs to
+// a Google account; the other half is the code in the mail.
+const proofCookie = "katalab_google_code"
+
 // Who may call what. A call that is in neither list, also of a service
 // somebody adds later, needs a session.
 var (
@@ -34,6 +38,10 @@ var (
 		katalabv1connect.AccountServiceConfirmRegistrationProcedure,
 		katalabv1connect.AccountServiceRequestPasswordProcedure,
 		katalabv1connect.AccountServiceResetPasswordProcedure,
+		// Nobody has a session here yet, or any more; a secret from a mail
+		// stands in for it (spec 013).
+		katalabv1connect.AccountServiceConfirmGoogleProcedure,
+		katalabv1connect.AccountServiceDisconnectGoogleProcedure,
 	}
 	forGuests = []string{
 		katalabv1connect.CourseServiceListCoursesProcedure,
@@ -74,20 +82,18 @@ type signedInKey struct{}
 
 func me(ctx context.Context) signedIn { return ctx.Value(signedInKey{}).(signedIn) }
 
-// tokens of a call's cookies.
-func tokens(ctx context.Context) (session, guest string) {
+// cookieOf returns the value of a call's cookie, empty if there is none.
+func cookieOf(ctx context.Context, name string) string {
 	info, ok := connect.CallInfoForServerContext(ctx)
 	if !ok {
-		return "", ""
+		return ""
 	}
 	r := http.Request{Header: http.Header{"Cookie": info.RequestHeader().Values("Cookie")}}
-	if c, err := r.Cookie(CookieName); err == nil {
-		session = c.Value
+	c, err := r.Cookie(name)
+	if err != nil {
+		return ""
 	}
-	if c, err := r.Cookie(GuestCookie); err == nil {
-		guest = c.Value
-	}
-	return session, guest
+	return c.Value
 }
 
 // Authorize finds out who calls and lets them through if they may.
@@ -96,7 +102,7 @@ func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 		if slices.Contains(public, spec.Procedure) {
 			return next(ctx, spec, stream)
 		}
-		session, guest := tokens(ctx)
+		session, guest := cookieOf(ctx, CookieName), cookieOf(ctx, GuestCookie)
 		a, err := h.Service.Authenticate(ctx, session)
 		if err == nil {
 			ctx = context.WithValue(ctx, signedInKey{}, signedIn{a, session})
@@ -226,6 +232,20 @@ func (h Handler) ResetPassword(ctx context.Context, r *pb.ResetPasswordRequest) 
 	}
 	h.startSession(ctx, token)
 	return &pb.ResetPasswordResponse{Account: toProto(a)}, nil
+}
+
+func (h Handler) ConfirmGoogle(ctx context.Context, r *pb.ConfirmGoogleRequest) (*pb.ConfirmGoogleResponse, error) {
+	a, token, err := h.Service.ConfirmGoogle(ctx, cookieOf(ctx, proofCookie), r.Code)
+	if err != nil {
+		return nil, err
+	}
+	h.setCookie(ctx, proofCookie, "", -1)
+	h.startSession(ctx, token)
+	return &pb.ConfirmGoogleResponse{Account: toProto(a)}, nil
+}
+
+func (h Handler) DisconnectGoogle(ctx context.Context, r *pb.DisconnectGoogleRequest) (*pb.DisconnectGoogleResponse, error) {
+	return &pb.DisconnectGoogleResponse{}, h.Service.DisconnectGoogle(ctx, r.Token)
 }
 
 func (h Handler) DeleteAccount(ctx context.Context, r *pb.DeleteAccountRequest) (*pb.DeleteAccountResponse, error) {

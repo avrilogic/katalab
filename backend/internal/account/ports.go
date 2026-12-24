@@ -23,6 +23,8 @@ type Store interface {
 	// ByGoogle returns kernel.NotFound if there is none.
 	ByGoogle(ctx context.Context, sub string) (Account, error)
 	LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error
+	// UnlinkGoogle forgets the Google identity and ends every session.
+	UnlinkGoogle(ctx context.Context, id uuid.UUID) error
 	Admins(ctx context.Context) (int, error)
 	// Delete removes the account with sessions, links and everything that
 	// hangs on it.
@@ -66,4 +68,6 @@ type Secrets interface {
 	// NewToken returns a session token; HashToken is what the store keeps.
 	NewToken() string
 	HashToken(token string) []byte
+	// NewCode returns ten letters and digits for a person to type in.
+	NewCode() string
 }

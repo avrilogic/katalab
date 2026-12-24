@@ -33,6 +33,12 @@ SELECT * FROM accounts WHERE google_sub = @google_sub::text;
 -- name: LinkGoogle :exec
 UPDATE accounts SET google_sub = @google_sub::text WHERE id = @id;
 
+-- name: UnlinkGoogle :exec
+UPDATE accounts SET google_sub = NULL WHERE id = $1;
+
+-- name: DeleteSessionsOf :exec
+DELETE FROM sessions WHERE account_id = $1;
+
 -- name: CountAdmins :one
 SELECT count(*) FROM accounts WHERE is_admin;
 
@@ -43,7 +49,7 @@ DELETE FROM accounts WHERE id = $1;
 DELETE FROM mail_links WHERE expires_at <= @now;
 
 -- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, expires_at) VALUES ($1, $2, $3, $4, $5, $6);
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7);
 
 -- name: TakeLink :one
 DELETE FROM mail_links WHERE token_hash = @token_hash AND purpose = @purpose AND expires_at > @now RETURNING *;

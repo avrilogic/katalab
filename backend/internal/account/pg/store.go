@@ -119,6 +119,17 @@ func (s Store) LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error {
 	return s.q.LinkGoogle(ctx, LinkGoogleParams{ID: id, GoogleSub: sub})
 }
 
+// UnlinkGoogle forgets the Google identity of an account and ends its sessions.
+func (s Store) UnlinkGoogle(ctx context.Context, id uuid.UUID) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		if err := q.UnlinkGoogle(ctx, id); err != nil {
+			return err
+		}
+		return q.DeleteSessionsOf(ctx, id)
+	})
+}
+
 // Admins is the number of admins.
 func (s Store) Admins(ctx context.Context) (int, error) {
 	n, err := s.q.CountAdmins(ctx)
@@ -144,7 +155,8 @@ func (s Store) PutLink(ctx context.Context, l account.Link, now time.Time) error
 			return err
 		}
 		return q.InsertLink(ctx, InsertLinkParams{
-			TokenHash: l.TokenHash, Purpose: string(l.Purpose), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash, ExpiresAt: l.ExpiresAt,
+			TokenHash: l.TokenHash, Purpose: string(l.Purpose), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash,
+			GoogleSub: l.GoogleSub, ExpiresAt: l.ExpiresAt,
 		})
 	})
 }
@@ -156,7 +168,8 @@ func (s Store) TakeLink(ctx context.Context, tokenHash []byte, purpose account.P
 		return account.Link{}, kernel.Fail(kernel.NotFound, "there is no such link")
 	}
 	return account.Link{
-		TokenHash: r.TokenHash, Purpose: account.Purpose(r.Purpose), Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, ExpiresAt: r.ExpiresAt,
+		TokenHash: r.TokenHash, Purpose: account.Purpose(r.Purpose), Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash,
+		GoogleSub: r.GoogleSub, ExpiresAt: r.ExpiresAt,
 	}, err
 }
 

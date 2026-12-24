@@ -79,7 +79,7 @@ One click instead of a password.
 **Acceptance Scenarios**:
 
 1. **Given** a Google account KataLab does not know, **When** its owner signs in, **Then** an account is made with the name and the address from Google, without a further e-mail.
-2. **Given** an account with the same confirmed address, **When** the owner signs in with Google, **Then** it is the same account, and both ways work from then on.
+2. **Given** an account with the same confirmed address, **When** the owner signs in with Google, **Then** it is the same account, and both ways work from then on. *Since [spec 013](../013-google-address/spec.md) this and scenario 1 hold as they are only for addresses Google speaks for; for others a code by mail comes first.*
 3. **Given** a Google account whose address Google has not confirmed, **When** it is used, **Then** it is refused with the reason.
 4. **Given** somebody who breaks off at Google, **When** they come back, **Then** they are on the sign-in page and nothing has happened.
 5. **Given** a person with Google only, **When** they want a password too, **Then** they get one the same way as after forgetting it.

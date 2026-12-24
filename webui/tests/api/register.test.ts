@@ -79,7 +79,13 @@ async function withGoogle(b: Browser, claims: object, next = '/rustlings', chang
 	const { code } = (await (await fetch(inject('google') + '/issue', { method: 'POST', body: JSON.stringify(body) })).json()) as { code: string };
 	return b.follow(`/auth/google/callback?state=${change.state ?? q.get('state')}&code=${code}`);
 }
-const gina = () => ({ sub: crypto.randomUUID(), email: newAddress(), email_verified: true, name: 'Gina' });
+/** Somebody of a Google Workspace: Google speaks for the address. */
+const gina = () => ({ sub: crypto.randomUUID(), email: newAddress(), email_verified: true, hd: 'example.test', name: 'Gina' });
+/** A Google account made with an address that Google does not host: `hd` is missing. */
+const fred = (email = newAddress()) => ({ sub: crypto.randomUUID(), email, email_verified: true, name: 'Fred' });
+/** The code in a mail. */
+const codeIn = (mail: string) => mail.match(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/m)?.[0] ?? '';
+const codePage = '/google?next=%2Frustlings';
 
 describe('signing in with Google', () => {
 	it('makes an account the first time and finds it again', async () => {
@@ -99,18 +105,116 @@ describe('signing in with Google', () => {
 		expect((await (await signedIn({ email: who.email, password })).accounts.getMe({})).account).toMatchObject({ id: account!.id, hasGoogle: true });
 	});
 
-	it('joins the account with the same confirmed address', async () => {
-		const p = await newPerson();
+	it.each([
+		['of a Workspace', newAddress(), { hd: 'example.test' }],
+		['of Gmail', `p-${crypto.randomUUID()}@gmail.com`, {}]
+	])('joins the account with the same address %s, and tells it', async (_, email, more) => {
+		const p = await newPerson(email);
 		const before = (await p.browser.accounts.getMe({})).account!;
-		const who = { ...gina(), email: p.email.toUpperCase() };
+		const who = { ...fred(email.toUpperCase()), ...more };
 		const stranger = new Browser();
 		expect(await withGoogle(stranger, { ...who, email_verified: false })).toBe('/login?problem=google_unconfirmed');
 		await refused(stranger.accounts.getMe({}), Code.Unauthenticated);
 
 		const b = new Browser();
-		await withGoogle(b, who);
+		expect(await withGoogle(b, who)).toBe('/rustlings');
 		expect((await b.accounts.getMe({})).account).toMatchObject({ id: before.id, hasPassword: true, hasGoogle: true });
-		expect(await withGoogle(new Browser(), { ...gina(), email: p.email })).toBe('/login?problem=google_other');
+		expect(await withGoogle(new Browser(), { ...gina(), email })).toBe('/login?problem=google_other');
+
+		const mail = await mailTo(email);
+		expect(mail).toContain(`${url}/google/undo#`);
+		await refused(new Browser().accounts.confirmRegistration({ token: tokenIn(mail) }), Code.NotFound);
+		const anywhere = new Browser(); // whoever undoes it need not be signed in
+		await anywhere.accounts.disconnectGoogle({ token: tokenIn(mail) });
+		await refused(b.accounts.getMe({}), Code.Unauthenticated);
+		await refused(p.browser.accounts.getMe({}), Code.Unauthenticated);
+		const { account } = await (await signedIn({ email, password: p.password })).accounts.getMe({});
+		expect(account).toMatchObject({ id: before.id, hasGoogle: false });
+		await refused(anywhere.accounts.disconnectGoogle({ token: tokenIn(mail) }), Code.NotFound);
+	});
+
+	it('tells an account even if somebody has used up its mails', async () => {
+		const p = await newPerson();
+		for (let i = 0; i < 3; i++) await new Browser().accounts.requestPassword({ email: p.email });
+		await withGoogle(new Browser(), { ...gina(), email: p.email });
+		expect(await mailTo(p.email)).toContain('/google/undo#');
+	});
+
+	it('asks for a code before it joins an account Google does not speak for', async () => {
+		const p = await newPerson();
+		const before = (await p.browser.accounts.getMe({})).account!;
+		const who = fred(p.email);
+		const b = new Browser();
+		expect(await withGoogle(b, who)).toBe(codePage);
+		expect(b.setCookie).toMatch(/^katalab_google_code=.*HttpOnly; SameSite=Lax/);
+		await refused(b.accounts.getMe({}), Code.Unauthenticated);
+		expect((await p.browser.accounts.getMe({})).account?.hasGoogle).toBe(false);
+
+		const code = codeIn(await mailTo(p.email));
+		await refused(b.accounts.confirmGoogle({ code: 'AAAAA-AAAAA' }), Code.InvalidArgument);
+		// The code alone is worth nothing: neither in a fresh browser nor in one that waits for another code.
+		await refused(new Browser().accounts.confirmGoogle({ code }), Code.NotFound);
+		const other = new Browser();
+		await withGoogle(other, fred());
+		await refused(other.accounts.confirmGoogle({ code }), Code.InvalidArgument);
+		expect((await p.browser.accounts.getMe({})).account?.hasGoogle).toBe(false);
+
+		const { account } = await b.accounts.confirmGoogle({ code: ` ${code.toLowerCase().replace('-', ' ')} ` });
+		expect(account).toMatchObject({ id: before.id, hasPassword: true, hasGoogle: true });
+		expect((await b.accounts.getMe({})).account?.id).toBe(before.id);
+		await signedIn({ email: p.email, password: p.password });
+		expect(b.cookie).not.toContain('katalab_google_code');
+
+		// Connected is connected, whatever the address is by now.
+		const again = new Browser();
+		expect(await withGoogle(again, { ...who, email: newAddress() })).toBe('/rustlings');
+		expect((await again.accounts.getMe({})).account?.id).toBe(before.id);
+	});
+
+	it('makes no account for such an address before the code', async () => {
+		const [b, who] = [new Browser(), fred()];
+		expect(await withGoogle(b, who)).toBe(codePage);
+		const first = codeIn(await mailTo(who.email));
+		const patient = new Browser();
+		await withGoogle(patient, who);
+		const second = codeIn(await mailTo(who.email));
+
+		// Still free: nobody has an account here.
+		await new Browser().accounts.requestPassword({ email: who.email });
+		expect(await mailTo(who.email)).toContain('no\naccount with this address');
+
+		const { account } = await b.accounts.confirmGoogle({ code: first });
+		expect(account).toMatchObject({ email: who.email, name: 'Fred', hasPassword: false, hasGoogle: true });
+		await refused(b.accounts.confirmGoogle({ code: first }), Code.NotFound);
+		// The other try ends in the same account.
+		expect((await patient.accounts.confirmGoogle({ code: second })).account?.id).toBe(account!.id);
+	});
+
+	it('shows a stranger the same, account or not', async () => {
+		const taken = await newPerson();
+		await withGoogle(new Browser(), { ...gina(), email: taken.email });
+		const seen = async (email: string) => {
+			const b = new Browser();
+			const page = await withGoogle(b, fred(email));
+			const mail = await mailTo(email);
+			const cookie = b.setCookie.replace(/=[^;]*/, '');
+			return { b, code: codeIn(mail), shown: { page, cookie, mail: mail.replace(codeIn(mail), 'CODE') } };
+		};
+		const nobody = await seen(newAddress());
+		expect(nobody.shown.page).toBe(codePage);
+		expect(nobody.shown.mail).toContain('CODE');
+		expect((await seen((await newPerson()).email)).shown).toEqual(nobody.shown);
+		const other = await seen(taken.email);
+		expect(other.shown).toEqual(nobody.shown);
+		// Only with the code is it told that another Google account is there.
+		expect(await refused(other.b.accounts.confirmGoogle({ code: other.code }), Code.PermissionDenied)).toContain('another Google account');
+		await refused(other.b.accounts.getMe({}), Code.Unauthenticated);
+	});
+
+	it('sends nobody a flood of codes', async () => {
+		const email = newAddress();
+		for (let i = 0; i < 3; i++) expect(await withGoogle(new Browser(), fred(email))).toBe(codePage);
+		expect(await withGoogle(new Browser(), fred(email))).toBe('/login?problem=google_many_mails');
 	});
 
 	it('refuses what does not belong to this try', async () => {
@@ -131,6 +235,7 @@ describe('signing in with Google', () => {
 	it('leads back to pages of this site only', async () => {
 		for (const next of ['https://evil.test/', '//evil.test', '/\\evil.test', 'evil', '']) {
 			expect(await withGoogle(new Browser(), gina(), next)).toBe('/');
+			expect(await withGoogle(new Browser(), fred(), next)).toBe('/google?next=%2F');
 		}
 	});
 });

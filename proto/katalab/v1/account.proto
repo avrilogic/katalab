@@ -9,7 +9,7 @@ import "google/protobuf/timestamp.proto";
 // is a link and no call.
 service AccountService {
   // SignIn checks e-mail and password and sets the session cookie. This and
-  // the next four calls work without a session.
+  // the next six calls work without a session.
   rpc SignIn(SignInRequest) returns (SignInResponse);
   // Register sends a mail with a link to /confirm. The answer does not tell
   // whether the address has an account already.
@@ -23,6 +23,14 @@ service AccountService {
   // ResetPassword sets a password with such a link, ends every session and
   // signs in.
   rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  // ConfirmGoogle finishes a sign-in with Google whose address had to be
+  // proven: with the code of the mail, in the browser that began, which has a
+  // cookie for it. `not_found`: this browser has not begun, or too long ago.
+  // `invalid_argument`: the code is wrong or too old.
+  rpc ConfirmGoogle(ConfirmGoogleRequest) returns (ConfirmGoogleResponse);
+  // DisconnectGoogle undoes a connection with the link /google/undo of the
+  // mail about it, and ends every session. `not_found`: too old or used.
+  rpc DisconnectGoogle(DisconnectGoogleRequest) returns (DisconnectGoogleResponse);
   // SignOut ends the session of this browser.
   rpc SignOut(SignOutRequest) returns (SignOutResponse);
   // GetMe returns the signed-in account.
@@ -82,6 +90,21 @@ message ResetPasswordRequest {
 message ResetPasswordResponse {
   Account account = 1;
 }
+
+message ConfirmGoogleRequest {
+  // As typed: small letters, dash and spaces do not matter.
+  string code = 1;
+}
+
+message ConfirmGoogleResponse {
+  Account account = 1;
+}
+
+message DisconnectGoogleRequest {
+  string token = 1;
+}
+
+message DisconnectGoogleResponse {}
 
 message DeleteAccountRequest {
   // The address of the account, typed as a confirmation.

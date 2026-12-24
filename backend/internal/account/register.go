@@ -11,6 +11,9 @@ import (
 const (
 	registerFor = 24 * time.Hour
 	passwordFor = time.Hour
+	undoFor     = 30 * 24 * time.Hour
+	// ProofLength is how long a sign-in with Google waits for its code.
+	ProofLength = time.Hour
 	// GuestLength is how long a browser is remembered after its last visit.
 	GuestLength = 30 * 24 * time.Hour
 )
@@ -27,7 +30,7 @@ type Options struct {
 
 func (s *Service) mail(ctx context.Context, m Mail) error {
 	if err := s.Mailer.Send(ctx, m); err != nil {
-		return fmt.Errorf("%w: %w", kernel.Fail(kernel.Unavailable, "the mail could not be sent; try again later"), err)
+		return fmt.Errorf("%w: %w", ErrMailFailed, err)
 	}
 	return nil
 }
@@ -35,10 +38,10 @@ func (s *Service) mail(ctx context.Context, m Mail) error {
 // mayMail checks the limits before anything is stored or sent.
 func (s *Service) mayMail(to, client string) error {
 	if s.Mailer == nil {
-		return kernel.Fail(kernel.Precondition, "this server sends no mails; ask its operator")
+		return ErrNoMail
 	}
 	if !s.mailsFrom.Take(client, s.Now()) || !s.mailsTo.Take(to, s.Now()) {
-		return kernel.Fail(kernel.Exhausted, "too many mails for now; look into your mailbox, or try again in an hour")
+		return ErrManyMails
 	}
 	return nil
 }
@@ -206,6 +209,9 @@ var (
 	ErrBadAddress  = kernel.Fail(kernel.Invalid, "Google did not send a valid e-mail address")
 	ErrOtherGoogle = kernel.Fail(kernel.Forbidden, "this account is connected with another Google account")
 	ErrClosed      = kernel.Fail(kernel.Precondition, "registration is switched off")
+	ErrNoMail      = kernel.Fail(kernel.Precondition, "this server sends no mails; ask its operator")
+	ErrManyMails   = kernel.Fail(kernel.Exhausted, "too many mails for now; look into your mailbox, or try again in an hour")
+	ErrMailFailed  = kernel.Fail(kernel.Unavailable, "the mail could not be sent; try again later")
 )
 
 // BeginGoogle returns where to send the browser.
@@ -216,55 +222,163 @@ func (s *Service) BeginGoogle(ctx context.Context) (string, Attempt, error) {
 	return s.Google.Begin(ctx)
 }
 
-// FinishGoogle signs in who comes back from Google. The same confirmed
-// address means the same account; an unknown one gets a new account.
-func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code string) (Account, string, error) {
+// FinishGoogle signs in who comes back from Google and returns the session.
+// Who is connected already is found by Google's name for them. Otherwise the
+// address decides, but only if Google speaks for it; if not, a code goes to
+// the address, and proof is what the browser has to keep for ConfirmGoogle.
+func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, client string) (session, proof string, err error) {
 	if s.Google == nil {
-		return Account{}, "", ErrNoGoogle
+		return "", "", ErrNoGoogle
 	}
 	who, err := s.Google.Finish(ctx, at, state, code)
 	if err != nil {
-		return Account{}, "", err
+		return "", "", err
 	}
 	a, err := s.Store.ByGoogle(ctx, who.Sub)
-	if err == nil {
-		return s.start(ctx, a)
+	if kernel.Is(err, kernel.NotFound) {
+		if !who.Verified {
+			return "", "", ErrUnconfirmed
+		}
+		if who.Email, err = cleanEmail(who.Email); err != nil {
+			return "", "", ErrBadAddress
+		}
+		if !who.SpeaksForAddress() {
+			proof, err = s.askForCode(ctx, who, client)
+			return "", proof, err
+		}
+		a, err = s.join(ctx, who, true)
 	}
-	if !kernel.Is(err, kernel.NotFound) {
+	if err != nil {
+		return "", "", err
+	}
+	_, session, err = s.start(ctx, a)
+	return session, "", err
+}
+
+// askForCode sends a code to the address of a Google account and returns the
+// other half of the proof, for the browser. Both are needed: with a link that
+// works anywhere, a click of who reads the mail would finish the sign-in of a
+// stranger. Nothing here looks whether there is an account, so nothing tells.
+func (s *Service) askForCode(ctx context.Context, who Identity, client string) (string, error) {
+	if err := s.mayMail(who.Email, client); err != nil {
+		return "", err
+	}
+	proof, code, now := s.Secrets.NewToken(), s.Secrets.NewCode(), s.Now()
+	if err := s.Store.PutLink(ctx, Link{
+		TokenHash: s.Secrets.HashToken(proof + code), Purpose: ProvingGoogle,
+		Email: who.Email, Name: who.Name, GoogleSub: who.Sub, ExpiresAt: now.Add(ProofLength),
+	}, now); err != nil {
+		return "", err
+	}
+	return proof, s.mail(ctx, Mail{To: who.Email, Subject: "Your code for KataLab", Text: fmt.Sprintf(`Hello,
+
+somebody, probably you, is signing in to KataLab with a Google account that
+has this address. This is the code for the page where they began:
+
+%s-%s
+
+It works once and for one hour. If this was not you, ignore this mail and give
+the code to nobody; nothing happens then.
+`, code[:5], code[5:])})
+}
+
+// ConfirmGoogle finishes a sign-in with the code of the mail, in the browser
+// that began it. Codes are too long to be guessed within their hour, so wrong
+// ones are not counted.
+func (s *Service) ConfirmGoogle(ctx context.Context, proof, code string) (Account, string, error) {
+	if proof == "" {
+		return Account{}, "", kernel.Fail(kernel.NotFound, "no sign-in waits for a code in this browser; sign in with Google again")
+	}
+	l, err := s.Store.TakeLink(ctx, s.Secrets.HashToken(proof+cleanCode(code)), ProvingGoogle, s.Now())
+	if kernel.Is(err, kernel.NotFound) {
+		return Account{}, "", kernel.Fail(kernel.Invalid, "this code is wrong or too old")
+	}
+	if err != nil {
 		return Account{}, "", err
 	}
-	if !who.Verified {
-		return Account{}, "", ErrUnconfirmed
+	// Perhaps it was connected in the meantime, by an earlier code.
+	a, err := s.Store.ByGoogle(ctx, l.GoogleSub)
+	if kernel.Is(err, kernel.NotFound) {
+		a, err = s.join(ctx, Identity{Sub: l.GoogleSub, Email: l.Email, Name: l.Name}, false)
 	}
-	email, err := cleanEmail(who.Email)
 	if err != nil {
-		return Account{}, "", ErrBadAddress
+		return Account{}, "", err
 	}
-	a, err = s.Store.ByEmail(ctx, email)
+	return s.start(ctx, a)
+}
+
+// join connects a Google identity with the account of its address, or makes
+// one. The address is proven; notify is for who has read no mail for it yet.
+func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account, error) {
+	a, err := s.Store.ByEmail(ctx, who.Email)
 	switch {
 	case err == nil:
 		if a.GoogleSub != "" {
-			return Account{}, "", ErrOtherGoogle
+			return Account{}, ErrOtherGoogle
 		}
-		if err := s.Store.LinkGoogle(ctx, a.ID, who.Sub); err != nil {
-			return Account{}, "", err
+		// First the mail: nothing is connected that the owner cannot hear of.
+		if notify && s.Mailer != nil {
+			if err := s.tellConnected(ctx, a, who.Sub); err != nil {
+				return Account{}, err
+			}
 		}
 		a.GoogleSub = who.Sub
-		return s.start(ctx, a)
+		return a, s.Store.LinkGoogle(ctx, a.ID, who.Sub)
 	case !kernel.Is(err, kernel.NotFound):
-		return Account{}, "", err
+		return Account{}, err
 	case !s.Options.Registration:
-		return Account{}, "", ErrClosed
+		return Account{}, ErrClosed
 	}
 	name, err := cleanName(who.Name)
 	if err != nil {
 		name = "KataLab user"
 	}
-	a = Account{ID: s.NewID(), Email: email, Name: name, GoogleSub: who.Sub, CreatedAt: s.Now()}
-	if err := s.Store.Insert(ctx, a); err != nil {
-		return Account{}, "", err
+	a = Account{ID: s.NewID(), Email: who.Email, Name: name, GoogleSub: who.Sub, CreatedAt: s.Now()}
+	return a, s.Store.Insert(ctx, a)
+}
+
+// tellConnected sends the link that undoes a connection. It does not ask
+// mayMail: who uses up the mails of an address must not silence this one, and
+// an account is connected only once.
+func (s *Service) tellConnected(ctx context.Context, a Account, sub string) error {
+	url, err := s.link(ctx, Link{Purpose: UndoingGoogle, Email: a.Email, GoogleSub: sub}, undoFor, "/google/undo")
+	if err != nil {
+		return err
 	}
-	return s.start(ctx, a)
+	return s.mail(ctx, Mail{To: a.Email, Subject: "Google is connected with your KataLab account", Text: fmt.Sprintf(`Hello,
+
+somebody, probably you, signed in to KataLab with the Google account that has
+this address. It is connected with your account now: you can sign in with
+Google or with your password.
+
+If this was not you, undo it with this link:
+
+%s
+
+It disconnects Google and signs out every browser; your password and your work
+stay as they are. The link works once and for 30 days.
+`, url)})
+}
+
+// DisconnectGoogle undoes a connection with the link of the mail about it. The
+// account has a password to go on with, or it could not have been without
+// Google before.
+func (s *Service) DisconnectGoogle(ctx context.Context, token string) error {
+	l, err := s.Store.TakeLink(ctx, s.Secrets.HashToken(token), UndoingGoogle, s.Now())
+	if kernel.Is(err, kernel.NotFound) {
+		return badLink()
+	}
+	if err != nil {
+		return err
+	}
+	a, err := s.Store.ByGoogle(ctx, l.GoogleSub)
+	if kernel.Is(err, kernel.NotFound) {
+		return badLink() // disconnected or deleted in the meantime
+	}
+	if err != nil {
+		return err
+	}
+	return s.Store.UnlinkGoogle(ctx, a.ID)
 }
 
 // Delete removes an account with everything in it. email is typed again as

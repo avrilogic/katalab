@@ -27,4 +27,5 @@ type MailLink struct {
 	Name         string
 	PasswordHash string
 	ExpiresAt    time.Time
+	GoogleSub    string
 }

@@ -116,6 +116,7 @@ type claims struct {
 	Email    string `json:"email"`
 	Verified bool   `json:"email_verified"`
 	Name     string `json:"name"`
+	Hosted   string `json:"hd"`
 }
 
 // Finish implements account.Google.
@@ -176,5 +177,5 @@ func (c *Client) identity(token, nonce string, now time.Time) (account.Identity,
 	case t.Sub == "":
 		return bad("without a person")
 	}
-	return account.Identity{Sub: t.Sub, Email: t.Email, Name: t.Name, Verified: t.Verified}, nil
+	return account.Identity{Sub: t.Sub, Email: t.Email, Name: t.Name, Verified: t.Verified, HostedDomain: t.Hosted}, nil
 }

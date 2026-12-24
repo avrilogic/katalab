@@ -183,8 +183,33 @@ process. A new password ends all other sessions.
 - **Google:** authorisation code flow with PKCE. State, nonce and verifier are
   in a cookie for ten minutes. `/auth/google/start` and `/callback` are the only
   plain HTTP addresses besides the probes and the web app.
-  What goes wrong comes to the sign-in page as a code, whose words are in
-  `webui/src/lib/google.ts`: a text in the address is never shown.
+  A connected account is found by Google's `sub`, never by its address. The
+  first time, the address decides, if `Identity.SpeaksForAddress` says that
+  Google knows who owns it today: `@gmail.com`, or `email_verified` with `hd`
+  (a Workspace). Then the account hears of it by mail, with a link that undoes
+  it. For any other address, `email_verified` only means that Google checked it
+  once, so its owner types in a code (spec 013):
+
+```mermaid
+flowchart TD
+    G[back from Google] --> S{sub known?}
+    S -- yes --> In[signed in]
+    S -- no --> V{Google speaks<br/>for the address?}
+    V -- yes --> J{account with<br/>this address?}
+    V -- "no: code by mail, /google" --> C{code, in the browser<br/>that began?}
+    C -- yes --> J
+    C -- no --> No[nothing happens]
+    J -- none --> New[new account] --> In
+    J -- without Google --> L[connected] --> In
+    J -- with another Google account --> R[refused]
+```
+
+- **The code** counts only together with a token in a cookie of the browser
+  that began; `mail_links` has the hash of both. With a link instead, a click
+  of who reads the mail would connect a stranger's Google account. Whether
+  there is an account is looked up after the code, so nothing before it tells.
+- **What goes wrong at Google** comes to the sign-in page as a short name, whose
+  words are in `webui/src/lib/google.ts`: a text in the address is never shown.
 
 ## The waiting line
 

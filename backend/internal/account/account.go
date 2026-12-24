@@ -9,6 +9,7 @@ import (
 	"net/mail"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 	"uuid"
 
@@ -46,23 +47,38 @@ type Purpose string
 const (
 	Registering Purpose = "register"
 	NewPassword Purpose = "password"
+	// ProvingGoogle is a code instead of a link: the address of a Google
+	// account that Google does not speak for.
+	ProvingGoogle Purpose = "google"
+	UndoingGoogle Purpose = "google_undo"
 )
 
-// Link is what a link in a mail stands for. It works once.
+// Link is what a link or a code in a mail stands for. It works once.
 type Link struct {
 	TokenHash []byte
 	Purpose   Purpose
 	Email     string
-	// Name and PasswordHash are those of a registration.
-	Name, PasswordHash string
-	ExpiresAt          time.Time
+	// Name and PasswordHash are those of a registration, Name and GoogleSub
+	// those of a sign-in with Google.
+	Name, PasswordHash, GoogleSub string
+	ExpiresAt                     time.Time
 }
 
 // Identity is what Google says about a person.
 type Identity struct {
 	Sub, Email, Name string
-	// Verified: Google has checked that the address is theirs.
+	// Verified: Google has checked, at some time, that the address is theirs.
 	Verified bool
+	// HostedDomain is the domain of their Google Workspace, empty without one.
+	HostedDomain string
+}
+
+// SpeaksForAddress reports whether Google knows who owns the address today.
+// It does if it hosts the address. Any other address it has checked once, and
+// the mailbox may belong to somebody else by now:
+// https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+func (i Identity) SpeaksForAddress() bool {
+	return strings.HasSuffix(strings.ToLower(i.Email), "@gmail.com") || i.Verified && i.HostedDomain != ""
 }
 
 // Session is a signed-in browser. Only the hash of its token is stored.
@@ -79,6 +95,17 @@ func cleanEmail(s string) (string, error) {
 		return "", kernel.Fail(kernel.Invalid, "enter a valid e-mail address")
 	}
 	return s, nil
+}
+
+// cleanCode takes a code as people type it: with or without the dash, in
+// small letters, with a space at the end.
+func cleanCode(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '-' || unicode.IsSpace(r) {
+			return -1
+		}
+		return unicode.ToUpper(r)
+	}, s)
 }
 
 func cleanName(s string) (string, error) {

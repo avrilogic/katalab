@@ -11,6 +11,7 @@ import (
 
 	"katalab/internal/account"
 	"katalab/internal/kernel"
+	"katalab/internal/platform/rpcx"
 )
 
 // attemptCookie holds one try to sign in with Google while the browser is
@@ -56,12 +57,17 @@ func (h Handler) finishGoogle(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
-	_, token, err := h.Service.FinishGoogle(r.Context(), a.Attempt, q.Get("state"), q.Get("code"))
+	session, proof, err := h.Service.FinishGoogle(r.Context(), a.Attempt, q.Get("state"), q.Get("code"), rpcx.ClientOf(r, h.TrustProxy))
 	if err != nil {
 		problem(w, r, err)
 		return
 	}
-	http.SetCookie(w, h.cookie(CookieName, token, int(account.SessionLength.Seconds())))
+	if proof != "" {
+		http.SetCookie(w, h.cookie(proofCookie, proof, int(account.ProofLength.Seconds())))
+		http.Redirect(w, r, "/google?next="+url.QueryEscape(ownPath(a.Next)), http.StatusSeeOther)
+		return
+	}
+	http.SetCookie(w, h.cookie(CookieName, session, int(account.SessionLength.Seconds())))
 	http.Redirect(w, r, ownPath(a.Next), http.StatusSeeOther)
 }
 
@@ -86,6 +92,9 @@ const (
 	codeOther       = "google_other"
 	codeClosed      = "google_closed"
 	codeExists      = "google_exists"
+	codeNoMail      = "google_no_mail"
+	codeManyMails   = "google_many_mails"
+	codeMailFailed  = "google_mail_failed"
 	codeFailed      = "google_failed"
 )
 
@@ -103,6 +112,12 @@ func code(err error) string {
 		return codeOther
 	case errors.Is(err, account.ErrClosed):
 		return codeClosed
+	case errors.Is(err, account.ErrNoMail):
+		return codeNoMail
+	case errors.Is(err, account.ErrManyMails):
+		return codeManyMails
+	case errors.Is(err, account.ErrMailFailed):
+		return codeMailFailed
 	case kernel.Is(err, kernel.Unavailable):
 		return codeOffline
 	case kernel.Is(err, kernel.Exists):
