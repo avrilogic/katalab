@@ -71,3 +71,22 @@ func TestGoogleSpeaksForAddress(t *testing.T) {
 		}
 	}
 }
+
+// The identity provider may be taken away only from who has another way in.
+func TestOpensWithoutIdp(t *testing.T) {
+	who := account.Subject{Issuer: "https://id.test", Sub: "s"}
+	for _, c := range []struct {
+		a      account.Account
+		google bool
+		want   bool
+	}{
+		{account.Account{Idp: who, PasswordHash: "h"}, false, true},
+		{account.Account{Idp: who, GoogleSub: "g"}, true, true},
+		{account.Account{Idp: who, GoogleSub: "g"}, false, false}, // Google is switched off
+		{account.Account{Idp: who}, true, false},
+	} {
+		if got := c.a.OpensWithoutIdp(c.google); got != c.want {
+			t.Errorf("%+v, Google %v: %v", c.a, c.google, got)
+		}
+	}
+}

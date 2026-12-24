@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Bare from '#lib/components/Bare.svelte';
-	import GoogleButton from '#lib/components/GoogleButton.svelte';
+	import OtherWays from '#lib/components/OtherWays.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
-	import { googleProblem } from '#lib/google.js';
+	import { signInProblem } from '#lib/idp.js';
 	import { ownPage } from '#lib/own-page.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let email = $state('');
 	let password = $state('');
-	// What went wrong at Google comes back in the address, as a code.
-	let error = $state(googleProblem(page.url.searchParams.get('problem')));
+	// What went wrong at another provider comes back in the address, as a code.
+	let error = $state(signInProblem(page.url.searchParams.get('problem'), session.site?.idp));
 	let busy = $state(false);
 	/** For You is where a member starts. */
 	const next = $derived(page.url.searchParams.get('next') ?? '/for-you');
@@ -38,7 +38,7 @@
 	{#if error}
 		<Alert.Root variant="destructive" class="mb-4"><Alert.Description>{error}</Alert.Description></Alert.Root>
 	{/if}
-	<GoogleButton {next} />
+	<OtherWays {next} idp />
 	<form class="grid gap-4" onsubmit={submit}>
 		<!-- The only fields a password manager may fill (no-fill.ts). -->
 		<div class="grid gap-2">

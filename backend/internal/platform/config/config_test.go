@@ -129,3 +129,38 @@ func TestLoadReports(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadIdp(t *testing.T) {
+	base := map[string]string{
+		"KATALAB_DATABASE_URL": "postgres://x", "KATALAB_PUBLIC_URL": "https://kata.test",
+		"KATALAB_IDP_ISSUER": "https://id.test", "KATALAB_IDP_CLIENT_ID": "katalab", "KATALAB_IDP_CLIENT_SECRET": "hush-hush",
+	}
+	load := func(change map[string]string) (Config, error) {
+		return Load(func(k string) string {
+			if v, ok := change[k]; ok {
+				return v
+			}
+			return base[k]
+		})
+	}
+	for want, change := range map[string]map[string]string{
+		"id.test":   nil,
+		"My ID":     {"KATALAB_IDP_LABEL": " My ID "},
+		"127.0.0.1": {"KATALAB_IDP_ISSUER": "http://127.0.0.1:4000"},
+		"":          {"KATALAB_IDP_ISSUER": "", "KATALAB_IDP_CLIENT_ID": "", "KATALAB_IDP_CLIENT_SECRET": ""},
+	} {
+		if c, err := load(change); err != nil || c.IdpLabel != want {
+			t.Errorf("%v: %q, %v", change, c.IdpLabel, err)
+		}
+	}
+	for _, bad := range []map[string]string{
+		{"KATALAB_IDP_ISSUER": ""}, {"KATALAB_IDP_CLIENT_ID": ""}, {"KATALAB_IDP_CLIENT_SECRET": ""}, {"KATALAB_PUBLIC_URL": ""},
+		{"KATALAB_IDP_ISSUER": "http://id.test"}, {"KATALAB_IDP_ISSUER": "id.test"}, {"KATALAB_IDP_ISSUER": "https://id.test?x=1"},
+		{"KATALAB_IDP_LABEL": strings.Repeat("x", 41)},
+		{"KATALAB_IDP_ISSUER": "", "KATALAB_IDP_CLIENT_ID": "", "KATALAB_IDP_CLIENT_SECRET": "", "KATALAB_IDP_LABEL": "alone"},
+	} {
+		if _, err := load(bad); err == nil || strings.Contains(err.Error(), "hush-hush") {
+			t.Errorf("%v: %v", bad, err)
+		}
+	}
+}

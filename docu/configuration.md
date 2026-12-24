@@ -9,7 +9,7 @@ of being ignored.
 | `KATALAB_ADDR` | `:8820` | address and port to listen on |
 | `KATALAB_COOKIE_SECURE` | `true` | send the session cookie over HTTPS only; `false` for plain HTTP in development |
 | `KATALAB_TRUST_PROXY` | `false` | take the client's address from the last `X-Forwarded-For` entry; only behind a proxy that sets it (edgegate) |
-| `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails and Google |
+| `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails, Google and the identity provider |
 | `KATALAB_GUESTS` | `false` | people may practise without an account. Then **anybody** can run code on the runner, so it should stand on a machine of its own ([runner.md](runner.md)) |
 | `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail or with Google |
 | `KATALAB_SMTP_HOST` | empty | mail server with port, e.g. `mx.example.org:587`; it must offer STARTTLS |
@@ -18,12 +18,26 @@ of being ignored.
 | `KATALAB_MAIL_FROM` | required with a mail server | sender, e.g. `KataLab <no-reply@example.org>` |
 | `KATALAB_GOOGLE_CLIENT_ID`, `KATALAB_GOOGLE_CLIENT_SECRET` | empty | OAuth client of type "web application"; redirect address: `<public url>/auth/google/callback` |
 | `KATALAB_GOOGLE_ISSUER` | Google | another OpenID provider; for tests |
+| `KATALAB_IDP_ISSUER` | empty | the operator's own OpenID Connect provider, letter by letter as it names itself, e.g. `https://id.example.org`; `http` only on this machine. Empty means that there is no button ([below](#an-identity-provider-of-your-own)) |
+| `KATALAB_IDP_CLIENT_ID`, `KATALAB_IDP_CLIENT_SECRET` | required with an issuer | KataLab's client there; redirect address: `<public url>/auth/idp/callback` |
+| `KATALAB_IDP_LABEL` | host of the issuer | what people call it, up to 40 characters: "Continue with …" |
 | `KATALAB_LEGAL_DIR` | empty | folder with `imprint.md` and `privacy.md`; the drafts are in `legal/` |
 | `KATALAB_SECRET_KEY` | empty | at least 32 random characters that seal the keys of the tutor's providers in the database; empty means that there is no tutor ([tutor.md](tutor.md)) |
 | `KATALAB_TUTOR_URLS` | Anthropic and OpenAI | addresses the providers of the tutor may have, separated by commas, e.g. `https://api.anthropic.com,http://ollama:11434/v1` |
 | `KATALAB_POSTGATE_URL`, `KATALAB_POSTGATE_KEY` | empty | address of postgate and the key of the tool there; both empty means that nobody can report problems ([reports.md](reports.md)) |
 | `KATALAB_RUNNERS` | empty | addresses of the runners, separated by commas, e.g. `http://runner:8821`; empty means that no code runs |
 | `KATALAB_RUNNER_TOKEN` | required with runners | secret shared with the runners, at least 32 characters |
+
+### An identity provider of your own
+
+1. Create a client there: authorisation code flow with a secret and PKCE, scope
+   `openid`, the redirect address `<public url>/auth/idp/callback`.
+2. Set the three variables and start KataLab again.
+3. Everybody who wants to use it signs in as before and connects it under
+   *Account*. This needs a mail server: the proof is a code by mail.
+
+After a change of the issuer the old connections open nothing any more. Who had
+one disconnects it under *Account* and connects again.
 
 Certificates of an internal CA: set `SSL_CERT_FILE` to a PEM file that holds
 them.

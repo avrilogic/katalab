@@ -18,6 +18,8 @@ type Account struct {
 	IsAdmin      bool
 	CreatedAt    time.Time
 	GoogleSub    *string
+	IdpIssuer    *string
+	IdpSub       *string
 }
 
 type MailLink struct {
@@ -28,4 +30,6 @@ type MailLink struct {
 	PasswordHash string
 	ExpiresAt    time.Time
 	GoogleSub    string
+	IdpIssuer    string
+	IdpSub       string
 }

@@ -43,9 +43,9 @@ the page, read the task, fix the code, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
   limited time, memory and processes ([runner](docu/runner.md)).
 - **Guests without an account.** Start right away; your code stays in the
   browser. Signing in later takes it along.
-- **Accounts.** E-mail and password, or Google. Your work is saved on the
-  server and **synchronised across devices**; when two devices saved in between,
-  you choose which version to keep.
+- **Accounts.** E-mail and password, Google, or an OpenID Connect provider of
+  your own. Your work is saved on the server and **synchronised across
+  devices**; when two devices saved in between, you choose which version to keep.
 - **AI tutor.** Ask about an error, a selection or the next step. It points at
   lines, draws pictures of memory and lifetimes, but never hands out the
   solution. Admins choose providers, models and budgets ([tutor](docu/tutor.md)).

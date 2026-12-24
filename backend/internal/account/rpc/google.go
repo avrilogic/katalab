@@ -21,6 +21,29 @@ const attemptCookie = "katalab_google"
 type attempt struct {
 	account.Attempt
 	Next string
+	// Account is who wants to connect theirs; empty to sign in.
+	Account string `json:",omitempty"`
+}
+
+// keepAttempt gives the browser a try to keep while it is away.
+func (h Handler) keepAttempt(w http.ResponseWriter, cookie string, a attempt, seconds int) error {
+	raw, err := json.Marshal(a)
+	if err == nil {
+		http.SetCookie(w, h.cookie(cookie, base64.RawURLEncoding.EncodeToString(raw), seconds))
+	}
+	return err
+}
+
+// takeAttempt returns the try the browser has kept, and takes it away. Without
+// one it is empty, which every provider refuses.
+func (h Handler) takeAttempt(w http.ResponseWriter, r *http.Request, cookie string) (a attempt) {
+	if c, err := r.Cookie(cookie); err == nil {
+		if raw, err := base64.RawURLEncoding.DecodeString(c.Value); err == nil {
+			_ = json.Unmarshal(raw, &a)
+		}
+	}
+	http.SetCookie(w, h.cookie(cookie, "", -1))
+	return a
 }
 
 // GoogleRoutes adds the two addresses of signing in with Google.
@@ -35,24 +58,15 @@ func (h Handler) startGoogle(w http.ResponseWriter, r *http.Request) {
 		problem(w, r, err)
 		return
 	}
-	raw, err := json.Marshal(attempt{a, r.URL.Query().Get("next")})
-	if err != nil {
+	if err := h.keepAttempt(w, attemptCookie, attempt{Attempt: a, Next: r.URL.Query().Get("next")}, 600); err != nil {
 		problem(w, r, err)
 		return
 	}
-	http.SetCookie(w, h.cookie(attemptCookie, base64.RawURLEncoding.EncodeToString(raw), 600))
 	http.Redirect(w, r, to, http.StatusSeeOther)
 }
 
 func (h Handler) finishGoogle(w http.ResponseWriter, r *http.Request) {
-	var a attempt
-	if c, err := r.Cookie(attemptCookie); err == nil {
-		if raw, err := base64.RawURLEncoding.DecodeString(c.Value); err == nil {
-			_ = json.Unmarshal(raw, &a) // an empty attempt is refused below
-		}
-	}
-	http.SetCookie(w, h.cookie(attemptCookie, "", -1))
-	q := r.URL.Query()
+	a, q := h.takeAttempt(w, r, attemptCookie), r.URL.Query()
 	if q.Get("error") != "" { // broken off at Google
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return

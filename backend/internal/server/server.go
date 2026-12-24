@@ -20,6 +20,7 @@ import (
 	"katalab/gen/katalab/v1/katalabv1connect"
 	"katalab/internal/account"
 	"katalab/internal/account/google"
+	"katalab/internal/account/idp"
 	"katalab/internal/account/mail"
 	accountpg "katalab/internal/account/pg"
 	accountrpc "katalab/internal/account/rpc"
@@ -67,7 +68,7 @@ func Accounts(db *pgxpool.Pool) *account.Service {
 // so that the service need not wait for them.
 func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, error) {
 	people := Accounts(db)
-	people.Options = account.Options{Registration: cfg.Registration, Guests: cfg.Guests, URL: cfg.PublicURL}
+	people.Options = account.Options{Registration: cfg.Registration, Guests: cfg.Guests, URL: cfg.PublicURL, IdpName: cfg.IdpLabel}
 	if cfg.SMTPHost != "" {
 		sender, err := mail.New(mail.Settings{
 			Host: cfg.SMTPHost, User: cfg.SMTPUser, Password: cfg.SMTPPassword, From: cfg.MailFrom, Plain: cfg.SMTPPlain,
@@ -83,6 +84,9 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 			issuer = google.Issuer
 		}
 		people.Google = google.New(issuer, cfg.GoogleID, cfg.GoogleSecret, cfg.PublicURL+"/auth/google/callback")
+	}
+	if cfg.IdpIssuer != "" {
+		people.Idp = idp.New(cfg.IdpIssuer, cfg.IdpID, cfg.IdpSecret, cfg.PublicURL+"/auth/idp/callback")
 	}
 	imprint, privacy, err := site.Legal(cfg.LegalDir)
 	if err != nil {
@@ -132,7 +136,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	inbox := reports(stopping, cfg, db, people)
 	about := site.Handler{Tutor: ask.Available, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
-		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil,
+		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil, Idp: cfg.IdpLabel,
 	}}
 	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
 	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: checks}
@@ -153,6 +157,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
 	accounts.GoogleRoutes(mux)
+	accounts.IdpRoutes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)

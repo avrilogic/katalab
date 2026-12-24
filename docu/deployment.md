@@ -37,7 +37,8 @@ flowchart LR
 
 Plain settings are in the deployment (`container.env`). Secrets come from the
 configuration as `/etc/edgegate-config/katalab.env`: database, runner token,
-mailbox, Google client, the key that seals those of the tutor's providers, and
+mailbox, Google client, the client at idp (`KATALAB_IDP_*`, spec 014, not rolled
+out yet), the key that seals those of the tutor's providers, and
 postgate's address and key ([reports.md](reports.md)).
 Copies for Claude sessions are in `claude-secrets`
 (`katalab-*`). After changing one: `SetConfigValues`, `ReleaseConfig`, then

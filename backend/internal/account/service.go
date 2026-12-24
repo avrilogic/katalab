@@ -16,12 +16,15 @@ type Service struct {
 	NewID   kernel.IDs
 
 	Options Options
-	// Mailer and Google may be nil: not set up.
+	// Mailer, Google and Idp may be nil: not set up.
 	Mailer Mailer
 	Google Google
+	Idp    Idp
 
 	throttle                       Throttle
 	mailsTo, mailsFrom, guestsFrom Quota
+	// attempts are those that came back from the identity provider.
+	attempts Quota
 	// decoy is checked for unknown e-mails, so they take as long as a wrong
 	// password.
 	decoy string
@@ -33,6 +36,7 @@ func New(store Store, secrets Secrets, now kernel.Clock, newID kernel.IDs) *Serv
 		mailsTo:    Quota{Max: 3, Window: time.Hour},
 		mailsFrom:  Quota{Max: 10, Window: time.Hour},
 		guestsFrom: Quota{Max: 100, Window: time.Hour},
+		attempts:   Quota{Max: 1, Window: AttemptLength},
 	}
 }
 

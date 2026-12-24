@@ -110,3 +110,53 @@ func TestGoogle(t *testing.T) {
 		t.Errorf("twice: %v", err)
 	}
 }
+
+func TestIdp(t *testing.T) {
+	ctx, s := context.Background(), pg.NewStore(testdb.New(t))
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	a := account.Account{ID: uuid.NewV7(), Email: "a@example.test", Name: "A", PasswordHash: "h", CreatedAt: now}
+	b := account.Account{ID: uuid.NewV7(), Email: "b@example.test", Name: "B", PasswordHash: "h", CreatedAt: now}
+	for _, v := range []account.Account{a, b} {
+		if err := s.Insert(ctx, v); err != nil {
+			t.Fatal(err)
+		}
+		for _, browser := range []string{"1", "2"} {
+			if err := s.StartSession(ctx, account.Session{TokenHash: []byte(v.Name + browser), AccountID: v.ID, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	who := account.Subject{Issuer: "https://id.test", Sub: "s"}
+	if err := s.LinkIdp(ctx, a.ID, who); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.ByIdp(ctx, who); err != nil || got.ID != a.ID || got.Idp != who {
+		t.Errorf("connected: %+v, %v", got, err)
+	}
+	// The same name at another provider is somebody else.
+	if _, err := s.ByIdp(ctx, account.Subject{Issuer: "https://other.test", Sub: "s"}); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("another issuer: %v", err)
+	}
+	if err := s.LinkIdp(ctx, b.ID, who); err == nil {
+		t.Error("one person at the provider opens one account")
+	}
+	if err := s.UnlinkIdp(ctx, a.ID, []byte("A1")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ByIdp(ctx, who); !kernel.Is(err, kernel.NotFound) {
+		t.Errorf("disconnected: %v", err)
+	}
+	for token, want := range map[string]bool{"A1": true, "A2": false, "B1": true, "B2": true} {
+		if _, err := s.BySession(ctx, []byte(token), now); (err == nil) != want {
+			t.Errorf("session %s: %v", token, err)
+		}
+	}
+
+	code := account.Link{TokenHash: []byte("code"), Purpose: account.ProvingIdp, Email: a.Email, Idp: who, ExpiresAt: now.Add(time.Hour)}
+	if err := s.PutLink(ctx, code, now); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.TakeLink(ctx, code.TokenHash, account.ProvingIdp, now); err != nil || got.Idp != who {
+		t.Errorf("%+v, %v", got, err)
+	}
+}

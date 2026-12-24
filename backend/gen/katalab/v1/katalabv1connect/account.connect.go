@@ -50,6 +50,11 @@ const (
 	// AccountServiceChangePasswordProcedure is the procedure name of the AccountService's
 	// ChangePassword RPC.
 	AccountServiceChangePasswordProcedure = "/katalab.v1.AccountService/ChangePassword"
+	// AccountServiceConfirmIdpProcedure is the procedure name of the AccountService's ConfirmIdp RPC.
+	AccountServiceConfirmIdpProcedure = "/katalab.v1.AccountService/ConfirmIdp"
+	// AccountServiceDisconnectIdpProcedure is the procedure name of the AccountService's DisconnectIdp
+	// RPC.
+	AccountServiceDisconnectIdpProcedure = "/katalab.v1.AccountService/DisconnectIdp"
 	// AccountServiceDeleteAccountProcedure is the procedure name of the AccountService's DeleteAccount
 	// RPC.
 	AccountServiceDeleteAccountProcedure = "/katalab.v1.AccountService/DeleteAccount"
@@ -132,6 +137,20 @@ var (
 			Procedure:  AccountServiceChangePasswordProcedure,
 		}
 	})
+	accountServiceConfirmIdpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ConfirmIdp"),
+			Procedure:  AccountServiceConfirmIdpProcedure,
+		}
+	})
+	accountServiceDisconnectIdpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DisconnectIdp"),
+			Procedure:  AccountServiceDisconnectIdpProcedure,
+		}
+	})
 	accountServiceDeleteAccountSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -186,6 +205,14 @@ type AccountServiceClient interface {
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
 	// ChangePassword sets a new password and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
+	// ConfirmIdp connects the account with one at the operator's identity
+	// provider: with the code of the mail, in the browser that began at
+	// /auth/idp/connect, which has a cookie for it. `not_found`: this browser has
+	// not begun, or too long ago. `invalid_argument`: the code is wrong or too old.
+	ConfirmIdp(context.Context, *v1.ConfirmIdpRequest) (*v1.ConfirmIdpResponse, error)
+	// DisconnectIdp undoes the connection and ends all other sessions.
+	// `failed_precondition`: there is no other way into the account.
+	DisconnectIdp(context.Context, *v1.DisconnectIdpRequest) (*v1.DisconnectIdpResponse, error)
 	// DeleteAccount removes the account with everything in it, at once and for
 	// good.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
@@ -233,6 +260,14 @@ type AccountServiceHandler interface {
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
 	// ChangePassword sets a new password and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
+	// ConfirmIdp connects the account with one at the operator's identity
+	// provider: with the code of the mail, in the browser that began at
+	// /auth/idp/connect, which has a cookie for it. `not_found`: this browser has
+	// not begun, or too long ago. `invalid_argument`: the code is wrong or too old.
+	ConfirmIdp(context.Context, *v1.ConfirmIdpRequest) (*v1.ConfirmIdpResponse, error)
+	// DisconnectIdp undoes the connection and ends all other sessions.
+	// `failed_precondition`: there is no other way into the account.
+	DisconnectIdp(context.Context, *v1.DisconnectIdpRequest) (*v1.DisconnectIdpResponse, error)
 	// DeleteAccount removes the account with everything in it, at once and for
 	// good.
 	DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error)
@@ -258,6 +293,8 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceSignOutSpec(), Handler: adapter.signOut},
 		connect.Method{Spec: accountServiceGetMeSpec(), Handler: adapter.getMe},
 		connect.Method{Spec: accountServiceChangePasswordSpec(), Handler: adapter.changePassword},
+		connect.Method{Spec: accountServiceConfirmIdpSpec(), Handler: adapter.confirmIdp},
+		connect.Method{Spec: accountServiceDisconnectIdpSpec(), Handler: adapter.disconnectIdp},
 		connect.Method{Spec: accountServiceDeleteAccountSpec(), Handler: adapter.deleteAccount},
 		connect.Method{Spec: accountServiceListAccountsSpec(), Handler: adapter.listAccounts},
 		connect.Method{Spec: accountServiceCreateAccountSpec(), Handler: adapter.createAccount},
@@ -305,6 +342,14 @@ func (UnimplementedAccountServiceHandler) GetMe(context.Context, *v1.GetMeReques
 
 func (UnimplementedAccountServiceHandler) ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ChangePassword is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ConfirmIdp(context.Context, *v1.ConfirmIdpRequest) (*v1.ConfirmIdpResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ConfirmIdp is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DisconnectIdp(context.Context, *v1.DisconnectIdpRequest) (*v1.DisconnectIdpResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.DisconnectIdp is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) DeleteAccount(context.Context, *v1.DeleteAccountRequest) (*v1.DeleteAccountResponse, error) {
@@ -398,6 +443,22 @@ func (c *accountServiceClient) GetMe(ctx context.Context, req *v1.GetMeRequest) 
 func (c *accountServiceClient) ChangePassword(ctx context.Context, req *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
 	var res v1.ChangePasswordResponse
 	if err := c.client.CallUnary(ctx, accountServiceChangePasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ConfirmIdp(ctx context.Context, req *v1.ConfirmIdpRequest) (*v1.ConfirmIdpResponse, error) {
+	var res v1.ConfirmIdpResponse
+	if err := c.client.CallUnary(ctx, accountServiceConfirmIdpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DisconnectIdp(ctx context.Context, req *v1.DisconnectIdpRequest) (*v1.DisconnectIdpResponse, error) {
+	var res v1.DisconnectIdpResponse
+	if err := c.client.CallUnary(ctx, accountServiceDisconnectIdpSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -543,6 +604,30 @@ func (h accountServiceHandler) changePassword(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.ChangePassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) confirmIdp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConfirmIdpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConfirmIdp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) disconnectIdp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DisconnectIdpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DisconnectIdp(ctx, &req)
 	if err != nil {
 		return err
 	}

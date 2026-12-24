@@ -5,8 +5,9 @@ package katalab.v1;
 import "google/protobuf/timestamp.proto";
 
 // AccountService signs people in with e-mail and password. The session is an
-// HttpOnly cookie. Signing in with Google goes over /auth/google/start, which
-// is a link and no call.
+// HttpOnly cookie. Signing in with Google goes over /auth/google/start, with the
+// operator's identity provider over /auth/idp/start; both are links and no
+// calls.
 service AccountService {
   // SignIn checks e-mail and password and sets the session cookie. This and
   // the next six calls work without a session.
@@ -37,6 +38,14 @@ service AccountService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
   // ChangePassword sets a new password and ends all other sessions.
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  // ConfirmIdp connects the account with one at the operator's identity
+  // provider: with the code of the mail, in the browser that began at
+  // /auth/idp/connect, which has a cookie for it. `not_found`: this browser has
+  // not begun, or too long ago. `invalid_argument`: the code is wrong or too old.
+  rpc ConfirmIdp(ConfirmIdpRequest) returns (ConfirmIdpResponse);
+  // DisconnectIdp undoes the connection and ends all other sessions.
+  // `failed_precondition`: there is no other way into the account.
+  rpc DisconnectIdp(DisconnectIdpRequest) returns (DisconnectIdpResponse);
   // DeleteAccount removes the account with everything in it, at once and for
   // good.
   rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
@@ -56,6 +65,8 @@ message Account {
   // False for who signs in with Google only.
   bool has_password = 6;
   bool has_google = 7;
+  // Connected with an account at the operator's identity provider.
+  bool has_idp = 8;
 }
 
 message RegisterRequest {
@@ -105,6 +116,21 @@ message DisconnectGoogleRequest {
 }
 
 message DisconnectGoogleResponse {}
+
+message ConfirmIdpRequest {
+  // As typed: small letters, dash and spaces do not matter.
+  string code = 1;
+}
+
+message ConfirmIdpResponse {
+  Account account = 1;
+}
+
+message DisconnectIdpRequest {}
+
+message DisconnectIdpResponse {
+  Account account = 1;
+}
 
 message DeleteAccountRequest {
   // The address of the account, typed as a confirmation.

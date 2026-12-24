@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Bare from '#lib/components/Bare.svelte';
-	import GoogleButton from '#lib/components/GoogleButton.svelte';
+	import OtherWays from '#lib/components/OtherWays.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -47,7 +47,7 @@
 		{#if error}
 			<Alert.Root variant="destructive" class="mb-4"><Alert.Description>{error}</Alert.Description></Alert.Root>
 		{/if}
-		<GoogleButton />
+		<OtherWays />
 		{#if session.site.mail}
 			<form class="grid gap-4" onsubmit={submit}>
 				<div class="grid gap-2">

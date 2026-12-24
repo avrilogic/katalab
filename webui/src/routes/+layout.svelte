@@ -23,9 +23,9 @@
 	let { children } = $props();
 
 	/** Pages with nothing around them. */
-	const bare = $derived(['/login', '/register', '/confirm', '/password', '/google', '/google/undo'].includes(page.url.pathname));
+	const bare = $derived(['/login', '/register', '/confirm', '/password', '/google', '/google/undo', '/idp'].includes(page.url.pathname));
 	/** Pages that need an account. */
-	const members = $derived(page.url.pathname === '/account' || isAdminPath(page.url.pathname));
+	const members = $derived(['/account', '/idp'].includes(page.url.pathname) || isAdminPath(page.url.pathname));
 	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));
 	/** The exercise page uses the whole window. */
 	const wide = $derived(page.route.id === '/[course]/[...exercise]');
@@ -51,7 +51,7 @@
 	$effect(() => live.follow(ready ? session.me?.id : undefined));
 
 	$effect(() => {
-		if (!ready || session.me || bare || texts) return;
+		if (!ready || session.me || (bare && !members) || texts) return;
 		if (members || !session.site?.guests) void goto('/login?next=' + encodeURIComponent(page.url.pathname));
 	});
 
@@ -99,7 +99,7 @@
 	</div>
 {:else if !ready}
 	<!-- Only for a moment. -->
-{:else if bare}
+{:else if bare && (session.me || !members)}
 	{@render children()}
 {:else if session.me || texts || (session.site?.guests && !members)}
 	<header>

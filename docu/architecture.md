@@ -57,7 +57,7 @@ never in this one: [runner.md](runner.md).
 | `problems`, `design` | the algorithms course ([problems.md](problems.md)) and the system design course ([system-design.md](system-design.md)) |
 | `asm` | the assembly course ([assembly.md](assembly.md)) |
 | `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
-| `internal/account/pg`, `rpc` | its adapters; `rpc` also holds the interceptor that demands a session |
+| `internal/account/pg`, `rpc`, `google`, `idp`, `mail` | its adapters; `rpc` also holds the interceptor that demands a session. `idp` is a client for any OpenID provider |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
 | `internal/practice` | core of the concept map: `level.go` (the rule from actions to levels, pure), `service.go`. `pg`, `rpc`, `catalogue` are its adapters ([practice.md](practice.md)) |
@@ -170,19 +170,20 @@ where the account has other code, the learner chooses.
 
 ## Signing in
 
-E-mail and password, argon2id (19 MiB, 2 passes), or Google. The session is a
-random token in an `HttpOnly`, `SameSite=Lax` cookie for 30 days; the database
-keeps only its SHA-256. Ten wrong passwords for one e-mail from one address
-mean waiting 15 minutes. Those counts live in memory, so they assume one
-process. A new password ends all other sessions.
+E-mail and password, argon2id (19 MiB, 2 passes), Google, or the operator's own
+identity provider. The session is a random token in an `HttpOnly`,
+`SameSite=Lax` cookie for 30 days; the database keeps only its SHA-256. Ten
+wrong passwords for one e-mail from one address mean waiting 15 minutes. Those
+counts live in memory, so they assume one process. A new password ends all
+other sessions.
 
 - **Registering** stores name and password hash with the hash of a token in
   `mail_links`. The account exists only after the link in the mail was used.
 - **Nobody learns who has an account.** Registering and asking for a password
   always answer the same and always send one mail; only its text differs.
 - **Google:** authorisation code flow with PKCE. State, nonce and verifier are
-  in a cookie for ten minutes. `/auth/google/start` and `/callback` are the only
-  plain HTTP addresses besides the probes and the web app.
+  in a cookie for ten minutes. The addresses under `/auth/google/` and
+  `/auth/idp/` are the only plain HTTP ones besides the probes and the web app.
   A connected account is found by Google's `sub`, never by its address. The
   first time, the address decides, if `Identity.SpeaksForAddress` says that
   Google knows who owns it today: `@gmail.com`, or `email_verified` with `hd`
@@ -210,6 +211,33 @@ flowchart TD
   there is an account is looked up after the code, so nothing before it tells.
 - **What goes wrong at Google** comes to the sign-in page as a short name, whose
   words are in `webui/src/lib/google.ts`: a text in the address is never shown.
+  The same for the identity provider, in `webui/src/lib/idp.ts`.
+
+### The operator's own identity provider
+
+Any OpenID Connect provider ([spec 014](../specs/014-own-provider/spec.md),
+settings `KATALAB_IDP_*`); Jean's is idp. It opens accounts and never makes or
+finds one: a person is known by issuer and `sub`, and KataLab asks it for nothing
+else. So who controls the provider, or registers an address there, gets only
+into accounts whose owners have connected it.
+
+```mermaid
+flowchart TD
+    A[Account: Connect] -- "signs in there anew" --> C["code by mail to the address<br/>of the KataLab account, /idp"]
+    C -- "code, in the browser<br/>and the session that began" --> L[connected]
+    B[button on the sign-in page] --> S{issuer and sub<br/>known?}
+    S -- yes --> In[signed in]
+    S -- no --> No[sign-in page says<br/>how to connect]
+```
+
+- **Checked:** state (once, for 15 minutes, in the browser that began), `iss` of
+  the answer, and the ID token with its signature, issuer, audience, expiry and
+  nonce.
+- **If it is gone,** the button leads back to the sign-in page, which says so.
+  Its description is asked for again after a minute, so this shows quickly.
+  Nothing else asks it anything, also not the start of the service.
+- **Disconnecting** ends all other sessions and is refused if there is no other
+  way in. A sign-out at the provider ends no session here.
 
 ## The waiting line
 

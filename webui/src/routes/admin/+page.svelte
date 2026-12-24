@@ -39,6 +39,7 @@
 		{ name: 'Practising without an account', on: site?.guests },
 		{ name: 'Making an account by oneself', on: site?.registration },
 		{ name: 'Signing in with Google', on: site?.google },
+		{ name: 'Signing in with your own identity provider', on: !!site?.idp },
 		{ name: 'Sending mails', on: site?.mail },
 		{ name: 'Reporting problems', on: site?.reports }
 	]);

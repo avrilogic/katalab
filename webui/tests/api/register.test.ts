@@ -1,6 +1,6 @@
 import { Code } from '@connectrpc/connect';
 import { describe, expect, inject, it } from 'vitest';
-import { Browser, mailTo, newAddress, newPerson, refused, signedIn, tokenIn } from './client.js';
+import { Browser, codeIn, mailTo, newAddress, newPerson, refused, signedIn, tokenIn } from './client.js';
 
 const url = inject('url');
 const password = 'a long enough password';
@@ -83,8 +83,6 @@ async function withGoogle(b: Browser, claims: object, next = '/rustlings', chang
 const gina = () => ({ sub: crypto.randomUUID(), email: newAddress(), email_verified: true, hd: 'example.test', name: 'Gina' });
 /** A Google account made with an address that Google does not host: `hd` is missing. */
 const fred = (email = newAddress()) => ({ sub: crypto.randomUUID(), email, email_verified: true, name: 'Fred' });
-/** The code in a mail. */
-const codeIn = (mail: string) => mail.match(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/m)?.[0] ?? '';
 const codePage = '/google?next=%2Frustlings';
 
 describe('signing in with Google', () => {

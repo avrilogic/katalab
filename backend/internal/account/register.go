@@ -12,7 +12,8 @@ const (
 	registerFor = 24 * time.Hour
 	passwordFor = time.Hour
 	undoFor     = 30 * 24 * time.Hour
-	// ProofLength is how long a sign-in with Google waits for its code.
+	// ProofLength is how long a sign-in with Google, or a connection with the
+	// identity provider, waits for its code.
 	ProofLength = time.Hour
 	// GuestLength is how long a browser is remembered after its last visit.
 	GuestLength = 30 * 24 * time.Hour
@@ -26,6 +27,8 @@ type Options struct {
 	Guests bool
 	// URL is the public address, for the links in mails.
 	URL string
+	// IdpName is what people call the operator's identity provider.
+	IdpName string
 }
 
 func (s *Service) mail(ctx context.Context, m Mail) error {
@@ -243,7 +246,7 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, cli
 			return "", "", ErrBadAddress
 		}
 		if !who.SpeaksForAddress() {
-			proof, err = s.askForCode(ctx, who, client)
+			proof, err = s.askForCode(ctx, Link{Purpose: ProvingGoogle, Email: who.Email, Name: who.Name, GoogleSub: who.Sub}, client, codeForGoogle)
 			return "", proof, err
 		}
 		a, err = s.join(ctx, who, true)
@@ -255,44 +258,56 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, cli
 	return session, "", err
 }
 
-// askForCode sends a code to the address of a Google account and returns the
-// other half of the proof, for the browser. Both are needed: with a link that
-// works anywhere, a click of who reads the mail would finish the sign-in of a
-// stranger. Nothing here looks whether there is an account, so nothing tells.
-func (s *Service) askForCode(ctx context.Context, who Identity, client string) (string, error) {
-	if err := s.mayMail(who.Email, client); err != nil {
+// askForCode sends a code to the address of l, in the words of text, and
+// returns the other half of the proof, for the browser. Both are needed: with a
+// link that works anywhere, a click of who reads the mail would finish what a
+// stranger began. Nothing here looks whether there is an account, so nothing
+// tells.
+func (s *Service) askForCode(ctx context.Context, l Link, client string, text func(code string) string) (string, error) {
+	if err := s.mayMail(l.Email, client); err != nil {
 		return "", err
 	}
 	proof, code, now := s.Secrets.NewToken(), s.Secrets.NewCode(), s.Now()
-	if err := s.Store.PutLink(ctx, Link{
-		TokenHash: s.Secrets.HashToken(proof + code), Purpose: ProvingGoogle,
-		Email: who.Email, Name: who.Name, GoogleSub: who.Sub, ExpiresAt: now.Add(ProofLength),
-	}, now); err != nil {
+	l.TokenHash, l.ExpiresAt = s.Secrets.HashToken(proof+code), now.Add(ProofLength)
+	if err := s.Store.PutLink(ctx, l, now); err != nil {
 		return "", err
 	}
-	return proof, s.mail(ctx, Mail{To: who.Email, Subject: "Your code for KataLab", Text: fmt.Sprintf(`Hello,
+	return proof, s.mail(ctx, Mail{To: l.Email, Subject: "Your code for KataLab", Text: text(code[:5] + "-" + code[5:])})
+}
+
+func codeForGoogle(code string) string {
+	return fmt.Sprintf(`Hello,
 
 somebody, probably you, is signing in to KataLab with a Google account that
 has this address. This is the code for the page where they began:
 
-%s-%s
+%s
 
 It works once and for one hour. If this was not you, ignore this mail and give
 the code to nobody; nothing happens then.
-`, code[:5], code[5:])})
+`, code)
+}
+
+func wrongCode() error { return kernel.Fail(kernel.Invalid, "this code is wrong or too old") }
+
+// takeCode returns what a code stands for, together with the browser's half of
+// the proof. Codes are too long to be guessed within their hour, so wrong ones
+// are not counted.
+func (s *Service) takeCode(ctx context.Context, p Purpose, proof, code string) (Link, error) {
+	l, err := s.Store.TakeLink(ctx, s.Secrets.HashToken(proof+cleanCode(code)), p, s.Now())
+	if kernel.Is(err, kernel.NotFound) {
+		return Link{}, wrongCode()
+	}
+	return l, err
 }
 
 // ConfirmGoogle finishes a sign-in with the code of the mail, in the browser
-// that began it. Codes are too long to be guessed within their hour, so wrong
-// ones are not counted.
+// that began it.
 func (s *Service) ConfirmGoogle(ctx context.Context, proof, code string) (Account, string, error) {
 	if proof == "" {
 		return Account{}, "", kernel.Fail(kernel.NotFound, "no sign-in waits for a code in this browser; sign in with Google again")
 	}
-	l, err := s.Store.TakeLink(ctx, s.Secrets.HashToken(proof+cleanCode(code)), ProvingGoogle, s.Now())
-	if kernel.Is(err, kernel.NotFound) {
-		return Account{}, "", kernel.Fail(kernel.Invalid, "this code is wrong or too old")
-	}
+	l, err := s.takeCode(ctx, ProvingGoogle, proof, code)
 	if err != nil {
 		return Account{}, "", err
 	}

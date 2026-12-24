@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/site.proto.
  */
 export const file_katalab_v1_site: GenFile = /*@__PURE__*/
-  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QilwEKD0dldFNpdGVSZXNwb25zZRIOCgZndWVzdHMYASABKAgSFAoMcmVnaXN0cmF0aW9uGAIgASgIEg4KBmdvb2dsZRgDIAEoCBIMCgRtYWlsGAQgASgIEg8KB2ltcHJpbnQYBSABKAkSDwoHcHJpdmFjeRgGIAEoCRINCgV0dXRvchgHIAEoCBIPCgdyZXBvcnRzGAggASgIMlEKC1NpdGVTZXJ2aWNlEkIKB0dldFNpdGUSGi5rYXRhbGFiLnYxLkdldFNpdGVSZXF1ZXN0Ghsua2F0YWxhYi52MS5HZXRTaXRlUmVzcG9uc2VChgEKDmNvbS5rYXRhbGFiLnYxQglTaXRlUHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z");
+  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QipAEKD0dldFNpdGVSZXNwb25zZRIOCgZndWVzdHMYASABKAgSFAoMcmVnaXN0cmF0aW9uGAIgASgIEg4KBmdvb2dsZRgDIAEoCBIMCgRtYWlsGAQgASgIEg8KB2ltcHJpbnQYBSABKAkSDwoHcHJpdmFjeRgGIAEoCRINCgV0dXRvchgHIAEoCBIPCgdyZXBvcnRzGAggASgIEgsKA2lkcBgJIAEoCTJRCgtTaXRlU2VydmljZRJCCgdHZXRTaXRlEhoua2F0YWxhYi52MS5HZXRTaXRlUmVxdWVzdBobLmthdGFsYWIudjEuR2V0U2l0ZVJlc3BvbnNlQoYBCg5jb20ua2F0YWxhYi52MUIJU2l0ZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw");
 
 /**
  * @generated from message katalab.v1.GetSiteRequest
@@ -82,6 +82,14 @@ export type GetSiteResponse = Message<"katalab.v1.GetSiteResponse"> & {
    * @generated from field: bool reports = 8;
    */
   reports: boolean;
+
+  /**
+   * Name of the operator's identity provider to sign in with; empty without
+   * one.
+   *
+   * @generated from field: string idp = 9;
+   */
+  idp: string;
 };
 
 /**

@@ -13,7 +13,7 @@ import (
 )
 
 const accountByEmail = `-- name: AccountByEmail :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts WHERE email = $1
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub FROM accounts WHERE email = $1
 `
 
 func (q *Queries) AccountByEmail(ctx context.Context, email string) (Account, error) {
@@ -27,12 +27,14 @@ func (q *Queries) AccountByEmail(ctx context.Context, email string) (Account, er
 		&i.IsAdmin,
 		&i.CreatedAt,
 		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
 	)
 	return i, err
 }
 
 const accountByGoogle = `-- name: AccountByGoogle :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts WHERE google_sub = $1::text
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub FROM accounts WHERE google_sub = $1::text
 `
 
 func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Account, error) {
@@ -46,12 +48,40 @@ func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Accoun
 		&i.IsAdmin,
 		&i.CreatedAt,
 		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
+	)
+	return i, err
+}
+
+const accountByIdp = `-- name: AccountByIdp :one
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub FROM accounts WHERE idp_issuer = $1::text AND idp_sub = $2::text
+`
+
+type AccountByIdpParams struct {
+	IdpIssuer string
+	IdpSub    string
+}
+
+func (q *Queries) AccountByIdp(ctx context.Context, arg AccountByIdpParams) (Account, error) {
+	row := q.db.QueryRow(ctx, accountByIdp, arg.IdpIssuer, arg.IdpSub)
+	var i Account
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
+		&i.PasswordHash,
+		&i.IsAdmin,
+		&i.CreatedAt,
+		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
 	)
 	return i, err
 }
 
 const accountBySession = `-- name: AccountBySession :one
-SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at, a.google_sub FROM accounts a JOIN sessions s ON s.account_id = a.id
+SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at, a.google_sub, a.idp_issuer, a.idp_sub FROM accounts a JOIN sessions s ON s.account_id = a.id
 WHERE s.token_hash = $1 AND s.expires_at > $2
 `
 
@@ -71,6 +101,8 @@ func (q *Queries) AccountBySession(ctx context.Context, arg AccountBySessionPara
 		&i.IsAdmin,
 		&i.CreatedAt,
 		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
 	)
 	return i, err
 }
@@ -224,7 +256,8 @@ func (q *Queries) InsertGuest(ctx context.Context, arg InsertGuestParams) error 
 }
 
 const insertLink = `-- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `
 
 type InsertLinkParams struct {
@@ -234,6 +267,8 @@ type InsertLinkParams struct {
 	Name         string
 	PasswordHash string
 	GoogleSub    string
+	IdpIssuer    string
+	IdpSub       string
 	ExpiresAt    time.Time
 }
 
@@ -245,6 +280,8 @@ func (q *Queries) InsertLink(ctx context.Context, arg InsertLinkParams) error {
 		arg.Name,
 		arg.PasswordHash,
 		arg.GoogleSub,
+		arg.IdpIssuer,
+		arg.IdpSub,
 		arg.ExpiresAt,
 	)
 	return err
@@ -285,8 +322,23 @@ func (q *Queries) LinkGoogle(ctx context.Context, arg LinkGoogleParams) error {
 	return err
 }
 
+const linkIdp = `-- name: LinkIdp :exec
+UPDATE accounts SET idp_issuer = $1::text, idp_sub = $2::text WHERE id = $3
+`
+
+type LinkIdpParams struct {
+	IdpIssuer string
+	IdpSub    string
+	ID        uuid.UUID
+}
+
+func (q *Queries) LinkIdp(ctx context.Context, arg LinkIdpParams) error {
+	_, err := q.db.Exec(ctx, linkIdp, arg.IdpIssuer, arg.IdpSub, arg.ID)
+	return err
+}
+
 const listAccounts = `-- name: ListAccounts :many
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub FROM accounts ORDER BY email
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub FROM accounts ORDER BY email
 `
 
 func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
@@ -306,6 +358,8 @@ func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
 			&i.IsAdmin,
 			&i.CreatedAt,
 			&i.GoogleSub,
+			&i.IdpIssuer,
+			&i.IdpSub,
 		); err != nil {
 			return nil, err
 		}
@@ -332,7 +386,7 @@ func (q *Queries) SetPasswordHash(ctx context.Context, arg SetPasswordHashParams
 }
 
 const takeLink = `-- name: TakeLink :one
-DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at, google_sub
+DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at, google_sub, idp_issuer, idp_sub
 `
 
 type TakeLinkParams struct {
@@ -352,6 +406,8 @@ func (q *Queries) TakeLink(ctx context.Context, arg TakeLinkParams) (MailLink, e
 		&i.PasswordHash,
 		&i.ExpiresAt,
 		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
 	)
 	return i, err
 }
@@ -362,5 +418,14 @@ UPDATE accounts SET google_sub = NULL WHERE id = $1
 
 func (q *Queries) UnlinkGoogle(ctx context.Context, id uuid.UUID) error {
 	_, err := q.db.Exec(ctx, unlinkGoogle, id)
+	return err
+}
+
+const unlinkIdp = `-- name: UnlinkIdp :exec
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL WHERE id = $1
+`
+
+func (q *Queries) UnlinkIdp(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, unlinkIdp, id)
 	return err
 }

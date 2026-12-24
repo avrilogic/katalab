@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
+	import { page } from '$app/state';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -7,6 +8,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText, tutor } from '#lib/api.js';
+	import { signInProblem } from '#lib/idp.js';
 	import { forgetTalks } from '#lib/tutor/talk.svelte.js';
 	import Priorities from '#lib/practice/Priorities.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -35,6 +37,22 @@
 			await tutor.clearTutor({});
 			forgetTalks();
 			toast.success('Your conversations with the tutor are deleted');
+		} catch (err) {
+			toast.error(errorText(err));
+		} finally {
+			busy = false;
+		}
+	}
+
+	// Connecting goes over the provider and may come back with a code of what went wrong.
+	const problem = $derived(signInProblem(page.url.searchParams.get('problem'), session.site?.idp));
+
+	async function disconnect() {
+		busy = true;
+		try {
+			const { account } = await accounts.disconnectIdp({});
+			session.me = account ?? null;
+			toast.success(`${session.site?.idp} is disconnected; other browsers are signed out`);
 		} catch (err) {
 			toast.error(errorText(err));
 		} finally {
@@ -72,6 +90,9 @@
 </p>
 
 <div class="grid max-w-md gap-6">
+	{#if problem}
+		<Alert.Root variant="destructive"><Alert.Description>{problem}</Alert.Description></Alert.Root>
+	{/if}
 	<Card.Root id="what-matters">
 		<Card.Header>
 			<Card.Title><h2>What matters to me</h2></Card.Title>
@@ -105,6 +126,27 @@
 			{/if}
 		</Card.Content>
 	</Card.Root>
+
+	{#if session.site?.idp}
+		<Card.Root>
+			<Card.Header>
+				<Card.Title><h2>Sign in with {session.site.idp}</h2></Card.Title>
+				<Card.Description>
+					{session.me?.hasIdp
+						? 'Connected. Your other ways to sign in keep working.'
+						: 'One more way into this account, if you have an account there. We send a code to your e-mail address to confirm it.'}
+				</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				{#if session.me?.hasIdp}
+					<Button variant="outline" disabled={busy} onclick={disconnect}>Disconnect</Button>
+				{:else}
+					<!-- A link the router must leave alone: it goes to the server, then to the provider. -->
+					<Button href="/auth/idp/connect" data-sveltekit-reload variant="outline">Connect</Button>
+				{/if}
+			</Card.Content>
+		</Card.Root>
+	{/if}
 
 	{#if session.site?.tutor}
 		<Card.Root>

@@ -156,7 +156,7 @@ func (h Handler) client(ctx context.Context) string { return rpcx.Client(ctx, h.
 
 func toProto(a account.Account) *pb.Account {
 	return &pb.Account{Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt),
-		HasPassword: a.PasswordHash != "", HasGoogle: a.GoogleSub != ""}
+		HasPassword: a.PasswordHash != "", HasGoogle: a.GoogleSub != "", HasIdp: a.Idp != (account.Subject{})}
 }
 
 func (h Handler) SignIn(ctx context.Context, r *pb.SignInRequest) (*pb.SignInResponse, error) {

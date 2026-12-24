@@ -4,10 +4,12 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Config holds every setting; docu/configuration.md describes them.
@@ -20,7 +22,8 @@ type Config struct {
 	Runners     []string
 	RunnerToken string
 
-	// PublicURL is the address people use, for links in mails and Google.
+	// PublicURL is the address people use, for links in mails and for coming
+	// back from Google or the identity provider.
 	PublicURL string
 	// Guests may practise without an account; Registration lets people make
 	// one by themselves.
@@ -33,6 +36,9 @@ type Config struct {
 	GoogleID, GoogleSecret string
 	// GoogleIssuer is another provider than Google, for tests.
 	GoogleIssuer string
+	// IdpIssuer is the operator's own identity provider, IdpLabel its name on
+	// the button; empty means that there is none.
+	IdpIssuer, IdpID, IdpSecret, IdpLabel string
 	// LegalDir holds imprint.md and privacy.md.
 	LegalDir string
 
@@ -122,7 +128,42 @@ func (c *Config) loadPeople(get func(string) string) (err error) {
 	case c.Registration && c.SMTPHost == "" && c.GoogleID == "":
 		return errors.New("KATALAB_REGISTRATION needs a mail server or Google")
 	}
+	return c.loadIdp(get)
+}
+
+// loadIdp reads the operator's identity provider.
+func (c *Config) loadIdp(get func(string) string) error {
+	c.IdpIssuer, c.IdpLabel = strings.TrimSpace(get("KATALAB_IDP_ISSUER")), strings.TrimSpace(get("KATALAB_IDP_LABEL"))
+	c.IdpID, c.IdpSecret = get("KATALAB_IDP_CLIENT_ID"), get("KATALAB_IDP_CLIENT_SECRET")
+	if c.IdpIssuer == "" && c.IdpID == "" && c.IdpSecret == "" && c.IdpLabel == "" {
+		return nil
+	}
+	if c.IdpIssuer == "" || c.IdpID == "" || c.IdpSecret == "" {
+		return errors.New("KATALAB_IDP_ISSUER, KATALAB_IDP_CLIENT_ID and KATALAB_IDP_CLIENT_SECRET belong together")
+	}
+	if c.PublicURL == "" {
+		return errors.New("the identity provider needs KATALAB_PUBLIC_URL")
+	}
+	u, err := url.Parse(c.IdpIssuer)
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Scheme != "https" && !(u.Scheme == "http" && local(u.Hostname())) {
+		return errors.New("KATALAB_IDP_ISSUER is no address like https://id.example.org")
+	}
+	if c.IdpLabel == "" {
+		c.IdpLabel = u.Hostname()
+	}
+	if utf8.RuneCountInString(c.IdpLabel) > maxLabel {
+		return fmt.Errorf("KATALAB_IDP_LABEL has more than %d characters", maxLabel)
+	}
 	return nil
+}
+
+// maxLabel fits on a button.
+const maxLabel = 40
+
+// local reports whether a host is this machine.
+func local(host string) bool {
+	ip, err := netip.ParseAddr(host)
+	return host == "localhost" || err == nil && ip.IsLoopback()
 }
 
 // loadTutor reads what is about the tutor.

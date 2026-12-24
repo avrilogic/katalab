@@ -73,7 +73,10 @@ type GetSiteResponse struct {
 	// There is a tutor to ask, for members.
 	Tutor bool `protobuf:"varint,7,opt,name=tutor,proto3" json:"tutor,omitempty"`
 	// Bugs and ideas can be reported (ReportService).
-	Reports       bool `protobuf:"varint,8,opt,name=reports,proto3" json:"reports,omitempty"`
+	Reports bool `protobuf:"varint,8,opt,name=reports,proto3" json:"reports,omitempty"`
+	// Name of the operator's identity provider to sign in with; empty without
+	// one.
+	Idp           string `protobuf:"bytes,9,opt,name=idp,proto3" json:"idp,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -164,13 +167,20 @@ func (x *GetSiteResponse) GetReports() bool {
 	return false
 }
 
+func (x *GetSiteResponse) GetIdp() string {
+	if x != nil {
+		return x.Idp
+	}
+	return ""
+}
+
 var File_katalab_v1_site_proto protoreflect.FileDescriptor
 
 const file_katalab_v1_site_proto_rawDesc = "" +
 	"\n" +
 	"\x15katalab/v1/site.proto\x12\n" +
 	"katalab.v1\"\x10\n" +
-	"\x0eGetSiteRequest\"\xdd\x01\n" +
+	"\x0eGetSiteRequest\"\xef\x01\n" +
 	"\x0fGetSiteResponse\x12\x16\n" +
 	"\x06guests\x18\x01 \x01(\bR\x06guests\x12\"\n" +
 	"\fregistration\x18\x02 \x01(\bR\fregistration\x12\x16\n" +
@@ -179,7 +189,8 @@ const file_katalab_v1_site_proto_rawDesc = "" +
 	"\aimprint\x18\x05 \x01(\tR\aimprint\x12\x18\n" +
 	"\aprivacy\x18\x06 \x01(\tR\aprivacy\x12\x14\n" +
 	"\x05tutor\x18\a \x01(\bR\x05tutor\x12\x18\n" +
-	"\areports\x18\b \x01(\bR\areports2Q\n" +
+	"\areports\x18\b \x01(\bR\areports\x12\x10\n" +
+	"\x03idp\x18\t \x01(\tR\x03idp2Q\n" +
 	"\vSiteService\x12B\n" +
 	"\aGetSite\x12\x1a.katalab.v1.GetSiteRequest\x1a\x1b.katalab.v1.GetSiteResponseB\x86\x01\n" +
 	"\x0ecom.katalab.v1B\tSiteProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +

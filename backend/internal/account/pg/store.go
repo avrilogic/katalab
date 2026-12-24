@@ -33,8 +33,13 @@ func restore(r Account) account.Account {
 	if r.GoogleSub != nil {
 		google = *r.GoogleSub
 	}
+	var idp account.Subject
+	if r.IdpIssuer != nil && r.IdpSub != nil {
+		idp = account.Subject{Issuer: *r.IdpIssuer, Sub: *r.IdpSub}
+	}
 	return account.Account{
 		GoogleSub: google,
+		Idp:       idp,
 		ID:        r.ID, Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, Admin: r.IsAdmin, CreatedAt: r.CreatedAt,
 	}
 }
@@ -130,6 +135,27 @@ func (s Store) UnlinkGoogle(ctx context.Context, id uuid.UUID) error {
 	})
 }
 
+// ByIdp finds the account of a person at the identity provider.
+func (s Store) ByIdp(ctx context.Context, who account.Subject) (account.Account, error) {
+	return found(s.q.AccountByIdp(ctx, AccountByIdpParams{IdpIssuer: who.Issuer, IdpSub: who.Sub}))
+}
+
+// LinkIdp lets a person at the identity provider sign in to an account.
+func (s Store) LinkIdp(ctx context.Context, id uuid.UUID, who account.Subject) error {
+	return s.q.LinkIdp(ctx, LinkIdpParams{ID: id, IdpIssuer: who.Issuer, IdpSub: who.Sub})
+}
+
+// UnlinkIdp forgets the identity of an account and ends its other sessions.
+func (s Store) UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		if err := q.UnlinkIdp(ctx, id); err != nil {
+			return err
+		}
+		return q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: id, Keep: keep})
+	})
+}
+
 // Admins is the number of admins.
 func (s Store) Admins(ctx context.Context) (int, error) {
 	n, err := s.q.CountAdmins(ctx)
@@ -156,7 +182,7 @@ func (s Store) PutLink(ctx context.Context, l account.Link, now time.Time) error
 		}
 		return q.InsertLink(ctx, InsertLinkParams{
 			TokenHash: l.TokenHash, Purpose: string(l.Purpose), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash,
-			GoogleSub: l.GoogleSub, ExpiresAt: l.ExpiresAt,
+			GoogleSub: l.GoogleSub, IdpIssuer: l.Idp.Issuer, IdpSub: l.Idp.Sub, ExpiresAt: l.ExpiresAt,
 		})
 	})
 }
@@ -169,7 +195,7 @@ func (s Store) TakeLink(ctx context.Context, tokenHash []byte, purpose account.P
 	}
 	return account.Link{
 		TokenHash: r.TokenHash, Purpose: account.Purpose(r.Purpose), Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash,
-		GoogleSub: r.GoogleSub, ExpiresAt: r.ExpiresAt,
+		GoogleSub: r.GoogleSub, Idp: account.Subject{Issuer: r.IdpIssuer, Sub: r.IdpSub}, ExpiresAt: r.ExpiresAt,
 	}, err
 }
 

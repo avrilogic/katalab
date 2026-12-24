@@ -25,6 +25,11 @@ type Store interface {
 	LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error
 	// UnlinkGoogle forgets the Google identity and ends every session.
 	UnlinkGoogle(ctx context.Context, id uuid.UUID) error
+	// ByIdp returns kernel.NotFound if there is none.
+	ByIdp(ctx context.Context, who Subject) (Account, error)
+	LinkIdp(ctx context.Context, id uuid.UUID, who Subject) error
+	// UnlinkIdp forgets the identity and ends every session except keep.
+	UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) error
 	Admins(ctx context.Context) (int, error)
 	// Delete removes the account with sessions, links and everything that
 	// hangs on it.
@@ -46,8 +51,8 @@ type Mailer interface {
 	Send(ctx context.Context, m Mail) error
 }
 
-// Attempt belongs to one try to sign in with Google. The browser keeps it
-// in a cookie until it comes back.
+// Attempt belongs to one try to sign in with another provider. The browser
+// keeps it in a cookie until it comes back.
 type Attempt struct{ State, Nonce, Verifier string }
 
 // Google signs people in at Google.
@@ -56,6 +61,15 @@ type Google interface {
 	Begin(ctx context.Context) (url string, a Attempt, err error)
 	// Finish checks what the browser brought back.
 	Finish(ctx context.Context, a Attempt, state, code string) (Identity, error)
+}
+
+// Idp signs people in at the operator's own identity provider.
+type Idp interface {
+	// Begin returns the address to send the browser to. again: the person signs
+	// in there anew, even if the browser is signed in.
+	Begin(ctx context.Context, again bool) (url string, a Attempt, err error)
+	// Finish checks the answer the browser brought back, except its state.
+	Finish(ctx context.Context, a Attempt, answer Answer) (Subject, error)
 }
 
 // Secrets makes and checks what must not be guessable. It is a port because

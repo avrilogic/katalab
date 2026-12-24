@@ -84,6 +84,8 @@ export async function mailTo(email: string): Promise<string> {
 }
 
 export const newAddress = () => `p-${crypto.randomUUID()}@example.test`;
+/** The code in a mail. */
+export const codeIn = (mail: string) => mail.match(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/m)?.[0] ?? '';
 /** The token of the link in a mail. */
 export const tokenIn = (mail: string) => mail.match(/#(\S+)/)?.[1] ?? '';
 

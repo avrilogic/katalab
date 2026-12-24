@@ -36,6 +36,8 @@ type Account struct {
 	PasswordHash string
 	// GoogleSub is Google's name for the person, empty if not connected.
 	GoogleSub string
+	// Idp is the person at the operator's identity provider, if connected.
+	Idp       Subject
 	Admin     bool
 	CreatedAt time.Time
 }
@@ -51,6 +53,9 @@ const (
 	// account that Google does not speak for.
 	ProvingGoogle Purpose = "google"
 	UndoingGoogle Purpose = "google_undo"
+	// ProvingIdp is a code too: it connects the account of this address with
+	// one at the operator's identity provider.
+	ProvingIdp Purpose = "idp"
 )
 
 // Link is what a link or a code in a mail stands for. It works once.
@@ -59,8 +64,9 @@ type Link struct {
 	Purpose   Purpose
 	Email     string
 	// Name and PasswordHash are those of a registration, Name and GoogleSub
-	// those of a sign-in with Google.
+	// those of a sign-in with Google, Idp that of a connection.
 	Name, PasswordHash, GoogleSub string
+	Idp                           Subject
 	ExpiresAt                     time.Time
 }
 

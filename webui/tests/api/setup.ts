@@ -11,9 +11,9 @@ import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestProject } from 'vitest/node';
-import { startGoogle } from './google.js';
 import { startModel } from './model.js';
 import { startPostgate } from './postgate.js';
+import { startProvider } from './provider.js';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
@@ -21,6 +21,7 @@ declare module 'vitest' {
 		admin: { email: string; password: string };
 		hasRunner: boolean;
 		google: string;
+		idp: string;
 		model: string;
 		mailbox: string;
 		postgate: string;
@@ -59,7 +60,8 @@ export default async function setup(project: TestProject) {
 	);
 	if (!hasRunner && process.env.KATALAB_TEST_REQUIRE_RUNNER === '1') throw new Error(`no runner at ${runner}`);
 	const url = `http://127.0.0.1:${port}`;
-	const google = await startGoogle();
+	const google = await startProvider();
+	const idp = await startProvider();
 	const model = await startModel();
 	const postgate = await startPostgate();
 	const env = {
@@ -80,6 +82,10 @@ export default async function setup(project: TestProject) {
 		KATALAB_GOOGLE_ISSUER: google.url,
 		KATALAB_GOOGLE_CLIENT_ID: 'test-client',
 		KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret',
+		KATALAB_IDP_ISSUER: idp.url,
+		KATALAB_IDP_CLIENT_ID: 'test-client',
+		KATALAB_IDP_CLIENT_SECRET: 'test-secret',
+		KATALAB_IDP_LABEL: 'Test ID',
 		KATALAB_SECRET_KEY: 'only-for-tests-only-for-tests-0000',
 		KATALAB_TUTOR_URLS: `${model.url}/v1, https://api.anthropic.com`,
 		KATALAB_POSTGATE_URL: postgate.url,
@@ -108,12 +114,14 @@ export default async function setup(project: TestProject) {
 	project.provide('admin', { email, password });
 	project.provide('hasRunner', hasRunner);
 	project.provide('google', google.url);
+	project.provide('idp', idp.url);
 	project.provide('model', model.url);
 	project.provide('postgate', postgate.url);
 	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://localhost:8025');
 	return () => {
 		backend.kill();
 		google.stop();
+		idp.stop();
 		model.stop();
 		postgate.stop();
 	};

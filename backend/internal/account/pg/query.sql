@@ -36,6 +36,15 @@ UPDATE accounts SET google_sub = @google_sub::text WHERE id = @id;
 -- name: UnlinkGoogle :exec
 UPDATE accounts SET google_sub = NULL WHERE id = $1;
 
+-- name: AccountByIdp :one
+SELECT * FROM accounts WHERE idp_issuer = @idp_issuer::text AND idp_sub = @idp_sub::text;
+
+-- name: LinkIdp :exec
+UPDATE accounts SET idp_issuer = @idp_issuer::text, idp_sub = @idp_sub::text WHERE id = @id;
+
+-- name: UnlinkIdp :exec
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL WHERE id = $1;
+
 -- name: DeleteSessionsOf :exec
 DELETE FROM sessions WHERE account_id = $1;
 
@@ -49,7 +58,8 @@ DELETE FROM accounts WHERE id = $1;
 DELETE FROM mail_links WHERE expires_at <= @now;
 
 -- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
 
 -- name: TakeLink :one
 DELETE FROM mail_links WHERE token_hash = @token_hash AND purpose = @purpose AND expires_at > @now RETURNING *;
