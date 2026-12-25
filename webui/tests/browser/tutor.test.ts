@@ -1,7 +1,7 @@
 import type { Locator } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { agree, newPerson, withTutor } from '../api/client.js';
-import { code, device, faults, modes, ready, result, shot, type, visitor } from './app.js';
+import { choose, code, device, faults, modes, ready, result, shot, type, visitor } from './app.js';
 
 const broken = 'fn bigger(a: i32, b: i32) -> i32 {\n    a > b\n}\n\nfn main() {}\n';
 const exerciseId = 'rustlings/if1';
@@ -323,8 +323,8 @@ describe('the administration', () => {
 		await page.getByRole('button', { name: 'New provider' }).click();
 		const name = `Browser AI ${Date.now()}`;
 		await page.getByLabel('Name').fill(name);
-		await page.getByLabel('Kind').selectOption({ label: 'OpenAI, or a server that speaks like it' });
-		await page.getByLabel('Address').selectOption(inject('model') + '/v1');
+		await choose(page.getByLabel('Kind'), 'OpenAI, or a server that speaks like it');
+		await choose(page.getByLabel('Address'), inject('model') + '/v1');
 		await page.getByLabel('Key').fill('sk-browser');
 		await page.getByRole('button', { name: 'Save' }).click();
 		const provider = page.getByRole('region', { name });
@@ -343,7 +343,7 @@ describe('the administration', () => {
 
 		await page.getByRole('link', { name: 'Functions' }).click();
 		await page.getByRole('button', { name: 'Edit Show me the next step' }).click();
-		await page.getByLabel('Model', { exact: true }).selectOption({ label: `browser-model (${name})` });
+		await choose(page.getByLabel('Model', { exact: true }), `browser-model (${name})`);
 		await page.getByLabel('Instructions', { exact: true }).fill('Only one sentence.');
 		await page.getByRole('button', { name: 'Try' }).click();
 		await page.getByTestId('trial').getByText('has cost $0.0021').waitFor();

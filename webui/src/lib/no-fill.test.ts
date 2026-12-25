@@ -38,16 +38,20 @@ describe('Input', () => {
 });
 
 describe('raw fields', () => {
-	it('every <input>, <textarea> and <select> spreads noFill()', () => {
+	it('every <input> and <textarea> spreads noFill()', () => {
 		const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.svelte'));
 		expect(files.length).toBeGreaterThan(10);
 		const offenders = files.flatMap((file) => {
-			const tags = readFileSync(`src/${file}`, 'utf8').match(/<(input|textarea|select)\b[^>]*>/g) ?? [];
+			const tags = readFileSync(`src/${file}`, 'utf8').match(/<(input|textarea)\b[^>]*>/g) ?? [];
 			return tags
 				.filter((tag) => !/type="(checkbox|radio|file|hidden)"/.test(tag))
 				.filter((tag) => !tag.includes('noFill(') && !tag.includes('{...fill}'))
 				.map((tag) => `${file}: ${tag.slice(0, 60)}`);
 		});
 		expect(offenders).toEqual([]);
+	});
+	it('there is no native select', () => {
+		const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.svelte'));
+		expect(files.filter((file) => /<select\b|native-select/.test(readFileSync(`src/${file}`, 'utf8'))), 'use Choose.svelte or ui/select').toEqual([]);
 	});
 });

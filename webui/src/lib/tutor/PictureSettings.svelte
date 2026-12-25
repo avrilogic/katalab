@@ -3,12 +3,12 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import { toast } from 'svelte-sonner';
 	import { errorText, tutorAdmin } from '#lib/api.js';
+	import Choose from '#lib/components/Choose.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { GetTutorAdminResponse, TutorSavedPicture } from '#lib/gen/katalab/v1/tutor_pb.js';
 	import Picture from './Picture.svelte';
@@ -59,6 +59,11 @@
 		null,
 		2
 	);
+	const languages = [
+		['', 'Both'],
+		['rust', 'Rust'],
+		['c', 'C']
+	] as const;
 	let form = $state<{ id: string; about: string; language: string; data: string; published: boolean }>();
 	const edit = (p?: TutorSavedPicture) =>
 		(form = p
@@ -120,11 +125,7 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="c-language">Language</Label>
-					<NativeSelect id="c-language" class="w-full" bind:value={form.language}>
-						<NativeSelectOption value="">Both</NativeSelectOption>
-						<NativeSelectOption value="rust">Rust</NativeSelectOption>
-						<NativeSelectOption value="c">C</NativeSelectOption>
-					</NativeSelect>
+					<Choose id="c-language" class="w-full" options={languages} bind:value={form.language} />
 				</div>
 				<div class="grid gap-2">
 					<Label for="c-data">What it shows, as JSON</Label>

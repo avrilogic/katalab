@@ -3,12 +3,12 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import { toast } from 'svelte-sonner';
 	import { errorText, tutorAdmin } from '#lib/api.js';
+	import Choose from '#lib/components/Choose.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { TutorProviderKind, type GetTutorAdminResponse, type TutorModel, type TutorProvider } from '#lib/gen/katalab/v1/tutor_pb.js';
@@ -17,9 +17,15 @@
 	let { data, reload }: { data: GetTutorAdminResponse; reload: () => Promise<void> } = $props();
 
 	const kinds = [
-		{ kind: TutorProviderKind.ANTHROPIC, name: 'Anthropic' },
-		{ kind: TutorProviderKind.OPENAI, name: 'OpenAI, or a server that speaks like it' }
-	];
+		[String(TutorProviderKind.ANTHROPIC), 'Anthropic'],
+		[String(TutorProviderKind.OPENAI), 'OpenAI, or a server that speaks like it']
+	] as const;
+	const efforts = [
+		['', 'As the provider sets it'],
+		['low', 'low'],
+		['medium', 'medium'],
+		['high', 'high']
+	] as const;
 
 	let busy = $state(false);
 	async function act(what: () => Promise<unknown>, done?: string): Promise<boolean> {
@@ -154,15 +160,11 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="p-kind">Kind</Label>
-					<NativeSelect id="p-kind" class="w-full" bind:value={provider.kind}>
-						{#each kinds as k (k.kind)}<NativeSelectOption value={String(k.kind)}>{k.name}</NativeSelectOption>{/each}
-					</NativeSelect>
+					<Choose id="p-kind" class="w-full" options={kinds} bind:value={provider.kind} />
 				</div>
 				<div class="grid gap-2">
 					<Label for="p-url">Address</Label>
-					<NativeSelect id="p-url" class="w-full" bind:value={provider.url}>
-						{#each data.allowedUrls as u (u)}<NativeSelectOption value={u}>{u}</NativeSelectOption>{/each}
-					</NativeSelect>
+					<Choose id="p-url" class="w-full" options={data.allowedUrls.map((u) => [u, u] as const)} bind:value={provider.url} />
 					<p class="text-xs text-muted-foreground">The operator adds further ones with KATALAB_TUTOR_URLS.</p>
 				</div>
 				<div class="grid gap-2">
@@ -228,10 +230,7 @@
 				</fieldset>
 				<div class="grid gap-2">
 					<Label for="m-effort">Effort</Label>
-					<NativeSelect id="m-effort" class="w-full" bind:value={model.effort}>
-						<NativeSelectOption value="">As the provider sets it</NativeSelectOption>
-						{#each ['low', 'medium', 'high'] as e (e)}<NativeSelectOption value={e}>{e}</NativeSelectOption>{/each}
-					</NativeSelect>
+					<Choose id="m-effort" class="w-full" options={efforts} bind:value={model.effort} />
 					<p class="text-xs text-muted-foreground">How much it thinks before it answers. Not every model knows this.</p>
 				</div>
 				<div class="flex items-center gap-2">

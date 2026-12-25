@@ -3,12 +3,12 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import { toast } from 'svelte-sonner';
 	import { errorText, tutorAdmin } from '#lib/api.js';
+	import Choose from '#lib/components/Choose.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
-	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -25,6 +25,11 @@
 		const m = data.models.find((m) => m.id === id);
 		return m ? `${m.name} (${data.providers.find((p) => p.id === m.providerId)?.name})` : '';
 	}
+
+	const places = [TutorPlace.ERROR, TutorPlace.SELECTION, TutorPlace.EXERCISE, TutorPlace.SOLVED, TutorPlace.QUESTION, TutorPlace.FOR_YOU].map(
+		(p) => [String(p), placeNames[p]] as const
+	);
+	const models = $derived([['', 'None'] as const, ...data.models.map((m) => [m.id, modelName(m.id)] as const)]);
 
 	let open = $state(false);
 	let before = $state.raw<TutorFunction>();
@@ -150,19 +155,12 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="f-place">Where it shows up</Label>
-					<NativeSelect id="f-place" class="w-full" bind:value={form.place} disabled={before?.builtIn}>
-						{#each [TutorPlace.ERROR, TutorPlace.SELECTION, TutorPlace.EXERCISE, TutorPlace.SOLVED, TutorPlace.QUESTION, TutorPlace.FOR_YOU] as p (p)}
-							<NativeSelectOption value={String(p)}>{placeNames[p]}</NativeSelectOption>
-						{/each}
-					</NativeSelect>
+					<Choose id="f-place" class="w-full" options={places} bind:value={form.place} disabled={before?.builtIn} />
 				</div>
 				{#each [{ id: 'f-model', label: 'Model', key: 'modelId' }, { id: 'f-second', label: 'If it fails', key: 'secondModelId' }] as const as m (m.id)}
 					<div class="grid gap-2">
 						<Label for={m.id}>{m.label}</Label>
-						<NativeSelect id={m.id} class="w-full" bind:value={form[m.key]}>
-							<NativeSelectOption value="">None</NativeSelectOption>
-							{#each data.models as x (x.id)}<NativeSelectOption value={x.id}>{modelName(x.id)}</NativeSelectOption>{/each}
-						</NativeSelect>
+						<Choose id={m.id} class="w-full" options={models} bind:value={form[m.key]} />
 					</div>
 				{/each}
 			</div>
@@ -173,19 +171,14 @@
 						<Button type="button" size="xs" variant="outline" onclick={() => (form.instructions = before!.original)}>The original ones</Button>
 					{/if}
 					{#if before?.former.length}
-						<NativeSelect
+						<!-- It fills in the text below and stays without a choice of its own. -->
+						<Choose
 							size="sm"
 							aria-label="Former instructions"
-							value=""
-							onchange={(e) => {
-								const i = e.currentTarget.value;
-								if (i) form.instructions = before!.former[Number(i)]!;
-								e.currentTarget.value = '';
-							}}
-						>
-							<NativeSelectOption value="">Former ones…</NativeSelectOption>
-							{#each before.former as text, i (i)}<NativeSelectOption value={String(i)}>{i + 1}: {text.slice(0, 50)}…</NativeSelectOption>{/each}
-						</NativeSelect>
+							placeholder="Former ones…"
+							options={before.former.map((text, i) => [String(i), `${i + 1}: ${text.slice(0, 50)}…`] as const)}
+							bind:value={() => '', (i) => i && (form.instructions = before!.former[Number(i)]!)}
+						/>
 					{/if}
 				</div>
 				<Textarea id="f-text" required maxlength={8000} class="max-h-72 min-h-32" bind:value={form.instructions} />

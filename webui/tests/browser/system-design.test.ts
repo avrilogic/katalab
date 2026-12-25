@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Page } from 'playwright-core';
 import { agree, Browser, newPerson, withTutor } from '../api/client.js';
-import { device, faults, heading, modes, saving, shot, visitor } from './app.js';
+import { choose, device, faults, heading, modes, saving, shot, visitor } from './app.js';
 
 const lessons = ['scale-out', 'estimates', 'latency', 'approach', 'load-balancing', 'caching', 'cdn', 'replication', 'consistent-hashing', 'queues', 'rate-limiting'];
 const taskId = 'system-design/link-shortener';
@@ -142,8 +142,8 @@ describe('a design task', () => {
 		// The new database is selected: label it, then connect it to the client.
 		const panel = page.getByTestId('box-panel');
 		await panel.getByLabel('Label', { exact: true }).fill('Links');
-		await panel.getByLabel('Kind of database').selectOption('key_value');
-		await panel.getByLabel('Arrow to').selectOption({ label: 'Client' });
+		await choose(panel.getByLabel('Kind of database'), 'key-value');
+		await choose(panel.getByLabel('Arrow to'), 'Client');
 		await panel.getByLabel('Arrow label').fill('answers');
 		await panel.getByRole('button', { name: 'Add arrow' }).click();
 		// The keyboard moves a box.

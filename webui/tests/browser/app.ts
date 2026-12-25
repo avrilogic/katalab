@@ -1,7 +1,7 @@
 // What the browser tests share: people, pages, the editor.
 import axe from 'axe-core';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, expect, inject } from 'vitest';
 import { newPerson } from '../api/client.js';
 
@@ -53,6 +53,12 @@ export async function device(who: Person, path = '/', options: BrowserContextOpt
 	await page.getByRole('button', { name: 'Sign in' }).click();
 	await page.waitForURL((u) => u.pathname === path);
 	return page;
+}
+
+/** Picks an entry of a list (`Choose.svelte`). */
+export async function choose(field: Locator, name: string) {
+	await field.click();
+	await field.page().getByRole('option', { name, exact: true }).click();
 }
 
 export const saving = (page: Page) => page.getByTestId('saving');

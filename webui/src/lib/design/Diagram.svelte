@@ -2,6 +2,7 @@
 	import Link from '@lucide/svelte/icons/link';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash from '@lucide/svelte/icons/trash-2';
+	import Choose from '#lib/components/Choose.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { noFill } from '#lib/no-fill.js';
@@ -256,29 +257,23 @@
 							{...noFill()}
 						/>
 					</label>
-					<label class="grid gap-1 text-xs">
-						<span class="text-muted-foreground">Kind</span>
-						<select
-							class="h-9 rounded-md border bg-background px-2 text-sm"
-							value={chosen.kind}
-							{...noFill()}
-							onchange={(e) => change(changeBox(diagram, chosen.id, { kind: e.currentTarget.value as Kind }))}
-						>
-							{#each kinds as k (k.id)}<option value={k.id}>{k.name}</option>{/each}
-						</select>
-					</label>
+					<div class="grid min-w-0 gap-1 text-xs">
+						<label class="text-muted-foreground" for="{id}-kind">Kind</label>
+						<Choose
+							id="{id}-kind"
+							options={kinds.map((k) => [k.id, k.name] as const)}
+							bind:value={() => chosen.kind, (kind) => change(changeBox(diagram, chosen.id, { kind: kind as Kind }))}
+						/>
+					</div>
 					{#if chosen.kind === 'database'}
-						<label class="grid gap-1 text-xs">
-							<span class="text-muted-foreground">Kind of database</span>
-							<select
-								class="h-9 rounded-md border bg-background px-2 text-sm"
-								value={chosen.db ?? ''}
-								{...noFill()}
-								onchange={(e) => change(changeBox(diagram, chosen.id, { db: e.currentTarget.value }))}
-							>
-								{#each databases as d (d.id)}<option value={d.id}>{d.name}</option>{/each}
-							</select>
-						</label>
+						<div class="grid min-w-0 gap-1 text-xs">
+							<label class="text-muted-foreground" for="{id}-db">Kind of database</label>
+							<Choose
+								id="{id}-db"
+								options={databases.map((d) => [d.id, d.name] as const)}
+								bind:value={() => chosen.db ?? '', (db) => change(changeBox(diagram, chosen.id, { db }))}
+							/>
+						</div>
 					{/if}
 				</div>
 				<div class="flex flex-wrap items-end gap-2">
@@ -305,13 +300,15 @@
 					<Button variant="outline" size="sm" class="ml-auto" onclick={() => remove(chosen.id)}><Trash /> Remove box</Button>
 				</div>
 				<div class="flex flex-wrap items-end gap-2 border-t pt-3">
-					<label class="grid gap-1 text-xs">
-						<span class="text-muted-foreground">Arrow to</span>
-						<select class="h-9 rounded-md border bg-background px-2 text-sm" bind:value={target} {...noFill()}>
-							<option value="">choose a box</option>
-							{#each diagram.boxes.filter((b) => b.id !== chosen.id) as b (b.id)}<option value={b.id}>{nameOf(b)}</option>{/each}
-						</select>
-					</label>
+					<div class="grid min-w-0 gap-1 text-xs">
+						<label class="text-muted-foreground" for="{id}-target">Arrow to</label>
+						<Choose
+							id="{id}-target"
+							placeholder="choose a box"
+							options={diagram.boxes.filter((b) => b.id !== chosen.id).map((b) => [b.id, nameOf(b)] as const)}
+							bind:value={target}
+						/>
+					</div>
 					<label class="grid min-w-32 grow gap-1 text-xs">
 						<span class="text-muted-foreground">Arrow label</span>
 						<Input bind:value={arrowLabel} maxlength={40} placeholder="for example: reads" {...noFill()} />
