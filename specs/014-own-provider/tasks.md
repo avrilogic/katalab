@@ -8,4 +8,4 @@
 - [X] T006 Button, *Account*, page for the code, words for problems
 - [X] T007 API and browser tests
 - [X] T008 Documentation
-- [ ] T009 Client in idp, settings in edgegate, privacy notice and roll-out, on Jean's word
+- [X] T009 Client in idp, settings in edgegate, privacy notice and roll-out, on Jean's word (2026-12-25)

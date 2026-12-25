@@ -44,7 +44,7 @@ waiting visitors would each hold a request for five.
 ## Privacy notice
 
 `legal/privacy.md` is part of the image, so it changes with the roll-out and on
-Jean's word. Draft for a new part of section 6:
+Jean's word. In section 6 since 2026-12-25:
 
 > **Anmelden über id.jeanavril.com (freiwillig).** Das ist mein eigener
 > Anmeldedienst auf meinem eigenen Server. Wer dort ein Konto hat, kann es unter
