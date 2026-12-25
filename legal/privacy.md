@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 24. Dezember 2026
+Stand: 25. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -82,9 +82,9 @@ den verschlüsselten täglichen Sicherungen der Datenbank, die ebenfalls auf
 meinen eigenen Geräten liegen, sind sie nach spätestens acht Tagen ebenfalls
 gelöscht. Für Meldungen, die Sie mir geschickt haben, gilt Abschnitt 8.
 
-## 6. Anmelden mit Google (freiwillig)
+## 6. Anmelden mit Google oder id.jeanavril.com (freiwillig)
 
-Wenn Sie „Continue with Google“ wählen, leitet Ihr Browser Sie zu Google
+**Google:** Wenn Sie „Continue with Google“ wählen, leitet Ihr Browser Sie zu Google
 weiter (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland).
 Google erfährt dabei, dass Sie sich bei KataLab anmelden. Ich bekomme von
 Google Ihren Namen, Ihre E-Mail-Adresse, ob sie bestätigt ist, bei Konten einer
@@ -96,6 +96,15 @@ zehn Minuten den Vorgang. Kann Google nicht sagen, ob Ihre Adresse noch Ihnen
 gehört, schicke ich einmalig einen Code an sie; darauf wartet das Cookie
 `katalab_google_code` höchstens eine Stunde. Rechtsgrundlage ist Art. 6 Abs. 1
 lit. b DSGVO.
+
+**id.jeanavril.com:** Das ist mein eigener Anmeldedienst auf meinem eigenen
+Server. Wer dort ein Konto hat, kann es unter *Account* mit KataLab verbinden.
+Ich speichere dann nur dessen Kennung und die Adresse des Dienstes, keinen Namen
+und keine E-Mail-Adresse von dort. Zur Bestätigung schicke ich einmalig einen
+Code an die Adresse Ihres KataLab-Kontos. Während der Anmeldung merkt sich das
+Cookie `katalab_idp` für höchstens 15 Minuten den Vorgang; auf den Code wartet
+das Cookie `katalab_idp_code` höchstens eine Stunde. Unter *Account* trennen Sie
+die Verbindung wieder. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
 ## 7. KI-Tutor (freiwillig)
 
@@ -166,7 +175,9 @@ account, name, e-mail address, a hash of your password, your code and your
 progress are stored on my own server until you delete the account, which you
 can do yourself at any time; encrypted backups keep it for up to eight days
 more. Signing in with Google is optional and gives me
-your name, address and an identifier. The AI tutor is optional: after you agree,
+your name, address and an identifier. You can also connect an account at
+id.jeanavril.com, my own sign-in service; I then store only its identifier and
+the address of that service. The AI tutor is optional: after you agree,
 your questions, your code and its output go to Anthropic in the USA, without
 your name or address; conversations are deleted after 30 days. Asked on the
 For You page, the tutor gets your concept map, your settings under "What
