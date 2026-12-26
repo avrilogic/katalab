@@ -7,6 +7,8 @@ package account
 
 import (
 	"net/mail"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -23,6 +25,9 @@ const (
 	maxEmail    = 254
 	maxName     = 80
 
+	// maxLength is for an account that ends.
+	maxLength = 30 * 24 * time.Hour
+
 	// SessionLength is how long a browser stays signed in.
 	SessionLength = 30 * 24 * time.Hour
 )
@@ -37,9 +42,35 @@ type Account struct {
 	// GoogleSub is Google's name for the person, empty if not connected.
 	GoogleSub string
 	// Idp is the person at the operator's identity provider, if connected.
-	Idp       Subject
+	Idp Subject
+	// KeptBy is who keeps name, address and password: the issuer of idp, which is
+	// that of Idp then, or empty: KataLab (docu/architecture.md, "Who keeps an
+	// account").
+	KeptBy    string
 	Admin     bool
 	CreatedAt time.Time
+	// EndsAt is zero for almost everybody. After it the account is no way in.
+	EndsAt time.Time
+}
+
+// ended: nobody signs in to it any more.
+func (a Account) ended(now time.Time) bool { return !a.EndsAt.IsZero() && !now.Before(a.EndsAt) }
+
+// passing: it was made for a while only, and is never connected with anything.
+func (a Account) passing() error {
+	if a.EndsAt.IsZero() {
+		return nil
+	}
+	return kernel.Fail(kernel.Precondition, "this account was made for a while only; use one of your own")
+}
+
+// keptHere finds the account that KataLab keeps itself, of those with one address.
+func keptHere(list []Account) (Account, bool) {
+	i := slices.IndexFunc(list, func(a Account) bool { return a.KeptBy == "" })
+	if i < 0 {
+		return Account{}, false
+	}
+	return list[i], true
 }
 
 // Purpose of a link in a mail.
@@ -93,6 +124,8 @@ type Session struct {
 	AccountID uuid.UUID
 	CreatedAt time.Time
 	ExpiresAt time.Time
+	// Sid is the session at idp that it hangs on. Empty: on none.
+	Sid string
 }
 
 func cleanEmail(s string) (string, error) {
@@ -120,6 +153,18 @@ func cleanName(s string) (string, error) {
 		return "", kernel.Fail(kernel.Invalid, "name must have 1 to %d characters", maxName)
 	}
 	return s, nil
+}
+
+// length reads how long an account is for: "24h", "30m" or "7d".
+func length(s string) (time.Duration, error) {
+	units := map[byte]time.Duration{'s': time.Second, 'm': time.Minute, 'h': time.Hour, 'd': 24 * time.Hour}
+	if n := len(s); n > 1 {
+		count, err := strconv.ParseUint(s[:n-1], 10, 32)
+		if d := time.Duration(count) * units[s[n-1]]; err == nil && d > 0 && d <= maxLength {
+			return d, nil
+		}
+	}
+	return 0, kernel.Fail(kernel.Invalid, "write how long the account is for as 24h, 30m or 7d; 30 days at most")
 }
 
 func checkNewPassword(s string) error {

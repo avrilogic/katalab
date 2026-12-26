@@ -76,7 +76,10 @@ type GetSiteResponse struct {
 	Reports bool `protobuf:"varint,8,opt,name=reports,proto3" json:"reports,omitempty"`
 	// Name of the operator's identity provider to sign in with; empty without
 	// one.
-	Idp           string `protobuf:"bytes,9,opt,name=idp,proto3" json:"idp,omitempty"`
+	Idp string `protobuf:"bytes,9,opt,name=idp,proto3" json:"idp,omitempty"`
+	// It is idp, connected by a line: it can keep accounts, and this is its own page.
+	// Empty for a client that is configured by hand.
+	IdpAddress    string `protobuf:"bytes,10,opt,name=idp_address,json=idpAddress,proto3" json:"idp_address,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -174,13 +177,20 @@ func (x *GetSiteResponse) GetIdp() string {
 	return ""
 }
 
+func (x *GetSiteResponse) GetIdpAddress() string {
+	if x != nil {
+		return x.IdpAddress
+	}
+	return ""
+}
+
 var File_katalab_v1_site_proto protoreflect.FileDescriptor
 
 const file_katalab_v1_site_proto_rawDesc = "" +
 	"\n" +
 	"\x15katalab/v1/site.proto\x12\n" +
 	"katalab.v1\"\x10\n" +
-	"\x0eGetSiteRequest\"\xef\x01\n" +
+	"\x0eGetSiteRequest\"\x90\x02\n" +
 	"\x0fGetSiteResponse\x12\x16\n" +
 	"\x06guests\x18\x01 \x01(\bR\x06guests\x12\"\n" +
 	"\fregistration\x18\x02 \x01(\bR\fregistration\x12\x16\n" +
@@ -190,7 +200,10 @@ const file_katalab_v1_site_proto_rawDesc = "" +
 	"\aprivacy\x18\x06 \x01(\tR\aprivacy\x12\x14\n" +
 	"\x05tutor\x18\a \x01(\bR\x05tutor\x12\x18\n" +
 	"\areports\x18\b \x01(\bR\areports\x12\x10\n" +
-	"\x03idp\x18\t \x01(\tR\x03idp2Q\n" +
+	"\x03idp\x18\t \x01(\tR\x03idp\x12\x1f\n" +
+	"\vidp_address\x18\n" +
+	" \x01(\tR\n" +
+	"idpAddress2Q\n" +
 	"\vSiteService\x12B\n" +
 	"\aGetSite\x12\x1a.katalab.v1.GetSiteRequest\x1a\x1b.katalab.v1.GetSiteResponseB\x86\x01\n" +
 	"\x0ecom.katalab.v1B\tSiteProtoP\x01Z katalab/gen/katalab/v1;katalabv1\xa2\x02\x03KXX\xaa\x02\n" +

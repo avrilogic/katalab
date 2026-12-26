@@ -12,6 +12,10 @@ import (
 	"katalab/internal/platform/rpcx"
 )
 
+// Two ways lead to the operator's identity provider and back over the same
+// addresses: with a client that is configured by hand, whose attempt is in a cookie
+// (spec 014), and over a connection by a line (way.go, spec 015).
+
 const (
 	// idpCookie holds one try at the identity provider while the browser is
 	// there.
@@ -25,6 +29,10 @@ const (
 // to connect the account that is signed in, and where both come back.
 func (h Handler) IdpRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /auth/idp/start", func(w http.ResponseWriter, r *http.Request) {
+		if h.Service.Line != nil {
+			h.startWay(w, r)
+			return
+		}
 		h.beginIdp(w, r, "/login", attempt{Next: r.URL.Query().Get("next")})
 	})
 	mux.HandleFunc("GET /auth/idp/connect", func(w http.ResponseWriter, r *http.Request) {
@@ -35,16 +43,19 @@ func (h Handler) IdpRoutes(mux *http.ServeMux) {
 		}
 		h.beginIdp(w, r, "/account", attempt{Account: a.ID.String()})
 	})
-	mux.HandleFunc("GET /auth/idp/callback", h.finishIdp)
+	mux.HandleFunc("GET /auth/idp/callback", func(w http.ResponseWriter, r *http.Request) {
+		if h.Service.Line != nil {
+			h.arrive(w, r)
+			return
+		}
+		h.finishIdp(w, r)
+	})
 }
 
 // signedIn is the account of the browser that opens a plain address.
 func (h Handler) signedIn(r *http.Request) (account.Account, error) {
-	token := ""
-	if c, err := r.Cookie(CookieName); err == nil {
-		token = c.Value
-	}
-	return h.Service.Authenticate(r.Context(), token)
+	c, err := h.Service.Authenticate(r.Context(), valueOf(r, CookieName))
+	return c.Account, err
 }
 
 func (h Handler) beginIdp(w http.ResponseWriter, r *http.Request, page string, a attempt) {
@@ -106,6 +117,7 @@ const (
 	idpNoMail      = "idp_no_mail"
 	idpManyMails   = "idp_many_mails"
 	idpMailFailed  = "idp_mail_failed"
+	idpNotAllowed  = "idp_not_allowed"
 	idpFailed      = "idp_failed"
 )
 
@@ -123,6 +135,7 @@ func idpCode(err error) string {
 		{account.ErrNoMail, idpNoMail},
 		{account.ErrManyMails, idpManyMails},
 		{account.ErrMailFailed, idpMailFailed},
+		{account.ErrIdpSaysNo, idpNotAllowed},
 	} {
 		if errors.Is(err, c.err) {
 			return c.code
@@ -143,20 +156,19 @@ func idpProblem(w http.ResponseWriter, r *http.Request, page string, err error) 
 
 // ConfirmIdp implements katalabv1connect.AccountServiceHandler.
 func (h Handler) ConfirmIdp(ctx context.Context, r *pb.ConfirmIdpRequest) (*pb.ConfirmIdpResponse, error) {
-	a, err := h.Service.ConfirmIdp(ctx, me(ctx).account, cookieOf(ctx, idpProofCookie), r.Code)
+	a, err := h.Service.ConfirmIdp(ctx, me(ctx).Account, cookieOf(ctx, idpProofCookie), r.Code)
 	if err != nil {
 		return nil, err
 	}
 	h.setCookie(ctx, idpProofCookie, "", -1)
-	return &pb.ConfirmIdpResponse{Account: toProto(a)}, nil
+	return &pb.ConfirmIdpResponse{Account: h.toProto(a)}, nil
 }
 
 // DisconnectIdp implements katalabv1connect.AccountServiceHandler.
 func (h Handler) DisconnectIdp(ctx context.Context, _ *pb.DisconnectIdpRequest) (*pb.DisconnectIdpResponse, error) {
-	m := me(ctx)
-	a, err := h.Service.DisconnectIdp(ctx, m.account, m.token)
+	a, err := h.Service.DisconnectIdp(ctx, me(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return &pb.DisconnectIdpResponse{Account: toProto(a)}, nil
+	return &pb.DisconnectIdpResponse{Account: h.toProto(a)}, nil
 }

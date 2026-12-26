@@ -63,7 +63,7 @@ func TestStore(t *testing.T) {
 	}
 
 	// Deleting the account deletes its actions.
-	if err := people.Delete(ctx, myAccount); err != nil {
+	if _, err := people.Delete(ctx, myAccount); err != nil {
 		t.Fatal(err)
 	}
 	if list, err := s.Actions(ctx, me); err != nil || len(list) != 0 {

@@ -8,9 +8,10 @@ import (
 	"katalab/internal/kernel"
 )
 
-// Signing in with the operator's own identity provider (spec 014). Unlike with
-// Google, nobody is found by an address and nobody gets an account by it: who
-// has one connects it under Account, with a code by mail.
+// Signing in with the operator's own identity provider, whose client is configured
+// by hand (spec 014). Unlike with Google, nobody is found by an address and nobody
+// gets an account by it: who has one connects it under Account, with a code by mail.
+// Connected by one line it can do more: way.go.
 
 // AttemptLength is how long somebody may take at the identity provider.
 const AttemptLength = 15 * time.Minute
@@ -73,7 +74,7 @@ func (s *Service) FinishIdp(ctx context.Context, at Attempt, answer Answer) (str
 	if err != nil {
 		return "", err
 	}
-	_, session, err := s.start(ctx, a)
+	_, session, err := s.start(ctx, a, "")
 	return session, err
 }
 
@@ -133,14 +134,25 @@ func (s *Service) ConfirmIdp(ctx context.Context, a Account, proof, code string)
 		return Account{}, err
 	}
 	a.Idp = l.Idp
-	return a, s.Store.LinkIdp(ctx, a.ID, l.Idp)
+	return a, s.Store.LinkIdp(ctx, a.ID, l.Idp, nil)
 }
 
-// DisconnectIdp undoes the connection and ends every session but this one.
-func (s *Service) DisconnectIdp(ctx context.Context, a Account, token string) (Account, error) {
+// DisconnectIdp undoes the connection and ends every session but this one, which goes
+// on here alone.
+func (s *Service) DisconnectIdp(ctx context.Context, c Caller) (Account, error) {
+	a := c.Account
+	if a.KeptBy != "" {
+		return Account{}, kernel.Fail(kernel.Precondition, "%s keeps this account; keep it here again first", c.idp)
+	}
 	if !a.OpensWithoutIdp(s.Google != nil) {
 		return Account{}, kernel.Fail(kernel.Precondition, "this is the only way into your account; get a password first with \"Forgot password\" on the sign-in page")
 	}
+	ended, err := s.Store.UnlinkIdp(ctx, a.ID, s.Secrets.HashToken(c.Token))
+	if err != nil {
+		return Account{}, err
+	}
+	s.forget(ctx, append(ended, c.sid)...)
+	s.changed()
 	a.Idp = Subject{}
-	return a, s.Store.UnlinkIdp(ctx, a.ID, s.Secrets.HashToken(token))
+	return a, nil
 }

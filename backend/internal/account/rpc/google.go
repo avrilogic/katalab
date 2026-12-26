@@ -105,6 +105,8 @@ const (
 	codeBadAddress  = "google_bad_address"
 	codeOther       = "google_other"
 	codeClosed      = "google_closed"
+	codeKept        = "google_kept"
+	codeIdpSaysNo   = "google_idp_says_no"
 	codeExists      = "google_exists"
 	codeNoMail      = "google_no_mail"
 	codeManyMails   = "google_many_mails"
@@ -126,6 +128,10 @@ func code(err error) string {
 		return codeOther
 	case errors.Is(err, account.ErrClosed):
 		return codeClosed
+	case errors.Is(err, account.ErrKeptByIdp):
+		return codeKept
+	case errors.Is(err, account.ErrIdpSaysNo):
+		return codeIdpSaysNo
 	case errors.Is(err, account.ErrNoMail):
 		return codeNoMail
 	case errors.Is(err, account.ErrManyMails):

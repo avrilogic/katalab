@@ -36,9 +36,12 @@ type Config struct {
 	GoogleID, GoogleSecret string
 	// GoogleIssuer is another provider than Google, for tests.
 	GoogleIssuer string
-	// IdpIssuer is the operator's own identity provider, IdpLabel its name on
-	// the button; empty means that there is none.
+	// IdpIssuer is the operator's own identity provider whose client is configured
+	// by hand, IdpLabel its name on the button; empty means that there is none.
 	IdpIssuer, IdpID, IdpSecret, IdpLabel string
+	// IdpLine connects with idp instead: one line that it makes. IdpLabel may be
+	// empty then.
+	IdpLine string
 	// LegalDir holds imprint.md and privacy.md.
 	LegalDir string
 
@@ -86,6 +89,9 @@ func Load(get func(string) string) (Config, error) {
 	}
 	if err := c.loadTutor(get); err != nil {
 		return c, err
+	}
+	if c.IdpLine != "" && (c.SecretKey == "" || c.PublicURL == "") {
+		return c, errors.New("KATALAB_IDP needs KATALAB_PUBLIC_URL, where idp sends people back to, and KATALAB_SECRET_KEY, which seals the connection")
 	}
 	if err := c.loadReports(get); err != nil {
 		return c, err
@@ -135,8 +141,15 @@ func (c *Config) loadPeople(get func(string) string) (err error) {
 func (c *Config) loadIdp(get func(string) string) error {
 	c.IdpIssuer, c.IdpLabel = strings.TrimSpace(get("KATALAB_IDP_ISSUER")), strings.TrimSpace(get("KATALAB_IDP_LABEL"))
 	c.IdpID, c.IdpSecret = get("KATALAB_IDP_CLIENT_ID"), get("KATALAB_IDP_CLIENT_SECRET")
-	if c.IdpIssuer == "" && c.IdpID == "" && c.IdpSecret == "" && c.IdpLabel == "" {
-		return nil
+	c.IdpLine = strings.TrimSpace(get("KATALAB_IDP"))
+	if utf8.RuneCountInString(c.IdpLabel) > maxLabel {
+		return fmt.Errorf("KATALAB_IDP_LABEL has more than %d characters", maxLabel)
+	}
+	if c.IdpIssuer == "" && c.IdpID == "" && c.IdpSecret == "" {
+		return nil // the label may also be for a line, or for one that somebody pastes
+	}
+	if c.IdpLine != "" {
+		return errors.New("KATALAB_IDP connects with idp by itself; remove KATALAB_IDP_ISSUER, KATALAB_IDP_CLIENT_ID and KATALAB_IDP_CLIENT_SECRET")
 	}
 	if c.IdpIssuer == "" || c.IdpID == "" || c.IdpSecret == "" {
 		return errors.New("KATALAB_IDP_ISSUER, KATALAB_IDP_CLIENT_ID and KATALAB_IDP_CLIENT_SECRET belong together")
@@ -150,9 +163,6 @@ func (c *Config) loadIdp(get func(string) string) error {
 	}
 	if c.IdpLabel == "" {
 		c.IdpLabel = u.Hostname()
-	}
-	if utf8.RuneCountInString(c.IdpLabel) > maxLabel {
-		return fmt.Errorf("KATALAB_IDP_LABEL has more than %d characters", maxLabel)
 	}
 	return nil
 }

@@ -60,7 +60,10 @@ func MapErrors(next connect.ServerFunc) connect.ServerFunc {
 // Client is the caller's network address, for limits. trustProxy takes it
 // from X-Forwarded-For; only behind a proxy that sets it. Of an IPv6 address
 // it is the /64, which is what one household gets.
-func Client(ctx context.Context, trustProxy bool) string {
+func Client(ctx context.Context, trustProxy bool) string { return household(Address(ctx, trustProxy)) }
+
+// Address is the whole one, for whoever does the counting elsewhere.
+func Address(ctx context.Context, trustProxy bool) string {
 	info, ok := connect.CallInfoForServerContext(ctx)
 	if !ok {
 		return ""
@@ -70,7 +73,7 @@ func Client(ctx context.Context, trustProxy bool) string {
 
 // ClientOf is Client for plain HTTP.
 func ClientOf(r *http.Request, trustProxy bool) string {
-	return address(r.RemoteAddr, r.Header.Values("X-Forwarded-For"), trustProxy)
+	return household(address(r.RemoteAddr, r.Header.Values("X-Forwarded-For"), trustProxy))
 }
 
 func address(peer string, forwarded []string, trustProxy bool) string {
@@ -85,12 +88,16 @@ func address(peer string, forwarded []string, trustProxy bool) string {
 	if err != nil {
 		return peer
 	}
-	if ip = ip.Unmap().WithZone(""); ip.Is6() {
+	return ip.Unmap().WithZone("").String()
+}
+
+func household(address string) string {
+	if ip, err := netip.ParseAddr(address); err == nil && ip.Is6() {
 		if p, err := ip.Prefix(64); err == nil {
 			return p.String()
 		}
 	}
-	return ip.String()
+	return address
 }
 
 type actorKey struct{}

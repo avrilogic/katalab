@@ -8,32 +8,64 @@ import (
 
 // Store keeps accounts and sessions. Every method is one transaction.
 type Store interface {
-	// Insert adds an account; kernel.Exists if the e-mail is taken.
+	// Insert adds an account; kernel.Exists if another one that is kept here has
+	// the e-mail. It removes accounts that have ended.
 	Insert(ctx context.Context, a Account) error
-	// ByEmail and BySession return kernel.NotFound if there is none. An
-	// expired session is none.
-	ByEmail(ctx context.Context, email string) (Account, error)
-	BySession(ctx context.Context, tokenHash []byte, now time.Time) (Account, error)
+	// ByEmail returns all with this address: one at most is kept here.
+	ByEmail(ctx context.Context, email string) ([]Account, error)
+	// BySession returns kernel.NotFound if there is none. An expired one is none.
+	BySession(ctx context.Context, tokenHash []byte, now time.Time) (Visit, error)
 	List(ctx context.Context) ([]Account, error)
-	// StartSession stores a session and forgets expired ones.
+	// StartSession stores a session. It forgets expired ones, and removes accounts
+	// that have ended.
 	StartSession(ctx context.Context, s Session) error
 	EndSession(ctx context.Context, tokenHash []byte) error
-	// SetPassword stores the hash and ends every session except keep.
-	SetPassword(ctx context.Context, id uuid.UUID, hash string, keep []byte) error
+	// SetPassword stores the hash and ends every session except keep. Like all that
+	// end sessions it returns those at idp that they hung on.
+	SetPassword(ctx context.Context, id uuid.UUID, hash string, keep []byte) (ended []string, err error)
 	// ByGoogle returns kernel.NotFound if there is none.
 	ByGoogle(ctx context.Context, sub string) (Account, error)
 	LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error
 	// UnlinkGoogle forgets the Google identity and ends every session.
-	UnlinkGoogle(ctx context.Context, id uuid.UUID) error
+	UnlinkGoogle(ctx context.Context, id uuid.UUID) (ended []string, err error)
 	// ByIdp returns kernel.NotFound if there is none.
 	ByIdp(ctx context.Context, who Subject) (Account, error)
-	LinkIdp(ctx context.Context, id uuid.UUID, who Subject) error
-	// UnlinkIdp forgets the identity and ends every session except keep.
-	UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) error
+	// LinkIdp connects an account and starts a session (if any); kernel.Exists if one
+	// of the two is connected already.
+	LinkIdp(ctx context.Context, id uuid.UUID, who Subject, s *Session) error
+	// UnlinkIdp forgets the identity and ends every session except keep, which hangs
+	// on nothing at idp any more.
+	UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) (ended []string, err error)
+	// LinkedWith returns all who are connected with somebody at an issuer.
+	LinkedWith(ctx context.Context, issuer string) ([]Account, error)
+	// Admins counts those whose account does not end by itself.
 	Admins(ctx context.Context) (int, error)
 	// Delete removes the account with sessions, links and everything that
 	// hangs on it.
-	Delete(ctx context.Context, a Account) error
+	Delete(ctx context.Context, a Account) (ended []string, err error)
+
+	// Join adds an account and starts its first session; kernel.Exists if its
+	// identity is connected already.
+	Join(ctx context.Context, a Account, s Session) error
+	// CallAs stores what an account is called.
+	CallAs(ctx context.Context, a Account) error
+	// HandOver lets idp keep an account from now on: its password is deleted, it is
+	// connected with who, and every session except keep ends, which hangs on the one
+	// at idp from now on. kernel.Exists if one of the two is connected with somebody
+	// else, kernel.Conflict if it is not kept here any more.
+	HandOver(ctx context.Context, id uuid.UUID, who Person, keep []byte) (ended []string, err error)
+	// TakeBack is the opposite: the password counts, the connection is gone, and keep
+	// hangs on nothing. kernel.Exists if an account that is kept here has the
+	// address, kernel.Conflict if somebody was faster.
+	TakeBack(ctx context.Context, a Account, hash string, keep []byte) (ended []string, err error)
+	// CountKeptHere is how many accounts nobody else keeps.
+	CountKeptHere(ctx context.Context) (int, error)
+	// KeepWay stores a way to idp and forgets expired ones.
+	KeepWay(ctx context.Context, w Way, now time.Time) error
+	// WayByToken and TakeWay return kernel.NotFound if there is none. TakeWay also
+	// removes it: of two callers one gets it.
+	WayByToken(ctx context.Context, tokenHash []byte, now time.Time) (Way, error)
+	TakeWay(ctx context.Context, tokenHash []byte, now time.Time) (Way, error)
 	// PutLink stores a link and forgets expired ones; TakeLink returns and
 	// removes it, kernel.NotFound if it is expired, used or unknown.
 	PutLink(ctx context.Context, l Link, now time.Time) error
@@ -63,13 +95,55 @@ type Google interface {
 	Finish(ctx context.Context, a Attempt, state, code string) (Identity, error)
 }
 
-// Idp signs people in at the operator's own identity provider.
+// Idp signs people in at the operator's own identity provider, whose client is
+// configured by hand.
 type Idp interface {
 	// Begin returns the address to send the browser to. again: the person signs
 	// in there anew, even if the browser is signed in.
 	Begin(ctx context.Context, again bool) (url string, a Attempt, err error)
 	// Finish checks the answer the browser brought back, except its state.
 	Finish(ctx context.Context, a Attempt, answer Answer) (Subject, error)
+}
+
+// Line is idp, connected with KataLab by one line: it can keep accounts, and says
+// how their sessions stand. What goes wrong there is a Problem.
+type Line interface {
+	State() Connection
+	// There is which idp it is; false while there is no connection.
+	There() (There, bool)
+	// Connect takes a line and returns how the first try ended; kernel.Invalid if it
+	// cannot be read. An older connection goes on until the new one stands.
+	Connect(ctx context.Context, line string) (Connection, error)
+	// TryAgain is Connect with the line of the configuration.
+	TryAgain(ctx context.Context) (Connection, error)
+
+	// Begin returns where to send the browser and what Finish needs to know again, as
+	// JSON.
+	Begin(ctx context.Context, e Errand) (address string, trip []byte, err error)
+	// Finish says who came back with this answer, the query of the callback. It waits
+	// until idp has told KataLab itself of the sign-in.
+	Finish(ctx context.Context, trip []byte, answer string) (Person, error)
+	// SignIn asks whether these are the address and the password of somebody there.
+	SignIn(ctx context.Context, t Typing) (Typed, error)
+	// ChangePassword changes it there. If it returns an address, nothing is changed:
+	// they do it on idp's own page.
+	ChangePassword(ctx context.Context, c Change) (address string, err error)
+
+	// The rest answers from memory. Session says how a session at idp stands, and
+	// Account the same for somebody whose session here does not hang on one.
+	Session(ctx context.Context, sid string) Standing
+	Account(ctx context.Context, sub string) Standing
+	// SessionEnds and AccountEnds wait until it does not go on, or until ctx ends.
+	SessionEnds(ctx context.Context, sid string) Standing
+	AccountEnds(ctx context.Context, sub string) Standing
+	// Shown is what somebody is called there; false: not heard yet.
+	Shown(sub string) (email, name string, known bool)
+	// Heard: idp was heard lately enough to sign somebody in.
+	Heard() bool
+	// Forget says that nothing hangs on this session at idp any more.
+	Forget(ctx context.Context, sid string)
+	// Changed says that a Roster says something else than before.
+	Changed()
 }
 
 // Secrets makes and checks what must not be guessable. It is a port because

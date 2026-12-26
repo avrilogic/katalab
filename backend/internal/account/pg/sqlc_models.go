@@ -20,6 +20,19 @@ type Account struct {
 	GoogleSub    *string
 	IdpIssuer    *string
 	IdpSub       *string
+	KeptBy       string
+	EndsAt       *time.Time
+}
+
+type IdpWay struct {
+	TokenHash   []byte
+	Wish        string
+	AccountID   *uuid.UUID
+	SessionHash []byte
+	Next        string
+	Trip        []byte
+	Person      []byte
+	ExpiresAt   time.Time
 }
 
 type MailLink struct {

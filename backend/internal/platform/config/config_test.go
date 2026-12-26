@@ -157,10 +157,36 @@ func TestLoadIdp(t *testing.T) {
 		{"KATALAB_IDP_ISSUER": ""}, {"KATALAB_IDP_CLIENT_ID": ""}, {"KATALAB_IDP_CLIENT_SECRET": ""}, {"KATALAB_PUBLIC_URL": ""},
 		{"KATALAB_IDP_ISSUER": "http://id.test"}, {"KATALAB_IDP_ISSUER": "id.test"}, {"KATALAB_IDP_ISSUER": "https://id.test?x=1"},
 		{"KATALAB_IDP_LABEL": strings.Repeat("x", 41)},
-		{"KATALAB_IDP_ISSUER": "", "KATALAB_IDP_CLIENT_ID": "", "KATALAB_IDP_CLIENT_SECRET": "", "KATALAB_IDP_LABEL": "alone"},
+		// By one line, or by hand.
+		{"KATALAB_IDP": "idp1", "KATALAB_SECRET_KEY": strings.Repeat("k", 32)},
 	} {
 		if _, err := load(bad); err == nil || strings.Contains(err.Error(), "hush-hush") {
 			t.Errorf("%v: %v", bad, err)
+		}
+	}
+}
+
+func TestLoadIdpByOneLine(t *testing.T) {
+	line := "https://id.test/#key=hush-hush"
+	for _, c := range []struct {
+		env map[string]string
+		ok  bool
+	}{
+		{map[string]string{"KATALAB_PUBLIC_URL": "https://kata.test", "KATALAB_SECRET_KEY": strings.Repeat("k", 32)}, true},
+		{map[string]string{"KATALAB_PUBLIC_URL": "https://kata.test"}, false},
+		{map[string]string{"KATALAB_SECRET_KEY": strings.Repeat("k", 32)}, false},
+	} {
+		got, err := Load(func(k string) string {
+			switch k {
+			case "KATALAB_DATABASE_URL":
+				return "postgres://x"
+			case "KATALAB_IDP":
+				return " " + line + " "
+			}
+			return c.env[k]
+		})
+		if (err == nil) != c.ok || c.ok && got.IdpLine != line || err != nil && strings.Contains(err.Error(), "hush-hush") {
+			t.Errorf("%v: %v", c.env, err)
 		}
 	}
 }

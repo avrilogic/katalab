@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/site.proto.
  */
 export const file_katalab_v1_site: GenFile = /*@__PURE__*/
-  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QipAEKD0dldFNpdGVSZXNwb25zZRIOCgZndWVzdHMYASABKAgSFAoMcmVnaXN0cmF0aW9uGAIgASgIEg4KBmdvb2dsZRgDIAEoCBIMCgRtYWlsGAQgASgIEg8KB2ltcHJpbnQYBSABKAkSDwoHcHJpdmFjeRgGIAEoCRINCgV0dXRvchgHIAEoCBIPCgdyZXBvcnRzGAggASgIEgsKA2lkcBgJIAEoCTJRCgtTaXRlU2VydmljZRJCCgdHZXRTaXRlEhoua2F0YWxhYi52MS5HZXRTaXRlUmVxdWVzdBobLmthdGFsYWIudjEuR2V0U2l0ZVJlc3BvbnNlQoYBCg5jb20ua2F0YWxhYi52MUIJU2l0ZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw");
+  fileDesc("ChVrYXRhbGFiL3YxL3NpdGUucHJvdG8SCmthdGFsYWIudjEiEAoOR2V0U2l0ZVJlcXVlc3QiuQEKD0dldFNpdGVSZXNwb25zZRIOCgZndWVzdHMYASABKAgSFAoMcmVnaXN0cmF0aW9uGAIgASgIEg4KBmdvb2dsZRgDIAEoCBIMCgRtYWlsGAQgASgIEg8KB2ltcHJpbnQYBSABKAkSDwoHcHJpdmFjeRgGIAEoCRINCgV0dXRvchgHIAEoCBIPCgdyZXBvcnRzGAggASgIEgsKA2lkcBgJIAEoCRITCgtpZHBfYWRkcmVzcxgKIAEoCTJRCgtTaXRlU2VydmljZRJCCgdHZXRTaXRlEhoua2F0YWxhYi52MS5HZXRTaXRlUmVxdWVzdBobLmthdGFsYWIudjEuR2V0U2l0ZVJlc3BvbnNlQoYBCg5jb20ua2F0YWxhYi52MUIJU2l0ZVByb3RvUAFaIGthdGFsYWIvZ2VuL2thdGFsYWIvdjE7a2F0YWxhYnYxogIDS1hYqgIKS2F0YWxhYi5WMcoCCkthdGFsYWJcVjHiAhZLYXRhbGFiXFYxXEdQQk1ldGFkYXRh6gILS2F0YWxhYjo6VjFiBnByb3RvMw");
 
 /**
  * @generated from message katalab.v1.GetSiteRequest
@@ -90,6 +90,14 @@ export type GetSiteResponse = Message<"katalab.v1.GetSiteResponse"> & {
    * @generated from field: string idp = 9;
    */
   idp: string;
+
+  /**
+   * It is idp, connected by a line: it can keep accounts, and this is its own page.
+   * Empty for a client that is configured by hand.
+   *
+   * @generated from field: string idp_address = 10;
+   */
+  idpAddress: string;
 };
 
 /**

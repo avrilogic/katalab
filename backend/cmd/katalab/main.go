@@ -3,6 +3,8 @@
 //	katalab serve                                migrate the database and serve
 //	katalab migrate                              only migrate
 //	katalab create-admin --email E --name N      print the first password
+//	                     [--for 24h]             and let the account end by itself
+//	katalab take-accounts-back                   keep all accounts here again
 //	katalab healthcheck                          for the container, which has no curl
 package main
 
@@ -30,7 +32,8 @@ import (
 const usage = `usage:
   katalab serve
   katalab migrate
-  katalab create-admin --email <e-mail> --name <name>
+  katalab create-admin --email <e-mail> --name <name> [--for <24h>]
+  katalab take-accounts-back
   katalab healthcheck
 
 Settings come from KATALAB_* environment variables (docu/configuration.md).`
@@ -65,6 +68,8 @@ func run(ctx context.Context, args []string) error {
 		return err
 	case "create-admin":
 		return createAdmin(ctx, args[1:])
+	case "take-accounts-back":
+		return takeAccountsBack(ctx)
 	case "healthcheck":
 		return healthcheck(ctx)
 	}
@@ -96,6 +101,7 @@ func createAdmin(ctx context.Context, args []string) error {
 	fl := flag.NewFlagSet("create-admin", flag.ContinueOnError)
 	email := fl.String("email", "", "e-mail address to sign in with")
 	name := fl.String("name", "", "display name")
+	lasts := fl.String("for", "", "how long the account is for, e.g. 24h; empty: for good")
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
@@ -104,12 +110,37 @@ func createAdmin(ctx context.Context, args []string) error {
 		return err
 	}
 	defer pool.Close()
-	a, password, err := server.Accounts(pool).Create(ctx, *email, *name, true)
+	a, password, err := server.Accounts(pool).Create(ctx, *email, *name, true, *lasts)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("admin %s created; password (shown once): %s\n", a.Email, password)
+	if !a.EndsAt.IsZero() {
+		fmt.Printf("the account ends at %s\n", a.EndsAt.Format(time.RFC3339))
+	}
 	return nil
+}
+
+// takeAccountsBack is for the day on which idp is given up, or gone.
+func takeAccountsBack(ctx context.Context) error {
+	_, pool, err := open(ctx)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	done, err := server.Accounts(pool).TakeAllBack(ctx)
+	// Also if it stopped in between: nobody sees these passwords again.
+	back := 0
+	for _, a := range done {
+		if a.Password == "" {
+			fmt.Printf("%s: left alone, for another account here has this address\n", a.Email)
+			continue
+		}
+		back++
+		fmt.Printf("%s: %s\n", a.Email, a.Password)
+	}
+	fmt.Printf("%d accounts are kept here again; their new passwords are shown once\n", back)
+	return err
 }
 
 func serve(ctx context.Context) error {

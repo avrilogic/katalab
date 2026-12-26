@@ -27,7 +27,7 @@ type Options struct {
 	Guests bool
 	// URL is the public address, for the links in mails.
 	URL string
-	// IdpName is what people call the operator's identity provider.
+	// IdpName is what people call the identity provider that is configured by hand.
 	IdpName string
 }
 
@@ -80,9 +80,11 @@ func (s *Service) Register(ctx context.Context, name, email, password, client st
 	// The name is not in the mail: anybody could write anything in there to
 	// anybody.
 	m := Mail{To: email, Subject: "Your KataLab account"}
-	_, err = s.Store.ByEmail(ctx, email)
-	switch {
-	case err == nil:
+	same, err := s.with(ctx, email)
+	if err != nil {
+		return err
+	}
+	if len(same) > 0 {
 		m.Text = fmt.Sprintf(`Hello,
 
 somebody, probably you, wanted to register at KataLab with this address.
@@ -90,10 +92,10 @@ There is already an account for it. Sign in here:
 
 %s/login
 
-If you have forgotten your password, get a new one there. If this was not
+%s If this was not
 you, you can ignore this mail.
-`, s.Options.URL)
-	case kernel.Is(err, kernel.NotFound):
+`, s.Options.URL, s.forgotten(same))
+	} else {
 		url, err := s.link(ctx, Link{Purpose: Registering, Email: email, Name: name, PasswordHash: hash}, registerFor, "/confirm")
 		if err != nil {
 			return err
@@ -108,10 +110,16 @@ ready:
 The link works once and for 24 hours. If you did not register, you can ignore
 this mail; nothing happens then.
 `, url)
-	default:
-		return err
 	}
 	return s.mail(ctx, m)
+}
+
+// forgotten says where people with this address get a new password.
+func (s *Service) forgotten(same []Account) string {
+	if _, here := keptHere(same); here {
+		return "If you have forgotten your password, get a new one there."
+	}
+	return "Its password is that of " + s.LabelOf(same[0].KeptBy) + "."
 }
 
 func badLink() error {
@@ -127,15 +135,23 @@ func (s *Service) Confirm(ctx context.Context, token string) (Account, string, e
 	if err != nil {
 		return Account{}, "", err
 	}
+	// Somebody with this address may have come from idp in the meantime.
+	same, err := s.with(ctx, l.Email)
+	if err != nil {
+		return Account{}, "", err
+	}
+	if len(same) > 0 {
+		return Account{}, "", kernel.Fail(kernel.Exists, "there is already an account for %s", l.Email)
+	}
 	a := Account{ID: s.NewID(), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash, CreatedAt: s.Now()}
 	if err := s.Store.Insert(ctx, a); err != nil {
 		return Account{}, "", err
 	}
-	return s.start(ctx, a)
+	return s.start(ctx, a, "")
 }
 
-// ForgotPassword sends a link for a new password. An address without an
-// account gets a mail too, which says so: the answer must not tell.
+// ForgotPassword sends a link for a new password. An address without an account, or
+// with one that idp keeps, gets a mail too, which says so: the answer must not tell.
 func (s *Service) ForgotPassword(ctx context.Context, email, client string) error {
 	email, err := cleanEmail(email)
 	if err != nil {
@@ -145,9 +161,13 @@ func (s *Service) ForgotPassword(ctx context.Context, email, client string) erro
 		return err
 	}
 	m := Mail{To: email, Subject: "Your KataLab password"}
-	_, err = s.Store.ByEmail(ctx, email)
+	same, err := s.with(ctx, email)
+	if err != nil {
+		return err
+	}
+	_, here := keptHere(same)
 	switch {
-	case err == nil:
+	case here:
 		url, err := s.link(ctx, Link{Purpose: NewPassword, Email: email}, passwordFor, "/password")
 		if err != nil {
 			return err
@@ -161,7 +181,17 @@ with this link you choose a new password for KataLab:
 It works once and for one hour. If you did not ask for it, you can ignore
 this mail; your password stays as it is.
 `, url)
-	case kernel.Is(err, kernel.NotFound):
+	case len(same) > 0 && same[0].KeptBy != "":
+		m.Text = fmt.Sprintf(`Hello,
+
+somebody, probably you, asked for a new password for KataLab. But your account
+and its password are kept by %s. Get a new one there:
+
+%s
+
+If this was not you, you can ignore this mail.
+`, s.LabelOf(same[0].KeptBy), same[0].KeptBy)
+	default:
 		m.Text = fmt.Sprintf(`Hello,
 
 somebody, probably you, asked for a new password for KataLab. But there is no
@@ -171,8 +201,6 @@ account with this address. Perhaps you used another one?
 
 If this was not you, you can ignore this mail.
 `, s.Options.URL)
-	default:
-		return err
 	}
 	return s.mail(ctx, m)
 }
@@ -191,17 +219,20 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) (Ac
 	if err != nil {
 		return Account{}, "", err
 	}
-	a, err := s.Store.ByEmail(ctx, l.Email)
-	if kernel.Is(err, kernel.NotFound) {
-		return Account{}, "", badLink() // deleted in the meantime
-	}
+	same, err := s.with(ctx, l.Email)
 	if err != nil {
 		return Account{}, "", err
 	}
-	if err := s.Store.SetPassword(ctx, a.ID, s.Secrets.HashPassword(password), []byte{}); err != nil {
+	a, here := keptHere(same)
+	if !here {
+		return Account{}, "", badLink() // deleted in the meantime, or moved to idp
+	}
+	ended, err := s.Store.SetPassword(ctx, a.ID, s.Secrets.HashPassword(password), []byte{})
+	if err != nil {
 		return Account{}, "", err
 	}
-	return s.start(ctx, a)
+	s.forget(ctx, ended...)
+	return s.start(ctx, a, "")
 }
 
 // Why nobody is signed in with Google, where the kind alone does not say it.
@@ -211,6 +242,8 @@ var (
 	ErrUnconfirmed = kernel.Fail(kernel.Forbidden, "Google has not confirmed your e-mail address")
 	ErrBadAddress  = kernel.Fail(kernel.Invalid, "Google did not send a valid e-mail address")
 	ErrOtherGoogle = kernel.Fail(kernel.Forbidden, "this account is connected with another Google account")
+	ErrKeptByIdp   = kernel.Fail(kernel.Forbidden, "the account with this address is kept by the identity service; sign in there")
+	ErrIdpSaysNo   = kernel.Fail(kernel.Forbidden, "the identity service does not let this account in")
 	ErrClosed      = kernel.Fail(kernel.Precondition, "registration is switched off")
 	ErrNoMail      = kernel.Fail(kernel.Precondition, "this server sends no mails; ask its operator")
 	ErrManyMails   = kernel.Fail(kernel.Exhausted, "too many mails for now; look into your mailbox, or try again in an hour")
@@ -254,7 +287,7 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, cli
 	if err != nil {
 		return "", "", err
 	}
-	_, session, err = s.start(ctx, a)
+	_, session, err = s.start(ctx, a, "")
 	return session, "", err
 }
 
@@ -319,15 +352,21 @@ func (s *Service) ConfirmGoogle(ctx context.Context, proof, code string) (Accoun
 	if err != nil {
 		return Account{}, "", err
 	}
-	return s.start(ctx, a)
+	return s.start(ctx, a, "")
 }
 
 // join connects a Google identity with the account of its address, or makes
-// one. The address is proven; notify is for who has read no mail for it yet.
+// one. The address is proven; notify is for who has read no mail for it yet. An
+// address decides only about accounts that are kept here: who is who at idp says
+// idp, and two people can swap their addresses there.
 func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account, error) {
-	a, err := s.Store.ByEmail(ctx, who.Email)
+	same, err := s.with(ctx, who.Email)
+	if err != nil {
+		return Account{}, err
+	}
+	a, here := keptHere(same)
 	switch {
-	case err == nil:
+	case here:
 		if a.GoogleSub != "" {
 			return Account{}, ErrOtherGoogle
 		}
@@ -339,8 +378,8 @@ func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account,
 		}
 		a.GoogleSub = who.Sub
 		return a, s.Store.LinkGoogle(ctx, a.ID, who.Sub)
-	case !kernel.Is(err, kernel.NotFound):
-		return Account{}, err
+	case len(same) > 0:
+		return Account{}, ErrKeptByIdp
 	case !s.Options.Registration:
 		return Account{}, ErrClosed
 	}
@@ -376,8 +415,8 @@ stay as they are. The link works once and for 30 days.
 }
 
 // DisconnectGoogle undoes a connection with the link of the mail about it. The
-// account has a password to go on with, or it could not have been without
-// Google before.
+// account has a password to go on with, here or at idp, or it could not have been
+// without Google before.
 func (s *Service) DisconnectGoogle(ctx context.Context, token string) error {
 	l, err := s.Store.TakeLink(ctx, s.Secrets.HashToken(token), UndoingGoogle, s.Now())
 	if kernel.Is(err, kernel.NotFound) {
@@ -393,19 +432,30 @@ func (s *Service) DisconnectGoogle(ctx context.Context, token string) error {
 	if err != nil {
 		return err
 	}
-	return s.Store.UnlinkGoogle(ctx, a.ID)
+	ended, err := s.Store.UnlinkGoogle(ctx, a.ID)
+	if err == nil {
+		s.forget(ctx, ended...)
+	}
+	return err
 }
 
-// Delete removes an account with everything in it. email is typed again as
-// a confirmation, password is needed if there is one.
-func (s *Service) Delete(ctx context.Context, a Account, email, password string) error {
+// Delete removes an account with everything in it. email is typed again as a
+// confirmation, password is needed if there is one. If idp keeps it, they have to
+// have signed in lately instead.
+func (s *Service) Delete(ctx context.Context, c Caller, email, password string) error {
+	a := c.Account
 	if typed, err := cleanEmail(email); err != nil || typed != a.Email {
 		return kernel.Fail(kernel.Invalid, "type the e-mail address of this account to confirm")
 	}
 	if a.PasswordHash != "" && !s.Secrets.VerifyPassword(a.PasswordHash, password) {
 		return kernel.Fail(kernel.Invalid, "the password is wrong")
 	}
-	if a.Admin {
+	if a.KeptBy != "" {
+		if err := s.confirm(c, "", ""); err != nil {
+			return err
+		}
+	}
+	if a.Admin && a.EndsAt.IsZero() {
 		n, err := s.Store.Admins(ctx)
 		if err != nil {
 			return err
@@ -414,7 +464,13 @@ func (s *Service) Delete(ctx context.Context, a Account, email, password string)
 			return kernel.Fail(kernel.Precondition, "you are the last admin; make somebody else an admin first")
 		}
 	}
-	return s.Store.Delete(ctx, a)
+	ended, err := s.Store.Delete(ctx, a)
+	if err != nil {
+		return err
+	}
+	s.forget(ctx, ended...)
+	s.changed()
+	return nil
 }
 
 // Guest returns the actor of a browser without a session. Its ID is zero as
@@ -444,12 +500,4 @@ func (s *Service) Welcome(ctx context.Context, client string) (kernel.Actor, str
 	}
 	a, token := kernel.Actor{ID: s.NewID(), Guest: true}, s.Secrets.NewToken()
 	return a, token, s.Store.PutGuest(ctx, a.ID, s.Secrets.HashToken(token), now, now.Add(-GuestLength))
-}
-
-// start begins a session.
-func (s *Service) start(ctx context.Context, a Account) (Account, string, error) {
-	token, now := s.Secrets.NewToken(), s.Now()
-	return a, token, s.Store.StartSession(ctx, Session{
-		TokenHash: s.Secrets.HashToken(token), AccountID: a.ID, CreatedAt: now, ExpiresAt: now.Add(SessionLength),
-	})
 }

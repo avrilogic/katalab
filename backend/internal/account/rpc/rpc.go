@@ -4,6 +4,7 @@ package rpc
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"slices"
 	"uuid"
@@ -42,6 +43,13 @@ var (
 		// stands in for it (spec 013).
 		katalabv1connect.AccountServiceConfirmGoogleProcedure,
 		katalabv1connect.AccountServiceDisconnectGoogleProcedure,
+		// Whoever cannot go on for the moment can always leave.
+		katalabv1connect.AccountServiceSignOutProcedure,
+		// Somebody came back from idp and is asked something; the cookie of that way
+		// stands in for a session (spec 015).
+		katalabv1connect.AccountServiceGetNewcomerProcedure,
+		katalabv1connect.AccountServiceJoinAsNewcomerProcedure,
+		katalabv1connect.AccountServiceLinkNewcomerProcedure,
 	}
 	forGuests = []string{
 		katalabv1connect.CourseServiceListCoursesProcedure,
@@ -73,14 +81,9 @@ type Handler struct {
 	TrustProxy bool
 }
 
-type signedIn struct {
-	account account.Account
-	token   string
-}
+type callerKey struct{}
 
-type signedInKey struct{}
-
-func me(ctx context.Context) signedIn { return ctx.Value(signedInKey{}).(signedIn) }
+func me(ctx context.Context) account.Caller { return ctx.Value(callerKey{}).(account.Caller) }
 
 // cookieOf returns the value of a call's cookie, empty if there is none.
 func cookieOf(ctx context.Context, name string) string {
@@ -88,7 +91,10 @@ func cookieOf(ctx context.Context, name string) string {
 	if !ok {
 		return ""
 	}
-	r := http.Request{Header: http.Header{"Cookie": info.RequestHeader().Values("Cookie")}}
+	return valueOf(&http.Request{Header: http.Header{"Cookie": info.RequestHeader().Values("Cookie")}}, name)
+}
+
+func valueOf(r *http.Request, name string) string {
 	c, err := r.Cookie(name)
 	if err != nil {
 		return ""
@@ -103,9 +109,9 @@ func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 			return next(ctx, spec, stream)
 		}
 		session, guest := cookieOf(ctx, CookieName), cookieOf(ctx, GuestCookie)
-		a, err := h.Service.Authenticate(ctx, session)
+		c, err := h.Service.Authenticate(ctx, session)
 		if err == nil {
-			ctx = context.WithValue(ctx, signedInKey{}, signedIn{a, session})
+			ctx = context.WithValue(ctx, callerKey{}, c)
 			if spec.Procedure == katalabv1connect.CourseServiceAdoptGuestProcedure {
 				before, err := h.Service.Guest(ctx, guest)
 				if err != nil && !kernel.Is(err, kernel.Unauthenticated) {
@@ -113,7 +119,11 @@ func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 				}
 				ctx = rpcx.WithGuest(ctx, before)
 			}
-			return next(rpcx.WithActor(ctx, kernel.Actor{ID: a.ID, Admin: a.Admin}), spec, stream)
+			ctx = rpcx.WithActor(ctx, c.Actor())
+			if spec.StreamType == connect.StreamTypeUnary {
+				return next(ctx, spec, stream)
+			}
+			return h.whileTheyMay(ctx, c, func(ctx context.Context) error { return next(ctx, spec, stream) })
 		}
 		if !kernel.Is(err, kernel.Unauthenticated) || !slices.Contains(forGuests, spec.Procedure) {
 			return err
@@ -132,6 +142,27 @@ func (h Handler) Authorize(next connect.ServerFunc) connect.ServerFunc {
 		}
 		return next(rpcx.WithActor(ctx, actor), spec, stream)
 	}
+}
+
+// whileTheyMay runs a call that stays open until idp says that they do not go on.
+// Then the page hears why, and not only that it has ended.
+func (h Handler) whileTheyMay(ctx context.Context, c account.Caller, call func(context.Context) error) error {
+	ctx, cancel := context.WithCancelCause(ctx)
+	watched := make(chan struct{})
+	go func() {
+		defer close(watched)
+		if err := h.Service.Ends(ctx, c); err != nil {
+			cancel(err)
+		}
+	}()
+	err := call(ctx)
+	why := context.Cause(ctx)
+	cancel(nil)
+	<-watched
+	if ke := (*kernel.Error)(nil); errors.As(why, &ke) {
+		return why
+	}
+	return err
 }
 
 // cookie is one that scripts cannot read.
@@ -154,22 +185,31 @@ func (h Handler) startSession(ctx context.Context, token string) {
 
 func (h Handler) client(ctx context.Context) string { return rpcx.Client(ctx, h.TrustProxy) }
 
-func toProto(a account.Account) *pb.Account {
-	return &pb.Account{Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt),
+func (h Handler) toProto(a account.Account) *pb.Account {
+	return &pb.Account{KeptBy: h.Service.LabelOf(a.KeptBy), EndsAt: rpcx.Time(a.EndsAt),
+		Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt),
 		HasPassword: a.PasswordHash != "", HasGoogle: a.GoogleSub != "", HasIdp: a.Idp != (account.Subject{})}
 }
 
 func (h Handler) SignIn(ctx context.Context, r *pb.SignInRequest) (*pb.SignInResponse, error) {
-	a, token, err := h.Service.SignIn(ctx, r.Email, r.Password, h.client(ctx))
+	t := account.Typing{Email: r.Email, Password: r.Password, Client: h.client(ctx), Address: rpcx.Address(ctx, h.TrustProxy)}
+	if info, ok := connect.CallInfoForServerContext(ctx); ok {
+		t.Agent = info.RequestHeader().Get("User-Agent")
+	}
+	end, err := h.Service.SignIn(ctx, t, ownPath(r.Next))
 	if err != nil {
 		return nil, err
 	}
-	h.startSession(ctx, token)
-	return &pb.SignInResponse{Account: toProto(a)}, nil
+	if end.Session == "" {
+		h.keepWay(ctx, end.Away+end.Newcomer)
+		return &pb.SignInResponse{Address: end.Address, Newcomer: end.Newcomer != ""}, nil
+	}
+	h.startSession(ctx, end.Session)
+	return &pb.SignInResponse{Account: h.toProto(end.Account)}, nil
 }
 
 func (h Handler) SignOut(ctx context.Context, _ *pb.SignOutRequest) (*pb.SignOutResponse, error) {
-	if err := h.Service.SignOut(ctx, me(ctx).token); err != nil {
+	if err := h.Service.SignOut(ctx, cookieOf(ctx, CookieName)); err != nil {
 		return nil, err
 	}
 	h.setCookie(ctx, CookieName, "", -1)
@@ -177,15 +217,16 @@ func (h Handler) SignOut(ctx context.Context, _ *pb.SignOutRequest) (*pb.SignOut
 }
 
 func (h Handler) GetMe(ctx context.Context, _ *pb.GetMeRequest) (*pb.GetMeResponse, error) {
-	return &pb.GetMeResponse{Account: toProto(me(ctx).account)}, nil
+	c := me(ctx)
+	return &pb.GetMeResponse{Account: h.toProto(c.Account), Silent: c.Silent}, nil
 }
 
 func (h Handler) ChangePassword(ctx context.Context, r *pb.ChangePasswordRequest) (*pb.ChangePasswordResponse, error) {
-	m := me(ctx)
-	if err := h.Service.ChangePassword(ctx, m.account, m.token, r.CurrentPassword, r.NewPassword); err != nil {
+	address, err := h.Service.ChangePassword(ctx, me(ctx), r.CurrentPassword, r.NewPassword, rpcx.Address(ctx, h.TrustProxy))
+	if err != nil {
 		return nil, err
 	}
-	return &pb.ChangePasswordResponse{}, nil
+	return &pb.ChangePasswordResponse{Address: address}, nil
 }
 
 func (h Handler) ListAccounts(ctx context.Context, _ *pb.ListAccountsRequest) (*pb.ListAccountsResponse, error) {
@@ -195,7 +236,7 @@ func (h Handler) ListAccounts(ctx context.Context, _ *pb.ListAccountsRequest) (*
 	}
 	res := &pb.ListAccountsResponse{}
 	for _, a := range list {
-		res.Accounts = append(res.Accounts, toProto(a))
+		res.Accounts = append(res.Accounts, h.toProto(a))
 	}
 	return res, nil
 }
@@ -205,7 +246,7 @@ func (h Handler) CreateAccount(ctx context.Context, r *pb.CreateAccountRequest) 
 	if err != nil {
 		return nil, err
 	}
-	return &pb.CreateAccountResponse{Account: toProto(a), Password: password}, nil
+	return &pb.CreateAccountResponse{Account: h.toProto(a), Password: password}, nil
 }
 
 func (h Handler) Register(ctx context.Context, r *pb.RegisterRequest) (*pb.RegisterResponse, error) {
@@ -218,7 +259,7 @@ func (h Handler) ConfirmRegistration(ctx context.Context, r *pb.ConfirmRegistrat
 		return nil, err
 	}
 	h.startSession(ctx, token)
-	return &pb.ConfirmRegistrationResponse{Account: toProto(a)}, nil
+	return &pb.ConfirmRegistrationResponse{Account: h.toProto(a)}, nil
 }
 
 func (h Handler) RequestPassword(ctx context.Context, r *pb.RequestPasswordRequest) (*pb.RequestPasswordResponse, error) {
@@ -231,7 +272,7 @@ func (h Handler) ResetPassword(ctx context.Context, r *pb.ResetPasswordRequest) 
 		return nil, err
 	}
 	h.startSession(ctx, token)
-	return &pb.ResetPasswordResponse{Account: toProto(a)}, nil
+	return &pb.ResetPasswordResponse{Account: h.toProto(a)}, nil
 }
 
 func (h Handler) ConfirmGoogle(ctx context.Context, r *pb.ConfirmGoogleRequest) (*pb.ConfirmGoogleResponse, error) {
@@ -241,7 +282,7 @@ func (h Handler) ConfirmGoogle(ctx context.Context, r *pb.ConfirmGoogleRequest) 
 	}
 	h.setCookie(ctx, proofCookie, "", -1)
 	h.startSession(ctx, token)
-	return &pb.ConfirmGoogleResponse{Account: toProto(a)}, nil
+	return &pb.ConfirmGoogleResponse{Account: h.toProto(a)}, nil
 }
 
 func (h Handler) DisconnectGoogle(ctx context.Context, r *pb.DisconnectGoogleRequest) (*pb.DisconnectGoogleResponse, error) {
@@ -249,7 +290,7 @@ func (h Handler) DisconnectGoogle(ctx context.Context, r *pb.DisconnectGoogleReq
 }
 
 func (h Handler) DeleteAccount(ctx context.Context, r *pb.DeleteAccountRequest) (*pb.DeleteAccountResponse, error) {
-	if err := h.Service.Delete(ctx, me(ctx).account, r.Email, r.Password); err != nil {
+	if err := h.Service.Delete(ctx, me(ctx), r.Email, r.Password); err != nil {
 		return nil, err
 	}
 	h.setCookie(ctx, CookieName, "", -1)

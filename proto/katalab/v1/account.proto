@@ -6,11 +6,12 @@ import "google/protobuf/timestamp.proto";
 
 // AccountService signs people in with e-mail and password. The session is an
 // HttpOnly cookie. Signing in with Google goes over /auth/google/start, with the
-// operator's identity provider over /auth/idp/start; both are links and no
-// calls.
+// operator's identity provider over /auth/idp/start (with signup=1 for a new
+// account); both are links and no calls.
 service AccountService {
-  // SignIn checks e-mail and password and sets the session cookie. This and
-  // the next six calls work without a session.
+  // SignIn checks e-mail and password and sets the session cookie. If the account
+  // is not kept here, idp is asked. This and the next seven calls work without a
+  // session.
   rpc SignIn(SignInRequest) returns (SignInResponse);
   // Register sends a mail with a link to /confirm. The answer does not tell
   // whether the address has an account already.
@@ -32,11 +33,13 @@ service AccountService {
   // DisconnectGoogle undoes a connection with the link /google/undo of the
   // mail about it, and ends every session. `not_found`: too old or used.
   rpc DisconnectGoogle(DisconnectGoogleRequest) returns (DisconnectGoogleResponse);
-  // SignOut ends the session of this browser.
+  // SignOut ends the session of this browser. It needs none: whoever cannot go on
+  // for the moment can always leave.
   rpc SignOut(SignOutRequest) returns (SignOutResponse);
   // GetMe returns the signed-in account.
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
-  // ChangePassword sets a new password and ends all other sessions.
+  // ChangePassword sets a new password, here or at idp, whoever keeps the account,
+  // and ends all other sessions.
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
   // ConfirmIdp connects the account with one at the operator's identity
   // provider: with the code of the mail, in the browser that began at
@@ -54,6 +57,42 @@ service AccountService {
   // CreateAccount adds an account and returns its first password, which is
   // shown once. Admins only.
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+
+  // From here on: idp, connected by one line (specs/015-kept-by-idp). Where a call
+  // returns an address, the page sends the browser there. It comes back to
+  // /auth/idp/callback, with a cookie for this one way.
+
+  // BeginLink connects the account with one at idp. `failed_precondition`: it is
+  // connected already, or there is no idp.
+  rpc BeginLink(BeginLinkRequest) returns (BeginLinkResponse);
+  // GetNewcomer says who came back from idp and is connected with no account here.
+  // It and the next two need no session.
+  rpc GetNewcomer(GetNewcomerRequest) returns (GetNewcomerResponse);
+  // JoinAsNewcomer opens an account for them, which idp keeps, and signs it in.
+  rpc JoinAsNewcomer(JoinAsNewcomerRequest) returns (JoinAsNewcomerResponse);
+  // LinkNewcomer connects them with the account they have here and signs it in.
+  rpc LinkNewcomer(LinkNewcomerRequest) returns (LinkNewcomerResponse);
+  // BeginMove starts to let idp keep the account: name, address and password. The
+  // account and all that belongs to it stay.
+  rpc BeginMove(BeginMoveRequest) returns (BeginMoveResponse);
+  // BeginTakeBack starts to keep it here again. They sign in at idp once more and
+  // come back to /account/take-back.
+  rpc BeginTakeBack(BeginTakeBackRequest) returns (BeginTakeBackResponse);
+  // GetTakeBack says whose account it is, once they are back from there.
+  rpc GetTakeBack(GetTakeBackRequest) returns (GetTakeBackResponse);
+  // TakeBack ends that: with a password for KataLab alone. Until then idp keeps the
+  // account.
+  rpc TakeBack(TakeBackRequest) returns (TakeBackResponse);
+  // GetConnection says how KataLab is connected with idp. This and the next two are
+  // for admins only.
+  rpc GetConnection(GetConnectionRequest) returns (GetConnectionResponse);
+  // ConnectWithLine connects it by a line that idp made, also anew; an older
+  // connection goes on until the new one stands. It returns how the first try
+  // ended. Not if the configuration says which idp it is.
+  rpc ConnectWithLine(ConnectWithLineRequest) returns (ConnectWithLineResponse);
+  // TryLineAgain tries the line of the configuration once more, e.g. after an
+  // administrator of idp said no.
+  rpc TryLineAgain(TryLineAgainRequest) returns (TryLineAgainResponse);
 }
 
 message Account {
@@ -67,6 +106,10 @@ message Account {
   bool has_google = 7;
   // Connected with an account at the operator's identity provider.
   bool has_idp = 8;
+  // What idp is called if it keeps name, address and password; empty: KataLab does.
+  string kept_by = 9;
+  // Not set: for good. After that nobody signs in to it any more.
+  google.protobuf.Timestamp ends_at = 10;
 }
 
 message RegisterRequest {
@@ -135,7 +178,8 @@ message DisconnectIdpResponse {
 message DeleteAccountRequest {
   // The address of the account, typed as a confirmation.
   string email = 1;
-  // Needed if the account has one.
+  // Needed if the account has one. If idp keeps the account, a sign-in of the last
+  // 15 minutes is needed instead.
   string password = 2;
 }
 
@@ -144,10 +188,21 @@ message DeleteAccountResponse {}
 message SignInRequest {
   string email = 1;
   string password = 2;
+  // The path to go to afterwards, if idp comes in between; "/" if it is none of
+  // this site.
+  string next = 3;
 }
 
 message SignInResponse {
+  // Not set: they are not signed in yet, and one of the next two says how it goes
+  // on.
   Account account = 1;
+  // Where the browser goes now, away from KataLab: this account signs in on idp's
+  // own page. It does not say that the password was right.
+  string address = 2;
+  // They are somebody at idp, and no account here is connected with that:
+  // GetNewcomer.
+  bool newcomer = 3;
 }
 
 message SignOutRequest {}
@@ -158,15 +213,22 @@ message GetMeRequest {}
 
 message GetMeResponse {
   Account account = 1;
+  // What idp is called while it was not heard for 15 minutes and this account is
+  // connected with it: until it is heard again, admins cannot manage anything.
+  // Empty: all is well.
+  string silent = 2;
 }
 
 message ChangePasswordRequest {
   string current_password = 1;
-  // At least 12 characters.
+  // At least 12 characters. If idp keeps the account, it says what is enough.
   string new_password = 2;
 }
 
-message ChangePasswordResponse {}
+message ChangePasswordResponse {
+  // Set: nothing is changed, this account does it on idp's own page, which is there.
+  string address = 1;
+}
 
 message ListAccountsRequest {}
 
@@ -184,4 +246,167 @@ message CreateAccountRequest {
 message CreateAccountResponse {
   Account account = 1;
   string password = 2;
+}
+
+message BeginLinkRequest {
+  // The account's password. An account without one needs a sign-in of the last 15
+  // minutes instead.
+  string password = 1;
+}
+
+message BeginLinkResponse {
+  string address = 1;
+}
+
+message GetNewcomerRequest {}
+
+// Opening says whether a newcomer may open an account.
+enum Opening {
+  OPENING_UNSPECIFIED = 0;
+  OPENING_ALLOWED = 1;
+  // Their address has an account that is kept here: it is theirs to connect.
+  OPENING_TAKEN = 2;
+  // idp has not confirmed an address.
+  OPENING_NO_ADDRESS = 3;
+  // Registration is switched off.
+  OPENING_CLOSED = 4;
+}
+
+message GetNewcomerResponse {
+  // Empty if idp has not confirmed one.
+  string email = 1;
+  string name = 2;
+  Opening opening = 3;
+}
+
+message JoinAsNewcomerRequest {}
+
+message JoinAsNewcomerResponse {
+  Account account = 1;
+  // The path to go to now.
+  string next = 2;
+}
+
+message LinkNewcomerRequest {
+  // Of the account they have here.
+  string email = 1;
+  string password = 2;
+}
+
+message LinkNewcomerResponse {
+  Account account = 1;
+  string next = 2;
+}
+
+message BeginMoveRequest {
+  // As in BeginLinkRequest.
+  string password = 1;
+}
+
+message BeginMoveResponse {
+  string address = 1;
+}
+
+message BeginTakeBackRequest {}
+
+message BeginTakeBackResponse {
+  string address = 1;
+}
+
+message GetTakeBackRequest {}
+
+message GetTakeBackResponse {
+  string email = 1;
+}
+
+message TakeBackRequest {
+  // At least 12 characters.
+  string new_password = 1;
+}
+
+message TakeBackResponse {}
+
+// LineFrom is who says which idp it is.
+enum LineFrom {
+  LINE_FROM_UNSPECIFIED = 0;
+  // Nobody can: KataLab has no https address that idp could send people back to, or
+  // no secret key to seal the connection with.
+  LINE_FROM_NOWHERE = 1;
+  // An admin, with ConnectWithLine.
+  LINE_FROM_PAGE = 2;
+  // The configuration, with a line.
+  LINE_FROM_ENVIRONMENT = 3;
+  // The configuration, with the settings of a client.
+  LINE_FROM_SETTINGS = 4;
+}
+
+enum ConnectionState {
+  CONNECTION_STATE_UNSPECIFIED = 0;
+  // There is no line.
+  CONNECTION_STATE_OFF = 1;
+  // It is tried again and again. The reason says what hinders it, and is empty while
+  // nothing is known.
+  CONNECTION_STATE_TRYING = 2;
+  CONNECTION_STATE_CONNECTED = 3;
+  // An administrator of idp has to say yes, who needs the code.
+  CONNECTION_STATE_ASKING = 4;
+  // Somebody has to do something: the trouble.
+  CONNECTION_STATE_BROKEN = 5;
+}
+
+// ConnectionTrouble is why there is no connection.
+enum ConnectionTrouble {
+  CONNECTION_TROUBLE_UNSPECIFIED = 0;
+  // The line was used, is too old, or was withdrawn; or it has no pairing key, and
+  // nobody may ask there.
+  CONNECTION_TROUBLE_REFUSED = 1;
+  // KataLab asked, and an administrator of idp said no.
+  CONNECTION_TROUBLE_DECLINED = 2;
+  // The line was made for another address.
+  CONNECTION_TROUBLE_OTHER_HOST = 3;
+  // Somebody else answers in place of idp.
+  CONNECTION_TROUBLE_NOT_IDP = 4;
+  // idp does not take what KataLab says about itself.
+  CONNECTION_TROUBLE_NOT_TAKEN = 5;
+  // idp knows KataLab at another address.
+  CONNECTION_TROUBLE_ELSEWHERE = 6;
+  // idp does not know KataLab any more.
+  CONNECTION_TROUBLE_UNKNOWN = 7;
+}
+
+message Connection {
+  ConnectionState state = 1;
+  // What KataLab is called at idp.
+  string name = 2;
+  // Says at idp that it is this installation and no other.
+  string code = 3;
+  // Where at idp the code is asked for.
+  string link = 4;
+  ConnectionTrouble trouble = 5;
+  // For admins. Parts of it come from outside.
+  string reason = 6;
+}
+
+message GetConnectionRequest {}
+
+message GetConnectionResponse {
+  Connection connection = 1;
+  LineFrom line_from = 2;
+}
+
+message ConnectWithLineRequest {
+  string line = 1;
+  // The admin's own, once more. An account without one needs a sign-in of the last
+  // 15 minutes instead.
+  string password = 2;
+}
+
+message ConnectWithLineResponse {
+  Connection connection = 1;
+}
+
+message TryLineAgainRequest {}
+
+message TryLineAgainResponse {
+  Connection connection = 1;
 }

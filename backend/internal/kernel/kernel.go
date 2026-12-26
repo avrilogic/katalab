@@ -62,6 +62,20 @@ type Actor struct {
 	// Guest is a browser without an account. Its ID is zero as long as it has
 	// done nothing that has to be remembered.
 	Guest bool
+	// Silent is what idp is called if it keeps an eye on them and was not heard for
+	// a quarter of an hour: then nobody knows whether they are still an admin.
+	Silent string
+}
+
+// Manages refuses who may not look after this installation now.
+func (a Actor) Manages() error {
+	switch {
+	case !a.Admin:
+		return Fail(Forbidden, "only an admin can do this")
+	case a.Silent != "":
+		return Fail(Unavailable, "%s has not answered for a while, so nobody knows whether you are still an admin here; this goes on by itself once it is back", a.Silent)
+	}
+	return nil
 }
 
 // Clock returns the current time. The core never calls time.Now itself.

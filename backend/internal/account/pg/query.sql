@@ -1,12 +1,12 @@
 -- name: InsertAccount :exec
-INSERT INTO accounts (id, email, name, password_hash, is_admin, created_at, google_sub)
-VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO accounts (id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
 
--- name: AccountByEmail :one
-SELECT * FROM accounts WHERE email = $1;
+-- name: AccountsByEmail :many
+SELECT * FROM accounts WHERE email = $1 ORDER BY id;
 
--- name: AccountBySession :one
-SELECT a.* FROM accounts a JOIN sessions s ON s.account_id = a.id
+-- name: VisitBySession :one
+SELECT sqlc.embed(a), s.sid, s.created_at AS since FROM accounts a JOIN sessions s ON s.account_id = a.id
 WHERE s.token_hash = @token_hash AND s.expires_at > @now;
 
 -- name: ListAccounts :many
@@ -16,7 +16,13 @@ SELECT * FROM accounts ORDER BY email;
 DELETE FROM sessions WHERE expires_at <= @now;
 
 -- name: InsertSession :exec
-INSERT INTO sessions (token_hash, account_id, created_at, expires_at) VALUES ($1, $2, $3, $4);
+INSERT INTO sessions (token_hash, account_id, created_at, expires_at, sid) VALUES ($1, $2, $3, $4, $5);
+
+-- name: HangSession :exec
+UPDATE sessions SET sid = @sid WHERE token_hash = @token_hash;
+
+-- name: DeleteEndedAccounts :exec
+DELETE FROM accounts WHERE ends_at <= @now;
 
 -- name: DeleteSession :exec
 DELETE FROM sessions WHERE token_hash = $1;
@@ -24,8 +30,25 @@ DELETE FROM sessions WHERE token_hash = $1;
 -- name: SetPasswordHash :exec
 UPDATE accounts SET password_hash = $2 WHERE id = $1;
 
--- name: DeleteOtherSessions :exec
-DELETE FROM sessions WHERE account_id = @account_id AND token_hash <> @keep;
+-- name: DeleteOtherSessions :many
+-- It returns the sessions at idp that nothing hangs on any more.
+DELETE FROM sessions WHERE account_id = @account_id AND token_hash <> @keep RETURNING sid;
+
+-- name: LockAccount :one
+SELECT * FROM accounts WHERE id = $1 FOR UPDATE;
+
+-- name: SetKeeper :exec
+-- Whoever it is, there is no other password then.
+UPDATE accounts SET kept_by = @kept_by, password_hash = @password_hash, idp_issuer = @idp_issuer, idp_sub = @idp_sub WHERE id = @id;
+
+-- name: CallAccount :exec
+UPDATE accounts SET email = @email, name = @name WHERE id = @id;
+
+-- name: LinkedWith :many
+SELECT * FROM accounts WHERE idp_issuer = @issuer::text ORDER BY id;
+
+-- name: CountKeptHere :one
+SELECT count(*) FROM accounts WHERE kept_by = '';
 
 -- name: AccountByGoogle :one
 SELECT * FROM accounts WHERE google_sub = @google_sub::text;
@@ -39,17 +62,14 @@ UPDATE accounts SET google_sub = NULL WHERE id = $1;
 -- name: AccountByIdp :one
 SELECT * FROM accounts WHERE idp_issuer = @idp_issuer::text AND idp_sub = @idp_sub::text;
 
--- name: LinkIdp :exec
-UPDATE accounts SET idp_issuer = @idp_issuer::text, idp_sub = @idp_sub::text WHERE id = @id;
+-- name: LinkIdp :execrows
+UPDATE accounts SET idp_issuer = @idp_issuer::text, idp_sub = @idp_sub::text WHERE id = @id AND idp_sub IS NULL;
 
 -- name: UnlinkIdp :exec
 UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL WHERE id = $1;
 
--- name: DeleteSessionsOf :exec
-DELETE FROM sessions WHERE account_id = $1;
-
 -- name: CountAdmins :one
-SELECT count(*) FROM accounts WHERE is_admin;
+SELECT count(*) FROM accounts WHERE is_admin AND ends_at IS NULL;
 
 -- name: DeleteAccount :exec
 DELETE FROM accounts WHERE id = $1;
@@ -75,3 +95,29 @@ INSERT INTO guests (id, token_hash, seen_at) VALUES ($1, $2, $3);
 
 -- name: GuestByToken :one
 UPDATE guests SET seen_at = @now WHERE token_hash = @token_hash AND seen_at > @before RETURNING id;
+
+-- name: DeleteExpiredWays :exec
+DELETE FROM idp_ways WHERE expires_at <= @now;
+
+-- name: InsertWay :exec
+INSERT INTO idp_ways (token_hash, wish, account_id, session_hash, next, trip, person, expires_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+
+-- name: WayByToken :one
+SELECT * FROM idp_ways WHERE token_hash = @token_hash AND expires_at > @now;
+
+-- name: TakeWay :one
+-- Of two at the same time one gets the row.
+DELETE FROM idp_ways WHERE token_hash = @token_hash AND expires_at > @now RETURNING *;
+
+-- name: IdpState :one
+SELECT value FROM idp_state WHERE name = $1;
+
+-- name: LockIdpState :one
+SELECT value FROM idp_state WHERE name = $1 FOR UPDATE;
+
+-- name: InsertIdpState :execrows
+INSERT INTO idp_state (name, value) VALUES ($1, $2) ON CONFLICT DO NOTHING;
+
+-- name: UpdateIdpState :exec
+UPDATE idp_state SET value = $2 WHERE name = $1;

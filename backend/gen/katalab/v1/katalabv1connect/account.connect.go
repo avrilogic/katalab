@@ -64,6 +64,34 @@ const (
 	// AccountServiceCreateAccountProcedure is the procedure name of the AccountService's CreateAccount
 	// RPC.
 	AccountServiceCreateAccountProcedure = "/katalab.v1.AccountService/CreateAccount"
+	// AccountServiceBeginLinkProcedure is the procedure name of the AccountService's BeginLink RPC.
+	AccountServiceBeginLinkProcedure = "/katalab.v1.AccountService/BeginLink"
+	// AccountServiceGetNewcomerProcedure is the procedure name of the AccountService's GetNewcomer RPC.
+	AccountServiceGetNewcomerProcedure = "/katalab.v1.AccountService/GetNewcomer"
+	// AccountServiceJoinAsNewcomerProcedure is the procedure name of the AccountService's
+	// JoinAsNewcomer RPC.
+	AccountServiceJoinAsNewcomerProcedure = "/katalab.v1.AccountService/JoinAsNewcomer"
+	// AccountServiceLinkNewcomerProcedure is the procedure name of the AccountService's LinkNewcomer
+	// RPC.
+	AccountServiceLinkNewcomerProcedure = "/katalab.v1.AccountService/LinkNewcomer"
+	// AccountServiceBeginMoveProcedure is the procedure name of the AccountService's BeginMove RPC.
+	AccountServiceBeginMoveProcedure = "/katalab.v1.AccountService/BeginMove"
+	// AccountServiceBeginTakeBackProcedure is the procedure name of the AccountService's BeginTakeBack
+	// RPC.
+	AccountServiceBeginTakeBackProcedure = "/katalab.v1.AccountService/BeginTakeBack"
+	// AccountServiceGetTakeBackProcedure is the procedure name of the AccountService's GetTakeBack RPC.
+	AccountServiceGetTakeBackProcedure = "/katalab.v1.AccountService/GetTakeBack"
+	// AccountServiceTakeBackProcedure is the procedure name of the AccountService's TakeBack RPC.
+	AccountServiceTakeBackProcedure = "/katalab.v1.AccountService/TakeBack"
+	// AccountServiceGetConnectionProcedure is the procedure name of the AccountService's GetConnection
+	// RPC.
+	AccountServiceGetConnectionProcedure = "/katalab.v1.AccountService/GetConnection"
+	// AccountServiceConnectWithLineProcedure is the procedure name of the AccountService's
+	// ConnectWithLine RPC.
+	AccountServiceConnectWithLineProcedure = "/katalab.v1.AccountService/ConnectWithLine"
+	// AccountServiceTryLineAgainProcedure is the procedure name of the AccountService's TryLineAgain
+	// RPC.
+	AccountServiceTryLineAgainProcedure = "/katalab.v1.AccountService/TryLineAgain"
 )
 
 var (
@@ -172,12 +200,90 @@ var (
 			Procedure:  AccountServiceCreateAccountProcedure,
 		}
 	})
+	accountServiceBeginLinkSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("BeginLink"),
+			Procedure:  AccountServiceBeginLinkProcedure,
+		}
+	})
+	accountServiceGetNewcomerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetNewcomer"),
+			Procedure:  AccountServiceGetNewcomerProcedure,
+		}
+	})
+	accountServiceJoinAsNewcomerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("JoinAsNewcomer"),
+			Procedure:  AccountServiceJoinAsNewcomerProcedure,
+		}
+	})
+	accountServiceLinkNewcomerSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("LinkNewcomer"),
+			Procedure:  AccountServiceLinkNewcomerProcedure,
+		}
+	})
+	accountServiceBeginMoveSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("BeginMove"),
+			Procedure:  AccountServiceBeginMoveProcedure,
+		}
+	})
+	accountServiceBeginTakeBackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("BeginTakeBack"),
+			Procedure:  AccountServiceBeginTakeBackProcedure,
+		}
+	})
+	accountServiceGetTakeBackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetTakeBack"),
+			Procedure:  AccountServiceGetTakeBackProcedure,
+		}
+	})
+	accountServiceTakeBackSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("TakeBack"),
+			Procedure:  AccountServiceTakeBackProcedure,
+		}
+	})
+	accountServiceGetConnectionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("GetConnection"),
+			Procedure:  AccountServiceGetConnectionProcedure,
+		}
+	})
+	accountServiceConnectWithLineSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("ConnectWithLine"),
+			Procedure:  AccountServiceConnectWithLineProcedure,
+		}
+	})
+	accountServiceTryLineAgainSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("TryLineAgain"),
+			Procedure:  AccountServiceTryLineAgainProcedure,
+		}
+	})
 )
 
 // AccountServiceClient is a client for the katalab.v1.AccountService service.
 type AccountServiceClient interface {
-	// SignIn checks e-mail and password and sets the session cookie. This and
-	// the next six calls work without a session.
+	// SignIn checks e-mail and password and sets the session cookie. If the account
+	// is not kept here, idp is asked. This and the next seven calls work without a
+	// session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
 	// Register sends a mail with a link to /confirm. The answer does not tell
 	// whether the address has an account already.
@@ -199,11 +305,13 @@ type AccountServiceClient interface {
 	// DisconnectGoogle undoes a connection with the link /google/undo of the
 	// mail about it, and ends every session. `not_found`: too old or used.
 	DisconnectGoogle(context.Context, *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error)
-	// SignOut ends the session of this browser.
+	// SignOut ends the session of this browser. It needs none: whoever cannot go on
+	// for the moment can always leave.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// ChangePassword sets a new password and ends all other sessions.
+	// ChangePassword sets a new password, here or at idp, whoever keeps the account,
+	// and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 	// ConfirmIdp connects the account with one at the operator's identity
 	// provider: with the code of the mail, in the browser that began at
@@ -221,6 +329,37 @@ type AccountServiceClient interface {
 	// CreateAccount adds an account and returns its first password, which is
 	// shown once. Admins only.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// BeginLink connects the account with one at idp. `failed_precondition`: it is
+	// connected already, or there is no idp.
+	BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error)
+	// GetNewcomer says who came back from idp and is connected with no account here.
+	// It and the next two need no session.
+	GetNewcomer(context.Context, *v1.GetNewcomerRequest) (*v1.GetNewcomerResponse, error)
+	// JoinAsNewcomer opens an account for them, which idp keeps, and signs it in.
+	JoinAsNewcomer(context.Context, *v1.JoinAsNewcomerRequest) (*v1.JoinAsNewcomerResponse, error)
+	// LinkNewcomer connects them with the account they have here and signs it in.
+	LinkNewcomer(context.Context, *v1.LinkNewcomerRequest) (*v1.LinkNewcomerResponse, error)
+	// BeginMove starts to let idp keep the account: name, address and password. The
+	// account and all that belongs to it stay.
+	BeginMove(context.Context, *v1.BeginMoveRequest) (*v1.BeginMoveResponse, error)
+	// BeginTakeBack starts to keep it here again. They sign in at idp once more and
+	// come back to /account/take-back.
+	BeginTakeBack(context.Context, *v1.BeginTakeBackRequest) (*v1.BeginTakeBackResponse, error)
+	// GetTakeBack says whose account it is, once they are back from there.
+	GetTakeBack(context.Context, *v1.GetTakeBackRequest) (*v1.GetTakeBackResponse, error)
+	// TakeBack ends that: with a password for KataLab alone. Until then idp keeps the
+	// account.
+	TakeBack(context.Context, *v1.TakeBackRequest) (*v1.TakeBackResponse, error)
+	// GetConnection says how KataLab is connected with idp. This and the next two are
+	// for admins only.
+	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
+	// ConnectWithLine connects it by a line that idp made, also anew; an older
+	// connection goes on until the new one stands. It returns how the first try
+	// ended. Not if the configuration says which idp it is.
+	ConnectWithLine(context.Context, *v1.ConnectWithLineRequest) (*v1.ConnectWithLineResponse, error)
+	// TryLineAgain tries the line of the configuration once more, e.g. after an
+	// administrator of idp said no.
+	TryLineAgain(context.Context, *v1.TryLineAgainRequest) (*v1.TryLineAgainResponse, error)
 }
 
 // NewAccountServiceClient constructs a client for the katalab.v1.AccountService service. Multiple
@@ -231,8 +370,9 @@ func NewAccountServiceClient(client *connect.Client) AccountServiceClient {
 
 // AccountServiceHandler is an implementation of the katalab.v1.AccountService service.
 type AccountServiceHandler interface {
-	// SignIn checks e-mail and password and sets the session cookie. This and
-	// the next six calls work without a session.
+	// SignIn checks e-mail and password and sets the session cookie. If the account
+	// is not kept here, idp is asked. This and the next seven calls work without a
+	// session.
 	SignIn(context.Context, *v1.SignInRequest) (*v1.SignInResponse, error)
 	// Register sends a mail with a link to /confirm. The answer does not tell
 	// whether the address has an account already.
@@ -254,11 +394,13 @@ type AccountServiceHandler interface {
 	// DisconnectGoogle undoes a connection with the link /google/undo of the
 	// mail about it, and ends every session. `not_found`: too old or used.
 	DisconnectGoogle(context.Context, *v1.DisconnectGoogleRequest) (*v1.DisconnectGoogleResponse, error)
-	// SignOut ends the session of this browser.
+	// SignOut ends the session of this browser. It needs none: whoever cannot go on
+	// for the moment can always leave.
 	SignOut(context.Context, *v1.SignOutRequest) (*v1.SignOutResponse, error)
 	// GetMe returns the signed-in account.
 	GetMe(context.Context, *v1.GetMeRequest) (*v1.GetMeResponse, error)
-	// ChangePassword sets a new password and ends all other sessions.
+	// ChangePassword sets a new password, here or at idp, whoever keeps the account,
+	// and ends all other sessions.
 	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 	// ConfirmIdp connects the account with one at the operator's identity
 	// provider: with the code of the mail, in the browser that began at
@@ -276,6 +418,37 @@ type AccountServiceHandler interface {
 	// CreateAccount adds an account and returns its first password, which is
 	// shown once. Admins only.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// BeginLink connects the account with one at idp. `failed_precondition`: it is
+	// connected already, or there is no idp.
+	BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error)
+	// GetNewcomer says who came back from idp and is connected with no account here.
+	// It and the next two need no session.
+	GetNewcomer(context.Context, *v1.GetNewcomerRequest) (*v1.GetNewcomerResponse, error)
+	// JoinAsNewcomer opens an account for them, which idp keeps, and signs it in.
+	JoinAsNewcomer(context.Context, *v1.JoinAsNewcomerRequest) (*v1.JoinAsNewcomerResponse, error)
+	// LinkNewcomer connects them with the account they have here and signs it in.
+	LinkNewcomer(context.Context, *v1.LinkNewcomerRequest) (*v1.LinkNewcomerResponse, error)
+	// BeginMove starts to let idp keep the account: name, address and password. The
+	// account and all that belongs to it stay.
+	BeginMove(context.Context, *v1.BeginMoveRequest) (*v1.BeginMoveResponse, error)
+	// BeginTakeBack starts to keep it here again. They sign in at idp once more and
+	// come back to /account/take-back.
+	BeginTakeBack(context.Context, *v1.BeginTakeBackRequest) (*v1.BeginTakeBackResponse, error)
+	// GetTakeBack says whose account it is, once they are back from there.
+	GetTakeBack(context.Context, *v1.GetTakeBackRequest) (*v1.GetTakeBackResponse, error)
+	// TakeBack ends that: with a password for KataLab alone. Until then idp keeps the
+	// account.
+	TakeBack(context.Context, *v1.TakeBackRequest) (*v1.TakeBackResponse, error)
+	// GetConnection says how KataLab is connected with idp. This and the next two are
+	// for admins only.
+	GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error)
+	// ConnectWithLine connects it by a line that idp made, also anew; an older
+	// connection goes on until the new one stands. It returns how the first try
+	// ended. Not if the configuration says which idp it is.
+	ConnectWithLine(context.Context, *v1.ConnectWithLineRequest) (*v1.ConnectWithLineResponse, error)
+	// TryLineAgain tries the line of the configuration once more, e.g. after an
+	// administrator of idp said no.
+	TryLineAgain(context.Context, *v1.TryLineAgainRequest) (*v1.TryLineAgainResponse, error)
 }
 
 // RegisterAccountServiceHandler registers svc as the katalab.v1.AccountService implementation on
@@ -298,6 +471,17 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceDeleteAccountSpec(), Handler: adapter.deleteAccount},
 		connect.Method{Spec: accountServiceListAccountsSpec(), Handler: adapter.listAccounts},
 		connect.Method{Spec: accountServiceCreateAccountSpec(), Handler: adapter.createAccount},
+		connect.Method{Spec: accountServiceBeginLinkSpec(), Handler: adapter.beginLink},
+		connect.Method{Spec: accountServiceGetNewcomerSpec(), Handler: adapter.getNewcomer},
+		connect.Method{Spec: accountServiceJoinAsNewcomerSpec(), Handler: adapter.joinAsNewcomer},
+		connect.Method{Spec: accountServiceLinkNewcomerSpec(), Handler: adapter.linkNewcomer},
+		connect.Method{Spec: accountServiceBeginMoveSpec(), Handler: adapter.beginMove},
+		connect.Method{Spec: accountServiceBeginTakeBackSpec(), Handler: adapter.beginTakeBack},
+		connect.Method{Spec: accountServiceGetTakeBackSpec(), Handler: adapter.getTakeBack},
+		connect.Method{Spec: accountServiceTakeBackSpec(), Handler: adapter.takeBack},
+		connect.Method{Spec: accountServiceGetConnectionSpec(), Handler: adapter.getConnection},
+		connect.Method{Spec: accountServiceConnectWithLineSpec(), Handler: adapter.connectWithLine},
+		connect.Method{Spec: accountServiceTryLineAgainSpec(), Handler: adapter.tryLineAgain},
 	)
 }
 
@@ -362,6 +546,50 @@ func (UnimplementedAccountServiceHandler) ListAccounts(context.Context, *v1.List
 
 func (UnimplementedAccountServiceHandler) CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.CreateAccount is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.BeginLink is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) GetNewcomer(context.Context, *v1.GetNewcomerRequest) (*v1.GetNewcomerResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.GetNewcomer is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) JoinAsNewcomer(context.Context, *v1.JoinAsNewcomerRequest) (*v1.JoinAsNewcomerResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.JoinAsNewcomer is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) LinkNewcomer(context.Context, *v1.LinkNewcomerRequest) (*v1.LinkNewcomerResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.LinkNewcomer is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) BeginMove(context.Context, *v1.BeginMoveRequest) (*v1.BeginMoveResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.BeginMove is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) BeginTakeBack(context.Context, *v1.BeginTakeBackRequest) (*v1.BeginTakeBackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.BeginTakeBack is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) GetTakeBack(context.Context, *v1.GetTakeBackRequest) (*v1.GetTakeBackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.GetTakeBack is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) TakeBack(context.Context, *v1.TakeBackRequest) (*v1.TakeBackResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.TakeBack is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) GetConnection(context.Context, *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.GetConnection is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) ConnectWithLine(context.Context, *v1.ConnectWithLineRequest) (*v1.ConnectWithLineResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.ConnectWithLine is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) TryLineAgain(context.Context, *v1.TryLineAgainRequest) (*v1.TryLineAgainResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.TryLineAgain is not implemented")
 }
 
 type accountServiceClient struct {
@@ -483,6 +711,94 @@ func (c *accountServiceClient) ListAccounts(ctx context.Context, req *v1.ListAcc
 func (c *accountServiceClient) CreateAccount(ctx context.Context, req *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error) {
 	var res v1.CreateAccountResponse
 	if err := c.client.CallUnary(ctx, accountServiceCreateAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) BeginLink(ctx context.Context, req *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error) {
+	var res v1.BeginLinkResponse
+	if err := c.client.CallUnary(ctx, accountServiceBeginLinkSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetNewcomer(ctx context.Context, req *v1.GetNewcomerRequest) (*v1.GetNewcomerResponse, error) {
+	var res v1.GetNewcomerResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetNewcomerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) JoinAsNewcomer(ctx context.Context, req *v1.JoinAsNewcomerRequest) (*v1.JoinAsNewcomerResponse, error) {
+	var res v1.JoinAsNewcomerResponse
+	if err := c.client.CallUnary(ctx, accountServiceJoinAsNewcomerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) LinkNewcomer(ctx context.Context, req *v1.LinkNewcomerRequest) (*v1.LinkNewcomerResponse, error) {
+	var res v1.LinkNewcomerResponse
+	if err := c.client.CallUnary(ctx, accountServiceLinkNewcomerSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) BeginMove(ctx context.Context, req *v1.BeginMoveRequest) (*v1.BeginMoveResponse, error) {
+	var res v1.BeginMoveResponse
+	if err := c.client.CallUnary(ctx, accountServiceBeginMoveSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) BeginTakeBack(ctx context.Context, req *v1.BeginTakeBackRequest) (*v1.BeginTakeBackResponse, error) {
+	var res v1.BeginTakeBackResponse
+	if err := c.client.CallUnary(ctx, accountServiceBeginTakeBackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetTakeBack(ctx context.Context, req *v1.GetTakeBackRequest) (*v1.GetTakeBackResponse, error) {
+	var res v1.GetTakeBackResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetTakeBackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) TakeBack(ctx context.Context, req *v1.TakeBackRequest) (*v1.TakeBackResponse, error) {
+	var res v1.TakeBackResponse
+	if err := c.client.CallUnary(ctx, accountServiceTakeBackSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) GetConnection(ctx context.Context, req *v1.GetConnectionRequest) (*v1.GetConnectionResponse, error) {
+	var res v1.GetConnectionResponse
+	if err := c.client.CallUnary(ctx, accountServiceGetConnectionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) ConnectWithLine(ctx context.Context, req *v1.ConnectWithLineRequest) (*v1.ConnectWithLineResponse, error) {
+	var res v1.ConnectWithLineResponse
+	if err := c.client.CallUnary(ctx, accountServiceConnectWithLineSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) TryLineAgain(ctx context.Context, req *v1.TryLineAgainRequest) (*v1.TryLineAgainResponse, error) {
+	var res v1.TryLineAgainResponse
+	if err := c.client.CallUnary(ctx, accountServiceTryLineAgainSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -664,6 +980,138 @@ func (h accountServiceHandler) createAccount(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.CreateAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) beginLink(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BeginLinkRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BeginLink(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getNewcomer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetNewcomerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetNewcomer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) joinAsNewcomer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.JoinAsNewcomerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.JoinAsNewcomer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) linkNewcomer(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LinkNewcomerRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.LinkNewcomer(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) beginMove(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BeginMoveRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BeginMove(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) beginTakeBack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BeginTakeBackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BeginTakeBack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getTakeBack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetTakeBackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetTakeBack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) takeBack(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TakeBackRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TakeBack(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) getConnection(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetConnectionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetConnection(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) connectWithLine(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConnectWithLineRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConnectWithLine(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) tryLineAgain(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.TryLineAgainRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.TryLineAgain(ctx, &req)
 	if err != nil {
 		return err
 	}

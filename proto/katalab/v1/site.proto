@@ -28,4 +28,7 @@ message GetSiteResponse {
   // Name of the operator's identity provider to sign in with; empty without
   // one.
   string idp = 9;
+  // It is idp, connected by a line: it can keep accounts, and this is its own page.
+  // Empty for a client that is configured by hand.
+  string idp_address = 10;
 }

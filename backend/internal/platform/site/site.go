@@ -16,6 +16,9 @@ type Handler struct {
 	Site *pb.GetSiteResponse
 	// Tutor reports whether there is one to ask.
 	Tutor func(context.Context) (bool, error)
+	// Idp says what the operator's identity provider is called, and where it is if it
+	// can keep accounts. An admin can connect one while the service runs.
+	Idp func() (label, address string)
 }
 
 // GetSite implements katalabv1connect.SiteServiceHandler.
@@ -25,8 +28,9 @@ func (h Handler) GetSite(ctx context.Context, _ *pb.GetSiteRequest) (*pb.GetSite
 		return nil, err
 	}
 	s := h.Site
+	idp, address := h.Idp()
 	return &pb.GetSiteResponse{
-		Guests: s.Guests, Registration: s.Registration, Google: s.Google, Mail: s.Mail, Imprint: s.Imprint, Privacy: s.Privacy, Reports: s.Reports, Idp: s.Idp, Tutor: tutor,
+		Guests: s.Guests, Registration: s.Registration, Google: s.Google, Mail: s.Mail, Imprint: s.Imprint, Privacy: s.Privacy, Reports: s.Reports, Idp: idp, IdpAddress: address, Tutor: tutor,
 	}, nil
 }
 

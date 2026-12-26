@@ -19,8 +19,12 @@ func TestAddress(t *testing.T) {
 		if c.forwarded != "" {
 			f = []string{c.forwarded}
 		}
-		if got := address(c.peer, f, c.trust); got != c.want {
+		if got := household(address(c.peer, f, c.trust)); got != c.want {
 			t.Errorf("%+v: %s", c, got)
 		}
+	}
+	// idp counts for itself, and wants the whole one.
+	if got := address("[2001:db8:1:2:3:4:5:6]:1234", nil, false); got != "2001:db8:1:2:3:4:5:6" {
+		t.Error(got)
 	}
 }

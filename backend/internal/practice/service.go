@@ -293,16 +293,16 @@ func (s *Service) Reviewed(ctx context.Context, actor kernel.Actor, exercise, re
 
 // Intervals returns the review intervals, for admins.
 func (s *Service) Intervals(ctx context.Context, actor kernel.Actor) ([]int, error) {
-	if !actor.Admin {
-		return nil, kernel.Fail(kernel.Forbidden, "only admins see the settings of practice")
+	if err := actor.Manages(); err != nil {
+		return nil, err
 	}
 	return s.Store.Intervals(ctx)
 }
 
 // SaveIntervals changes the review intervals.
 func (s *Service) SaveIntervals(ctx context.Context, actor kernel.Actor, list []int) error {
-	if !actor.Admin {
-		return kernel.Fail(kernel.Forbidden, "only admins change the settings of practice")
+	if err := actor.Manages(); err != nil {
+		return err
 	}
 	if err := CheckIntervals(list); err != nil {
 		return err

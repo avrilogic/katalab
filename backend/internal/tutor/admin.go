@@ -11,8 +11,8 @@ import (
 
 // admin refuses everybody else, and everybody if there is no secret key.
 func (s *Service) admin(actor kernel.Actor) error {
-	if !actor.Admin {
-		return kernel.Fail(kernel.Forbidden, "only an admin can do this")
+	if err := actor.Manages(); err != nil {
+		return err
 	}
 	if s.Sealer == nil {
 		return errNone

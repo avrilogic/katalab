@@ -37,11 +37,29 @@ func restore(r Account) account.Account {
 	if r.IdpIssuer != nil && r.IdpSub != nil {
 		idp = account.Subject{Issuer: *r.IdpIssuer, Sub: *r.IdpSub}
 	}
-	return account.Account{
+	a := account.Account{
 		GoogleSub: google,
 		Idp:       idp,
+		KeptBy:    r.KeptBy,
 		ID:        r.ID, Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash, Admin: r.IsAdmin, CreatedAt: r.CreatedAt,
 	}
+	if r.EndsAt != nil {
+		a.EndsAt = *r.EndsAt
+	}
+	return a
+}
+
+func restoreAll(rows []Account, err error) ([]account.Account, error) {
+	list := make([]account.Account, len(rows))
+	for i, r := range rows {
+		list[i] = restore(r)
+	}
+	return list, err
+}
+
+func unique(err error) bool {
+	pe := (*pgconn.PgError)(nil)
+	return errors.As(err, &pe) && pe.Code == "23505" // unique_violation
 }
 
 func found(r Account, err error) (account.Account, error) {
@@ -51,51 +69,67 @@ func found(r Account, err error) (account.Account, error) {
 	return restore(r), err
 }
 
-// Insert adds an account.
-func (s Store) Insert(ctx context.Context, a account.Account) error {
-	var google *string
-	if a.GoogleSub != "" {
-		google = &a.GoogleSub
+func orNull(s string) *string {
+	if s == "" {
+		return nil
 	}
-	err := s.q.InsertAccount(ctx, InsertAccountParams{
-		GoogleSub: google,
-		ID:        a.ID, Email: a.Email, Name: a.Name, PasswordHash: a.PasswordHash, IsAdmin: a.Admin, CreatedAt: a.CreatedAt,
-	})
-	if pe := (*pgconn.PgError)(nil); errors.As(err, &pe) && pe.Code == "23505" { // unique_violation
+	return &s
+}
+
+func (q *Queries) insert(ctx context.Context, a account.Account) error {
+	if err := q.DeleteEndedAccounts(ctx, &a.CreatedAt); err != nil {
+		return err
+	}
+	p := InsertAccountParams{
+		GoogleSub: orNull(a.GoogleSub), IdpIssuer: orNull(a.Idp.Issuer), IdpSub: orNull(a.Idp.Sub), KeptBy: a.KeptBy,
+		ID: a.ID, Email: a.Email, Name: a.Name, PasswordHash: a.PasswordHash, IsAdmin: a.Admin, CreatedAt: a.CreatedAt,
+	}
+	if !a.EndsAt.IsZero() {
+		p.EndsAt = &a.EndsAt
+	}
+	err := q.InsertAccount(ctx, p)
+	if unique(err) {
 		return kernel.Fail(kernel.Exists, "there is already an account for %s", a.Email)
 	}
 	return err
 }
 
-// ByEmail finds an account by its (lower-case) e-mail address.
-func (s Store) ByEmail(ctx context.Context, email string) (account.Account, error) {
-	return found(s.q.AccountByEmail(ctx, email))
+// Insert adds an account.
+func (s Store) Insert(ctx context.Context, a account.Account) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error { return s.q.WithTx(tx).insert(ctx, a) })
 }
 
-// BySession finds the account of a running session.
-func (s Store) BySession(ctx context.Context, tokenHash []byte, now time.Time) (account.Account, error) {
-	return found(s.q.AccountBySession(ctx, AccountBySessionParams{TokenHash: tokenHash, Now: now}))
+// ByEmail finds the accounts with a (lower-case) e-mail address.
+func (s Store) ByEmail(ctx context.Context, email string) ([]account.Account, error) {
+	return restoreAll(s.q.AccountsByEmail(ctx, email))
+}
+
+// BySession finds a running session.
+func (s Store) BySession(ctx context.Context, tokenHash []byte, now time.Time) (account.Visit, error) {
+	r, err := s.q.VisitBySession(ctx, VisitBySessionParams{TokenHash: tokenHash, Now: now})
+	a, err := found(r.Account, err)
+	return account.Visit{Account: a, Sid: r.Sid, Since: r.Since}, err
 }
 
 // List returns every account by e-mail.
 func (s Store) List(ctx context.Context) ([]account.Account, error) {
-	rows, err := s.q.ListAccounts(ctx)
-	list := make([]account.Account, len(rows))
-	for i, r := range rows {
-		list[i] = restore(r)
-	}
-	return list, err
+	return restoreAll(s.q.ListAccounts(ctx))
 }
 
-// StartSession stores a session and forgets expired ones.
+func (q *Queries) startSession(ctx context.Context, v account.Session) error {
+	if err := q.DeleteExpiredSessions(ctx, v.CreatedAt); err != nil {
+		return err
+	}
+	if err := q.DeleteEndedAccounts(ctx, &v.CreatedAt); err != nil {
+		return err
+	}
+	return q.InsertSession(ctx, InsertSessionParams(v))
+}
+
+// StartSession stores a session and forgets expired ones, and accounts that have
+// ended.
 func (s Store) StartSession(ctx context.Context, v account.Session) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		q := s.q.WithTx(tx)
-		if err := q.DeleteExpiredSessions(ctx, v.CreatedAt); err != nil {
-			return err
-		}
-		return q.InsertSession(ctx, InsertSessionParams(v))
-	})
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error { return s.q.WithTx(tx).startSession(ctx, v) })
 }
 
 // EndSession forgets a session.
@@ -103,14 +137,27 @@ func (s Store) EndSession(ctx context.Context, tokenHash []byte) error {
 	return s.q.DeleteSession(ctx, tokenHash)
 }
 
-// SetPassword stores a hash and ends the other sessions.
-func (s Store) SetPassword(ctx context.Context, id uuid.UUID, hash string, keep []byte) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+// ending runs f and ends the sessions of an account except keep, all or nothing. It
+// returns those at idp that they hung on.
+func (s Store) ending(ctx context.Context, id uuid.UUID, keep []byte, f func(*Queries) error) (ended []string, err error) {
+	if keep == nil {
+		keep = []byte{} // NULL is different from nothing
+	}
+	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
-		if err := q.SetPasswordHash(ctx, SetPasswordHashParams{ID: id, PasswordHash: hash}); err != nil {
+		if err := f(q); err != nil {
 			return err
 		}
-		return q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: id, Keep: keep})
+		ended, err = q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: id, Keep: keep})
+		return err
+	})
+	return ended, err
+}
+
+// SetPassword stores a hash and ends the other sessions.
+func (s Store) SetPassword(ctx context.Context, id uuid.UUID, hash string, keep []byte) ([]string, error) {
+	return s.ending(ctx, id, keep, func(q *Queries) error {
+		return q.SetPasswordHash(ctx, SetPasswordHashParams{ID: id, PasswordHash: hash})
 	})
 }
 
@@ -125,14 +172,8 @@ func (s Store) LinkGoogle(ctx context.Context, id uuid.UUID, sub string) error {
 }
 
 // UnlinkGoogle forgets the Google identity of an account and ends its sessions.
-func (s Store) UnlinkGoogle(ctx context.Context, id uuid.UUID) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
-		q := s.q.WithTx(tx)
-		if err := q.UnlinkGoogle(ctx, id); err != nil {
-			return err
-		}
-		return q.DeleteSessionsOf(ctx, id)
-	})
+func (s Store) UnlinkGoogle(ctx context.Context, id uuid.UUID) ([]string, error) {
+	return s.ending(ctx, id, nil, func(q *Queries) error { return q.UnlinkGoogle(ctx, id) })
 }
 
 // ByIdp finds the account of a person at the identity provider.
@@ -140,37 +181,51 @@ func (s Store) ByIdp(ctx context.Context, who account.Subject) (account.Account,
 	return found(s.q.AccountByIdp(ctx, AccountByIdpParams{IdpIssuer: who.Issuer, IdpSub: who.Sub}))
 }
 
-// LinkIdp lets a person at the identity provider sign in to an account.
-func (s Store) LinkIdp(ctx context.Context, id uuid.UUID, who account.Subject) error {
-	return s.q.LinkIdp(ctx, LinkIdpParams{ID: id, IdpIssuer: who.Issuer, IdpSub: who.Sub})
-}
-
-// UnlinkIdp forgets the identity of an account and ends its other sessions.
-func (s Store) UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) error {
+// LinkIdp lets a person at the identity provider sign in to an account, and starts a
+// session, if there is one.
+func (s Store) LinkIdp(ctx context.Context, id uuid.UUID, who account.Subject, v *account.Session) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
-		if err := q.UnlinkIdp(ctx, id); err != nil {
+		n, err := q.LinkIdp(ctx, LinkIdpParams{ID: id, IdpIssuer: who.Issuer, IdpSub: who.Sub})
+		if unique(err) || err == nil && n == 0 {
+			return kernel.Fail(kernel.Exists, "one of the two is connected already")
+		}
+		if err != nil || v == nil {
 			return err
 		}
-		return q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: id, Keep: keep})
+		return q.startSession(ctx, *v)
 	})
 }
 
-// Admins is the number of admins.
+// UnlinkIdp forgets the identity of an account and ends its other sessions.
+func (s Store) UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) ([]string, error) {
+	return s.ending(ctx, id, keep, func(q *Queries) error {
+		if err := q.UnlinkIdp(ctx, id); err != nil {
+			return err
+		}
+		return q.HangSession(ctx, HangSessionParams{TokenHash: keep})
+	})
+}
+
+// Admins is the number of admins whose account does not end by itself.
 func (s Store) Admins(ctx context.Context) (int, error) {
 	n, err := s.q.CountAdmins(ctx)
 	return int(n), err
 }
 
 // Delete removes an account with everything that belongs to it.
-func (s Store) Delete(ctx context.Context, a account.Account) error {
-	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+func (s Store) Delete(ctx context.Context, a account.Account) (ended []string, err error) {
+	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		if err := q.DeleteLinksOf(ctx, a.Email); err != nil {
 			return err
 		}
-		return q.DeleteAccount(ctx, a.ID) // sessions and works go along
+		if ended, err = q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: a.ID, Keep: []byte{}}); err != nil {
+			return err
+		}
+		return q.DeleteAccount(ctx, a.ID) // works go along
 	})
+	return ended, err
 }
 
 // PutLink stores what a link stands for and forgets expired ones.

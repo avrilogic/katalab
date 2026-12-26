@@ -2,8 +2,8 @@
 // @generated from file katalab/v1/account.proto (package katalab.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file katalab/v1/account.proto.
  */
 export const file_katalab_v1_account: GenFile = /*@__PURE__*/
-  fileDesc("ChhrYXRhbGFiL3YxL2FjY291bnQucHJvdG8SCmthdGFsYWIudjEirwEKB0FjY291bnQSCgoCaWQYASABKAkSDQoFZW1haWwYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghpc19hZG1pbhgEIAEoCBIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxoYXNfcGFzc3dvcmQYBiABKAgSEgoKaGFzX2dvb2dsZRgHIAEoCBIPCgdoYXNfaWRwGAggASgIIkAKD1JlZ2lzdGVyUmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWVtYWlsGAIgASgJEhAKCHBhc3N3b3JkGAMgASgJIhIKEFJlZ2lzdGVyUmVzcG9uc2UiKwoaQ29uZmlybVJlZ2lzdHJhdGlvblJlcXVlc3QSDQoFdG9rZW4YASABKAkiQwobQ29uZmlybVJlZ2lzdHJhdGlvblJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiJwoWUmVxdWVzdFBhc3N3b3JkUmVxdWVzdBINCgVlbWFpbBgBIAEoCSIZChdSZXF1ZXN0UGFzc3dvcmRSZXNwb25zZSI7ChRSZXNldFBhc3N3b3JkUmVxdWVzdBINCgV0b2tlbhgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkiPQoVUmVzZXRQYXNzd29yZFJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiJAoUQ29uZmlybUdvb2dsZVJlcXVlc3QSDAoEY29kZRgBIAEoCSI9ChVDb25maXJtR29vZ2xlUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCIoChdEaXNjb25uZWN0R29vZ2xlUmVxdWVzdBINCgV0b2tlbhgBIAEoCSIaChhEaXNjb25uZWN0R29vZ2xlUmVzcG9uc2UiIQoRQ29uZmlybUlkcFJlcXVlc3QSDAoEY29kZRgBIAEoCSI6ChJDb25maXJtSWRwUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCIWChREaXNjb25uZWN0SWRwUmVxdWVzdCI9ChVEaXNjb25uZWN0SWRwUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCI3ChREZWxldGVBY2NvdW50UmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIXChVEZWxldGVBY2NvdW50UmVzcG9uc2UiMAoNU2lnbkluUmVxdWVzdBINCgVlbWFpbBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSI2Cg5TaWduSW5SZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IhAKDlNpZ25PdXRSZXF1ZXN0IhEKD1NpZ25PdXRSZXNwb25zZSIOCgxHZXRNZVJlcXVlc3QiNQoNR2V0TWVSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IkcKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIYChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSIYChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlIhUKE0xpc3RBY2NvdW50c1JlcXVlc3QiPQoUTGlzdEFjY291bnRzUmVzcG9uc2USJQoIYWNjb3VudHMYASADKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiRQoUQ3JlYXRlQWNjb3VudFJlcXVlc3QSDQoFZW1haWwYASABKAkSDAoEbmFtZRgCIAEoCRIQCghpc19hZG1pbhgDIAEoCCJPChVDcmVhdGVBY2NvdW50UmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudBIQCghwYXNzd29yZBgCIAEoCTLkCQoOQWNjb3VudFNlcnZpY2USPwoGU2lnbkluEhkua2F0YWxhYi52MS5TaWduSW5SZXF1ZXN0Ghoua2F0YWxhYi52MS5TaWduSW5SZXNwb25zZRJFCghSZWdpc3RlchIbLmthdGFsYWIudjEuUmVnaXN0ZXJSZXF1ZXN0Ghwua2F0YWxhYi52MS5SZWdpc3RlclJlc3BvbnNlEmYKE0NvbmZpcm1SZWdpc3RyYXRpb24SJi5rYXRhbGFiLnYxLkNvbmZpcm1SZWdpc3RyYXRpb25SZXF1ZXN0Gicua2F0YWxhYi52MS5Db25maXJtUmVnaXN0cmF0aW9uUmVzcG9uc2USWgoPUmVxdWVzdFBhc3N3b3JkEiIua2F0YWxhYi52MS5SZXF1ZXN0UGFzc3dvcmRSZXF1ZXN0GiMua2F0YWxhYi52MS5SZXF1ZXN0UGFzc3dvcmRSZXNwb25zZRJUCg1SZXNldFBhc3N3b3JkEiAua2F0YWxhYi52MS5SZXNldFBhc3N3b3JkUmVxdWVzdBohLmthdGFsYWIudjEuUmVzZXRQYXNzd29yZFJlc3BvbnNlElQKDUNvbmZpcm1Hb29nbGUSIC5rYXRhbGFiLnYxLkNvbmZpcm1Hb29nbGVSZXF1ZXN0GiEua2F0YWxhYi52MS5Db25maXJtR29vZ2xlUmVzcG9uc2USXQoQRGlzY29ubmVjdEdvb2dsZRIjLmthdGFsYWIudjEuRGlzY29ubmVjdEdvb2dsZVJlcXVlc3QaJC5rYXRhbGFiLnYxLkRpc2Nvbm5lY3RHb29nbGVSZXNwb25zZRJCCgdTaWduT3V0Ehoua2F0YWxhYi52MS5TaWduT3V0UmVxdWVzdBobLmthdGFsYWIudjEuU2lnbk91dFJlc3BvbnNlEjwKBUdldE1lEhgua2F0YWxhYi52MS5HZXRNZVJlcXVlc3QaGS5rYXRhbGFiLnYxLkdldE1lUmVzcG9uc2USVwoOQ2hhbmdlUGFzc3dvcmQSIS5rYXRhbGFiLnYxLkNoYW5nZVBhc3N3b3JkUmVxdWVzdBoiLmthdGFsYWIudjEuQ2hhbmdlUGFzc3dvcmRSZXNwb25zZRJLCgpDb25maXJtSWRwEh0ua2F0YWxhYi52MS5Db25maXJtSWRwUmVxdWVzdBoeLmthdGFsYWIudjEuQ29uZmlybUlkcFJlc3BvbnNlElQKDURpc2Nvbm5lY3RJZHASIC5rYXRhbGFiLnYxLkRpc2Nvbm5lY3RJZHBSZXF1ZXN0GiEua2F0YWxhYi52MS5EaXNjb25uZWN0SWRwUmVzcG9uc2USVAoNRGVsZXRlQWNjb3VudBIgLmthdGFsYWIudjEuRGVsZXRlQWNjb3VudFJlcXVlc3QaIS5rYXRhbGFiLnYxLkRlbGV0ZUFjY291bnRSZXNwb25zZRJRCgxMaXN0QWNjb3VudHMSHy5rYXRhbGFiLnYxLkxpc3RBY2NvdW50c1JlcXVlc3QaIC5rYXRhbGFiLnYxLkxpc3RBY2NvdW50c1Jlc3BvbnNlElQKDUNyZWF0ZUFjY291bnQSIC5rYXRhbGFiLnYxLkNyZWF0ZUFjY291bnRSZXF1ZXN0GiEua2F0YWxhYi52MS5DcmVhdGVBY2NvdW50UmVzcG9uc2VCiQEKDmNvbS5rYXRhbGFiLnYxQgxBY2NvdW50UHJvdG9QAVoga2F0YWxhYi9nZW4va2F0YWxhYi92MTtrYXRhbGFidjGiAgNLWFiqAgpLYXRhbGFiLlYxygIKS2F0YWxhYlxWMeICFkthdGFsYWJcVjFcR1BCTWV0YWRhdGHqAgtLYXRhbGFiOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChhrYXRhbGFiL3YxL2FjY291bnQucHJvdG8SCmthdGFsYWIudjEi7QEKB0FjY291bnQSCgoCaWQYASABKAkSDQoFZW1haWwYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghpc19hZG1pbhgEIAEoCBIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxoYXNfcGFzc3dvcmQYBiABKAgSEgoKaGFzX2dvb2dsZRgHIAEoCBIPCgdoYXNfaWRwGAggASgIEg8KB2tlcHRfYnkYCSABKAkSKwoHZW5kc19hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiQAoPUmVnaXN0ZXJSZXF1ZXN0EgwKBG5hbWUYASABKAkSDQoFZW1haWwYAiABKAkSEAoIcGFzc3dvcmQYAyABKAkiEgoQUmVnaXN0ZXJSZXNwb25zZSIrChpDb25maXJtUmVnaXN0cmF0aW9uUmVxdWVzdBINCgV0b2tlbhgBIAEoCSJDChtDb25maXJtUmVnaXN0cmF0aW9uUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCInChZSZXF1ZXN0UGFzc3dvcmRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJIhkKF1JlcXVlc3RQYXNzd29yZFJlc3BvbnNlIjsKFFJlc2V0UGFzc3dvcmRSZXF1ZXN0Eg0KBXRva2VuGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCSI9ChVSZXNldFBhc3N3b3JkUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudCIkChRDb25maXJtR29vZ2xlUmVxdWVzdBIMCgRjb2RlGAEgASgJIj0KFUNvbmZpcm1Hb29nbGVSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IigKF0Rpc2Nvbm5lY3RHb29nbGVSZXF1ZXN0Eg0KBXRva2VuGAEgASgJIhoKGERpc2Nvbm5lY3RHb29nbGVSZXNwb25zZSIhChFDb25maXJtSWRwUmVxdWVzdBIMCgRjb2RlGAEgASgJIjoKEkNvbmZpcm1JZHBSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IhYKFERpc2Nvbm5lY3RJZHBSZXF1ZXN0Ij0KFURpc2Nvbm5lY3RJZHBSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50IjcKFERlbGV0ZUFjY291bnRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhcKFURlbGV0ZUFjY291bnRSZXNwb25zZSI+Cg1TaWduSW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJEgwKBG5leHQYAyABKAkiWQoOU2lnbkluUmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudBIPCgdhZGRyZXNzGAIgASgJEhAKCG5ld2NvbWVyGAMgASgIIhAKDlNpZ25PdXRSZXF1ZXN0IhEKD1NpZ25PdXRSZXNwb25zZSIOCgxHZXRNZVJlcXVlc3QiRQoNR2V0TWVSZXNwb25zZRIkCgdhY2NvdW50GAEgASgLMhMua2F0YWxhYi52MS5BY2NvdW50Eg4KBnNpbGVudBgCIAEoCSJHChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSGAoQY3VycmVudF9wYXNzd29yZBgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkiKQoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZRIPCgdhZGRyZXNzGAEgASgJIhUKE0xpc3RBY2NvdW50c1JlcXVlc3QiPQoUTGlzdEFjY291bnRzUmVzcG9uc2USJQoIYWNjb3VudHMYASADKAsyEy5rYXRhbGFiLnYxLkFjY291bnQiRQoUQ3JlYXRlQWNjb3VudFJlcXVlc3QSDQoFZW1haWwYASABKAkSDAoEbmFtZRgCIAEoCRIQCghpc19hZG1pbhgDIAEoCCJPChVDcmVhdGVBY2NvdW50UmVzcG9uc2USJAoHYWNjb3VudBgBIAEoCzITLmthdGFsYWIudjEuQWNjb3VudBIQCghwYXNzd29yZBgCIAEoCSIkChBCZWdpbkxpbmtSZXF1ZXN0EhAKCHBhc3N3b3JkGAEgASgJIiQKEUJlZ2luTGlua1Jlc3BvbnNlEg8KB2FkZHJlc3MYASABKAkiFAoSR2V0TmV3Y29tZXJSZXF1ZXN0IlgKE0dldE5ld2NvbWVyUmVzcG9uc2USDQoFZW1haWwYASABKAkSDAoEbmFtZRgCIAEoCRIkCgdvcGVuaW5nGAMgASgOMhMua2F0YWxhYi52MS5PcGVuaW5nIhcKFUpvaW5Bc05ld2NvbWVyUmVxdWVzdCJMChZKb2luQXNOZXdjb21lclJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQSDAoEbmV4dBgCIAEoCSI2ChNMaW5rTmV3Y29tZXJSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIkoKFExpbmtOZXdjb21lclJlc3BvbnNlEiQKB2FjY291bnQYASABKAsyEy5rYXRhbGFiLnYxLkFjY291bnQSDAoEbmV4dBgCIAEoCSIkChBCZWdpbk1vdmVSZXF1ZXN0EhAKCHBhc3N3b3JkGAEgASgJIiQKEUJlZ2luTW92ZVJlc3BvbnNlEg8KB2FkZHJlc3MYASABKAkiFgoUQmVnaW5UYWtlQmFja1JlcXVlc3QiKAoVQmVnaW5UYWtlQmFja1Jlc3BvbnNlEg8KB2FkZHJlc3MYASABKAkiFAoSR2V0VGFrZUJhY2tSZXF1ZXN0IiQKE0dldFRha2VCYWNrUmVzcG9uc2USDQoFZW1haWwYASABKAkiJwoPVGFrZUJhY2tSZXF1ZXN0EhQKDG5ld19wYXNzd29yZBgBIAEoCSISChBUYWtlQmFja1Jlc3BvbnNlIqIBCgpDb25uZWN0aW9uEioKBXN0YXRlGAEgASgOMhsua2F0YWxhYi52MS5Db25uZWN0aW9uU3RhdGUSDAoEbmFtZRgCIAEoCRIMCgRjb2RlGAMgASgJEgwKBGxpbmsYBCABKAkSLgoHdHJvdWJsZRgFIAEoDjIdLmthdGFsYWIudjEuQ29ubmVjdGlvblRyb3VibGUSDgoGcmVhc29uGAYgASgJIhYKFEdldENvbm5lY3Rpb25SZXF1ZXN0ImwKFUdldENvbm5lY3Rpb25SZXNwb25zZRIqCgpjb25uZWN0aW9uGAEgASgLMhYua2F0YWxhYi52MS5Db25uZWN0aW9uEicKCWxpbmVfZnJvbRgCIAEoDjIULmthdGFsYWIudjEuTGluZUZyb20iOAoWQ29ubmVjdFdpdGhMaW5lUmVxdWVzdBIMCgRsaW5lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIkUKF0Nvbm5lY3RXaXRoTGluZVJlc3BvbnNlEioKCmNvbm5lY3Rpb24YASABKAsyFi5rYXRhbGFiLnYxLkNvbm5lY3Rpb24iFQoTVHJ5TGluZUFnYWluUmVxdWVzdCJCChRUcnlMaW5lQWdhaW5SZXNwb25zZRIqCgpjb25uZWN0aW9uGAEgASgLMhYua2F0YWxhYi52MS5Db25uZWN0aW9uKnYKB09wZW5pbmcSFwoTT1BFTklOR19VTlNQRUNJRklFRBAAEhMKD09QRU5JTkdfQUxMT1dFRBABEhEKDU9QRU5JTkdfVEFLRU4QAhIWChJPUEVOSU5HX05PX0FERFJFU1MQAxISCg5PUEVOSU5HX0NMT1NFRBAEKoMBCghMaW5lRnJvbRIZChVMSU5FX0ZST01fVU5TUEVDSUZJRUQQABIVChFMSU5FX0ZST01fTk9XSEVSRRABEhIKDkxJTkVfRlJPTV9QQUdFEAISGQoVTElORV9GUk9NX0VOVklST05NRU5UEAMSFgoSTElORV9GUk9NX1NFVFRJTkdTEAQqxAEKD0Nvbm5lY3Rpb25TdGF0ZRIgChxDT05ORUNUSU9OX1NUQVRFX1VOU1BFQ0lGSUVEEAASGAoUQ09OTkVDVElPTl9TVEFURV9PRkYQARIbChdDT05ORUNUSU9OX1NUQVRFX1RSWUlORxACEh4KGkNPTk5FQ1RJT05fU1RBVEVfQ09OTkVDVEVEEAMSGwoXQ09OTkVDVElPTl9TVEFURV9BU0tJTkcQBBIbChdDT05ORUNUSU9OX1NUQVRFX0JST0tFThAFKp8CChFDb25uZWN0aW9uVHJvdWJsZRIiCh5DT05ORUNUSU9OX1RST1VCTEVfVU5TUEVDSUZJRUQQABIeChpDT05ORUNUSU9OX1RST1VCTEVfUkVGVVNFRBABEh8KG0NPTk5FQ1RJT05fVFJPVUJMRV9ERUNMSU5FRBACEiEKHUNPTk5FQ1RJT05fVFJPVUJMRV9PVEhFUl9IT1NUEAMSHgoaQ09OTkVDVElPTl9UUk9VQkxFX05PVF9JRFAQBBIgChxDT05ORUNUSU9OX1RST1VCTEVfTk9UX1RBS0VOEAUSIAocQ09OTkVDVElPTl9UUk9VQkxFX0VMU0VXSEVSRRAGEh4KGkNPTk5FQ1RJT05fVFJPVUJMRV9VTktOT1dOEAcy5hAKDkFjY291bnRTZXJ2aWNlEj8KBlNpZ25JbhIZLmthdGFsYWIudjEuU2lnbkluUmVxdWVzdBoaLmthdGFsYWIudjEuU2lnbkluUmVzcG9uc2USRQoIUmVnaXN0ZXISGy5rYXRhbGFiLnYxLlJlZ2lzdGVyUmVxdWVzdBocLmthdGFsYWIudjEuUmVnaXN0ZXJSZXNwb25zZRJmChNDb25maXJtUmVnaXN0cmF0aW9uEiYua2F0YWxhYi52MS5Db25maXJtUmVnaXN0cmF0aW9uUmVxdWVzdBonLmthdGFsYWIudjEuQ29uZmlybVJlZ2lzdHJhdGlvblJlc3BvbnNlEloKD1JlcXVlc3RQYXNzd29yZBIiLmthdGFsYWIudjEuUmVxdWVzdFBhc3N3b3JkUmVxdWVzdBojLmthdGFsYWIudjEuUmVxdWVzdFBhc3N3b3JkUmVzcG9uc2USVAoNUmVzZXRQYXNzd29yZBIgLmthdGFsYWIudjEuUmVzZXRQYXNzd29yZFJlcXVlc3QaIS5rYXRhbGFiLnYxLlJlc2V0UGFzc3dvcmRSZXNwb25zZRJUCg1Db25maXJtR29vZ2xlEiAua2F0YWxhYi52MS5Db25maXJtR29vZ2xlUmVxdWVzdBohLmthdGFsYWIudjEuQ29uZmlybUdvb2dsZVJlc3BvbnNlEl0KEERpc2Nvbm5lY3RHb29nbGUSIy5rYXRhbGFiLnYxLkRpc2Nvbm5lY3RHb29nbGVSZXF1ZXN0GiQua2F0YWxhYi52MS5EaXNjb25uZWN0R29vZ2xlUmVzcG9uc2USQgoHU2lnbk91dBIaLmthdGFsYWIudjEuU2lnbk91dFJlcXVlc3QaGy5rYXRhbGFiLnYxLlNpZ25PdXRSZXNwb25zZRI8CgVHZXRNZRIYLmthdGFsYWIudjEuR2V0TWVSZXF1ZXN0Ghkua2F0YWxhYi52MS5HZXRNZVJlc3BvbnNlElcKDkNoYW5nZVBhc3N3b3JkEiEua2F0YWxhYi52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaIi5rYXRhbGFiLnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USSwoKQ29uZmlybUlkcBIdLmthdGFsYWIudjEuQ29uZmlybUlkcFJlcXVlc3QaHi5rYXRhbGFiLnYxLkNvbmZpcm1JZHBSZXNwb25zZRJUCg1EaXNjb25uZWN0SWRwEiAua2F0YWxhYi52MS5EaXNjb25uZWN0SWRwUmVxdWVzdBohLmthdGFsYWIudjEuRGlzY29ubmVjdElkcFJlc3BvbnNlElQKDURlbGV0ZUFjY291bnQSIC5rYXRhbGFiLnYxLkRlbGV0ZUFjY291bnRSZXF1ZXN0GiEua2F0YWxhYi52MS5EZWxldGVBY2NvdW50UmVzcG9uc2USUQoMTGlzdEFjY291bnRzEh8ua2F0YWxhYi52MS5MaXN0QWNjb3VudHNSZXF1ZXN0GiAua2F0YWxhYi52MS5MaXN0QWNjb3VudHNSZXNwb25zZRJUCg1DcmVhdGVBY2NvdW50EiAua2F0YWxhYi52MS5DcmVhdGVBY2NvdW50UmVxdWVzdBohLmthdGFsYWIudjEuQ3JlYXRlQWNjb3VudFJlc3BvbnNlEkgKCUJlZ2luTGluaxIcLmthdGFsYWIudjEuQmVnaW5MaW5rUmVxdWVzdBodLmthdGFsYWIudjEuQmVnaW5MaW5rUmVzcG9uc2USTgoLR2V0TmV3Y29tZXISHi5rYXRhbGFiLnYxLkdldE5ld2NvbWVyUmVxdWVzdBofLmthdGFsYWIudjEuR2V0TmV3Y29tZXJSZXNwb25zZRJXCg5Kb2luQXNOZXdjb21lchIhLmthdGFsYWIudjEuSm9pbkFzTmV3Y29tZXJSZXF1ZXN0GiIua2F0YWxhYi52MS5Kb2luQXNOZXdjb21lclJlc3BvbnNlElEKDExpbmtOZXdjb21lchIfLmthdGFsYWIudjEuTGlua05ld2NvbWVyUmVxdWVzdBogLmthdGFsYWIudjEuTGlua05ld2NvbWVyUmVzcG9uc2USSAoJQmVnaW5Nb3ZlEhwua2F0YWxhYi52MS5CZWdpbk1vdmVSZXF1ZXN0Gh0ua2F0YWxhYi52MS5CZWdpbk1vdmVSZXNwb25zZRJUCg1CZWdpblRha2VCYWNrEiAua2F0YWxhYi52MS5CZWdpblRha2VCYWNrUmVxdWVzdBohLmthdGFsYWIudjEuQmVnaW5UYWtlQmFja1Jlc3BvbnNlEk4KC0dldFRha2VCYWNrEh4ua2F0YWxhYi52MS5HZXRUYWtlQmFja1JlcXVlc3QaHy5rYXRhbGFiLnYxLkdldFRha2VCYWNrUmVzcG9uc2USRQoIVGFrZUJhY2sSGy5rYXRhbGFiLnYxLlRha2VCYWNrUmVxdWVzdBocLmthdGFsYWIudjEuVGFrZUJhY2tSZXNwb25zZRJUCg1HZXRDb25uZWN0aW9uEiAua2F0YWxhYi52MS5HZXRDb25uZWN0aW9uUmVxdWVzdBohLmthdGFsYWIudjEuR2V0Q29ubmVjdGlvblJlc3BvbnNlEloKD0Nvbm5lY3RXaXRoTGluZRIiLmthdGFsYWIudjEuQ29ubmVjdFdpdGhMaW5lUmVxdWVzdBojLmthdGFsYWIudjEuQ29ubmVjdFdpdGhMaW5lUmVzcG9uc2USUQoMVHJ5TGluZUFnYWluEh8ua2F0YWxhYi52MS5UcnlMaW5lQWdhaW5SZXF1ZXN0GiAua2F0YWxhYi52MS5UcnlMaW5lQWdhaW5SZXNwb25zZUKJAQoOY29tLmthdGFsYWIudjFCDEFjY291bnRQcm90b1ABWiBrYXRhbGFiL2dlbi9rYXRhbGFiL3YxO2thdGFsYWJ2MaICA0tYWKoCCkthdGFsYWIuVjHKAgpLYXRhbGFiXFYx4gIWS2F0YWxhYlxWMVxHUEJNZXRhZGF0YeoCC0thdGFsYWI6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message katalab.v1.Account
@@ -61,6 +61,20 @@ export type Account = Message<"katalab.v1.Account"> & {
    * @generated from field: bool has_idp = 8;
    */
   hasIdp: boolean;
+
+  /**
+   * What idp is called if it keeps name, address and password; empty: KataLab does.
+   *
+   * @generated from field: string kept_by = 9;
+   */
+  keptBy: string;
+
+  /**
+   * Not set: for good. After that nobody signs in to it any more.
+   *
+   * @generated from field: google.protobuf.Timestamp ends_at = 10;
+   */
+  endsAt?: Timestamp | undefined;
 };
 
 /**
@@ -361,7 +375,8 @@ export type DeleteAccountRequest = Message<"katalab.v1.DeleteAccountRequest"> & 
   email: string;
 
   /**
-   * Needed if the account has one.
+   * Needed if the account has one. If idp keeps the account, a sign-in of the last
+   * 15 minutes is needed instead.
    *
    * @generated from field: string password = 2;
    */
@@ -401,6 +416,14 @@ export type SignInRequest = Message<"katalab.v1.SignInRequest"> & {
    * @generated from field: string password = 2;
    */
   password: string;
+
+  /**
+   * The path to go to afterwards, if idp comes in between; "/" if it is none of
+   * this site.
+   *
+   * @generated from field: string next = 3;
+   */
+  next: string;
 };
 
 /**
@@ -415,9 +438,28 @@ export const SignInRequestSchema: GenMessage<SignInRequest> = /*@__PURE__*/
  */
 export type SignInResponse = Message<"katalab.v1.SignInResponse"> & {
   /**
+   * Not set: they are not signed in yet, and one of the next two says how it goes
+   * on.
+   *
    * @generated from field: katalab.v1.Account account = 1;
    */
   account?: Account | undefined;
+
+  /**
+   * Where the browser goes now, away from KataLab: this account signs in on idp's
+   * own page. It does not say that the password was right.
+   *
+   * @generated from field: string address = 2;
+   */
+  address: string;
+
+  /**
+   * They are somebody at idp, and no account here is connected with that:
+   * GetNewcomer.
+   *
+   * @generated from field: bool newcomer = 3;
+   */
+  newcomer: boolean;
 };
 
 /**
@@ -474,6 +516,15 @@ export type GetMeResponse = Message<"katalab.v1.GetMeResponse"> & {
    * @generated from field: katalab.v1.Account account = 1;
    */
   account?: Account | undefined;
+
+  /**
+   * What idp is called while it was not heard for 15 minutes and this account is
+   * connected with it: until it is heard again, admins cannot manage anything.
+   * Empty: all is well.
+   *
+   * @generated from field: string silent = 2;
+   */
+  silent: string;
 };
 
 /**
@@ -493,7 +544,7 @@ export type ChangePasswordRequest = Message<"katalab.v1.ChangePasswordRequest"> 
   currentPassword: string;
 
   /**
-   * At least 12 characters.
+   * At least 12 characters. If idp keeps the account, it says what is enough.
    *
    * @generated from field: string new_password = 2;
    */
@@ -511,6 +562,12 @@ export const ChangePasswordRequestSchema: GenMessage<ChangePasswordRequest> = /*
  * @generated from message katalab.v1.ChangePasswordResponse
  */
 export type ChangePasswordResponse = Message<"katalab.v1.ChangePasswordResponse"> & {
+  /**
+   * Set: nothing is changed, this account does it on idp's own page, which is there.
+   *
+   * @generated from field: string address = 1;
+   */
+  address: string;
 };
 
 /**
@@ -602,17 +659,674 @@ export const CreateAccountResponseSchema: GenMessage<CreateAccountResponse> = /*
   messageDesc(file_katalab_v1_account, 30);
 
 /**
+ * @generated from message katalab.v1.BeginLinkRequest
+ */
+export type BeginLinkRequest = Message<"katalab.v1.BeginLinkRequest"> & {
+  /**
+   * The account's password. An account without one needs a sign-in of the last 15
+   * minutes instead.
+   *
+   * @generated from field: string password = 1;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.BeginLinkRequest.
+ * Use `create(BeginLinkRequestSchema)` to create a new message.
+ */
+export const BeginLinkRequestSchema: GenMessage<BeginLinkRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 31);
+
+/**
+ * @generated from message katalab.v1.BeginLinkResponse
+ */
+export type BeginLinkResponse = Message<"katalab.v1.BeginLinkResponse"> & {
+  /**
+   * @generated from field: string address = 1;
+   */
+  address: string;
+};
+
+/**
+ * Describes the message katalab.v1.BeginLinkResponse.
+ * Use `create(BeginLinkResponseSchema)` to create a new message.
+ */
+export const BeginLinkResponseSchema: GenMessage<BeginLinkResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 32);
+
+/**
+ * @generated from message katalab.v1.GetNewcomerRequest
+ */
+export type GetNewcomerRequest = Message<"katalab.v1.GetNewcomerRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.GetNewcomerRequest.
+ * Use `create(GetNewcomerRequestSchema)` to create a new message.
+ */
+export const GetNewcomerRequestSchema: GenMessage<GetNewcomerRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 33);
+
+/**
+ * @generated from message katalab.v1.GetNewcomerResponse
+ */
+export type GetNewcomerResponse = Message<"katalab.v1.GetNewcomerResponse"> & {
+  /**
+   * Empty if idp has not confirmed one.
+   *
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: katalab.v1.Opening opening = 3;
+   */
+  opening: Opening;
+};
+
+/**
+ * Describes the message katalab.v1.GetNewcomerResponse.
+ * Use `create(GetNewcomerResponseSchema)` to create a new message.
+ */
+export const GetNewcomerResponseSchema: GenMessage<GetNewcomerResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 34);
+
+/**
+ * @generated from message katalab.v1.JoinAsNewcomerRequest
+ */
+export type JoinAsNewcomerRequest = Message<"katalab.v1.JoinAsNewcomerRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.JoinAsNewcomerRequest.
+ * Use `create(JoinAsNewcomerRequestSchema)` to create a new message.
+ */
+export const JoinAsNewcomerRequestSchema: GenMessage<JoinAsNewcomerRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 35);
+
+/**
+ * @generated from message katalab.v1.JoinAsNewcomerResponse
+ */
+export type JoinAsNewcomerResponse = Message<"katalab.v1.JoinAsNewcomerResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+
+  /**
+   * The path to go to now.
+   *
+   * @generated from field: string next = 2;
+   */
+  next: string;
+};
+
+/**
+ * Describes the message katalab.v1.JoinAsNewcomerResponse.
+ * Use `create(JoinAsNewcomerResponseSchema)` to create a new message.
+ */
+export const JoinAsNewcomerResponseSchema: GenMessage<JoinAsNewcomerResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 36);
+
+/**
+ * @generated from message katalab.v1.LinkNewcomerRequest
+ */
+export type LinkNewcomerRequest = Message<"katalab.v1.LinkNewcomerRequest"> & {
+  /**
+   * Of the account they have here.
+   *
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.LinkNewcomerRequest.
+ * Use `create(LinkNewcomerRequestSchema)` to create a new message.
+ */
+export const LinkNewcomerRequestSchema: GenMessage<LinkNewcomerRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 37);
+
+/**
+ * @generated from message katalab.v1.LinkNewcomerResponse
+ */
+export type LinkNewcomerResponse = Message<"katalab.v1.LinkNewcomerResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Account account = 1;
+   */
+  account?: Account | undefined;
+
+  /**
+   * @generated from field: string next = 2;
+   */
+  next: string;
+};
+
+/**
+ * Describes the message katalab.v1.LinkNewcomerResponse.
+ * Use `create(LinkNewcomerResponseSchema)` to create a new message.
+ */
+export const LinkNewcomerResponseSchema: GenMessage<LinkNewcomerResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 38);
+
+/**
+ * @generated from message katalab.v1.BeginMoveRequest
+ */
+export type BeginMoveRequest = Message<"katalab.v1.BeginMoveRequest"> & {
+  /**
+   * As in BeginLinkRequest.
+   *
+   * @generated from field: string password = 1;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.BeginMoveRequest.
+ * Use `create(BeginMoveRequestSchema)` to create a new message.
+ */
+export const BeginMoveRequestSchema: GenMessage<BeginMoveRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 39);
+
+/**
+ * @generated from message katalab.v1.BeginMoveResponse
+ */
+export type BeginMoveResponse = Message<"katalab.v1.BeginMoveResponse"> & {
+  /**
+   * @generated from field: string address = 1;
+   */
+  address: string;
+};
+
+/**
+ * Describes the message katalab.v1.BeginMoveResponse.
+ * Use `create(BeginMoveResponseSchema)` to create a new message.
+ */
+export const BeginMoveResponseSchema: GenMessage<BeginMoveResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 40);
+
+/**
+ * @generated from message katalab.v1.BeginTakeBackRequest
+ */
+export type BeginTakeBackRequest = Message<"katalab.v1.BeginTakeBackRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.BeginTakeBackRequest.
+ * Use `create(BeginTakeBackRequestSchema)` to create a new message.
+ */
+export const BeginTakeBackRequestSchema: GenMessage<BeginTakeBackRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 41);
+
+/**
+ * @generated from message katalab.v1.BeginTakeBackResponse
+ */
+export type BeginTakeBackResponse = Message<"katalab.v1.BeginTakeBackResponse"> & {
+  /**
+   * @generated from field: string address = 1;
+   */
+  address: string;
+};
+
+/**
+ * Describes the message katalab.v1.BeginTakeBackResponse.
+ * Use `create(BeginTakeBackResponseSchema)` to create a new message.
+ */
+export const BeginTakeBackResponseSchema: GenMessage<BeginTakeBackResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 42);
+
+/**
+ * @generated from message katalab.v1.GetTakeBackRequest
+ */
+export type GetTakeBackRequest = Message<"katalab.v1.GetTakeBackRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.GetTakeBackRequest.
+ * Use `create(GetTakeBackRequestSchema)` to create a new message.
+ */
+export const GetTakeBackRequestSchema: GenMessage<GetTakeBackRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 43);
+
+/**
+ * @generated from message katalab.v1.GetTakeBackResponse
+ */
+export type GetTakeBackResponse = Message<"katalab.v1.GetTakeBackResponse"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message katalab.v1.GetTakeBackResponse.
+ * Use `create(GetTakeBackResponseSchema)` to create a new message.
+ */
+export const GetTakeBackResponseSchema: GenMessage<GetTakeBackResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 44);
+
+/**
+ * @generated from message katalab.v1.TakeBackRequest
+ */
+export type TakeBackRequest = Message<"katalab.v1.TakeBackRequest"> & {
+  /**
+   * At least 12 characters.
+   *
+   * @generated from field: string new_password = 1;
+   */
+  newPassword: string;
+};
+
+/**
+ * Describes the message katalab.v1.TakeBackRequest.
+ * Use `create(TakeBackRequestSchema)` to create a new message.
+ */
+export const TakeBackRequestSchema: GenMessage<TakeBackRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 45);
+
+/**
+ * @generated from message katalab.v1.TakeBackResponse
+ */
+export type TakeBackResponse = Message<"katalab.v1.TakeBackResponse"> & {
+};
+
+/**
+ * Describes the message katalab.v1.TakeBackResponse.
+ * Use `create(TakeBackResponseSchema)` to create a new message.
+ */
+export const TakeBackResponseSchema: GenMessage<TakeBackResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 46);
+
+/**
+ * @generated from message katalab.v1.Connection
+ */
+export type Connection = Message<"katalab.v1.Connection"> & {
+  /**
+   * @generated from field: katalab.v1.ConnectionState state = 1;
+   */
+  state: ConnectionState;
+
+  /**
+   * What KataLab is called at idp.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * Says at idp that it is this installation and no other.
+   *
+   * @generated from field: string code = 3;
+   */
+  code: string;
+
+  /**
+   * Where at idp the code is asked for.
+   *
+   * @generated from field: string link = 4;
+   */
+  link: string;
+
+  /**
+   * @generated from field: katalab.v1.ConnectionTrouble trouble = 5;
+   */
+  trouble: ConnectionTrouble;
+
+  /**
+   * For admins. Parts of it come from outside.
+   *
+   * @generated from field: string reason = 6;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message katalab.v1.Connection.
+ * Use `create(ConnectionSchema)` to create a new message.
+ */
+export const ConnectionSchema: GenMessage<Connection> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 47);
+
+/**
+ * @generated from message katalab.v1.GetConnectionRequest
+ */
+export type GetConnectionRequest = Message<"katalab.v1.GetConnectionRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.GetConnectionRequest.
+ * Use `create(GetConnectionRequestSchema)` to create a new message.
+ */
+export const GetConnectionRequestSchema: GenMessage<GetConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 48);
+
+/**
+ * @generated from message katalab.v1.GetConnectionResponse
+ */
+export type GetConnectionResponse = Message<"katalab.v1.GetConnectionResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Connection connection = 1;
+   */
+  connection?: Connection | undefined;
+
+  /**
+   * @generated from field: katalab.v1.LineFrom line_from = 2;
+   */
+  lineFrom: LineFrom;
+};
+
+/**
+ * Describes the message katalab.v1.GetConnectionResponse.
+ * Use `create(GetConnectionResponseSchema)` to create a new message.
+ */
+export const GetConnectionResponseSchema: GenMessage<GetConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 49);
+
+/**
+ * @generated from message katalab.v1.ConnectWithLineRequest
+ */
+export type ConnectWithLineRequest = Message<"katalab.v1.ConnectWithLineRequest"> & {
+  /**
+   * @generated from field: string line = 1;
+   */
+  line: string;
+
+  /**
+   * The admin's own, once more. An account without one needs a sign-in of the last
+   * 15 minutes instead.
+   *
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message katalab.v1.ConnectWithLineRequest.
+ * Use `create(ConnectWithLineRequestSchema)` to create a new message.
+ */
+export const ConnectWithLineRequestSchema: GenMessage<ConnectWithLineRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 50);
+
+/**
+ * @generated from message katalab.v1.ConnectWithLineResponse
+ */
+export type ConnectWithLineResponse = Message<"katalab.v1.ConnectWithLineResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Connection connection = 1;
+   */
+  connection?: Connection | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.ConnectWithLineResponse.
+ * Use `create(ConnectWithLineResponseSchema)` to create a new message.
+ */
+export const ConnectWithLineResponseSchema: GenMessage<ConnectWithLineResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 51);
+
+/**
+ * @generated from message katalab.v1.TryLineAgainRequest
+ */
+export type TryLineAgainRequest = Message<"katalab.v1.TryLineAgainRequest"> & {
+};
+
+/**
+ * Describes the message katalab.v1.TryLineAgainRequest.
+ * Use `create(TryLineAgainRequestSchema)` to create a new message.
+ */
+export const TryLineAgainRequestSchema: GenMessage<TryLineAgainRequest> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 52);
+
+/**
+ * @generated from message katalab.v1.TryLineAgainResponse
+ */
+export type TryLineAgainResponse = Message<"katalab.v1.TryLineAgainResponse"> & {
+  /**
+   * @generated from field: katalab.v1.Connection connection = 1;
+   */
+  connection?: Connection | undefined;
+};
+
+/**
+ * Describes the message katalab.v1.TryLineAgainResponse.
+ * Use `create(TryLineAgainResponseSchema)` to create a new message.
+ */
+export const TryLineAgainResponseSchema: GenMessage<TryLineAgainResponse> = /*@__PURE__*/
+  messageDesc(file_katalab_v1_account, 53);
+
+/**
+ * Opening says whether a newcomer may open an account.
+ *
+ * @generated from enum katalab.v1.Opening
+ */
+export enum Opening {
+  /**
+   * @generated from enum value: OPENING_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: OPENING_ALLOWED = 1;
+   */
+  ALLOWED = 1,
+
+  /**
+   * Their address has an account that is kept here: it is theirs to connect.
+   *
+   * @generated from enum value: OPENING_TAKEN = 2;
+   */
+  TAKEN = 2,
+
+  /**
+   * idp has not confirmed an address.
+   *
+   * @generated from enum value: OPENING_NO_ADDRESS = 3;
+   */
+  NO_ADDRESS = 3,
+
+  /**
+   * Registration is switched off.
+   *
+   * @generated from enum value: OPENING_CLOSED = 4;
+   */
+  CLOSED = 4,
+}
+
+/**
+ * Describes the enum katalab.v1.Opening.
+ */
+export const OpeningSchema: GenEnum<Opening> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_account, 0);
+
+/**
+ * LineFrom is who says which idp it is.
+ *
+ * @generated from enum katalab.v1.LineFrom
+ */
+export enum LineFrom {
+  /**
+   * @generated from enum value: LINE_FROM_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Nobody can: KataLab has no https address that idp could send people back to, or
+   * no secret key to seal the connection with.
+   *
+   * @generated from enum value: LINE_FROM_NOWHERE = 1;
+   */
+  NOWHERE = 1,
+
+  /**
+   * An admin, with ConnectWithLine.
+   *
+   * @generated from enum value: LINE_FROM_PAGE = 2;
+   */
+  PAGE = 2,
+
+  /**
+   * The configuration, with a line.
+   *
+   * @generated from enum value: LINE_FROM_ENVIRONMENT = 3;
+   */
+  ENVIRONMENT = 3,
+
+  /**
+   * The configuration, with the settings of a client.
+   *
+   * @generated from enum value: LINE_FROM_SETTINGS = 4;
+   */
+  SETTINGS = 4,
+}
+
+/**
+ * Describes the enum katalab.v1.LineFrom.
+ */
+export const LineFromSchema: GenEnum<LineFrom> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_account, 1);
+
+/**
+ * @generated from enum katalab.v1.ConnectionState
+ */
+export enum ConnectionState {
+  /**
+   * @generated from enum value: CONNECTION_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * There is no line.
+   *
+   * @generated from enum value: CONNECTION_STATE_OFF = 1;
+   */
+  OFF = 1,
+
+  /**
+   * It is tried again and again. The reason says what hinders it, and is empty while
+   * nothing is known.
+   *
+   * @generated from enum value: CONNECTION_STATE_TRYING = 2;
+   */
+  TRYING = 2,
+
+  /**
+   * @generated from enum value: CONNECTION_STATE_CONNECTED = 3;
+   */
+  CONNECTED = 3,
+
+  /**
+   * An administrator of idp has to say yes, who needs the code.
+   *
+   * @generated from enum value: CONNECTION_STATE_ASKING = 4;
+   */
+  ASKING = 4,
+
+  /**
+   * Somebody has to do something: the trouble.
+   *
+   * @generated from enum value: CONNECTION_STATE_BROKEN = 5;
+   */
+  BROKEN = 5,
+}
+
+/**
+ * Describes the enum katalab.v1.ConnectionState.
+ */
+export const ConnectionStateSchema: GenEnum<ConnectionState> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_account, 2);
+
+/**
+ * ConnectionTrouble is why there is no connection.
+ *
+ * @generated from enum katalab.v1.ConnectionTrouble
+ */
+export enum ConnectionTrouble {
+  /**
+   * @generated from enum value: CONNECTION_TROUBLE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The line was used, is too old, or was withdrawn; or it has no pairing key, and
+   * nobody may ask there.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_REFUSED = 1;
+   */
+  REFUSED = 1,
+
+  /**
+   * KataLab asked, and an administrator of idp said no.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_DECLINED = 2;
+   */
+  DECLINED = 2,
+
+  /**
+   * The line was made for another address.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_OTHER_HOST = 3;
+   */
+  OTHER_HOST = 3,
+
+  /**
+   * Somebody else answers in place of idp.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_NOT_IDP = 4;
+   */
+  NOT_IDP = 4,
+
+  /**
+   * idp does not take what KataLab says about itself.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_NOT_TAKEN = 5;
+   */
+  NOT_TAKEN = 5,
+
+  /**
+   * idp knows KataLab at another address.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_ELSEWHERE = 6;
+   */
+  ELSEWHERE = 6,
+
+  /**
+   * idp does not know KataLab any more.
+   *
+   * @generated from enum value: CONNECTION_TROUBLE_UNKNOWN = 7;
+   */
+  UNKNOWN = 7,
+}
+
+/**
+ * Describes the enum katalab.v1.ConnectionTrouble.
+ */
+export const ConnectionTroubleSchema: GenEnum<ConnectionTrouble> = /*@__PURE__*/
+  enumDesc(file_katalab_v1_account, 3);
+
+/**
  * AccountService signs people in with e-mail and password. The session is an
  * HttpOnly cookie. Signing in with Google goes over /auth/google/start, with the
- * operator's identity provider over /auth/idp/start; both are links and no
- * calls.
+ * operator's identity provider over /auth/idp/start (with signup=1 for a new
+ * account); both are links and no calls.
  *
  * @generated from service katalab.v1.AccountService
  */
 export const AccountService: GenService<{
   /**
-   * SignIn checks e-mail and password and sets the session cookie. This and
-   * the next six calls work without a session.
+   * SignIn checks e-mail and password and sets the session cookie. If the account
+   * is not kept here, idp is asked. This and the next seven calls work without a
+   * session.
    *
    * @generated from rpc katalab.v1.AccountService.SignIn
    */
@@ -690,7 +1404,8 @@ export const AccountService: GenService<{
     output: typeof DisconnectGoogleResponseSchema;
   },
   /**
-   * SignOut ends the session of this browser.
+   * SignOut ends the session of this browser. It needs none: whoever cannot go on
+   * for the moment can always leave.
    *
    * @generated from rpc katalab.v1.AccountService.SignOut
    */
@@ -710,7 +1425,8 @@ export const AccountService: GenService<{
     output: typeof GetMeResponseSchema;
   },
   /**
-   * ChangePassword sets a new password and ends all other sessions.
+   * ChangePassword sets a new password, here or at idp, whoever keeps the account,
+   * and ends all other sessions.
    *
    * @generated from rpc katalab.v1.AccountService.ChangePassword
    */
@@ -774,6 +1490,125 @@ export const AccountService: GenService<{
     methodKind: "unary";
     input: typeof CreateAccountRequestSchema;
     output: typeof CreateAccountResponseSchema;
+  },
+  /**
+   * BeginLink connects the account with one at idp. `failed_precondition`: it is
+   * connected already, or there is no idp.
+   *
+   * @generated from rpc katalab.v1.AccountService.BeginLink
+   */
+  beginLink: {
+    methodKind: "unary";
+    input: typeof BeginLinkRequestSchema;
+    output: typeof BeginLinkResponseSchema;
+  },
+  /**
+   * GetNewcomer says who came back from idp and is connected with no account here.
+   * It and the next two need no session.
+   *
+   * @generated from rpc katalab.v1.AccountService.GetNewcomer
+   */
+  getNewcomer: {
+    methodKind: "unary";
+    input: typeof GetNewcomerRequestSchema;
+    output: typeof GetNewcomerResponseSchema;
+  },
+  /**
+   * JoinAsNewcomer opens an account for them, which idp keeps, and signs it in.
+   *
+   * @generated from rpc katalab.v1.AccountService.JoinAsNewcomer
+   */
+  joinAsNewcomer: {
+    methodKind: "unary";
+    input: typeof JoinAsNewcomerRequestSchema;
+    output: typeof JoinAsNewcomerResponseSchema;
+  },
+  /**
+   * LinkNewcomer connects them with the account they have here and signs it in.
+   *
+   * @generated from rpc katalab.v1.AccountService.LinkNewcomer
+   */
+  linkNewcomer: {
+    methodKind: "unary";
+    input: typeof LinkNewcomerRequestSchema;
+    output: typeof LinkNewcomerResponseSchema;
+  },
+  /**
+   * BeginMove starts to let idp keep the account: name, address and password. The
+   * account and all that belongs to it stay.
+   *
+   * @generated from rpc katalab.v1.AccountService.BeginMove
+   */
+  beginMove: {
+    methodKind: "unary";
+    input: typeof BeginMoveRequestSchema;
+    output: typeof BeginMoveResponseSchema;
+  },
+  /**
+   * BeginTakeBack starts to keep it here again. They sign in at idp once more and
+   * come back to /account/take-back.
+   *
+   * @generated from rpc katalab.v1.AccountService.BeginTakeBack
+   */
+  beginTakeBack: {
+    methodKind: "unary";
+    input: typeof BeginTakeBackRequestSchema;
+    output: typeof BeginTakeBackResponseSchema;
+  },
+  /**
+   * GetTakeBack says whose account it is, once they are back from there.
+   *
+   * @generated from rpc katalab.v1.AccountService.GetTakeBack
+   */
+  getTakeBack: {
+    methodKind: "unary";
+    input: typeof GetTakeBackRequestSchema;
+    output: typeof GetTakeBackResponseSchema;
+  },
+  /**
+   * TakeBack ends that: with a password for KataLab alone. Until then idp keeps the
+   * account.
+   *
+   * @generated from rpc katalab.v1.AccountService.TakeBack
+   */
+  takeBack: {
+    methodKind: "unary";
+    input: typeof TakeBackRequestSchema;
+    output: typeof TakeBackResponseSchema;
+  },
+  /**
+   * GetConnection says how KataLab is connected with idp. This and the next two are
+   * for admins only.
+   *
+   * @generated from rpc katalab.v1.AccountService.GetConnection
+   */
+  getConnection: {
+    methodKind: "unary";
+    input: typeof GetConnectionRequestSchema;
+    output: typeof GetConnectionResponseSchema;
+  },
+  /**
+   * ConnectWithLine connects it by a line that idp made, also anew; an older
+   * connection goes on until the new one stands. It returns how the first try
+   * ended. Not if the configuration says which idp it is.
+   *
+   * @generated from rpc katalab.v1.AccountService.ConnectWithLine
+   */
+  connectWithLine: {
+    methodKind: "unary";
+    input: typeof ConnectWithLineRequestSchema;
+    output: typeof ConnectWithLineResponseSchema;
+  },
+  /**
+   * TryLineAgain tries the line of the configuration once more, e.g. after an
+   * administrator of idp said no.
+   *
+   * @generated from rpc katalab.v1.AccountService.TryLineAgain
+   */
+  tryLineAgain: {
+    methodKind: "unary";
+    input: typeof TryLineAgainRequestSchema;
+    output: typeof TryLineAgainResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_katalab_v1_account, 0);

@@ -24,8 +24,8 @@ func TestAccountsAndSessions(t *testing.T) {
 	if err := s.Insert(ctx, twin); !kernel.Is(err, kernel.Exists) {
 		t.Errorf("same e-mail twice: %v", err)
 	}
-	if _, err := s.ByEmail(ctx, "b@example.test"); !kernel.Is(err, kernel.NotFound) {
-		t.Errorf("unknown e-mail: %v", err)
+	if none, err := s.ByEmail(ctx, "b@example.test"); err != nil || len(none) != 0 {
+		t.Errorf("unknown e-mail: %v, %v", none, err)
 	}
 
 	start := func(token string, at time.Time) {
@@ -40,21 +40,21 @@ func TestAccountsAndSessions(t *testing.T) {
 		if err != nil && !kernel.Is(err, kernel.NotFound) {
 			t.Fatal(err)
 		}
-		return err == nil && got.ID == a.ID
+		return err == nil && got.Account.ID == a.ID
 	}
 	start("one", now)
 	start("two", now)
 	if !signedIn("one", now) || signedIn("one", now.Add(time.Hour)) || signedIn("other", now) {
 		t.Error("a session counts until it expires")
 	}
-	if err := s.SetPassword(ctx, a.ID, "new", []byte("two")); err != nil {
+	if _, err := s.SetPassword(ctx, a.ID, "new", []byte("two")); err != nil {
 		t.Fatal(err)
 	}
 	if signedIn("one", now) || !signedIn("two", now) {
 		t.Error("a new password ends the other sessions and keeps this one")
 	}
-	if got, _ := s.ByEmail(ctx, a.Email); got.PasswordHash != "new" {
-		t.Errorf("hash %q", got.PasswordHash)
+	if got, _ := s.ByEmail(ctx, a.Email); len(got) != 1 || got[0].PasswordHash != "new" {
+		t.Errorf("%+v", got)
 	}
 	if err := s.EndSession(ctx, []byte("two")); err != nil || signedIn("two", now) {
 		t.Errorf("sign-out: %v", err)
@@ -80,7 +80,7 @@ func TestGoogle(t *testing.T) {
 	if got, err := s.ByGoogle(ctx, "sub-a"); err != nil || got.ID != a.ID {
 		t.Errorf("connected: %v, %v", got.ID, err)
 	}
-	if err := s.UnlinkGoogle(ctx, a.ID); err != nil {
+	if _, err := s.UnlinkGoogle(ctx, a.ID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.ByGoogle(ctx, "sub-a"); !kernel.Is(err, kernel.NotFound) {
@@ -89,7 +89,7 @@ func TestGoogle(t *testing.T) {
 	if _, err := s.BySession(ctx, []byte("A"), now); !kernel.Is(err, kernel.NotFound) {
 		t.Errorf("its sessions must end: %v", err)
 	}
-	if got, err := s.BySession(ctx, []byte("B"), now); err != nil || got.GoogleSub != "sub-b" {
+	if got, err := s.BySession(ctx, []byte("B"), now); err != nil || got.Account.GoogleSub != "sub-b" {
 		t.Errorf("somebody else's must stay: %v", err)
 	}
 
@@ -127,7 +127,7 @@ func TestIdp(t *testing.T) {
 		}
 	}
 	who := account.Subject{Issuer: "https://id.test", Sub: "s"}
-	if err := s.LinkIdp(ctx, a.ID, who); err != nil {
+	if err := s.LinkIdp(ctx, a.ID, who, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got, err := s.ByIdp(ctx, who); err != nil || got.ID != a.ID || got.Idp != who {
@@ -137,10 +137,10 @@ func TestIdp(t *testing.T) {
 	if _, err := s.ByIdp(ctx, account.Subject{Issuer: "https://other.test", Sub: "s"}); !kernel.Is(err, kernel.NotFound) {
 		t.Errorf("another issuer: %v", err)
 	}
-	if err := s.LinkIdp(ctx, b.ID, who); err == nil {
-		t.Error("one person at the provider opens one account")
+	if err := s.LinkIdp(ctx, b.ID, who, nil); !kernel.Is(err, kernel.Exists) {
+		t.Errorf("one person at the provider opens one account: %v", err)
 	}
-	if err := s.UnlinkIdp(ctx, a.ID, []byte("A1")); err != nil {
+	if _, err := s.UnlinkIdp(ctx, a.ID, []byte("A1")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.ByIdp(ctx, who); !kernel.Is(err, kernel.NotFound) {

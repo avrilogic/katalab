@@ -21,6 +21,7 @@ import (
 	"katalab/internal/account"
 	"katalab/internal/account/google"
 	"katalab/internal/account/idp"
+	"katalab/internal/account/line"
 	"katalab/internal/account/mail"
 	accountpg "katalab/internal/account/pg"
 	accountrpc "katalab/internal/account/rpc"
@@ -85,8 +86,8 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 		}
 		people.Google = google.New(issuer, cfg.GoogleID, cfg.GoogleSecret, cfg.PublicURL+"/auth/google/callback")
 	}
-	if cfg.IdpIssuer != "" {
-		people.Idp = idp.New(cfg.IdpIssuer, cfg.IdpID, cfg.IdpSecret, cfg.PublicURL+"/auth/idp/callback")
+	if err := connectIdp(stopping, cfg, db, people); err != nil {
+		return nil, err
 	}
 	imprint, privacy, err := site.Legal(cfg.LegalDir)
 	if err != nil {
@@ -134,9 +135,9 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 		}
 	}
 	inbox := reports(stopping, cfg, db, people)
-	about := site.Handler{Tutor: ask.Available, Site: &pb.GetSiteResponse{
+	about := site.Handler{Tutor: ask.Available, Idp: people.Offers, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
-		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil, Idp: cfg.IdpLabel,
+		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil,
 	}}
 	accounts := accountrpc.Handler{Service: people, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
 	runs := runrpc.Handler{TrustProxy: cfg.TrustProxy, Service: checks}
@@ -173,6 +174,36 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	}
 	// A page of another site cannot use the session cookie.
 	return headers(http.NewCrossOriginProtection().Handler(mux)), nil
+}
+
+// connectIdp wires the operator's identity provider: a client that is configured by
+// hand, or idp by one line, which an admin can also paste later.
+func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, people *account.Service) error {
+	switch {
+	case cfg.IdpIssuer != "":
+		people.LineFrom = account.FromSettings
+		people.Idp = idp.New(cfg.IdpIssuer, cfg.IdpID, cfg.IdpSecret, cfg.PublicURL+"/auth/idp/callback")
+		return nil
+	case cfg.IdpLine == "" && (cfg.SecretKey == "" || line.Usable(cfg.PublicURL) != nil):
+		return nil // nobody asked for idp, so the service runs without
+	}
+	people.LineFrom = account.FromPage
+	if cfg.IdpLine != "" {
+		people.LineFrom = account.FromEnvironment
+	}
+	sealed, err := box.New(cfg.SecretKey)
+	if err != nil {
+		return err
+	}
+	there, err := line.Open(stopping,
+		line.Settings{Text: cfg.IdpLine, PublicURL: cfg.PublicURL, Version: cfg.Version, Label: cfg.IdpLabel},
+		line.Stores{Connection: accountpg.NewStateStore(db, sealed, "connection"), Watch: accountpg.NewStateStore(db, sealed, "watch")},
+		account.Roster{Store: people.Store})
+	if err != nil {
+		return fmt.Errorf("connecting with idp: %w", err)
+	}
+	people.Line = there
+	return nil
 }
 
 // announcer passes the changes of course on to the pages of the account.
