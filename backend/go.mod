@@ -3,7 +3,7 @@ module katalab
 go 1.27.5
 
 require (
-	code.jeanavril.com/jean/idp-kit/go v0.5.0
+	code.jeanavril.com/jean/idp-kit/go v0.6.0
 	connectrpc.com/connect/v2 v2.2.0
 	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/containerd/errdefs v1.0.0
@@ -59,7 +59,3 @@ tool (
 	connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
-
-// TODO before release (v0.6.0): idp-kit releases what this needs; then require that
-// version and take the replace out. It names a folder of one machine.
-replace code.jeanavril.com/jean/idp-kit/go => E:/code/idp/.claude/worktrees/idp-kit-watch/go
