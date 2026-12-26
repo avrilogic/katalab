@@ -1,5 +1,5 @@
 import { Code, ConnectError } from '@connectrpc/connect';
-import { live as api } from './api.js';
+import { errorText, live as api } from './api.js';
 import { learn } from './learn/learn.svelte.js';
 
 /** Without a word from the server for so long, the connection is dead. */
@@ -17,6 +17,8 @@ const longestPause = 30_000;
 class Live {
 	/** The stream is open and nothing is missed. */
 	connected = $state(false);
+	/** Why idp does not let this account in any more, while the page is open. */
+	refused = $state('');
 	private account = '';
 	private run: AbortController | undefined;
 	private wake: (() => void) | undefined;
@@ -91,8 +93,9 @@ class Live {
 			} catch (err) {
 				if (signal.aborted) return;
 				const { code } = ConnectError.from(err);
+				if (code === Code.PermissionDenied) this.refused = errorText(err);
 				// Signed out, here or elsewhere: other calls take the page to the login.
-				if (code === Code.Unauthenticated || code === Code.FailedPrecondition) {
+				if (code === Code.Unauthenticated || code === Code.FailedPrecondition || code === Code.PermissionDenied) {
 					if (this.run?.signal === signal) this.stop();
 					return;
 				}

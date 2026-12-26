@@ -45,7 +45,7 @@ export async function visitor(path?: string, options: BrowserContextOptions = {}
 }
 
 /** A device of this person, signed in. */
-export async function device(who: Person, path = '/', options: BrowserContextOptions = {}) {
+export async function device(who: { email: string; password: string; browser?: unknown }, path = '/', options: BrowserContextOptions = {}) {
 	const page = await visitor(undefined, options);
 	await page.goto('/login?next=' + encodeURIComponent(path));
 	await page.getByLabel('E-mail').fill(who.email);
@@ -86,11 +86,11 @@ export async function type(page: Page, text: string) {
 
 export const saved = (page: Page) => expect.poll(() => saving(page).textContent(), { timeout: 10_000 }).toBe('Saved');
 
-export async function shot(page: Page, name: string) {
+export async function shot(page: Page, name: string, fullPage = false) {
 	const dir = process.env.KATALAB_SHOTS;
 	if (!dir) return;
 	mkdirSync(dir, { recursive: true });
-	await page.screenshot({ path: `${dir}/${name}.png` });
+	await page.screenshot({ path: `${dir}/${name}.png`, fullPage });
 }
 
 export const modes = ['light', 'dark'] as const;

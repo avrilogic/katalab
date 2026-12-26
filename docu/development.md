@@ -50,6 +50,7 @@ into the backend; then `go build`. The `Dockerfile` does the same.
 | web app: view logic, colours, no-fill | `npm test` in `webui/` | nothing |
 | exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
 | the pages in a real browser | `npm run test:browser` in `webui/` | the same as below, with the web app built in, and an installed Edge or Chrome (`KATALAB_BROWSER=chrome`); `KATALAB_SHOTS=<folder>` keeps screenshots |
+| the pages around idp (`kept.test.ts`) | the same, with `KATALAB_TESTIDP_BIN=../backend/bin/testidp` | `go build -o bin/testidp ./cmd/testidp` in `backend/`: the test idp of idp-kit. It makes and drops a schema in `KATALAB_TEST_DATABASE_URL`. Without it they are skipped |
 | user stories through the contract | `npm run test:api` in `webui/` | the database, the mail server and `KATALAB_BIN`, the built backend |
 
 Tests use the database `katalab_test`. Each store test gets a schema of its

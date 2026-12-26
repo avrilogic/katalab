@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { session } from '#lib/session.svelte.js';
+	import Or from './Or.svelte';
 
-	/** idp: the operator's identity provider too. It makes no accounts, so not where people register. */
-	let { next = '/', idp = false }: { next?: string; idp?: boolean } = $props();
+	/** signup: for a new account. Only an idp that can keep accounts makes some. */
+	let { next = '/', signup = false }: { next?: string; signup?: boolean } = $props();
 	const query = $derived('?next=' + encodeURIComponent(next));
-	const own = $derived(idp ? session.site?.idp : '');
+	const own = $derived(!signup || session.site?.idpAddress ? session.site?.idp : '');
 </script>
 
 <!-- Links the router must leave alone: they go to the server, then to the provider. -->
@@ -15,12 +16,10 @@
 			<Button href="/auth/google/start{query}" data-sveltekit-reload variant="outline" class="w-full">Continue with Google</Button>
 		{/if}
 		{#if own}
-			<Button href="/auth/idp/start{query}" data-sveltekit-reload variant="outline" class="w-full"
+			<Button href="/auth/idp/start{query}{signup ? '&signup=1' : ''}" data-sveltekit-reload variant="outline" class="w-full"
 				><span class="truncate">Continue with {own}</span></Button
 			>
 		{/if}
 	</div>
-	<p class="my-4 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-		or
-	</p>
+	<Or>or</Or>
 {/if}

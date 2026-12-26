@@ -67,7 +67,7 @@
 
 <section class="surface mt-6 p-5">
 	<h2 class="text-xl font-semibold">This installation</h2>
-	<p class="mt-1 mb-3 text-sm text-muted-foreground">Set in the configuration of the server, not here.</p>
+	<p class="mt-1 mb-3 text-sm text-muted-foreground">Set in the configuration of the server; an identity service can also be connected <a class="underline underline-offset-4" href="/admin/idp">here</a>.</p>
 	<dl class="divide-y text-sm">
 		{#each server as x (x.name)}
 			<div class="flex justify-between gap-4 py-2">

@@ -7,6 +7,7 @@ export const groups: { title?: string; pages: AdminPage[] }[] = [
 		pages: [
 			{ href: '/admin', label: 'Overview' },
 			{ href: '/admin/accounts', label: 'Accounts' },
+			{ href: '/admin/idp', label: 'Identity service' },
 			{ href: '/admin/practice', label: 'Practice' }
 		]
 	},

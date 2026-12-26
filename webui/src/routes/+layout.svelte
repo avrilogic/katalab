@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { Code, ConnectError } from '@connectrpc/connect';
 	import { onMount } from 'svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import { goto } from '$app/navigation';
@@ -12,6 +13,7 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import ModePicker from '#lib/components/ModePicker.svelte';
 	import Legal from '#lib/components/Legal.svelte';
+	import SilentLine from '#lib/account/SilentLine.svelte';
 	import { isAdminPath } from '#lib/admin/pages.js';
 	import { accounts, errorText } from '#lib/api.js';
 	import { learn } from '#lib/learn/learn.svelte.js';
@@ -23,19 +25,24 @@
 	let { children } = $props();
 
 	/** Pages with nothing around them. */
-	const bare = $derived(['/login', '/register', '/confirm', '/password', '/google', '/google/undo', '/idp'].includes(page.url.pathname));
+	const bare = $derived(
+		['/login', '/register', '/confirm', '/password', '/google', '/google/undo', '/idp', '/welcome', '/account/take-back'].includes(page.url.pathname)
+	);
 	/** Pages that need an account. */
-	const members = $derived(['/account', '/idp'].includes(page.url.pathname) || isAdminPath(page.url.pathname));
+	const members = $derived(['/account', '/account/take-back', '/idp'].includes(page.url.pathname) || isAdminPath(page.url.pathname));
 	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));
 	/** The exercise page uses the whole window. */
 	const wide = $derived(page.route.id === '/[course]/[...exercise]');
 	/** The ribbon of the start page goes from one side of the window to the other. */
 	const open = $derived(page.route.id === '/');
 	let failed = $state('');
+	/** Somebody is signed in here, and idp does not let them go on, or cannot be asked. */
+	let stuck = $state(false);
 	let ready = $state(false);
 
 	async function load() {
-		failed = '';
+		failed = live.refused = '';
+		stuck = false;
 		try {
 			await session.load();
 			// What is left stays in the browser for the next time.
@@ -43,9 +50,16 @@
 			ready = true;
 		} catch (err) {
 			failed = errorText(err);
+			const { code, cause } = ConnectError.from(err);
+			stuck = code === Code.PermissionDenied || (code === Code.Unavailable && !(cause instanceof TypeError));
 		}
 	}
 	onMount(load);
+	$effect(() => {
+		if (!live.refused) return;
+		failed = live.refused;
+		stuck = true;
+	});
 
 	// What is saved or solved on another device shows here too.
 	$effect(() => live.follow(ready ? session.me?.id : undefined));
@@ -95,13 +109,17 @@
 {#if failed}
 	<div class="grid min-h-screen place-content-center gap-4 p-8 text-center">
 		<p class="text-muted-foreground">{failed}</p>
-		<Button variant="outline" onclick={load}>Try again</Button>
+		<div class="flex flex-wrap justify-center gap-2">
+			<Button variant="outline" onclick={load}>Try again</Button>
+			{#if stuck}<Button variant="ghost" onclick={signOut}>Sign out</Button>{/if}
+		</div>
 	</div>
 {:else if !ready}
 	<!-- Only for a moment. -->
 {:else if bare && (session.me || !members)}
 	{@render children()}
 {:else if session.me || texts || (session.site?.guests && !members)}
+	<SilentLine />
 	<header>
 		<div class={cn('mx-auto flex items-center gap-1.5 px-4 sm:gap-6', wide ? 'h-12' : 'h-16 max-w-7xl sm:px-8')}>
 			<a href="/" class="flex shrink-0 items-center gap-2 text-lg font-semibold"><img src="/mark.svg" alt="" class="size-6" /><span class="max-sm:sr-only">KataLab</span></a>

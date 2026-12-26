@@ -2,13 +2,18 @@ import { googleProblem } from './google.js';
 
 /**
  * What the server says in ?problem= when the operator's identity provider
- * opened nothing (backend/internal/account/rpc/idp.go). As with Google it is a
- * code, never a text.
+ * opened nothing (backend/internal/account/rpc/idp.go, and the problems of a way in
+ * backend/internal/account/way.go). As with Google it is a code, never a text.
  */
 const words: Record<string, (name: string) => string> = {
 	idp_off: () => 'No other provider to sign in with is set up.',
 	idp_offline: (name) => `${name} cannot be reached at the moment. Sign in another way, or try again later.`,
 	idp_interrupted: () => 'That took too long, or began in another browser; please try again.',
+	idp_cancelled: (name) => `You turned back at ${name}; nothing has changed.`,
+	idp_signed_out: () => 'You were signed out in the meantime. Sign in, then begin again.',
+	idp_somebody_else: (name) => `At ${name} you came as somebody else. Sign in there with the account that belongs to this one.`,
+	idp_unconfirmed: (name) => `${name} has not confirmed that this was you, so nothing has changed; begin again in a minute.`,
+	idp_not_allowed: (name) => `${name} does not let you use KataLab, or does not offer this here.`,
 	idp_refused: (name) => `${name} did not sign you in. Perhaps you turned back, or your account there may not use KataLab.`,
 	idp_unknown: (name) =>
 		`No KataLab account is connected with your account at ${name}. Sign in another way first, then connect it under Account. If you have no account here, create one.`,

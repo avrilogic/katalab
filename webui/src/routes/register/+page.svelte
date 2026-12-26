@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import Bare from '#lib/components/Bare.svelte';
 	import OtherWays from '#lib/components/OtherWays.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -6,12 +7,14 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { accounts, errorText } from '#lib/api.js';
+	import { signInProblem } from '#lib/idp.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let name = $state('');
 	let email = $state('');
 	let password = $state('');
-	let error = $state('');
+	// What went wrong at another provider comes back in the address, as a code.
+	let error = $state(signInProblem(page.url.searchParams.get('problem'), session.site?.idp));
 	let busy = $state(false);
 	let sent = $state(false);
 
@@ -47,7 +50,7 @@
 		{#if error}
 			<Alert.Root variant="destructive" class="mb-4"><Alert.Description>{error}</Alert.Description></Alert.Root>
 		{/if}
-		<OtherWays />
+		<OtherWays signup />
 		{#if session.site.mail}
 			<form class="grid gap-4" onsubmit={submit}>
 				<div class="grid gap-2">

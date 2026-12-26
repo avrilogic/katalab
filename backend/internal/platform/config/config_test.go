@@ -172,7 +172,8 @@ func TestLoadIdpByOneLine(t *testing.T) {
 		env map[string]string
 		ok  bool
 	}{
-		{map[string]string{"KATALAB_PUBLIC_URL": "https://kata.test", "KATALAB_SECRET_KEY": strings.Repeat("k", 32)}, true},
+		// idp opens accounts, so nobody needs mails for that.
+		{map[string]string{"KATALAB_PUBLIC_URL": "https://kata.test", "KATALAB_SECRET_KEY": strings.Repeat("k", 32), "KATALAB_REGISTRATION": "true"}, true},
 		{map[string]string{"KATALAB_PUBLIC_URL": "https://kata.test"}, false},
 		{map[string]string{"KATALAB_SECRET_KEY": strings.Repeat("k", 32)}, false},
 	} {

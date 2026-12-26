@@ -7,6 +7,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
+	import Keeper from '#lib/account/Keeper.svelte';
 	import { accounts, errorText, tutor } from '#lib/api.js';
 	import { signInProblem } from '#lib/idp.js';
 	import { forgetTalks } from '#lib/tutor/talk.svelte.js';
@@ -16,13 +17,16 @@
 	let current = $state('');
 	let next = $state('');
 	let busy = $state(false);
+	/** The page where this password is changed, if that does not go from here. */
+	let there = $state('');
 
 	async function change(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
 		try {
-			await accounts.changePassword({ currentPassword: current, newPassword: next });
+			({ address: there } = await accounts.changePassword({ currentPassword: current, newPassword: next }));
 			current = next = '';
+			if (there) return;
 			toast.success('Password changed; other browsers are signed out');
 		} catch (err) {
 			toast.error(errorText(err));
@@ -44,6 +48,8 @@
 		}
 	}
 
+	/** What idp is called if it keeps this account. */
+	const keptBy = $derived(session.me?.keptBy ?? '');
 	// Connecting goes over the provider and may come back with a code of what went wrong.
 	const problem = $derived(signInProblem(page.url.searchParams.get('problem'), session.site?.idp));
 
@@ -92,6 +98,12 @@
 <div class="grid max-w-md gap-6">
 	{#if problem}
 		<Alert.Root variant="destructive"><Alert.Description>{problem}</Alert.Description></Alert.Root>
+	{:else if keptBy && page.url.searchParams.get('done') === 'moved'}
+		<Alert.Root role="status">
+			<Alert.Description>Done: {keptBy} keeps your account now. Everything that you have here stayed as it was.</Alert.Description>
+		</Alert.Root>
+	{:else if session.me?.hasIdp && page.url.searchParams.get('done') === 'connected'}
+		<Alert.Root role="status"><Alert.Description>Connected: you can sign in with {session.site?.idp} now.</Alert.Description></Alert.Root>
 	{/if}
 	<Card.Root id="what-matters">
 		<Card.Header>
@@ -103,18 +115,34 @@
 	<Card.Root>
 		<Card.Header>
 			<Card.Title><h2>Password</h2></Card.Title>
-			{#if session.me?.hasPassword}<Card.Description>With a new one, every other browser is signed out.</Card.Description>{/if}
+			{#if keptBy}
+				<Card.Description>
+					This is your password at {keptBy}, for everything that you use with it. With a new one, every other browser is signed out,
+					everywhere.
+				</Card.Description>
+			{:else if session.me?.hasPassword}
+				<Card.Description>With a new one, every other browser is signed out.</Card.Description>
+			{/if}
 		</Card.Header>
 		<Card.Content>
-			{#if session.me?.hasPassword}
+			{#if session.me?.hasPassword || keptBy}
+				{#if there}
+					<Alert.Root class="mb-4" role="status">
+						<Alert.Description>
+							Nothing is changed yet: your account is protected by more than a password, so {keptBy} changes it on its own page.
+							<a class="font-medium text-foreground underline underline-offset-4" href={there} target="_blank" rel="external noreferrer">Go there</a>
+						</Alert.Description>
+					</Alert.Root>
+				{/if}
 				<form class="grid gap-4" onsubmit={change}>
 					<div class="grid gap-2">
 						<Label for="current">Current password</Label>
 						<Input id="current" type="password" autocomplete="current-password" required bind:value={current} />
 					</div>
 					<div class="grid gap-2">
-						<Label for="next">New password (at least 12 characters)</Label>
-						<Input id="next" type="password" required minlength={12} maxlength={200} bind:value={next} />
+						<!-- idp says itself what is enough. -->
+						<Label for="next">{keptBy ? 'New password' : 'New password (at least 12 characters)'}</Label>
+						<Input id="next" type="password" required minlength={keptBy ? undefined : 12} maxlength={200} bind:value={next} />
 					</div>
 					<Button type="submit" class="justify-self-start" disabled={busy}>Change password</Button>
 				</form>
@@ -127,7 +155,9 @@
 		</Card.Content>
 	</Card.Root>
 
-	{#if session.site?.idp}
+	{#if session.me && (session.site?.idpAddress || keptBy)}
+		<Keeper me={session.me} name={session.site?.idp || keptBy} address={session.site?.idpAddress ?? ''} />
+	{:else if session.site?.idp}
 		<Card.Root>
 			<Card.Header>
 				<Card.Title><h2>Sign in with {session.site.idp}</h2></Card.Title>
@@ -176,7 +206,11 @@
 		<form class="grid gap-4" onsubmit={remove}>
 			<Dialog.Header>
 				<Dialog.Title>Delete the account for good?</Dialog.Title>
-				<Dialog.Description>All your code and progress is deleted. Type your e-mail address to confirm.</Dialog.Description>
+				<Dialog.Description>
+					All your code and progress is deleted.
+					{#if keptBy}Your account at {keptBy} stays. This needs a sign-in of the last 15 minutes.{/if}
+					Type your e-mail address to confirm.
+				</Dialog.Description>
 			</Dialog.Header>
 			{#if error}
 				<Alert.Root variant="destructive"><Alert.Description>{error}</Alert.Description></Alert.Root>

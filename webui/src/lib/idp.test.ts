@@ -3,14 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { googleProblem } from './google.js';
 import { signInProblem } from './idp.js';
 
-const server = readFileSync(new URL('../../../backend/internal/account/rpc/idp.go', import.meta.url), 'utf8');
+const server = (file: string) => readFileSync(new URL('../../../backend/internal/account/' + file, import.meta.url), 'utf8');
 const failed = signInProblem('idp_failed', 'My ID');
 
 describe('signInProblem', () => {
 	it('has words of its own for every code of the server', () => {
-		const codes = [...server.matchAll(/"(idp_\w+)"/g)].map((m) => m[1]!);
-		expect(codes).toContain('idp_failed');
-		expect(new Set(codes.map((c) => signInProblem(c, 'My ID'))).size).toBe(codes.length);
+		// Problems of a password that was typed here do not come back in an address.
+		const typed = ['idp_wrong', 'idp_slow_down', 'idp_no_session'];
+		const codes = new Set([
+			...[...server('rpc/idp.go').matchAll(/"(idp_\w+)"/g)].map((m) => m[1]!),
+			...[...server('way.go').matchAll(/ Problem += "(\w+)"/g)].map((m) => 'idp_' + m[1]!).filter((c) => !typed.includes(c))
+		]);
+		for (const c of ['idp_failed', 'idp_somebody_else']) expect(codes).toContain(c);
+		expect(new Set([...codes].map((c) => signInProblem(c, 'My ID'))).size).toBe(codes.size);
 	});
 
 	it('leaves the rest to Google', () => {

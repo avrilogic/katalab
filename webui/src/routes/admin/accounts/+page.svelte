@@ -83,6 +83,8 @@
 					<Table.Cell class="font-medium whitespace-normal">
 						{a.name}
 						{#if a.isAdmin}<Badge variant="secondary" class="ml-2">Admin</Badge>{/if}
+						{#if a.keptBy}<Badge variant="outline" class="ml-2">Kept by {a.keptBy}</Badge>{/if}
+						{#if a.endsAt}<span class="block text-sm font-normal text-muted-foreground">Ends {when(a.endsAt)}</span>{/if}
 						<span class="block font-normal wrap-anywhere text-muted-foreground sm:hidden">{a.email}</span>
 					</Table.Cell>
 					<Table.Cell class="hidden sm:table-cell">{a.email}</Table.Cell>

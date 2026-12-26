@@ -36,7 +36,7 @@ async function freePort(): Promise<number> {
 	return port;
 }
 
-async function ready(url: string, backend: ChildProcess) {
+export async function ready(url: string, backend: ChildProcess) {
 	for (let i = 0; i < 100; i++) {
 		if (backend.exitCode !== null) throw new Error(`the backend stopped with code ${backend.exitCode}`);
 		const up = await fetch(url + '/readyz').then(

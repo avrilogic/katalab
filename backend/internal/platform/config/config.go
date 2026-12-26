@@ -131,10 +131,14 @@ func (c *Config) loadPeople(get func(string) string) (err error) {
 		return errors.New("KATALAB_GOOGLE_CLIENT_ID and KATALAB_GOOGLE_CLIENT_SECRET belong together")
 	case c.PublicURL == "" && (c.SMTPHost != "" || c.GoogleID != ""):
 		return errors.New("mails and Google need KATALAB_PUBLIC_URL")
-	case c.Registration && c.SMTPHost == "" && c.GoogleID == "":
-		return errors.New("KATALAB_REGISTRATION needs a mail server or Google")
 	}
-	return c.loadIdp(get)
+	if err := c.loadIdp(get); err != nil {
+		return err
+	}
+	if c.Registration && c.SMTPHost == "" && c.GoogleID == "" && c.IdpLine == "" {
+		return errors.New("KATALAB_REGISTRATION needs a mail server, Google or KATALAB_IDP")
+	}
+	return nil
 }
 
 // loadIdp reads the operator's identity provider.
