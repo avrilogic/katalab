@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 25. Dezember 2026
+Stand: 26. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -55,7 +55,8 @@ und Speicher sind dafür unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
 
 Gespeichert werden Name, E-Mail-Adresse, der Zeitpunkt der Anmeldung, das
 Passwort als nicht umkehrbarer Wert (argon2id), Ihr Code zu jeder Übung und
-wann Sie sie zuletzt geändert und zuerst gelöst haben. Das Cookie
+wann Sie sie zuletzt geändert und zuerst gelöst haben. Führt
+id.jeanavril.com Ihr Konto (Abschnitt 6), liegt das Passwort nur dort. Das Cookie
 `katalab_session` hält Sie 30 Tage angemeldet. Die Daten liegen auf meinem
 eigenen Server. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
@@ -98,13 +99,23 @@ gehört, schicke ich einmalig einen Code an sie; darauf wartet das Cookie
 lit. b DSGVO.
 
 **id.jeanavril.com:** Das ist mein eigener Anmeldedienst auf meinem eigenen
-Server. Wer dort ein Konto hat, kann es unter *Account* mit KataLab verbinden.
-Ich speichere dann nur dessen Kennung und die Adresse des Dienstes, keinen Namen
-und keine E-Mail-Adresse von dort. Zur Bestätigung schicke ich einmalig einen
-Code an die Adresse Ihres KataLab-Kontos. Während der Anmeldung merkt sich das
-Cookie `katalab_idp` für höchstens 15 Minuten den Vorgang; auf den Code wartet
-das Cookie `katalab_idp_code` höchstens eine Stunde. Unter *Account* trennen Sie
-die Verbindung wieder. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+Server. Sie können sich damit anmelden, Ihr KataLab-Konto damit verbinden oder
+es dort führen lassen; dann gelten Name, E-Mail-Adresse und Passwort von dort.
+
+- **Von dort bekommt KataLab** Ihre Kennung, Ihren Namen, Ihre bestätigte
+  E-Mail-Adresse und die Nachricht, wann eine Anmeldung beginnt oder endet und
+  ob Ihr Konto dort gesperrt oder gelöscht ist.
+- **Dorthin übermittelt KataLab,** dass Sie hier ein Konto haben und ob Sie
+  Administrator sind. Lassen Sie Ihr Konto dort führen, kommen Name,
+  E-Mail-Adresse und der nicht umkehrbare Wert Ihres Passworts dazu.
+- **Wenn Sie sich hier mit E-Mail-Adresse und Passwort anmelden** und KataLab
+  unter dieser Adresse selbst kein Konto führt, gehen beide zur Prüfung dorthin,
+  zusammen mit Ihrer IP-Adresse und der Kennung Ihres Browsers.
+
+Während der Anmeldung merkt sich das Cookie `__Host-katalab_way` für höchstens
+15 Minuten den Vorgang. Unter *Account* trennen Sie die Verbindung wieder oder
+holen Ihr Konto zurück. Löschen Sie Ihr KataLab-Konto, bleibt das Konto bei
+id.jeanavril.com bestehen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
 
 ## 7. KI-Tutor (freiwillig)
 
@@ -175,9 +186,14 @@ account, name, e-mail address, a hash of your password, your code and your
 progress are stored on my own server until you delete the account, which you
 can do yourself at any time; encrypted backups keep it for up to eight days
 more. Signing in with Google is optional and gives me
-your name, address and an identifier. You can also connect an account at
-id.jeanavril.com, my own sign-in service; I then store only its identifier and
-the address of that service. The AI tutor is optional: after you agree,
+your name, address and an identifier. You can also sign in with
+id.jeanavril.com, my own sign-in service, connect your account with it or let it
+keep your account. KataLab then gets your identifier, name and address from there,
+and learns when a session ends or the account is closed. It tells that service that
+you have an account here and whether you are an administrator and, if it shall keep
+your account, name, address and the hash of your password. An address and a password
+that you type here go there to be checked if KataLab keeps no account for that
+address, together with your IP address and the name of your browser. The AI tutor is optional: after you agree,
 your questions, your code and its output go to Anthropic in the USA, without
 your name or address; conversations are deleted after 30 days. Asked on the
 For You page, the tutor gets your concept map, your settings under "What
