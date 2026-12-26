@@ -807,6 +807,51 @@ func TestIdpIsConnectedByAnAdmin(t *testing.T) {
 	})
 }
 
+// Google stays a way into an account that moves. But it finds and makes only accounts
+// that are kept here, and idp has a say in its sessions, too.
+func TestIdpBesideGoogle(t *testing.T) {
+	google := oidctest.New()
+	defer google.Close()
+	i := install(t, func(c *config.Config, _ *oidctest.Provider) {
+		s := google.Settings("")
+		c.GoogleIssuer, c.GoogleID, c.GoogleSecret = google.URL, s.ClientID, string(s.ClientSecret)
+	})
+	byGoogle := func(sub, email string) (*browser, string) {
+		t.Helper()
+		google.Set(oidctest.Switches{Claims: map[string]any{"sub": sub, "email": email, "hd": "example.org"}})
+		b := i.browser()
+		to := b.open("/auth/google/start?next=/account")
+		return b, b.open("/auth/google/callback?" + strings.TrimPrefix(google.Visit(to), "?"))
+	}
+
+	b, to := byGoogle("g-ada", "ada@example.org")
+	if to != "/account" {
+		t.Fatalf("a new account from Google: %s", to)
+	}
+	// There is no password to move, so a sign-in of now has to do.
+	id := b.me().text("account.id")
+	i.as("ada", "ada@example.org", "There")
+	if to := b.back(b.must("AccountService/BeginMove", nil).text("address")); to != "/account?done=moved" {
+		t.Fatalf("moving: %s", to)
+	}
+	i.told("ada")
+	b, to = byGoogle("g-ada", "ada@example.org")
+	if me := b.me(); to != "/account" || me.text("account.id") != id || me.text("account.keptBy") == "" {
+		t.Errorf("Google goes on: %s, %v", to, me)
+	}
+	i.idp.CloseAccount("ada")
+	soon(t, "closed at idp", func() bool { _, code := b.call("AccountService/GetMe", nil); return code == "permission_denied" })
+	if _, to = byGoogle("g-ada", "ada@example.org"); to != "/login?problem=google_idp_says_no" {
+		t.Errorf("Google does not get around idp: %s", to)
+	}
+
+	// Whoever has the address at Google does not get what idp keeps.
+	i.opened("bob", "bob@example.org")
+	if _, to = byGoogle("g-bob", "bob@example.org"); to != "/login?problem=google_kept" {
+		t.Errorf("by address: %s", to)
+	}
+}
+
 // Another secret key must not look like no connection: idp would be asked again, or
 // nobody would know whose accounts it keeps.
 func TestIdpWithAnotherSecretKey(t *testing.T) {

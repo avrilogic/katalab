@@ -9,6 +9,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Page } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mailTo } from '../api/client.js';
 import { ready } from '../api/setup.js';
 import { device, faults, heading, modes, shot, visitor } from './app.js';
 
@@ -155,6 +156,12 @@ describe.runIf(testidp)('an account that idp keeps', () => {
 		await page.getByRole('button', { name: 'Continue at Test ID' }).click();
 		await expect.poll(() => page.getByRole('status').first().textContent()).toContain('Done: Test ID keeps your account now');
 		await pictures(page, 'account-kept');
+
+		// The page does not say who keeps it; the mail does.
+		const lost = await visitor('/password', { baseURL: url });
+		await lost.getByLabel('E-mail').fill(me.email);
+		await lost.getByRole('button', { name: 'Send the link' }).click();
+		await expect.poll(() => mailTo(me.email).catch(() => ''), { timeout: 10_000 }).toContain('Test ID');
 
 		// Its password, from the same form.
 		await page.getByLabel('Current password').fill(typed);
