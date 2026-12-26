@@ -47,7 +47,12 @@ describe('without a session', () => {
 		const b = new Browser();
 		const calls = [
 			() => b.accounts.getMe({}),
-			() => b.accounts.signOut({}),
+			() => b.accounts.beginLink({}),
+			() => b.accounts.beginMove({}),
+			() => b.accounts.beginTakeBack({}),
+			() => b.accounts.takeBack({}),
+			() => b.accounts.getConnection({}),
+			() => b.accounts.connectWithLine({}),
 			() => b.accounts.listAccounts({}),
 			() => b.accounts.createAccount({}),
 			() => b.accounts.changePassword({}),
@@ -56,6 +61,8 @@ describe('without a session', () => {
 			() => b.courses.adoptGuest({})
 		];
 		for (const call of calls) await refused(call(), Code.Unauthenticated);
+		// Whoever idp does not let go on can still leave.
+		await b.accounts.signOut({});
 		b.cookie = 'katalab_session=made-up';
 		await refused(b.accounts.getMe({}), Code.Unauthenticated);
 	});
