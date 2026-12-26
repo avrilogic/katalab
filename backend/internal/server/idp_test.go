@@ -807,6 +807,18 @@ func TestIdpIsConnectedByAnAdmin(t *testing.T) {
 	})
 }
 
+// Another secret key must not look like no connection: idp would be asked again, or
+// nobody would know whose accounts it keeps.
+func TestIdpWithAnotherSecretKey(t *testing.T) {
+	i := install(t, nil)
+	i.stop()
+	i.stop = func() {}
+	i.cfg.SecretKey = "another secret key, long enough too"
+	if _, err := server.Handler(t.Context(), i.cfg, i.db, nil); err == nil || !strings.Contains(err.Error(), "KATALAB_SECRET_KEY") {
+		t.Errorf("%v", err)
+	}
+}
+
 // Whoever connected their account when the client was configured by hand (spec 014)
 // comes in over the line, too: it is the same idp and the same person.
 func TestIdpFollowsTheClientByHand(t *testing.T) {
@@ -858,6 +870,13 @@ func TestWithoutIdp(t *testing.T) {
 	b, _ := i.moved("ada@example.org", "ada", false)
 	twin := i.opened("bob", "bob@example.org")
 	i.account("carl@example.org", false)
+	linked, theirs := i.signedIn("dora@example.org", true)
+	i.as("dora", "dora@example.org", "Dora")
+	linked.back(linked.must("AccountService/BeginLink", said{"password": theirs}).text("address"))
+	i.told("dora")
+	doras := i.browser() // one session of her password, one of idp
+	doras.back(doras.open("/auth/idp/start"))
+	doras.me()
 	i.idp.Rename("bob", claims("carl@example.org", "Bob"))
 	soon(t, "the address of somebody here", func() bool { return twin.me().text("account.email") == "carl@example.org" })
 	i.idp.Set(oidctest.Switches{Down: true})
@@ -880,6 +899,15 @@ func TestWithoutIdp(t *testing.T) {
 	if err != nil || len(done) != 2 || done[0].Email != "ada@example.org" || done[0].Password == "" || done[1].Email != "carl@example.org" || done[1].Password != "" {
 		t.Fatalf("%+v, %v", done, err)
 	}
+	i.stop()
+	i.cfg.IdpLine = ""
+	i.start()
+	if site := b.must("SiteService/GetSite", nil); site.text("idp") != "" {
+		t.Errorf("still connected: %v", site)
+	}
+	// Whoever was only connected has their password, and idp has no say any more.
+	linked.must("AccountService/ListAccounts", nil)
+	doras.refused("unauthenticated", "AccountService/GetMe", nil)
 	b.refused("unauthenticated", "AccountService/GetMe", nil)
 	b.must("AccountService/SignIn", said{"email": "ada@example.org", "password": done[0].Password})
 	if me := b.me(); me.text("account.keptBy") != "" {

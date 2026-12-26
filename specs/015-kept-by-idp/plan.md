@@ -47,6 +47,9 @@ Where KataLab differs from it:
 | What | Why it is needed | What was turned down |
 |---|---|---|
 | A second kind of secret in the database: the connection with idp, sealed as the tutor's keys are | A line that somebody pastes works once and is replaced by a key that the program makes itself; that has to be kept somewhere, and changes by itself | The environment: nobody can write into it while the service runs |
+| An admin names an address that the service then calls, though the operator did not allow it beforehand | That is what connecting by a line is. It needs the admin's password anew, the line says how the other side proves itself, and idp-kit follows no redirects and has time limits | A list of allowed addresses as for the tutor: a second thing to set for what one line shall do. Who wants that sets `KATALAB_IDP`; then the page takes no line |
+
+**Giving idp up** goes further than in the template: `take-accounts-back` also forgets the connection. Without that, accounts that are only connected would wait for an idp that is gone, and their sessions rest after a day.
 
 ## Threats
 

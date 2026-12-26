@@ -120,7 +120,9 @@ type TakenBack struct {
 }
 
 // TakeAllBack is for the day on which idp is given up, or gone: every account that
-// it keeps is kept here again, with a new password, and signed out. It asks nobody.
+// it keeps is kept here again, with a new password, and signed out. Then KataLab
+// forgets the connection, or accounts that are only connected would wait for idp for
+// ever. It asks nobody.
 func (s *Service) TakeAllBack(ctx context.Context) ([]TakenBack, error) {
 	all, err := s.Store.List(ctx)
 	if err != nil {
@@ -142,5 +144,5 @@ func (s *Service) TakeAllBack(ctx context.Context) ([]TakenBack, error) {
 		}
 		done = append(done, TakenBack{Email: a.Email, Password: password})
 	}
-	return done, nil
+	return done, s.Store.ForgetIdp(ctx)
 }

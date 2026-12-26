@@ -45,7 +45,8 @@ never in this one: [runner.md](runner.md).
 
 | Package in `backend/` | Does |
 |---|---|
-| `cmd/katalab` | `serve`, `migrate`, `create-admin`, `healthcheck` |
+| `cmd/katalab` | `serve`, `migrate`, `create-admin`, `take-accounts-back`, `healthcheck` |
+| `cmd/testidp` | an idp for the browser tests, in no image |
 | `internal/server` | the wiring: adapters into services, services into the mux, security headers, cross-origin check |
 | `internal/kernel` | errors with a kind, the actor, clock and ids |
 | `internal/course` | core of learning: `course.go` (aggregate `Work`: saving against a version, solved once), `service.go` (use cases). `pg`, `rpc`, `catalogue` are its adapters. In `pg`, `query.sql` holds the SQL, sqlc writes `query.sql.go` and `sqlc_*.go` from it |
@@ -56,8 +57,8 @@ never in this one: [runner.md](runner.md).
 | `exercises` | the exercises with their solutions |
 | `problems`, `design` | the algorithms course ([problems.md](problems.md)) and the system design course ([system-design.md](system-design.md)) |
 | `asm` | the assembly course ([assembly.md](assembly.md)) |
-| `internal/account` | core of signing in: passwords, sessions, throttle. No aggregate, because an account has no states |
-| `internal/account/pg`, `rpc`, `google`, `idp`, `mail` | its adapters; `rpc` also holds the interceptor that demands a session. `idp` is a client for any OpenID provider |
+| `internal/account` | core of signing in: passwords, sessions, throttle; who keeps an account (`keeper.go`), the ways to idp and back (`way.go`, `moving.go`), the connection with it (`connection.go`) |
+| `internal/account/pg`, `rpc`, `google`, `idp`, `line`, `mail` | its adapters; `rpc` also holds the interceptor that demands a session and ends streams whose session is over. `idp` is a client for any OpenID provider, set up by hand; `line` is idp-kit: idp by one line |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
 | `internal/practice` | core of the concept map: `level.go` (the rule from actions to levels, pure), `service.go`. `pg`, `rpc`, `catalogue` are its adapters ([practice.md](practice.md)) |
@@ -171,7 +172,8 @@ where the account has other code, the learner chooses.
 ## Signing in
 
 E-mail and password, argon2id (19 MiB, 2 passes), Google, or the operator's own
-identity provider. The session is a random token in an `HttpOnly`,
+identity provider: set up by hand, or idp by [one line](#connected-by-one-line),
+which can also [keep accounts](#who-keeps-an-account). The session is a random token in an `HttpOnly`,
 `SameSite=Lax` cookie for 30 days; the database keeps only its SHA-256. Ten
 wrong passwords for one e-mail from one address mean waiting 15 minutes. Those
 counts live in memory, so they assume one process. A new password ends all
@@ -213,10 +215,10 @@ flowchart TD
   words are in `webui/src/lib/google.ts`: a text in the address is never shown.
   The same for the identity provider, in `webui/src/lib/idp.ts`.
 
-### The operator's own identity provider
+### A provider that is set up by hand
 
 Any OpenID Connect provider ([spec 014](../specs/014-own-provider/spec.md),
-settings `KATALAB_IDP_*`); Jean's is idp. It opens accounts and never makes or
+settings `KATALAB_IDP_ISSUER` and those beside it). It opens accounts and never makes or
 finds one: a person is known by issuer and `sub`, and KataLab asks it for nothing
 else. So who controls the provider, or registers an address there, gets only
 into accounts whose owners have connected it.
@@ -238,6 +240,136 @@ flowchart TD
   Nothing else asks it anything, also not the start of the service.
 - **Disconnecting** ends all other sessions and is refused if there is no other
   way in. A sign-out at the provider ends no session here.
+- **If the provider is idp,** a line can take the place of the settings. The
+  connections stay: they are issuer and `sub`, and both are the same.
+
+## Who keeps an account
+
+Every account has a keeper: whoever holds its name, its address and its password.
+Without idp that is KataLab, and nothing of this section shows anywhere. Once KataLab is
+[connected by one line](#connected-by-one-line), idp can keep accounts, too
+([spec 015](../specs/015-kept-by-idp/spec.md)).
+
+| | kept here | kept here and connected | kept by idp |
+|---|---|---|---|
+| password | here | here, and another one there | there |
+| they sign in with | the password, Google | the same, or idp | idp, or its password typed here; Google |
+| name and address | here | here | from there; they change here within seconds |
+| their session ends there | nothing | sessions that began there end here | the same |
+| the account is closed there | nothing | nobody is signed in | nobody is signed in |
+| `accounts.kept_by` | empty | empty | idp's address |
+
+The account itself, its id, its code and its progress are here in every case. Who somebody
+is at idp stands in `accounts.idp_issuer` and `idp_sub`, as for a provider that is set up
+by hand.
+
+- **Whoever opens an account by coming from idp is kept there** from the first moment.
+  Accounts by mail and from Google stay here.
+- **An address is unique among accounts that are kept here.** Two people at idp can swap
+  theirs. An address never connects anything: neither idp's nor Google's opens an account
+  that the other one keeps.
+- **Google stays** with an account that moves. It is a way in without the second factor of
+  idp, which its owner has chosen; its session follows the account at idp all the same.
+
+### One form
+
+```mermaid
+flowchart TD
+    F[address and password] --> H{"an account here<br/>has the address?"}
+    H -- yes --> P{password right?}
+    P -- yes --> IN[signed in]
+    P -- no --> NO["e-mail or password is wrong"]
+    H -- "no, and connected with idp" --> I{idp is asked}
+    I -- right --> IN
+    I -- wrong --> NO
+    I -- "needs more than a password" --> GO["one more click:<br/>they go on at idp"]
+    I -- "right, but nobody here" --> W["/welcome: a new account,<br/>or one they have here"]
+```
+
+- **The password of an account here never goes to idp**, not even a wrong one.
+- **Everything wrong has one answer.** While idp does not answer, that answer names it for
+  every address: else it would tell who is kept where. The mails of registering and of a
+  forgotten password do say it, for only the owner of the address reads them.
+- An administrator of idp says whether passwords may be typed here at all. If not, the
+  button *Continue with …* is the only way.
+
+### Moving there and back
+
+Under *Account*, each account for itself.
+
+```mermaid
+stateDiagram-v2
+    here: kept here
+    there: kept by idp
+    [*] --> here: password, Google
+    [*] --> there: comes from idp
+    here --> there: Let idp keep it<br/>password again, then a yes at idp
+    there --> here: Keep it here again<br/>a yes at idp, then a new password here
+```
+
+- **There is always one way in, and never two.** What changes, changes in one transaction.
+  On the way back idp keeps the account until the new password is set; that page can be left.
+- **Only a yes on idp's own page moves an account**, not signing in there. It has to be the
+  same browser with the same session (`idp_ways`, 15 minutes, once).
+- **idp learns the hash of the password**, and believes it only once they have typed the
+  password there. So nobody needs a new one.
+- **Whoever has no password here** (Google) needs a sign-in of the last 15 minutes instead.
+- **The password** of an account that idp keeps is changed with the same form, or on idp's
+  own page if it says so.
+
+### Signed in there, signed in here
+
+A session that began at idp keeps the name of the one there (`sessions.sid`). idp tells
+KataLab itself of every sign-in and every end; idp-kit remembers it (`idp_state`) and
+answers each request from memory.
+
+- **A sign-in counts only if idp has announced it.** What the browser brings is not enough,
+  even if it is well signed.
+- **What ends there ends here** within two seconds, and with it the streams that are open:
+  devices in step, the tutor, a run. A page whose account was closed says so at once.
+- **Signing out here** ends this session only. It works for everybody at any time.
+- **idp learns** who has an account here, which of them are admins, and how many accounts
+  KataLab keeps itself.
+
+What if idp is not heard, for whoever is known there:
+
+| for longer than | |
+|---|---|
+| a minute | nobody signs in with it; whoever is signed in notices nothing |
+| 15 minutes | the administration waits, a line on every page says why; learning goes on |
+| a day | every session rests: `unavailable`, and it goes on by itself once idp is back |
+
+Accounts that are kept here and connected with nobody notice nothing of all this. What to
+do then: [deployment.md](deployment.md#without-idp).
+
+## Connected by one line
+
+idp makes a line; an admin pastes it under *Administration → Identity service*, or the
+operator sets it as `KATALAB_IDP`. Everything else idp-kit does by itself.
+
+```mermaid
+stateDiagram-v2
+    off --> asking: a line without a key
+    asking --> connected: an administrator of idp enters the code
+    asking --> broken: no
+    off --> connected: a line with a key, once
+    connected --> trying: idp does not answer
+    trying --> connected
+    connected --> broken: removed at idp
+    broken --> connected: a new line
+```
+
+- **A key of its own.** With the first answer KataLab makes a private key, which replaces
+  the line. It is in `idp_state`, sealed with `KATALAB_SECRET_KEY`, like what is known of
+  sessions. Without that key, or without an https address, there is no line; the page says
+  so. With another key the service does not start, or it would take the connection for none.
+- **Another line** may come at any time; the old connection goes on until the new one stands.
+- **The connection outlives the line.** Taking the line out of the environment ends nothing.
+  `take-accounts-back` forgets the connection, and removing KataLab at idp breaks it.
+- **A copy** of the service at another address does not take part: idp knows where KataLab
+  is. So a copy of the database elsewhere signs nobody in and disturbs nobody.
+- **Not both.** The settings of a provider by hand and a line exclude each other; the
+  service says so at the start.
 
 ## The waiting line
 

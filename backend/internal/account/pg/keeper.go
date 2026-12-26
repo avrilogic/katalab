@@ -153,6 +153,9 @@ func restoreWay(r IdpWay, err error) (account.Way, error) {
 	return w, nil
 }
 
+// ForgetIdp removes the connection with idp and the sessions that began there.
+func (s Store) ForgetIdp(ctx context.Context) error { return s.q.ForgetIdp(ctx) }
+
 // WayByToken finds a way by the hash of its token.
 func (s Store) WayByToken(ctx context.Context, tokenHash []byte, now time.Time) (account.Way, error) {
 	return restoreWay(s.q.WayByToken(ctx, WayByTokenParams{TokenHash: tokenHash, Now: now}))

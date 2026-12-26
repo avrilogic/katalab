@@ -121,3 +121,8 @@ INSERT INTO idp_state (name, value) VALUES ($1, $2) ON CONFLICT DO NOTHING;
 
 -- name: UpdateIdpState :exec
 UPDATE idp_state SET value = $2 WHERE name = $1;
+
+-- name: ForgetIdp :exec
+-- The sessions that began at idp hang on nothing any more, so they go, too.
+WITH gone AS (DELETE FROM idp_state)
+DELETE FROM sessions WHERE sid <> '';

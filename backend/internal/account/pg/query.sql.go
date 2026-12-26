@@ -238,6 +238,17 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 	return err
 }
 
+const forgetIdp = `-- name: ForgetIdp :exec
+WITH gone AS (DELETE FROM idp_state)
+DELETE FROM sessions WHERE sid <> ''
+`
+
+// The sessions that began at idp hang on nothing any more, so they go, too.
+func (q *Queries) ForgetIdp(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, forgetIdp)
+	return err
+}
+
 const guestByToken = `-- name: GuestByToken :one
 UPDATE guests SET seen_at = $1 WHERE token_hash = $2 AND seen_at > $3 RETURNING id
 `

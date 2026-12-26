@@ -58,6 +58,8 @@ type Store interface {
 	// hangs on nothing. kernel.Exists if an account that is kept here has the
 	// address, kernel.Conflict if somebody was faster.
 	TakeBack(ctx context.Context, a Account, hash string, keep []byte) (ended []string, err error)
+	// ForgetIdp removes the connection with idp and the sessions that began there.
+	ForgetIdp(ctx context.Context) error
 	// CountKeptHere is how many accounts nobody else keeps.
 	CountKeptHere(ctx context.Context) (int, error)
 	// KeepWay stores a way to idp and forgets expired ones.

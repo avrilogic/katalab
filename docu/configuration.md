@@ -11,24 +11,36 @@ of being ignored.
 | `KATALAB_TRUST_PROXY` | `false` | take the client's address from the last `X-Forwarded-For` entry; only behind a proxy that sets it (edgegate) |
 | `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails, Google and the identity provider |
 | `KATALAB_GUESTS` | `false` | people may practise without an account. Then **anybody** can run code on the runner, so it should stand on a machine of its own ([runner.md](runner.md)) |
-| `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail or with Google |
+| `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail, with Google or with idp |
 | `KATALAB_SMTP_HOST` | empty | mail server with port, e.g. `mx.example.org:587`; it must offer STARTTLS |
 | `KATALAB_SMTP_USER`, `KATALAB_SMTP_PASSWORD` | empty | sign-in at the mail server |
 | `KATALAB_SMTP_PLAIN` | `false` | allow a mail server without encryption; for tests |
 | `KATALAB_MAIL_FROM` | required with a mail server | sender, e.g. `KataLab <no-reply@example.org>` |
 | `KATALAB_GOOGLE_CLIENT_ID`, `KATALAB_GOOGLE_CLIENT_SECRET` | empty | OAuth client of type "web application"; redirect address: `<public url>/auth/google/callback` |
 | `KATALAB_GOOGLE_ISSUER` | Google | another OpenID provider; for tests |
+| `KATALAB_IDP` | empty | the line that idp made for KataLab. It is needed once and may stay; a new one connects anew. Needs `KATALAB_PUBLIC_URL` (https) and `KATALAB_SECRET_KEY`. Empty: an admin can paste one ([below](#idp-by-one-line)) |
 | `KATALAB_IDP_ISSUER` | empty | the operator's own OpenID Connect provider, letter by letter as it names itself, e.g. `https://id.example.org`; `http` only on this machine. Empty means that there is no button ([below](#an-identity-provider-of-your-own)) |
 | `KATALAB_IDP_CLIENT_ID`, `KATALAB_IDP_CLIENT_SECRET` | required with an issuer | KataLab's client there; redirect address: `<public url>/auth/idp/callback` |
-| `KATALAB_IDP_LABEL` | host of the issuer | what people call it, up to 40 characters: "Continue with …" |
+| `KATALAB_IDP_LABEL` | its host | what people call it, up to 40 characters: "Continue with …" |
 | `KATALAB_LEGAL_DIR` | empty | folder with `imprint.md` and `privacy.md`; the drafts are in `legal/` |
-| `KATALAB_SECRET_KEY` | empty | at least 32 random characters that seal the keys of the tutor's providers in the database; empty means that there is no tutor ([tutor.md](tutor.md)) |
+| `KATALAB_SECRET_KEY` | empty | at least 32 random characters that seal the keys of the tutor's providers and the connection with idp in the database; empty means that there is no tutor ([tutor.md](tutor.md)) and no line. With another key the tutor's keys have to be entered again, and KataLab does not start while there is a connection that the key does not open: `DELETE FROM idp_state`, then a new line |
 | `KATALAB_TUTOR_URLS` | Anthropic and OpenAI | addresses the providers of the tutor may have, separated by commas, e.g. `https://api.anthropic.com,http://ollama:11434/v1` |
 | `KATALAB_POSTGATE_URL`, `KATALAB_POSTGATE_KEY` | empty | address of postgate and the key of the tool there; both empty means that nobody can report problems ([reports.md](reports.md)) |
 | `KATALAB_RUNNERS` | empty | addresses of the runners, separated by commas, e.g. `http://runner:8821`; empty means that no code runs |
 | `KATALAB_RUNNER_TOKEN` | required with runners | secret shared with the runners, at least 32 characters |
 
-### An identity provider of your own
+### idp by one line
+
+Under *Administration → Identity service*, or in `KATALAB_IDP`. What it brings:
+[who keeps an account](architecture.md#who-keeps-an-account); how to switch it on:
+[deployment.md](deployment.md#idp).
+
+The service has to reach idp all the time. If it cannot for more than 15 minutes, people
+who are known there cannot manage anything, after a day their sessions rest.
+
+### Another identity provider
+
+Any OpenID Connect provider works, but only as one more way to sign in.
 
 1. Create a client there: authorisation code flow with a secret and PKCE, scope
    `openid`, the redirect address `<public url>/auth/idp/callback`.
@@ -73,6 +85,8 @@ constants in `backend/internal/run`, the limits for mails and new guests in
 | `katalab serve` | brings the database up to date and serves |
 | `katalab migrate` | only brings the database up to date |
 | `katalab create-admin --email E --name N` | adds an admin and prints the first password, once |
+| `… --for 24h` | the same for a while: the account ends by itself (`30m`, `24h`, `7d`; 30 days at most) |
+| `katalab take-accounts-back` | every account that idp keeps gets a password of its own, is kept here again and is signed out. It prints each address with its new password, once, and asks nobody |
 | `katalab healthcheck` | asks `/readyz`; for the container |
 
 `/healthz` answers as long as the process runs, `/readyz` only with a working

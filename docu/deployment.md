@@ -37,7 +37,8 @@ flowchart LR
 
 Plain settings are in the deployment (`container.env`). Secrets come from the
 configuration as `/etc/edgegate-config/katalab.env`: database, runner token,
-mailbox, Google client, the client at idp (`KATALAB_IDP_*`, spec 014),
+mailbox, Google client, the client at idp (`KATALAB_IDP_*`, spec 014, until the
+[line](#idp) takes its place),
 the key that seals those of the tutor's providers, and
 postgate's address and key ([reports.md](reports.md)).
 Copies for Claude sessions are in `claude-secrets`
@@ -50,6 +51,47 @@ admin:
 ```sh
 ssh -t jean@public.mgmt 'docker exec (docker ps -q -f name=^katalab-v) /katalab create-admin --email <address> --name Jean'
 ```
+
+## idp
+
+**Not switched on yet** (spec 015). Until then people sign in with idp as with any
+provider, by the client `katalab` that was set up by hand.
+
+Before: idp-kit 0.6.0 is released and in `backend/go.mod`, idp runs with the version that
+keeps accounts, and the privacy notice says so.
+
+```mermaid
+flowchart LR
+    A["1. idp: Administration → Programs<br/>→ Add a program, for the address<br/>https://katalab.jeanavril.com"] --> B["2. edgegate: take the three<br/>KATALAB_IDP_* settings out,<br/>put the line into KATALAB_IDP"]
+    B --> C["3. deploy, look at<br/>Administration → Identity service"]
+    C --> D["4. idp: who may use it, may they<br/>type their password here,<br/>may accounts move"]
+    D --> E["5. sign in with idp,<br/>move the own account"]
+    E --> F["6. idp: remove the<br/>old client katalab"]
+```
+
+- `KATALAB_IDP_LABEL` can stay. `KATALAB_SECRET_KEY` is there already, for the tutor.
+- Whoever had connected their account comes in as before: same idp, same person. Nobody is
+  signed out.
+- The line is a secret until it was used. Instead of step 2 it can be pasted on the page;
+  then the three settings go first.
+- **KataLab in the container has to reach idp all the time**, by the address in the line.
+- **Back:** [`take-accounts-back`](#without-idp), take the line out, set the three settings
+  again. Taking out the line alone ends nothing.
+
+### Without idp
+
+| | |
+|---|---|
+| for a day | `create-admin --email … --name … --for 24h`: a way into the administration while idp is away. The account is kept here, has nothing to do with idp and ends by itself. Take an address that no account here has |
+| for good | `take-accounts-back`: every account that idp keeps gets a password of its own, printed once with its address, and is signed out. Of two accounts with the same address the older one gets it; the other is named and left alone. It also forgets the connection, so accounts that were only connected do not wait for idp. Then take the line out and start again |
+
+```sh
+ssh -t jean@public.mgmt 'docker exec (docker ps -q -f name=^katalab-v) /katalab create-admin --email <address> --name Rescue --for 24h'
+```
+
+Without a line nobody waits for idp: whoever has a password here signs in as ever. After
+`take-accounts-back` people can also ask for a new password by mail, so nobody has to
+hand out the printed ones.
 
 ## The runner's machine
 

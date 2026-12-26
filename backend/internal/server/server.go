@@ -200,7 +200,7 @@ func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, p
 		line.Stores{Connection: accountpg.NewStateStore(db, sealed, "connection"), Watch: accountpg.NewStateStore(db, sealed, "watch")},
 		account.Roster{Store: people.Store})
 	if err != nil {
-		return fmt.Errorf("connecting with idp: %w", err)
+		return fmt.Errorf("the connection with idp, which KATALAB_SECRET_KEY seals: %w", err)
 	}
 	people.Line = there
 	return nil

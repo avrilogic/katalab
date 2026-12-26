@@ -10,6 +10,12 @@ exceptions and choices that look odd, with the reason. Last checked on
 |---|---|---|---|---|
 | TypeScript | 6 | 7.0 | SvelteKit 3.5.2 declares `typescript: ^6.0.0 \|\| ^7.1.0`; 7.0 is left out (`npm view @sveltejs/kit peerDependencies`) | TypeScript 7.1 |
 
+## Before the next release
+
+| What | Why |
+|---|---|
+| `replace code.jeanavril.com/jean/idp-kit/go` in `backend/go.mod` | KataLab needs what comes with idp-kit 0.6.0 (moving accounts, passwords typed here). Once it is released, require it and take the `replace` out; it names a folder of one machine, so CI cannot build before that |
+
 ## Looks odd
 
 | What | Why |

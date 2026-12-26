@@ -140,6 +140,9 @@ func takeAccountsBack(ctx context.Context) error {
 		fmt.Printf("%s: %s\n", a.Email, a.Password)
 	}
 	fmt.Printf("%d accounts are kept here again; their new passwords are shown once\n", back)
+	if err == nil {
+		fmt.Println("the connection with idp is gone: take KATALAB_IDP out, if it is set, and start KataLab again")
+	}
 	return err
 }
 

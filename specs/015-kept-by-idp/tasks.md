@@ -8,6 +8,6 @@
 - [X] T006 API tests against the kit's test idp
 - [X] T007 Pages: signing in, a new account, *Account*, the way back, *Administration*, the line while idp is silent
 - [X] T008 Browser tests, light, dark and phone
-- [ ] T009 Documentation
+- [X] T009 Documentation
 - [ ] T010 idp-kit 0.6.0 in `go.mod`, the `replace` out
 - [ ] T011 Privacy notice, connection with idp and roll-out, on Jean's word
