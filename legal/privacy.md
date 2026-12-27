@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 26. Dezember 2026
+Stand: 27. Dezember 2026
 
 ## 1. Verantwortlicher
 

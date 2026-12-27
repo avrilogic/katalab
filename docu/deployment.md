@@ -62,21 +62,24 @@ keeps accounts, and the privacy notice says so.
 
 ```mermaid
 flowchart LR
-    A["1. idp: Administration → Programs<br/>→ Add a program, for the address<br/>https://katalab.jeanavril.com"] --> B["2. edgegate: take the three<br/>KATALAB_IDP_* settings out,<br/>put the line into KATALAB_IDP"]
-    B --> C["3. deploy, look at<br/>Administration → Identity service"]
+    A["1. edgegate: take the three<br/>KATALAB_IDP_* settings out,<br/>put the line for all programs<br/>into KATALAB_IDP"] --> B["2. deploy: KataLab asks, code and<br/>link are in its log and under<br/>Administration → Identity service"]
+    B --> C["3. idp: compare the code,<br/>Connect anew for katalab"]
     C --> D["4. idp: who may use it, may they<br/>type their password here,<br/>may accounts move"]
     D --> E["5. sign in with idp,<br/>move the own account"]
-    E --> F["6. idp: remove the<br/>old client katalab"]
+    E --> F["6. look at the log"]
 ```
 
 - `KATALAB_IDP_LABEL` can stay. `KATALAB_SECRET_KEY` is there already, for the tutor.
 - Whoever had connected their account comes in as before: same idp, same person. Nobody is
   signed out.
-- The line is a secret until it was used. Instead of step 2 it can be pasted on the page;
-  then the three settings go first.
+- The line for all programs is no secret (context repo, `playbooks/idp-anbinden.md`). A line
+  made for KataLab alone is one until it was used. Instead of step 1 either can be pasted on
+  the page; then the three settings go first.
+- *Connect anew* keeps the program `katalab` at idp with its people and ends its old secret at
+  once, so the version before cannot sign anybody in with idp any more.
 - **KataLab in the container has to reach idp all the time**, by the address in the line.
 - **Back:** [`take-accounts-back`](#without-idp), take the line out, set the three settings
-  again. Taking out the line alone ends nothing.
+  again, with a new secret from idp. Taking out the line alone ends nothing.
 
 ### Without idp
 
