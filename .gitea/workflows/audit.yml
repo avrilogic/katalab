@@ -19,6 +19,9 @@ env:
   GO_VERSION: '1.27.5'
   GOTOOLCHAIN: local
   GOFLAGS: -buildvcs=false
+  # idp-kit comes from this Gitea, which the public checksum database cannot see.
+  GOPROXY: https://code.jeanavril.com/api/packages/jean/go,https://proxy.golang.org,direct
+  GONOSUMDB: code.jeanavril.com
   CGO_ENABLED: '0'
 
 jobs:

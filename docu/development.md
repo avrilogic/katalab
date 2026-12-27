@@ -4,6 +4,13 @@ Needs Node from 24 on and Docker for PostgreSQL.
 Go: `go.mod` names the version; an older installed Go fetches it by itself
 (`GOTOOLCHAIN=auto`, the default).
 
+The module `idp-kit` comes from Jean's Gitea. Once per machine:
+
+```sh
+go env -w GOPROXY=https://code.jeanavril.com/api/packages/jean/go,https://proxy.golang.org,direct
+go env -w GONOSUMDB=code.jeanavril.com   # the public checksum database cannot see it; go.sum has it all the same
+```
+
 ## Run it
 
 ```sh

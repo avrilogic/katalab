@@ -22,6 +22,9 @@ ARG VERSION=dev
 # local: an image older than go.mod asks for fails here, and nothing is
 # downloaded behind its back.
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
+# idp-kit comes from Jean's Gitea, which the public checksum database cannot see.
+ENV GOPROXY=https://code.jeanavril.com/api/packages/jean/go,https://proxy.golang.org,direct \
+    GONOSUMDB=code.jeanavril.com
 WORKDIR /src/backend
 COPY backend/go.mod backend/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
