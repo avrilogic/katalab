@@ -37,8 +37,7 @@ flowchart LR
 
 Plain settings are in the deployment (`container.env`). Secrets come from the
 configuration as `/etc/edgegate-config/katalab.env`: database, runner token,
-mailbox, Google client, the client at idp (`KATALAB_IDP_*`, spec 014, until the
-[line](#idp) takes its place),
+mailbox, Google client, the [line for idp](#idp) (`KATALAB_IDP`, no secret),
 the key that seals those of the tutor's providers, and
 postgate's address and key ([reports.md](reports.md)).
 Copies for Claude sessions are in `claude-secrets`
@@ -54,11 +53,14 @@ ssh -t jean@public.mgmt 'docker exec (docker ps -q -f name=^katalab-v) /katalab 
 
 ## idp
 
-**Not switched on yet** (spec 015). Until then people sign in with idp as with any
-provider, by the client `katalab` that was set up by hand.
+**Connected since 2026-12-27, 11:05** (spec 015), with `sha-cb90815`, by *Connect anew* for
+the program `katalab`; the first sign-in through it was 40 seconds later. The line is the
+field `katalab.idp` of the configuration. The three fields of spec 014 beside it
+(`katalab.idp_issuer`, `katalab.idp_client_id`, `katalab.idp_client_secret`) are empty and
+have to stay so: with both, KataLab does not start. At idp, typing the password here and
+moving accounts are still off.
 
-Before: idp-kit 0.6.0 is released and in `backend/go.mod`, idp runs with the version that
-keeps accounts, and the privacy notice says so.
+How it went, and how to do it again:
 
 ```mermaid
 flowchart LR

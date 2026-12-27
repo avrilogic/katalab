@@ -10,4 +10,4 @@
 - [X] T008 Browser tests, light, dark and phone
 - [X] T009 Documentation
 - [X] T010 idp-kit 0.6.0 in `go.mod`, the `replace` out
-- [ ] T011 Privacy notice, connection with idp and roll-out, on Jean's word
+- [X] T011 Privacy notice, connection with idp and roll-out, on Jean's word (2026-12-27)
