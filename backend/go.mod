@@ -3,7 +3,7 @@ module katalab
 go 1.27.5
 
 require (
-	code.jeanavril.com/jean/idp-kit/go v0.6.0
+	code.jeanavril.com/jean/idp-kit/go v1.3.0
 	connectrpc.com/connect/v2 v2.2.0
 	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/containerd/errdefs v1.0.0

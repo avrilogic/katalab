@@ -88,6 +88,9 @@ message Way {
   MailWay mail = 4;
   // What there is to choose from.
   repeated MailWay mails = 5;
+  // For people, with a sentence below.
+  string name = 6;
+  string text = 7;
 }
 
 message GetWaysRequest {}
@@ -98,6 +101,8 @@ message GetWaysResponse {
   repeated Way ways = 2;
   // There is no mail server, so nothing comes by mail.
   bool without_mail = 3;
+  // What comes in any case, in words.
+  repeated string always = 4;
 }
 
 message ChoosePresetRequest {

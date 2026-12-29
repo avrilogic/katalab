@@ -186,6 +186,23 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Caller, error
 	return c, nil
 }
 
+// AskedFor finds somebody by their id at idp, for whom idp itself asks: they have the
+// page open there. kernel.NotFound: they have no account here (any more).
+func (s *Service) AskedFor(ctx context.Context, sub string) (kernel.Actor, error) {
+	t, connected := s.there()
+	if !connected {
+		return kernel.Actor{}, kernel.Fail(kernel.Unavailable, "KataLab is not connected now")
+	}
+	a, err := s.Store.ByIdp(ctx, Subject{Issuer: t.Issuer, Sub: sub})
+	if err == nil && a.ended(s.Now()) {
+		err = kernel.Fail(kernel.NotFound, "this account has ended")
+	}
+	if err != nil {
+		return kernel.Actor{}, err
+	}
+	return kernel.Actor{ID: a.ID, Admin: a.Admin}, nil
+}
+
 // Ends waits until idp says that c does not go on, for calls that stay open, and
 // returns what they are told. It returns nil once ctx ends.
 func (s *Service) Ends(ctx context.Context, c Caller) error {

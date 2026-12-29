@@ -143,3 +143,16 @@ func TestLetters(t *testing.T) {
 		seen[got.Text] = true
 	}
 }
+
+// What somebody can choose has words, and nothing else has.
+func TestEachKindHasItsWords(t *testing.T) {
+	kinds := (&news{mails: &mail.Service{}}).offer().Kinds
+	for _, k := range notification.Free() {
+		if l := kinds[k]; l.Name == "" || l.Text == "" {
+			t.Errorf("%s has no words", k)
+		}
+	}
+	if len(kinds) != len(notification.Free()) {
+		t.Errorf("%d kinds with words, %d to choose", len(kinds), len(notification.Free()))
+	}
+}

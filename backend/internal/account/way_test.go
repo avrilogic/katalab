@@ -1,6 +1,7 @@
 package account
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -134,5 +135,49 @@ func TestPassing(t *testing.T) {
 	}
 	if (Account{KeptBy: "https://id.test"}).mayMove() == nil {
 		t.Error("an account moves there once")
+	}
+}
+
+type oneThere struct {
+	Store
+	a Account
+}
+
+func (o oneThere) ByIdp(_ context.Context, who Subject) (Account, error) {
+	if who != o.a.Idp {
+		return Account{}, kernel.Fail(kernel.NotFound, "there is no such account")
+	}
+	return o.a, nil
+}
+
+type lineTo struct {
+	Line
+	issuer string
+}
+
+func (l lineTo) There() (There, bool) { return There{Issuer: l.issuer}, l.issuer != "" }
+
+// Whom idp asks for is who is linked with that very idp.
+func TestAskedFor(t *testing.T) {
+	now, there := time.Unix(1000, 0), "https://id.example.org"
+	ada := Account{Admin: true, Idp: Subject{Issuer: there, Sub: "ada"}}
+	ended := ada
+	ended.EndsAt = now
+	for what, c := range map[string]struct {
+		a           Account
+		issuer, sub string
+		no          kernel.Kind
+	}{
+		"ada":           {ada, there, "ada", 0},
+		"a stranger":    {ada, there, "eve", kernel.NotFound},
+		"another idp":   {ada, "https://other.example.org", "ada", kernel.NotFound},
+		"ended":         {ended, there, "ada", kernel.NotFound},
+		"not connected": {ada, "", "ada", kernel.Unavailable},
+	} {
+		s := &Service{Store: oneThere{a: c.a}, Line: lineTo{issuer: c.issuer}, Now: func() time.Time { return now }}
+		who, err := s.AskedFor(t.Context(), c.sub)
+		if c.no == 0 && (err != nil || !who.Admin) || c.no != 0 && !kernel.Is(err, c.no) {
+			t.Errorf("%s: %+v, %v", what, who, err)
+		}
 	}
 }

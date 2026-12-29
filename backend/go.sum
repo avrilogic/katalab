@@ -4,8 +4,8 @@ cloud.google.com/go/auth/oauth2adapt v0.2.3 h1:MlxF+Pd3OmSudg/b1yZ5lJwoXCEaeedAg
 cloud.google.com/go/auth/oauth2adapt v0.2.3/go.mod h1:tMQXOfZzFuNuUxOypHlQEXgdfX5cuhwU+ffUuXRJE8I=
 cloud.google.com/go/compute/metadata v0.5.0 h1:Zr0eK8JbFv6+Wi4ilXAR8FJ3wyNdpxHKJNPos6LTZOY=
 cloud.google.com/go/compute/metadata v0.5.0/go.mod h1:aHnloV2TPI38yx4s9+wAZhHykWvVCfu7hQbF+9CWoiY=
-code.jeanavril.com/jean/idp-kit/go v0.6.0 h1:x3PinGdl2p4Qi/MgfLQj6CJOFALTeQTiIghbXUCKJu4=
-code.jeanavril.com/jean/idp-kit/go v0.6.0/go.mod h1:akljaBH4j6WHZ+aXrIgYmRbRmo3XsulwlkaMvmVSsxA=
+code.jeanavril.com/jean/idp-kit/go v1.3.0 h1:HFQ4APNmePyQP3DDtOeA+0f+PV2j4xUoi2ChVbUSaLY=
+code.jeanavril.com/jean/idp-kit/go v1.3.0/go.mod h1:e8tdvWWOxLmG7htbQVbiBqRs7gLzqq5e84ZFSn7mON8=
 connectrpc.com/connect/v2 v2.2.0 h1:XAVqW0onPSDdaktOmetX57dihVhpBE6VEtzPgoDgUfw=
 connectrpc.com/connect/v2 v2.2.0/go.mod h1:fdsnNGYs0GgxGFVU/kqQARYcIlfcsJfffEkTFr/LHNg=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=

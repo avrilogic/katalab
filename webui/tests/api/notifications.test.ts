@@ -42,6 +42,8 @@ describe('notifications', () => {
 		const quiet = await notifications.getWays({});
 		expect(quiet).toMatchObject({ preset: WaysPreset.QUIET, withoutMail: false });
 		// What guards the account is not on the list, for there is nothing to choose.
+		expect(quiet.always).toHaveLength(2);
+		expect(quiet.ways.every((w) => w.name && w.text)).toBe(true);
 		expect(quiet.ways.map((w) => [w.kind, w.admins, w.mail])).toEqual([
 			['answers', false, MailWay.AT_ONCE],
 			['budget', true, MailWay.AT_ONCE],

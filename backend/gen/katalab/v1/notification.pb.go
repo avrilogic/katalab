@@ -526,7 +526,10 @@ type Way struct {
 	Listed bool    `protobuf:"varint,3,opt,name=listed,proto3" json:"listed,omitempty"`
 	Mail   MailWay `protobuf:"varint,4,opt,name=mail,proto3,enum=katalab.v1.MailWay" json:"mail,omitempty"`
 	// What there is to choose from.
-	Mails         []MailWay `protobuf:"varint,5,rep,packed,name=mails,proto3,enum=katalab.v1.MailWay" json:"mails,omitempty"`
+	Mails []MailWay `protobuf:"varint,5,rep,packed,name=mails,proto3,enum=katalab.v1.MailWay" json:"mails,omitempty"`
+	// For people, with a sentence below.
+	Name          string `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
+	Text          string `protobuf:"bytes,7,opt,name=text,proto3" json:"text,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -596,6 +599,20 @@ func (x *Way) GetMails() []MailWay {
 	return nil
 }
 
+func (x *Way) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Way) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 type GetWaysRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -638,7 +655,9 @@ type GetWaysResponse struct {
 	// The kinds that leave a choice.
 	Ways []*Way `protobuf:"bytes,2,rep,name=ways,proto3" json:"ways,omitempty"`
 	// There is no mail server, so nothing comes by mail.
-	WithoutMail   bool `protobuf:"varint,3,opt,name=without_mail,json=withoutMail,proto3" json:"without_mail,omitempty"`
+	WithoutMail bool `protobuf:"varint,3,opt,name=without_mail,json=withoutMail,proto3" json:"without_mail,omitempty"`
+	// What comes in any case, in words.
+	Always        []string `protobuf:"bytes,4,rep,name=always,proto3" json:"always,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -692,6 +711,13 @@ func (x *GetWaysResponse) GetWithoutMail() bool {
 		return x.WithoutMail
 	}
 	return false
+}
+
+func (x *GetWaysResponse) GetAlways() []string {
+	if x != nil {
+		return x.Always
+	}
+	return nil
 }
 
 type ChoosePresetRequest struct {
@@ -930,18 +956,21 @@ const file_katalab_v1_notification_proto_rawDesc = "" +
 	"\x03ids\x18\x01 \x03(\tR\x03ids\x12\x14\n" +
 	"\x05until\x18\x02 \x01(\tR\x05until\"(\n" +
 	"\x10MarkReadResponse\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x03R\x05count\"\x9d\x01\n" +
+	"\x05count\x18\x01 \x01(\x03R\x05count\"\xc5\x01\n" +
 	"\x03Way\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06admins\x18\x02 \x01(\bR\x06admins\x12\x16\n" +
 	"\x06listed\x18\x03 \x01(\bR\x06listed\x12'\n" +
 	"\x04mail\x18\x04 \x01(\x0e2\x13.katalab.v1.MailWayR\x04mail\x12)\n" +
-	"\x05mails\x18\x05 \x03(\x0e2\x13.katalab.v1.MailWayR\x05mails\"\x10\n" +
-	"\x0eGetWaysRequest\"\x89\x01\n" +
+	"\x05mails\x18\x05 \x03(\x0e2\x13.katalab.v1.MailWayR\x05mails\x12\x12\n" +
+	"\x04name\x18\x06 \x01(\tR\x04name\x12\x12\n" +
+	"\x04text\x18\a \x01(\tR\x04text\"\x10\n" +
+	"\x0eGetWaysRequest\"\xa1\x01\n" +
 	"\x0fGetWaysResponse\x12.\n" +
 	"\x06preset\x18\x01 \x01(\x0e2\x16.katalab.v1.WaysPresetR\x06preset\x12#\n" +
 	"\x04ways\x18\x02 \x03(\v2\x0f.katalab.v1.WayR\x04ways\x12!\n" +
-	"\fwithout_mail\x18\x03 \x01(\bR\vwithoutMail\"E\n" +
+	"\fwithout_mail\x18\x03 \x01(\bR\vwithoutMail\x12\x16\n" +
+	"\x06always\x18\x04 \x03(\tR\x06always\"E\n" +
 	"\x13ChoosePresetRequest\x12.\n" +
 	"\x06preset\x18\x01 \x01(\x0e2\x16.katalab.v1.WaysPresetR\x06preset\"k\n" +
 	"\x14ChoosePresetResponse\x12.\n" +

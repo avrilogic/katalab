@@ -131,9 +131,22 @@ func (n *news) BudgetLow(ctx context.Context) {
 	}
 }
 
-// forAdmins are the kinds that only admins hear of. What is not here is for the one whom
-// it is about.
-var forAdmins = map[notification.Kind]bool{notification.Budget: true, notification.People: true}
+// offer is what people see when they choose, here and at idp. What is not for admins is
+// for the one whom it is about.
+func (n *news) offer() notification.Offer {
+	return notification.Offer{
+		Kinds: map[notification.Kind]notification.Label{
+			notification.Answers: {Name: "Answers", Text: "To problems, ideas and questions that you reported"},
+			notification.Budget:  {Name: "Budget of the tutor", Text: "Of what a month has, 80 % are used", Admins: true},
+			notification.People:  {Name: "New accounts", Text: "Somebody made one here themselves", Admins: true},
+		},
+		Always: []string{
+			"Your password is changed, or your account gets one",
+			"Google or another service opens your account from now on, or does not any more",
+		},
+		WithoutMail: n.mails.Mailer == nil,
+	}
+}
 
 func (n *news) admins(ctx context.Context, w words) error {
 	who, err := n.accounts.Administrators(ctx)

@@ -129,6 +129,9 @@ func connection(s idpkit.State) account.Connection {
 	}
 }
 
+// Idp is the connection itself, for what else goes over it.
+func (l Line) Idp() *idpkit.Idp { return l.idp }
+
 // State is where the connection stands.
 func (l Line) State() account.Connection { return connection(l.idp.State()) }
 

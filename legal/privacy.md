@@ -117,6 +117,9 @@ es dort führen lassen; dann gelten Name, E-Mail-Adresse und Passwort von dort.
 - **Wenn Sie sich hier mit E-Mail-Adresse und Passwort anmelden** und KataLab
   unter dieser Adresse selbst kein Konto führt, gehen beide zur Prüfung dorthin,
   zusammen mit Ihrer IP-Adresse und der Kennung Ihres Browsers.
+- **Was KataLab Ihnen meldet,** können Sie auch dort einstellen. Öffnen Sie dort
+  die Seite dafür, fragt der Dienst KataLab nach diesen Einstellungen und zeigt
+  sie Ihnen; gespeichert werden sie nur in KataLab.
 
 Während der Anmeldung merkt sich das Cookie `__Host-katalab_way` für höchstens
 15 Minuten den Vorgang. Unter *Account* trennen Sie die Verbindung wieder oder
@@ -200,9 +203,11 @@ and learns when a session ends or the account is closed. It tells that service t
 you have an account here and whether you are an administrator and, if it shall keep
 your account, name, address and the hash of your password. An address and a password
 that you type here go there to be checked if KataLab keeps no account for that
-address, together with your IP address and the name of your browser. The AI tutor is optional: after you agree,
-your questions, your code and its output go to Anthropic in the USA, without
-your name or address; conversations are deleted after 30 days. Asked on the
+address, together with your IP address and the name of your browser. What KataLab
+tells you can be chosen there as well: when you open that page, the service asks
+KataLab for these settings and shows them, and they are stored in KataLab only.
+The AI tutor is optional: after you agree, your questions, your code and its
+output go to Anthropic in the USA, without your name or address; conversations are deleted after 30 days. Asked on the
 For You page, the tutor gets your concept map, your settings under "What
 matters to me" and your list of the day instead of an exercise.
 From what you do in the exercises (runs and whether they passed, opened hints,

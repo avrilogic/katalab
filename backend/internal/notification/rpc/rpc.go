@@ -15,10 +15,7 @@ import (
 // Handler implements katalabv1connect.NotificationServiceHandler.
 type Handler struct {
 	Service *notification.Service
-	// ForAdmins are the kinds that only admins hear of.
-	ForAdmins map[notification.Kind]bool
-	// WithoutMail: no mail server is set, and people see it.
-	WithoutMail bool
+	Offer   notification.Offer
 }
 
 var mails = map[notification.Mail]pb.MailWay{
@@ -46,8 +43,8 @@ func from[K comparable, V comparable](all map[K]V, wanted V) (k K) {
 func (h Handler) write(w notification.Ways) (pb.WaysPreset, []*pb.Way) {
 	var list []*pb.Way
 	for _, k := range notification.Free() {
-		way := w.Way(k)
-		one := &pb.Way{Kind: string(k), Admins: h.ForAdmins[k], Listed: way.Listed, Mail: mails[way.Mail]}
+		way, label := w.Way(k), h.Offer.Kinds[k]
+		one := &pb.Way{Kind: string(k), Name: label.Name, Text: label.Text, Admins: label.Admins, Listed: way.Listed, Mail: mails[way.Mail]}
 		for _, m := range k.Mails() {
 			one.Mails = append(one.Mails, mails[m])
 		}
@@ -126,7 +123,7 @@ func (h Handler) GetWays(ctx context.Context, _ *pb.GetWaysRequest) (*pb.GetWays
 		return nil, err
 	}
 	preset, ways := h.write(w)
-	return &pb.GetWaysResponse{Preset: preset, Ways: ways, WithoutMail: h.WithoutMail}, nil
+	return &pb.GetWaysResponse{Preset: preset, Ways: ways, WithoutMail: h.Offer.WithoutMail, Always: h.Offer.Always}, nil
 }
 
 func (h Handler) ChoosePreset(ctx context.Context, r *pb.ChoosePresetRequest) (*pb.ChoosePresetResponse, error) {

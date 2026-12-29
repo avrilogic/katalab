@@ -4,7 +4,7 @@
 	import { timeOf, when } from '#lib/format.js';
 	import { cn } from '#lib/utils.js';
 	import { byDay, type Same } from './days.js';
-	import { lookOf } from './kinds.js';
+	import { iconOf } from './kinds.js';
 	import type { List } from './list.svelte.js';
 
 	let {
@@ -36,7 +36,7 @@
 		<ul>
 			{#each all.flatMap(shown) as same (same[0].id)}
 				{const e = $derived(same[0])}
-				{const Icon = $derived(lookOf(e.kind).icon)}
+				{const Icon = $derived(iconOf(e.kind))}
 				{const at = $derived(timestampDate(e.at!))}
 				<li class="flex items-start gap-3 border-b py-3 text-sm last:border-0">
 					<span

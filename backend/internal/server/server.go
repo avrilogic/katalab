@@ -12,6 +12,8 @@ import (
 	"time"
 	"uuid"
 
+	idpkit "code.jeanavril.com/jean/idp-kit/go"
+	"code.jeanavril.com/jean/idp-kit/go/channel"
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -36,6 +38,7 @@ import (
 	mailrpc "katalab/internal/mail/rpc"
 	"katalab/internal/mail/smtp"
 	"katalab/internal/notification"
+	notificationidp "katalab/internal/notification/idp"
 	notificationpg "katalab/internal/notification/pg"
 	notificationrpc "katalab/internal/notification/rpc"
 	"katalab/internal/platform/box"
@@ -123,7 +126,8 @@ func New(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.F
 		}
 		people.Google = google.New(issuer, cfg.GoogleID, cfg.GoogleSecret, cfg.PublicURL+"/auth/google/callback")
 	}
-	if err := connectIdp(stopping, cfg, db, people); err != nil {
+	idp, err := connectIdp(stopping, cfg, db, people)
+	if err != nil {
 		return nil, err
 	}
 	imprint, privacy, err := site.Legal(cfg.LegalDir)
@@ -193,7 +197,12 @@ func New(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.F
 	katalabv1connect.RegisterReportServiceHandler(rpc, reportrpc.Handler{Service: inbox, TrustProxy: cfg.TrustProxy})
 
 	katalabv1connect.RegisterMailServiceHandler(rpc, mailrpc.Handler{Service: mails})
-	katalabv1connect.RegisterNotificationServiceHandler(rpc, notificationrpc.Handler{Service: notifications, ForAdmins: forAdmins, WithoutMail: mails.Mailer == nil})
+	katalabv1connect.RegisterNotificationServiceHandler(rpc, notificationrpc.Handler{Service: notifications, Offer: news.offer()})
+	if idp != nil {
+		channel.Keep(stopping, idp, channel.Program{Notifications: notificationidp.Settings{
+			Service: notifications, Offer: news.offer(), Who: people.AskedFor, Page: "/account/notifications",
+		}}, nil)
+	}
 
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
@@ -217,15 +226,15 @@ func New(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.F
 }
 
 // connectIdp wires the operator's identity provider: a client that is configured by
-// hand, or idp by one line, which an admin can also paste later.
-func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, people *account.Service) error {
+// hand, or idp by one line, which an admin can also paste later. It returns the latter.
+func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, people *account.Service) (*idpkit.Idp, error) {
 	switch {
 	case cfg.IdpIssuer != "":
 		people.LineFrom = account.FromSettings
 		people.Idp = idp.New(cfg.IdpIssuer, cfg.IdpID, cfg.IdpSecret, cfg.PublicURL+"/auth/idp/callback")
-		return nil
+		return nil, nil
 	case cfg.IdpLine == "" && (cfg.SecretKey == "" || line.Usable(cfg.PublicURL) != nil):
-		return nil // nobody asked for idp, so the service runs without
+		return nil, nil // nobody asked for idp, so the service runs without
 	}
 	people.LineFrom = account.FromPage
 	if cfg.IdpLine != "" {
@@ -233,17 +242,17 @@ func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, p
 	}
 	sealed, err := box.New(cfg.SecretKey)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	there, err := line.Open(stopping,
 		line.Settings{Text: cfg.IdpLine, PublicURL: cfg.PublicURL, Version: cfg.Version, Label: cfg.IdpLabel},
 		line.Stores{Connection: accountpg.NewStateStore(db, sealed, "connection"), Watch: accountpg.NewStateStore(db, sealed, "watch")},
 		account.Roster{Store: people.Store})
 	if err != nil {
-		return fmt.Errorf("the connection with idp, which KATALAB_SECRET_KEY seals: %w", err)
+		return nil, fmt.Errorf("the connection with idp, which KATALAB_SECRET_KEY seals: %w", err)
 	}
 	people.Line = there
-	return nil
+	return there.Idp(), nil
 }
 
 // announcer passes the changes of course on to the pages of the account.

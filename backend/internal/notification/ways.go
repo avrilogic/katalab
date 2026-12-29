@@ -21,8 +21,8 @@ const (
 	People Kind = "people"
 )
 
-// kinds are all that there is to tell. One more needs a line here, one in the page
-// (webui/src/lib/notifications/kinds.ts), and in the wiring its words and whom it is for.
+// kinds are all that there is to tell. One more needs a line here, its words and whom it is
+// for in the wiring, and an icon in the page (webui/src/lib/notifications/kinds.ts).
 var kinds = []struct {
 	Kind
 	// mails is when its mail may come. Whoever got into an account would first

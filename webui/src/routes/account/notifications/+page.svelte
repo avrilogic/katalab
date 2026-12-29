@@ -11,17 +11,18 @@
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import type { Way, WaysPreset } from '#lib/gen/katalab/v1/notification_pb.js';
-	import { always, lookOf, mailWays, presets } from '#lib/notifications/kinds.js';
+	import { iconOf, mailWays, presets } from '#lib/notifications/kinds.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let now = $state.raw<{ preset: WaysPreset; ways: Way[] }>();
 	let withoutMail = $state(false);
+	let always = $state.raw<string[]>([]);
 	let busy = $state(false);
 	const ways = $derived(now?.ways.filter((w) => !w.admins || session.me?.isAdmin) ?? []);
 
 	async function load() {
 		const r = await notifications.getWays({});
-		withoutMail = r.withoutMail;
+		({ withoutMail, always } = r);
 		now = r;
 	}
 	async function act(what: () => Promise<void>) {
@@ -89,7 +90,8 @@
 					</div>
 					<ul>
 						{#each ways as way (way.kind)}
-							{const { icon: Icon, name, text } = $derived(lookOf(way.kind))}
+							{const { name, text } = $derived(way)}
+							{const Icon = $derived(iconOf(way.kind))}
 							<li class="flex items-center gap-x-4 gap-y-3 border-b max-sm:flex-wrap py-3 text-sm last:border-0 last:pb-0">
 								<Icon class="size-4 shrink-0 text-muted-foreground" />
 								<div class="min-w-0 grow max-sm:basis-[calc(100%-2rem)]">
