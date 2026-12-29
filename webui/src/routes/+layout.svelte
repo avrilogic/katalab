@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { Code, ConnectError } from '@connectrpc/connect';
 	import { onMount } from 'svelte';
-	import { ModeWatcher } from 'mode-watcher';
+	import { mode, ModeWatcher, toggleMode } from 'mode-watcher';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Bug from '@lucide/svelte/icons/bug';
@@ -16,6 +16,7 @@
 	import SilentLine from '#lib/account/SilentLine.svelte';
 	import { isAdminPath } from '#lib/admin/pages.js';
 	import { accounts, errorText } from '#lib/api.js';
+	import Bell from '#lib/notifications/Bell.svelte';
 	import { learn } from '#lib/learn/learn.svelte.js';
 	import { live } from '#lib/live.svelte.js';
 	import { reporting } from '#lib/report/report.svelte.js';
@@ -29,7 +30,7 @@
 		['/login', '/register', '/confirm', '/password', '/google', '/google/undo', '/idp', '/welcome', '/account/take-back'].includes(page.url.pathname)
 	);
 	/** Pages that need an account. */
-	const members = $derived(['/account', '/account/take-back', '/idp'].includes(page.url.pathname) || isAdminPath(page.url.pathname));
+	const members = $derived(['/account', '/account/notifications', '/account/take-back', '/idp', '/notifications'].includes(page.url.pathname) || isAdminPath(page.url.pathname));
 	const texts = $derived(['/imprint', '/privacy'].includes(page.url.pathname));
 	/** The exercise page uses the whole window. */
 	const wide = $derived(page.route.id === '/[course]/[...exercise]');
@@ -143,7 +144,9 @@
 						><Bug /></Button
 					>
 				{/if}
-				<ModePicker />
+				{#if session.me}<Bell />{/if}
+				<!-- On a phone: in the menu of the account, too, if there is one. -->
+				<div class={cn(session.me && 'max-sm:hidden')}><ModePicker /></div>
 				{#if session.me}
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger class={buttonVariants({ variant: 'ghost', size: 'sm' })} aria-label="Account, {session.me.name}">
@@ -158,6 +161,7 @@
 							{#if session.me.isAdmin}
 								<DropdownMenu.Item class="sm:hidden" onSelect={() => goto(admin.href)}>{admin.label}</DropdownMenu.Item>
 							{/if}
+							<DropdownMenu.Item class="sm:hidden" onSelect={toggleMode}>{mode.current === 'dark' ? 'Light colours' : 'Dark colours'}</DropdownMenu.Item>
 							<DropdownMenu.Item onSelect={() => goto('/account')}>Account</DropdownMenu.Item>
 							{#if reporting.possible}<DropdownMenu.Item onSelect={() => reporting.start()}>Report a problem</DropdownMenu.Item>{/if}
 							<DropdownMenu.Item onSelect={signOut}>Sign out</DropdownMenu.Item>

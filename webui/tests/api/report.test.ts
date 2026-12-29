@@ -1,7 +1,7 @@
 import { Code } from '@connectrpc/connect';
 import { expect, describe, inject, it } from 'vitest';
 import { ReportKind } from '../../src/lib/gen/katalab/v1/report_pb.js';
-import { Browser, mailTo, newPerson, refused } from './client.js';
+import { Browser, comesTo, newPerson, refused } from './client.js';
 import { answer, outOfOrder, reported } from './postgate.js';
 
 const postgate = inject('postgate');
@@ -50,7 +50,7 @@ describe('a report', () => {
 		for (const k of ['page', 'browser', 'reporter', 'context', 'screenshot']) expect(got).not.toHaveProperty(k);
 	});
 
-	it('of a member names the account only, and the answer comes by mail', async () => {
+	it('of a member names the account only, and the answer comes to the bell and by mail', async () => {
 		const p = await newPerson();
 		const r = report({ kind: ReportKind.IDEA, contact: 'ignored' });
 		const { number } = await p.browser.reports.submitReport(r);
@@ -60,7 +60,9 @@ describe('a report', () => {
 		expect(JSON.stringify(got)).not.toContain(p.email);
 
 		await answer(postgate, number, 'Good idea, it is there now.');
-		await expect.poll(() => mailTo(p.email).catch(() => ''), { timeout: 30_000, interval: 500 }).toContain('Good idea, it is there now.');
+		await comesTo(p.email).toMatchObject({ Subject: `Your report #${number} was answered`, Text: expect.stringContaining('Good idea, it is there now.') });
+		const { entries } = await p.browser.notifications.listNotifications({});
+		expect(entries).toMatchObject([{ kind: 'answers', text: 'Good idea, it is there now.', read: false }]);
 	}, 40_000);
 
 	it('arrives once, however often it is sent', async () => {

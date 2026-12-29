@@ -30,7 +30,7 @@ describe('registering by e-mail', () => {
 		expect(await mailTo(email)).toContain('already an account');
 		const nobody = newAddress();
 		await b.accounts.requestPassword({ email: nobody });
-		expect(await mailTo(nobody)).toContain('no\naccount with this address');
+		expect(await mailTo(nobody)).toContain('no account with this address');
 	});
 
 	it('checks what was entered before any mail goes out', async () => {
@@ -179,7 +179,7 @@ describe('signing in with Google', () => {
 
 		// Still free: nobody has an account here.
 		await new Browser().accounts.requestPassword({ email: who.email });
-		expect(await mailTo(who.email)).toContain('no\naccount with this address');
+		expect(await mailTo(who.email)).toContain('no account with this address');
 
 		const { account } = await b.accounts.confirmGoogle({ code: first });
 		expect(account).toMatchObject({ email: who.email, name: 'Fred', hasPassword: false, hasGoogle: true });

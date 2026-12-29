@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { contrast as between, mailColours } from '../../../scripts/mail-colours.mjs';
 import { belts } from './learn/belt.js';
 
 // Reads colours.css the way the browser cascades it and checks the contrast
@@ -62,6 +63,25 @@ const pairs: [text: string, grounds: string[]][] = [
 	...['primary', 'destructive', 'success', 'warning', 'info', 'chart-1'].map((t): [string, string[]] => [t, grounds]),
 	...['keyword', 'type', 'string'].map((t): [string, string[]] => [`code-${t}`, ['card', 'muted']])
 ];
+
+/** What stands on what in scripts/mail-colours.mjs. */
+const inMails = [
+	['fg', 'card'],
+	['mute', 'card'],
+	['mute', 'page'],
+	['link', 'card'],
+	['link', 'page'],
+	['band_fg', 'band'],
+	['band_soft', 'band'],
+	['button_fg', 'button'],
+	['warn', 'warn_bg'],
+	['fg', 'warn_bg']
+];
+it.each(['light', 'dark'] as const)('gives mails readable texts (%s)', (side) => {
+	const colours = mailColours(css)[side];
+	const rgb = (name: string) => [1, 3, 5].map((at) => parseInt(colours[name].slice(at, at + 2), 16));
+	expect(inMails.filter(([text, ground]) => between(rgb(text), rgb(ground)) < 4.45)).toEqual([]);
+});
 
 describe.each(Object.entries(sides))('%s', (side, vars) => {
 	const of = (name: string) => colour(vars, vars[name]!).rgb;

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+// MailService shows how mail is sent and sends a test mail. Needs
+// platform.manage.
+// Other modules send mail through their own port, which the wiring connects
+// to the mail module (docu/mail.md); this service is only for checking.
+service MailService {
+  rpc GetMailSettings(GetMailSettingsRequest) returns (GetMailSettingsResponse);
+  rpc SendTestMail(SendTestMailRequest) returns (SendTestMailResponse);
+}
+
+message GetMailSettingsRequest {}
+
+message GetMailSettingsResponse {
+  // False: no KATALAB_SMTP_HOST, nothing is sent.
+  bool configured = 1;
+  // Server with port, e.g. mx.example.org:587.
+  string host = 2;
+  // The sender, e.g. "KataLab <no-reply@example.org>".
+  string from = 3;
+}
+
+message SendTestMailRequest {
+  string to = 1;
+}
+
+message SendTestMailResponse {
+  // The address it went to.
+  string to = 1;
+}

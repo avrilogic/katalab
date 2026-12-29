@@ -4,6 +4,8 @@ import { expect, inject } from 'vitest';
 import { AccountService } from '../../src/lib/gen/katalab/v1/account_pb.js';
 import { CourseService } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { LiveService } from '../../src/lib/gen/katalab/v1/live_pb.js';
+import { MailService } from '../../src/lib/gen/katalab/v1/mail_pb.js';
+import { NotificationService } from '../../src/lib/gen/katalab/v1/notification_pb.js';
 import { PracticeService } from '../../src/lib/gen/katalab/v1/practice_pb.js';
 import { ReportService } from '../../src/lib/gen/katalab/v1/report_pb.js';
 import { SiteService } from '../../src/lib/gen/katalab/v1/site_pb.js';
@@ -65,13 +67,15 @@ export class Browser {
 	runs = createClient(RunService, this.transport);
 	live = createClient(LiveService, this.transport);
 	practice = createClient(PracticeService, this.transport);
+	mail = createClient(MailService, this.transport);
+	notifications = createClient(NotificationService, this.transport);
 	reports = createClient(ReportService, this.transport);
 	tutor = createClient(TutorService, this.transport);
 	tutorAdmin = createClient(TutorAdminService, this.transport);
 }
 
-/** The text of the newest mail to this address. */
-export async function mailTo(email: string): Promise<string> {
+/** The newest mail to this address. */
+export async function newestTo(email: string): Promise<{ Subject: string; Text: string; HTML: string }> {
 	const mailbox = inject('mailbox');
 	const find = async () => {
 		const res = await fetch(`${mailbox}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
@@ -79,13 +83,16 @@ export async function mailTo(email: string): Promise<string> {
 	};
 	const ID = await find();
 	if (!ID) throw new Error(`no mail to ${email}`);
-	const { Text } = (await (await fetch(`${mailbox}/api/v1/message/${ID}`)).json()) as { Text: string };
-	return Text.replaceAll('\r', '');
+	return (await fetch(`${mailbox}/api/v1/message/${ID}`)).json() as Promise<{ Subject: string; Text: string; HTML: string }>;
 }
+/** Its text. */
+export const mailTo = async (email: string) => (await newestTo(email)).Text.replaceAll('\r', '');
+/** One that nobody waits for comes a moment later. */
+export const comesTo = (email: string) => expect.poll(() => newestTo(email).catch(() => undefined), { timeout: 15_000, interval: 200 });
 
 export const newAddress = () => `p-${crypto.randomUUID()}@example.test`;
 /** The code in a mail. */
-export const codeIn = (mail: string) => mail.match(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/m)?.[0] ?? '';
+export const codeIn = (mail: string) => mail.match(/^ *([A-Z2-7]{5}-[A-Z2-7]{5})$/m)?.[1] ?? '';
 /** The token of the link in a mail. */
 export const tokenIn = (mail: string) => mail.match(/#(\S+)/)?.[1] ?? '';
 

@@ -1,46 +1,48 @@
-// Package mail sends mails over SMTP.
-package mail
+// Package smtp sends mails over SMTP with STARTTLS.
+package smtp
 
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/tls"
 	"errors"
 	"fmt"
 	"mime"
+	"mime/multipart"
 	"mime/quotedprintable"
 	"net"
-	"net/mail"
+	netmail "net/mail"
 	"net/smtp"
+	"net/textproto"
 	"strings"
 	"time"
+	"uuid"
 
-	"katalab/internal/account"
+	"katalab/internal/mail"
 )
 
 // Settings of the mail server.
 type Settings struct {
 	// Host with port, e.g. "mx.example.org:587".
 	Host, User, Password string
-	// From is the sender, e.g. "KataLab <katalab@example.org>".
+	// From is the sender, e.g. "KataLab <no-reply@example.org>".
 	From string
 	// Plain allows a server without encryption; only for tests.
 	Plain bool
 }
 
-// Sender implements account.Mailer.
+// Sender implements mail.Mailer.
 type Sender struct {
 	set  Settings
-	from *mail.Address
+	from *netmail.Address
 	name string
 }
 
-var _ account.Mailer = Sender{}
+var _ mail.Mailer = Sender{}
 
 // New checks the settings.
 func New(s Settings) (Sender, error) {
-	from, err := mail.ParseAddress(s.From)
+	from, err := netmail.ParseAddress(s.From)
 	if err != nil {
 		return Sender{}, fmt.Errorf("sender of mails: %w", err)
 	}
@@ -51,9 +53,9 @@ func New(s Settings) (Sender, error) {
 	return Sender{s, from, name}, nil
 }
 
-// Send hands a mail over to the server.
-func (s Sender) Send(ctx context.Context, m account.Mail) error {
-	to, err := mail.ParseAddress(m.To)
+// Send hands a mail over to the server, within 20 seconds.
+func (s Sender) Send(ctx context.Context, id uuid.UUID, m mail.Mail) error {
+	to, err := netmail.ParseAddress(m.To)
 	if err != nil {
 		return err
 	}
@@ -94,34 +96,46 @@ func (s Sender) Send(ctx context.Context, m account.Mail) error {
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write(s.message(to, m, time.Now())); err != nil {
+	if _, err := w.Write(s.message(to, id, m, time.Now())); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
 		return err
 	}
-	return c.Quit()
+	// The server has it. Whatever goes wrong now is no reason to send it again.
+	_ = c.Quit()
+	return nil
 }
 
-func (s Sender) message(to *mail.Address, m account.Mail, now time.Time) []byte {
+// message says the same twice; a mail program shows the last part that it can.
+func (s Sender) message(to *netmail.Address, id uuid.UUID, m mail.Mail, now time.Time) []byte {
 	_, domain, _ := strings.Cut(s.from.Address, "@")
 	var b bytes.Buffer
+	parts := multipart.NewWriter(&b)
 	for _, h := range [][2]string{
 		{"From", s.from.String()},
 		{"To", to.String()},
 		{"Subject", mime.QEncoding.Encode("utf-8", m.Subject)},
 		{"Date", now.Format(time.RFC1123Z)},
-		{"Message-ID", "<" + strings.ToLower(rand.Text()) + "@" + domain + ">"},
+		// Sent once more after a crash, it is still the same mail.
+		{"Message-ID", "<" + id.String() + "@" + domain + ">"},
 		{"Auto-Submitted", "auto-generated"},
 		{"MIME-Version", "1.0"},
-		{"Content-Type", "text/plain; charset=utf-8"},
-		{"Content-Transfer-Encoding", "quoted-printable"},
+		{"Content-Type", "multipart/alternative; boundary=" + parts.Boundary()},
 	} {
 		fmt.Fprintf(&b, "%s: %s\r\n", h[0], h[1])
 	}
 	b.WriteString("\r\n")
-	q := quotedprintable.NewWriter(&b)
-	_, _ = q.Write([]byte(m.Text)) // into memory
-	_ = q.Close()
+	for _, p := range [][2]string{{"plain", m.Text}, {"html", m.HTML}} {
+		// Nothing can fail here, it all goes into memory.
+		w, _ := parts.CreatePart(textproto.MIMEHeader{
+			"Content-Type":              {"text/" + p[0] + "; charset=utf-8"},
+			"Content-Transfer-Encoding": {"quoted-printable"},
+		})
+		q := quotedprintable.NewWriter(w)
+		_, _ = q.Write([]byte(p[1]))
+		_ = q.Close()
+	}
+	_ = parts.Close()
 	return b.Bytes()
 }

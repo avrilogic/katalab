@@ -150,5 +150,9 @@ type Sealer interface {
 	Open(name string, sealed []byte) (string, error)
 }
 
-// Alarm tells the admins something by mail.
-type Alarm func(ctx context.Context, subject, text string) error
+// News hears of what the admins should know. It does not fail: an answer must not be
+// spoiled by it.
+type News interface {
+	// BudgetLow: 80 % of what this month has are used.
+	BudgetLow(ctx context.Context)
+}

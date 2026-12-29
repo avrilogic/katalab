@@ -81,7 +81,7 @@ func (i *installation) start() {
 	ctx, cancel := context.WithCancel(context.Background())
 	compared := i.idp.Asked(comparePath)
 	var err error
-	if h, err = server.Handler(ctx, i.cfg, i.db, nil); err != nil {
+	if h, err = server.New(ctx, i.cfg, i.db, nil); err != nil {
 		i.t.Fatal(err)
 	}
 	i.stop = func() {
@@ -859,7 +859,7 @@ func TestIdpWithAnotherSecretKey(t *testing.T) {
 	i.stop()
 	i.stop = func() {}
 	i.cfg.SecretKey = "another secret key, long enough too"
-	if _, err := server.Handler(t.Context(), i.cfg, i.db, nil); err == nil || !strings.Contains(err.Error(), "KATALAB_SECRET_KEY") {
+	if _, err := server.New(t.Context(), i.cfg, i.db, nil); err == nil || !strings.Contains(err.Error(), "KATALAB_SECRET_KEY") {
 		t.Errorf("%v", err)
 	}
 }

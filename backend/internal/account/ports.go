@@ -16,6 +16,8 @@ type Store interface {
 	// BySession returns kernel.NotFound if there is none. An expired one is none.
 	BySession(ctx context.Context, tokenHash []byte, now time.Time) (Visit, error)
 	List(ctx context.Context) ([]Account, error)
+	// ByID returns kernel.NotFound if there is none.
+	ByID(ctx context.Context, id uuid.UUID) (Account, error)
 	// StartSession stores a session. It forgets expired ones, and removes accounts
 	// that have ended.
 	StartSession(ctx context.Context, s Session) error
@@ -77,12 +79,41 @@ type Store interface {
 	Guest(ctx context.Context, tokenHash []byte, now, before time.Time) (uuid.UUID, error)
 }
 
-// Mail is a plain text to one person.
-type Mail struct{ To, Subject, Text string }
+// Says is what a letter is about.
+type Says int
 
-// Mailer sends mails. It returns when the mail server has taken it.
+const (
+	// ConfirmAddress and ChoosePassword have a link that does it.
+	ConfirmAddress Says = iota + 1
+	ChoosePassword
+	// AccountExists is for who registers with an address that has an account.
+	AccountExists
+	// PasswordElsewhere and NoAccount are for who asked for a new password.
+	PasswordElsewhere
+	NoAccount
+	// CodeForGoogle and CodeForIdp have a code for the browser that began.
+	CodeForGoogle
+	CodeForIdp
+	// GoogleConnected has a link that undoes it.
+	GoogleConnected
+)
+
+// Letter is a mail that somebody waits for, or that opens something. What it says is
+// known to who sends it.
+type Letter struct {
+	Says Says
+	To   string
+	// Link is where it leads.
+	Link string
+	Code string
+	// Idp is what people call the identity service it is about.
+	Idp string
+}
+
+// Mailer sends letters. It returns when the mail server has taken it, and writes nothing
+// down.
 type Mailer interface {
-	Send(ctx context.Context, m Mail) error
+	Send(ctx context.Context, l Letter) error
 }
 
 // Attempt belongs to one try to sign in with another provider. The browser

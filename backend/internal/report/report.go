@@ -1,15 +1,12 @@
 // Package report passes bug reports, ideas and questions on to the operator's
-// inbox (postgate) and brings the answers back by mail. It keeps nothing of
-// what people write.
+// inbox (postgate) and brings the answers back. It keeps nothing of what people
+// write.
 package report
 
 import (
 	"bytes"
 	"context"
-	"fmt"
-	"log/slog"
 	"strings"
-	"time"
 	"unicode"
 	"unicode/utf8"
 	"uuid"
@@ -66,7 +63,6 @@ type Update struct {
 	Reporter string
 	// Text is what the operator wrote; empty if only the state has changed.
 	Text string
-	At   time.Time
 }
 
 // Inbox is where the reports go.
@@ -84,14 +80,19 @@ type Store interface {
 	SaveCursor(ctx context.Context, cursor int64) error
 }
 
+// News tells a member of an answer. The same one can come twice. An account that is gone
+// is no error.
+type News interface {
+	Answered(ctx context.Context, account uuid.UUID, u Update) error
+}
+
 // Service takes reports and delivers answers.
 type Service struct {
 	// Inbox is nil if the operator has none.
 	Inbox Inbox
 	Store Store
-	// Answer writes to a member. An account that is gone is no error.
-	Answer func(ctx context.Context, account uuid.UUID, subject, text string) error
-	Now    kernel.Clock
+	News  News
+	Now   kernel.Clock
 
 	quota quota
 }
@@ -171,13 +172,10 @@ func isImage(b []byte) bool {
 		len(b) >= 12 && string(b[:4]) == "RIFF" && string(b[8:12]) == "WEBP"
 }
 
-// patience is how long a mail that cannot be sent is tried again.
-const patience = 24 * time.Hour
-
 // Deliver brings the answers since the last time to the members who reported.
-// Guests left an address if they wanted one, which the operator sees. A mail
-// that fails is tried again at the next call, for a day; until then the ones
-// after it wait, so that none is lost.
+// Guests left an address if they wanted one, which the operator sees. One that did not
+// get everywhere comes again at the next call; until then the ones after it wait, so that
+// none is lost.
 func (s *Service) Deliver(ctx context.Context) error {
 	cursor, err := s.Store.Cursor(ctx)
 	if err != nil {
@@ -188,13 +186,10 @@ func (s *Service) Deliver(ctx context.Context) error {
 		return err
 	}
 	for _, u := range list {
+		u.Text = strings.TrimSpace(u.Text)
 		if id, err := uuid.Parse(u.Reporter); err == nil && u.Text != "" {
-			subject, text := letter(u)
-			if err := s.Answer(ctx, id, subject, text); err != nil {
-				if s.Now().Sub(u.At) < patience {
-					return err
-				}
-				slog.Error("gave up on the answer to a report", "number", u.Number, "err", err)
+			if err := s.News.Answered(ctx, id, u); err != nil {
+				return err
 			}
 		}
 		if err := s.Store.SaveCursor(ctx, u.Cursor); err != nil {
@@ -202,12 +197,4 @@ func (s *Service) Deliver(ctx context.Context) error {
 		}
 	}
 	return nil
-}
-
-func letter(u Update) (subject, text string) {
-	var b strings.Builder
-	b.WriteString("Hello,\n\nthere is an answer to what you reported at KataLab:\n\n")
-	b.WriteString(strings.TrimSpace(u.Text))
-	b.WriteString("\n\nNobody reads replies to this mail. If something is still wrong, please report\nit again at KataLab and name the number in the subject.\n")
-	return fmt.Sprintf("Your KataLab report #%d", u.Number), b.String()
 }

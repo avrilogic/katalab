@@ -178,6 +178,14 @@
 		</Card.Root>
 	{/if}
 
+	<Card.Root>
+		<Card.Header>
+			<Card.Title><h2>Notifications</h2></Card.Title>
+			<Card.Description>What stands at the bell, and what comes by mail as well.</Card.Description>
+		</Card.Header>
+		<Card.Content><Button variant="outline" href="/account/notifications">Choose…</Button></Card.Content>
+	</Card.Root>
+
 	{#if session.site?.tutor}
 		<Card.Root>
 			<Card.Header>

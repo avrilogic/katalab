@@ -35,6 +35,29 @@ func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Accoun
 	return i, err
 }
 
+const accountByID = `-- name: AccountByID :one
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE id = $1
+`
+
+func (q *Queries) AccountByID(ctx context.Context, id uuid.UUID) (Account, error) {
+	row := q.db.QueryRow(ctx, accountByID, id)
+	var i Account
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
+		&i.PasswordHash,
+		&i.IsAdmin,
+		&i.CreatedAt,
+		&i.GoogleSub,
+		&i.IdpIssuer,
+		&i.IdpSub,
+		&i.KeptBy,
+		&i.EndsAt,
+	)
+	return i, err
+}
+
 const accountByIdp = `-- name: AccountByIdp :one
 SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE idp_issuer = $1::text AND idp_sub = $2::text
 `

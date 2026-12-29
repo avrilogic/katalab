@@ -31,8 +31,8 @@ type Options struct {
 	IdpName string
 }
 
-func (s *Service) mail(ctx context.Context, m Mail) error {
-	if err := s.Mailer.Send(ctx, m); err != nil {
+func (s *Service) send(ctx context.Context, l Letter) error {
+	if err := s.Mailer.Send(ctx, l); err != nil {
 		return fmt.Errorf("%w: %w", ErrMailFailed, err)
 	}
 	return nil
@@ -77,49 +77,24 @@ func (s *Service) Register(ctx context.Context, name, email, password, client st
 		return err
 	}
 	hash := s.Secrets.HashPassword(password)
-	// The name is not in the mail: anybody could write anything in there to
+	// The name is not in the letter: anybody could write anything in there to
 	// anybody.
-	m := Mail{To: email, Subject: "Your KataLab account"}
 	same, err := s.with(ctx, email)
 	if err != nil {
 		return err
 	}
 	if len(same) > 0 {
-		m.Text = fmt.Sprintf(`Hello,
-
-somebody, probably you, wanted to register at KataLab with this address.
-There is already an account for it. Sign in here:
-
-%s/login
-
-%s If this was not
-you, you can ignore this mail.
-`, s.Options.URL, s.forgotten(same))
-	} else {
-		url, err := s.link(ctx, Link{Purpose: Registering, Email: email, Name: name, PasswordHash: hash}, registerFor, "/confirm")
-		if err != nil {
-			return err
+		l := Letter{Says: AccountExists, To: email, Link: s.Options.URL + "/login"}
+		if _, here := keptHere(same); !here {
+			l.Idp = s.LabelOf(same[0].KeptBy)
 		}
-		m.Text = fmt.Sprintf(`Hello,
-
-welcome to KataLab. Confirm your address with this link, and your account is
-ready:
-
-%s
-
-The link works once and for 24 hours. If you did not register, you can ignore
-this mail; nothing happens then.
-`, url)
+		return s.send(ctx, l)
 	}
-	return s.mail(ctx, m)
-}
-
-// forgotten says where people with this address get a new password.
-func (s *Service) forgotten(same []Account) string {
-	if _, here := keptHere(same); here {
-		return "If you have forgotten your password, get a new one there."
+	url, err := s.link(ctx, Link{Purpose: Registering, Email: email, Name: name, PasswordHash: hash}, registerFor, "/confirm")
+	if err != nil {
+		return err
 	}
-	return "Its password is that of " + s.LabelOf(same[0].KeptBy) + "."
+	return s.send(ctx, Letter{Says: ConfirmAddress, To: email, Link: url})
 }
 
 func badLink() error {
@@ -147,6 +122,7 @@ func (s *Service) Confirm(ctx context.Context, token string) (Account, string, e
 	if err := s.Store.Insert(ctx, a); err != nil {
 		return Account{}, "", err
 	}
+	s.tell(ctx, Happened{What: Opened, Account: a})
 	return s.start(ctx, a, "")
 }
 
@@ -160,49 +136,21 @@ func (s *Service) ForgotPassword(ctx context.Context, email, client string) erro
 	if err := s.mayMail(email, client); err != nil {
 		return err
 	}
-	m := Mail{To: email, Subject: "Your KataLab password"}
 	same, err := s.with(ctx, email)
 	if err != nil {
 		return err
 	}
-	_, here := keptHere(same)
-	switch {
-	case here:
+	l := Letter{Says: NoAccount, To: email, Link: s.Options.URL}
+	if _, here := keptHere(same); here {
 		url, err := s.link(ctx, Link{Purpose: NewPassword, Email: email}, passwordFor, "/password")
 		if err != nil {
 			return err
 		}
-		m.Text = fmt.Sprintf(`Hello,
-
-with this link you choose a new password for KataLab:
-
-%s
-
-It works once and for one hour. If you did not ask for it, you can ignore
-this mail; your password stays as it is.
-`, url)
-	case len(same) > 0 && same[0].KeptBy != "":
-		m.Text = fmt.Sprintf(`Hello,
-
-somebody, probably you, asked for a new password for KataLab. But your account
-and its password are kept by %s. Get a new one there:
-
-%s
-
-If this was not you, you can ignore this mail.
-`, s.LabelOf(same[0].KeptBy), same[0].KeptBy)
-	default:
-		m.Text = fmt.Sprintf(`Hello,
-
-somebody, probably you, asked for a new password for KataLab. But there is no
-account with this address. Perhaps you used another one?
-
-%s
-
-If this was not you, you can ignore this mail.
-`, s.Options.URL)
+		l.Says, l.Link = ChoosePassword, url
+	} else if len(same) > 0 {
+		l.Says, l.Link, l.Idp = PasswordElsewhere, same[0].KeptBy, s.LabelOf(same[0].KeptBy)
 	}
-	return s.mail(ctx, m)
+	return s.send(ctx, l)
 }
 
 // ResetPassword sets a new password with a link, ends every session and
@@ -232,6 +180,11 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) (Ac
 		return Account{}, "", err
 	}
 	s.forget(ctx, ended...)
+	what := PasswordChanged
+	if a.PasswordHash == "" {
+		what = PasswordSet
+	}
+	s.tell(ctx, Happened{What: what, Account: a})
 	return s.start(ctx, a, "")
 }
 
@@ -279,7 +232,7 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, cli
 			return "", "", ErrBadAddress
 		}
 		if !who.SpeaksForAddress() {
-			proof, err = s.askForCode(ctx, Link{Purpose: ProvingGoogle, Email: who.Email, Name: who.Name, GoogleSub: who.Sub}, client, codeForGoogle)
+			proof, err = s.askForCode(ctx, Link{Purpose: ProvingGoogle, Email: who.Email, Name: who.Name, GoogleSub: who.Sub}, Letter{Says: CodeForGoogle}, client)
 			return "", proof, err
 		}
 		a, err = s.join(ctx, who, true)
@@ -291,12 +244,11 @@ func (s *Service) FinishGoogle(ctx context.Context, at Attempt, state, code, cli
 	return session, "", err
 }
 
-// askForCode sends a code to the address of l, in the words of text, and
-// returns the other half of the proof, for the browser. Both are needed: with a
-// link that works anywhere, a click of who reads the mail would finish what a
-// stranger began. Nothing here looks whether there is an account, so nothing
-// tells.
-func (s *Service) askForCode(ctx context.Context, l Link, client string, text func(code string) string) (string, error) {
+// askForCode sends a code to the address of l, with letter around it, and returns the
+// other half of the proof, for the browser. Both are needed: with a link that works
+// anywhere, a click of who reads the mail would finish what a stranger began. Nothing
+// here looks whether there is an account, so nothing tells.
+func (s *Service) askForCode(ctx context.Context, l Link, letter Letter, client string) (string, error) {
 	if err := s.mayMail(l.Email, client); err != nil {
 		return "", err
 	}
@@ -305,20 +257,8 @@ func (s *Service) askForCode(ctx context.Context, l Link, client string, text fu
 	if err := s.Store.PutLink(ctx, l, now); err != nil {
 		return "", err
 	}
-	return proof, s.mail(ctx, Mail{To: l.Email, Subject: "Your code for KataLab", Text: text(code[:5] + "-" + code[5:])})
-}
-
-func codeForGoogle(code string) string {
-	return fmt.Sprintf(`Hello,
-
-somebody, probably you, is signing in to KataLab with a Google account that
-has this address. This is the code for the page where they began:
-
-%s
-
-It works once and for one hour. If this was not you, ignore this mail and give
-the code to nobody; nothing happens then.
-`, code)
+	letter.To, letter.Code = l.Email, code[:5]+"-"+code[5:]
+	return proof, s.send(ctx, letter)
 }
 
 func wrongCode() error { return kernel.Fail(kernel.Invalid, "this code is wrong or too old") }
@@ -377,7 +317,12 @@ func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account,
 			}
 		}
 		a.GoogleSub = who.Sub
-		return a, s.Store.LinkGoogle(ctx, a.ID, who.Sub)
+		if err := s.Store.LinkGoogle(ctx, a.ID, who.Sub); err != nil {
+			return Account{}, err
+		}
+		// By a mail they know it: the one above, or the one with the code.
+		s.tell(ctx, Happened{What: Connected, Account: a, Provider: "Google", Told: true})
+		return a, nil
 	case len(same) > 0:
 		return Account{}, ErrKeptByIdp
 	case !s.Options.Registration:
@@ -388,7 +333,11 @@ func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account,
 		name = "KataLab user"
 	}
 	a = Account{ID: s.NewID(), Email: who.Email, Name: name, GoogleSub: who.Sub, CreatedAt: s.Now()}
-	return a, s.Store.Insert(ctx, a)
+	if err := s.Store.Insert(ctx, a); err != nil {
+		return Account{}, err
+	}
+	s.tell(ctx, Happened{What: Opened, Account: a})
+	return a, nil
 }
 
 // tellConnected sends the link that undoes a connection. It does not ask
@@ -399,19 +348,7 @@ func (s *Service) tellConnected(ctx context.Context, a Account, sub string) erro
 	if err != nil {
 		return err
 	}
-	return s.mail(ctx, Mail{To: a.Email, Subject: "Google is connected with your KataLab account", Text: fmt.Sprintf(`Hello,
-
-somebody, probably you, signed in to KataLab with the Google account that has
-this address. It is connected with your account now: you can sign in with
-Google or with your password.
-
-If this was not you, undo it with this link:
-
-%s
-
-It disconnects Google and signs out every browser; your password and your work
-stay as they are. The link works once and for 30 days.
-`, url)})
+	return s.send(ctx, Letter{Says: GoogleConnected, To: a.Email, Link: url})
 }
 
 // DisconnectGoogle undoes a connection with the link of the mail about it. The
@@ -433,10 +370,12 @@ func (s *Service) DisconnectGoogle(ctx context.Context, token string) error {
 		return err
 	}
 	ended, err := s.Store.UnlinkGoogle(ctx, a.ID)
-	if err == nil {
-		s.forget(ctx, ended...)
+	if err != nil {
+		return err
 	}
-	return err
+	s.forget(ctx, ended...)
+	s.tell(ctx, Happened{What: Disconnected, Account: a, Provider: "Google"})
+	return nil
 }
 
 // Delete removes an account with everything in it. email is typed again as a

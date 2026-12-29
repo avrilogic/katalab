@@ -58,12 +58,14 @@ never in this one: [runner.md](runner.md).
 | `problems`, `design` | the algorithms course ([problems.md](problems.md)) and the system design course ([system-design.md](system-design.md)) |
 | `asm` | the assembly course ([assembly.md](assembly.md)) |
 | `internal/account` | core of signing in: passwords, sessions, throttle; who keeps an account (`keeper.go`), the ways to idp and back (`way.go`, `moving.go`), the connection with it (`connection.go`) |
-| `internal/account/pg`, `rpc`, `google`, `idp`, `line`, `mail` | its adapters; `rpc` also holds the interceptor that demands a session and ends streams whose session is over. `idp` is a client for any OpenID provider, set up by hand; `line` is idp-kit: idp by one line |
+| `internal/account/pg`, `rpc`, `google`, `idp`, `line` | its adapters; `rpc` also holds the interceptor that demands a session and ends streams whose session is over. `idp` is a client for any OpenID provider, set up by hand; `line` is idp-kit: idp by one line |
 | `internal/tutor` | core of the tutor: `tutor.go` (what is set up), `money.go` (limits, cost), `prompt.go`, `service.go`, `admin.go`. `provider` asks the models ([tutor.md](tutor.md)) |
 | `internal/live` | core of keeping devices in step: `live.go` (the hub: watchers per account, limits). `rpc` streams it with a heartbeat ([spec](../specs/007-live-sync/plan.md)) |
 | `internal/practice` | core of the concept map: `level.go` (the rule from actions to levels, pure), `service.go`. `pg`, `rpc`, `catalogue` are its adapters ([practice.md](practice.md)) |
 | `internal/report` | core of reporting problems: `report.go` (rules, limits, delivering answers). `postgate` is the inbox, `pg` remembers how far the answers are read ([reports.md](reports.md)) |
-| `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `webui`, `testdb` |
+| `internal/notification` | core of what people are told: `ways.go` (kinds, and how each may come), the list ([notifications.md](notifications.md)) |
+| `internal/mail` | the mails that wait, and whose turn it is to send; `smtp` sends ([mail.md](mail.md)) |
+| `internal/platform` | serves every module and knows none: `config`, `db` with the migrations, `password`, `rpcx` (error mapping), `paper` (writes a mail as text and HTML), `webui`, `testdb` |
 | `internal/arch_test.go` | the dependency rule as a test |
 | `gen` | generated from `proto/` |
 

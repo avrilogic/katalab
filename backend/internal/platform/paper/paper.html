@@ -1,0 +1,101 @@
+<!--
+How a mail looks (docu/mail.md, "How a mail looks"). For mail programs, not for
+browsers: tables, a colour at every element, nothing from anywhere else. The parts
+below are put together by the backend. {{name}} is a text, always escaped, a part
+that is finished already, or a colour of colours.json.
+-->
+<!-- part: page -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{subject}}</title>
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}</style>
+<style>@media (prefers-color-scheme:dark){
+{{dark}}
+}</style>
+<style>
+{{dark_outlook}}
+</style>
+<style>@media (max-width:480px){.side{padding-left:20px!important;padding-right:20px!important}.code{font-size:36px!important}}</style>
+<!--[if mso]><style>*{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+</head>
+<body class="page" style="margin:0;padding:0;background-color:{{light.page}};font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{{preview}}</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{light.page}}" style="background-color:{{light.page}}">
+<tr><td align="center" style="padding:28px 12px 32px">
+<!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="card line" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{light.card}}" style="max-width:560px;margin:0 auto;text-align:left;border:1px solid {{light.line}};border-radius:16px;border-collapse:separate;overflow:hidden;background-color:{{light.card}}">
+<tr><td class="band side" bgcolor="{{light.band}}" style="padding:24px 28px;background-color:{{light.band}};border-radius:15px 15px 0 0">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="sign" width="26" height="26" align="center" bgcolor="{{light.band_fg}}" style="width:26px;height:26px;border-radius:7px;background-color:{{light.band_fg}};color:{{light.band}};font-size:14px;line-height:26px;font-weight:700">{{sign}}</td>
+<td class="band-fg" style="padding-left:10px;font-size:14px;font-weight:600;color:{{light.band_fg}}">{{house}}</td>
+</tr></table>
+{{head}}
+</td></tr>
+<tr><td class="side" style="padding:24px 28px 10px">
+{{body}}
+</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:504px;margin:0 auto;text-align:left">
+<tr><td class="mute side" style="padding:16px 0 0;font-size:13px;line-height:1.55;color:{{light.mute}}">{{foot}}</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>
+<!-- part: dark -->
+{{before}}.page{background-color:{{dark.page}}!important}
+{{before}}.card{background-color:{{dark.card}}!important}
+{{before}}.band{background-color:{{dark.band}}!important}
+{{before}}.sign{background-color:{{dark.band_fg}}!important;color:{{dark.band}}!important}
+{{before}}.button{background-color:{{dark.button}}!important}
+{{before}}.warn-bg{background-color:{{dark.warn_bg}}!important}
+{{before}}.fg{color:{{dark.fg}}!important}
+{{before}}.mute{color:{{dark.mute}}!important}
+{{before}}.band-fg{color:{{dark.band_fg}}!important}
+{{before}}.band-soft{color:{{dark.band_soft}}!important}
+{{before}}.button-fg{color:{{dark.button_fg}}!important}
+{{before}}.link{color:{{dark.link}}!important}
+{{before}}.warn{color:{{dark.warn}}!important}
+{{before}}.line{border-color:{{dark.line}}!important}
+<!-- part: title -->
+<h1 class="band-fg" style="margin:22px 0 0;font-size:24px;line-height:1.25;font-weight:650;color:{{light.band_fg}}">{{title}}</h1>
+<!-- part: below -->
+<p class="band-soft" style="margin:6px 0 0;font-size:14px;color:{{light.band_soft}}">{{text}}</p>
+<!-- part: code -->
+<p class="band-soft" style="margin:24px 0 6px;font-size:14px;color:{{light.band_soft}}">Your code</p>
+<p class="band-fg code" style="margin:0;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:3px;white-space:nowrap;color:{{light.band_fg}}">{{code}}</p>
+<!-- part: text -->
+<p class="fg" style="margin:0 0 18px;font-size:15px;line-height:1.55;color:{{light.fg}}">{{text}}</p>
+<!-- part: quiet -->
+<p class="mute" style="margin:0 0 18px;font-size:15px;line-height:1.55;color:{{light.mute}}">{{text}}</p>
+<!-- part: quote -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td class="line fg" style="padding:2px 0 2px 16px;border-left:3px solid {{light.line}};font-size:15px;line-height:1.55;color:{{light.fg}}">{{text}}</td></tr></table>
+<!-- part: facts -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;font-size:15px;line-height:1.45">
+{{rows}}
+</table>
+<!-- part: fact -->
+<tr><td class="line mute" width="84" valign="top" style="padding:9px 12px 9px 0;border-top:1px solid {{light.line}};color:{{light.mute}}">{{name}}</td><td class="line fg" valign="top" style="padding:9px 0;border-top:1px solid {{light.line}};color:{{light.fg}};font-weight:600">{{value}}</td></tr>
+<!-- part: things -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px">
+{{rows}}
+</table>
+<!-- part: thing -->
+<tr><td class="line" style="padding:13px 0;border-bottom:1px solid {{light.line}}">
+<div class="fg" style="font-size:15px;font-weight:600;line-height:1.4;color:{{light.fg}}">{{title}}</div>
+<div class="mute" style="margin-top:2px;font-size:14px;line-height:1.5;color:{{light.mute}}">{{text}}</div>
+</td></tr>
+<!-- part: button -->
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td class="button" bgcolor="{{light.button}}" style="border-radius:9px;background-color:{{light.button}}"><a href="{{address}}" class="button-fg" style="display:inline-block;padding:12px 20px;font-size:15px;font-weight:600;line-height:1.3;text-decoration:none;color:{{light.button_fg}}">{{label}}</a></td></tr></table>
+<!-- part: address -->
+<p class="mute" style="margin:-6px 0 18px;font-size:13px;line-height:1.5;color:{{light.mute}};word-break:break-all">Or open this address:<br><a href="{{address}}" class="link" style="color:{{light.link}}">{{address}}</a></p>
+<!-- part: warn -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px;border-collapse:separate"><tr><td class="warn-bg fg" bgcolor="{{light.warn_bg}}" style="padding:14px 16px;border-radius:12px;background-color:{{light.warn_bg}};font-size:14px;line-height:1.5;color:{{light.fg}}"><strong class="warn" style="color:{{light.warn}}">{{lead}}</strong> {{text}}</td></tr></table>
+<!-- part: to -->
+<a href="{{address}}" class="link" style="color:{{light.link}}">{{label}}</a>

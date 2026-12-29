@@ -53,3 +53,15 @@ sql:
       go:
         <<: *go
         out: internal/report/pg
+  - <<: *module
+    queries: internal/mail/pg/query.sql
+    gen:
+      go:
+        <<: *go
+        out: internal/mail/pg
+  - <<: *module
+    queries: internal/notification/pg/query.sql
+    gen:
+      go:
+        <<: *go
+        out: internal/notification/pg

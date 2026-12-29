@@ -5,6 +5,8 @@ import { goto } from '$app/navigation';
 import { AccountService } from './gen/katalab/v1/account_pb.js';
 import { CourseService } from './gen/katalab/v1/course_pb.js';
 import { SiteService } from './gen/katalab/v1/site_pb.js';
+import { MailService } from './gen/katalab/v1/mail_pb.js';
+import { NotificationService } from './gen/katalab/v1/notification_pb.js';
 import { RunService } from './gen/katalab/v1/run_pb.js';
 import { LiveService } from './gen/katalab/v1/live_pb.js';
 import { PracticeService } from './gen/katalab/v1/practice_pb.js';
@@ -16,8 +18,8 @@ const signInAgain: Interceptor = (next) => async (req) => {
 	try {
 		return await next(req);
 	} catch (err) {
-		// These two only ask; being nobody is an answer for them.
-		const asking = req.method === AccountService.method.signIn || req.method === AccountService.method.getMe;
+		// These only ask; being nobody is an answer for them.
+		const asking = [AccountService.method.signIn, AccountService.method.getMe, NotificationService.method.lookAtBell].some((m) => m === req.method);
 		if (ConnectError.from(err).code === Code.Unauthenticated && !asking && location.pathname !== '/login') {
 			await goto('/login?next=' + encodeURIComponent(location.pathname + location.search));
 		}
@@ -38,6 +40,8 @@ const transport = createConnectTransport({
 });
 
 export const accounts = createClient(AccountService, transport);
+export const mail = createClient(MailService, transport);
+export const notifications = createClient(NotificationService, transport);
 export const courses = createClient(CourseService, transport);
 export const site = createClient(SiteService, transport);
 export const runs = createClient(RunService, transport);

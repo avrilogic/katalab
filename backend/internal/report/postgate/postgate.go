@@ -95,11 +95,10 @@ func (c *Client) Updates(ctx context.Context, after int64) ([]report.Update, err
 	}{after, 100}
 	var out struct {
 		Updates []struct {
-			Seq         int64     `json:"seq,string"`
-			Number      int       `json:"number"`
-			ReporterRef string    `json:"reporterRef"`
-			Text        string    `json:"text"`
-			CreatedAt   time.Time `json:"createdAt"`
+			Seq         int64  `json:"seq,string"`
+			Number      int    `json:"number"`
+			ReporterRef string `json:"reporterRef"`
+			Text        string `json:"text"`
 		} `json:"updates"`
 	}
 	if err := c.call(ctx, "PullUpdates", in, &out); err != nil {
@@ -107,7 +106,7 @@ func (c *Client) Updates(ctx context.Context, after int64) ([]report.Update, err
 	}
 	list := make([]report.Update, len(out.Updates))
 	for i, u := range out.Updates {
-		list[i] = report.Update{Cursor: u.Seq, Number: u.Number, Reporter: u.ReporterRef, Text: u.Text, At: u.CreatedAt}
+		list[i] = report.Update{Cursor: u.Seq, Number: u.Number, Reporter: u.ReporterRef, Text: u.Text}
 	}
 	return list, nil
 }

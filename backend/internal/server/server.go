@@ -22,7 +22,6 @@ import (
 	"katalab/internal/account/google"
 	"katalab/internal/account/idp"
 	"katalab/internal/account/line"
-	"katalab/internal/account/mail"
 	accountpg "katalab/internal/account/pg"
 	accountrpc "katalab/internal/account/rpc"
 	"katalab/internal/course"
@@ -32,8 +31,16 @@ import (
 	"katalab/internal/kernel"
 	"katalab/internal/live"
 	liverpc "katalab/internal/live/rpc"
+	"katalab/internal/mail"
+	mailpg "katalab/internal/mail/pg"
+	mailrpc "katalab/internal/mail/rpc"
+	"katalab/internal/mail/smtp"
+	"katalab/internal/notification"
+	notificationpg "katalab/internal/notification/pg"
+	notificationrpc "katalab/internal/notification/rpc"
 	"katalab/internal/platform/box"
 	"katalab/internal/platform/config"
+	"katalab/internal/platform/paper"
 	"katalab/internal/platform/password"
 	"katalab/internal/platform/rpcx"
 	"katalab/internal/platform/site"
@@ -64,21 +71,51 @@ func Accounts(db *pgxpool.Pool) *account.Service {
 	return account.New(accountpg.NewStore(db), password.New(), now, uuid.NewV7)
 }
 
-// Handler serves the API, the probes and the web app. app may be nil. When
-// stopping ends, the streams that stay open as long as a page does end too,
-// so that the service need not wait for them.
-func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.FS) (http.Handler, error) {
+// mails wires the mail module (docu/mail.md). What there is to tell goes through
+// news, which asks people how they want it.
+func mails(cfg config.Config, db *pgxpool.Pool, house paper.House) (*mail.Service, error) {
+	s := &mail.Service{
+		Store: mailpg.NewStore(db), Test: testLetter(house), Now: now, NewID: uuid.NewV7,
+		Settings: mail.Settings{Configured: cfg.SMTPHost != "", Host: cfg.SMTPHost, From: cfg.MailFrom},
+	}
+	if cfg.SMTPHost == "" {
+		return s, nil
+	}
+	sender, err := smtp.New(smtp.Settings{Host: cfg.SMTPHost, User: cfg.SMTPUser, Password: cfg.SMTPPassword, From: cfg.MailFrom, Plain: cfg.SMTPPlain})
+	if err != nil {
+		return nil, err
+	}
+	s.Mailer = sender
+	return s, nil
+}
+
+// Service is all of it, put together.
+type Service struct {
+	// Handler serves the API, the probes and the web app.
+	http.Handler
+	news *news
+}
+
+// Work does what nobody asks for, such as sending mails, until ctx ends. Then it
+// returns after what is under way, 20 seconds later at most.
+func (s Service) Work(ctx context.Context) { s.news.work(ctx) }
+
+// New puts the service together. app may be nil. When stopping ends, the streams that
+// stay open as long as a page does end too, so that the service need not wait for them.
+func New(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app fs.FS) (*Service, error) {
 	people := Accounts(db)
 	people.Options = account.Options{Registration: cfg.Registration, Guests: cfg.Guests, URL: cfg.PublicURL, IdpName: cfg.IdpLabel}
-	if cfg.SMTPHost != "" {
-		sender, err := mail.New(mail.Settings{
-			Host: cfg.SMTPHost, User: cfg.SMTPUser, Password: cfg.SMTPPassword, From: cfg.MailFrom, Plain: cfg.SMTPPlain,
-		})
-		if err != nil {
-			return nil, err
-		}
-		people.Mailer = sender
+	house := paper.House{Name: "KataLab", Origin: cfg.PublicURL}
+	mails, err := mails(cfg, db, house)
+	if err != nil {
+		return nil, err
 	}
+	if mails.Mailer != nil {
+		people.Mailer = letters{mails, house}
+	}
+	notifications := &notification.Service{Store: notificationpg.NewStore(db), Now: now, NewID: uuid.NewV7}
+	news := &news{accounts: people, notifications: notifications, mails: mails, house: house, wake: make(chan struct{}, 1)}
+	people.News = news
 	if cfg.GoogleID != "" {
 		issuer := cfg.GoogleIssuer
 		if issuer == "" {
@@ -112,11 +149,11 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 	checks.Harness = harness.Writer{}
 	// The marker of a harness's lines: random, not from the clock.
 	checks.Nonce = func() string { return strings.ReplaceAll(uuid.New().String(), "-", "") }
-	ask, err := tutors(cfg, db, people, courses.Catalogue, checks)
+	ask, err := tutors(cfg, db, courses.Catalogue, checks)
 	if err != nil {
 		return nil, err
 	}
-	ask.Coach = practise.Coach
+	ask.Coach, ask.News = practise.Coach, news
 	// A review that covers every must-have completes a design task; where the
 	// tutor cannot review, the learner's own tick does (spec 010).
 	ask.Reviewed = func(ctx context.Context, actor kernel.Actor, exercise string) error {
@@ -134,7 +171,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 			slog.Error("noting a question for the concept map", "err", err)
 		}
 	}
-	inbox := reports(stopping, cfg, db, people)
+	inbox := reports(stopping, cfg, db, news)
 	about := site.Handler{Tutor: ask.Available, Idp: people.Offers, Site: &pb.GetSiteResponse{
 		Guests: cfg.Guests, Registration: cfg.Registration, Google: people.Google != nil, Mail: people.Mailer != nil,
 		Imprint: imprint, Privacy: privacy, Reports: inbox.Inbox != nil,
@@ -155,6 +192,9 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 
 	katalabv1connect.RegisterReportServiceHandler(rpc, reportrpc.Handler{Service: inbox, TrustProxy: cfg.TrustProxy})
 
+	katalabv1connect.RegisterMailServiceHandler(rpc, mailrpc.Handler{Service: mails})
+	katalabv1connect.RegisterNotificationServiceHandler(rpc, notificationrpc.Handler{Service: notifications, ForAdmins: forAdmins, WithoutMail: mails.Mailer == nil})
+
 	mux := http.NewServeMux()
 	connecthttp.Mount(mux, rpc, connecthttp.WithReadMaxBytes(1<<20))
 	accounts.GoogleRoutes(mux)
@@ -173,7 +213,7 @@ func Handler(stopping context.Context, cfg config.Config, db *pgxpool.Pool, app 
 		mux.Handle("/", webui.Handler(app))
 	}
 	// A page of another site cannot use the session cookie.
-	return headers(http.NewCrossOriginProtection().Handler(mux)), nil
+	return &Service{Handler: headers(http.NewCrossOriginProtection().Handler(mux)), news: news}, nil
 }
 
 // connectIdp wires the operator's identity provider: a client that is configured by
@@ -285,7 +325,7 @@ func (c exercises) Exercise(id string) (tutor.Exercise, bool) {
 }
 
 // tutors wires the tutor. Without a secret key it offers nothing.
-func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, courses course.Catalogue, checks tutor.Checker) (*tutor.Service, error) {
+func tutors(cfg config.Config, db *pgxpool.Pool, courses course.Catalogue, checks tutor.Checker) (*tutor.Service, error) {
 	s := &tutor.Service{
 		Store: tutorpg.NewStore(db), Catalogue: exercises{courses}, Models: provider.New(), Checker: checks, Allowed: cfg.TutorURLs, Now: now, NewID: uuid.NewV7,
 	}
@@ -296,52 +336,19 @@ func tutors(cfg config.Config, db *pgxpool.Pool, people *account.Service, course
 		}
 		s.Sealer = sealer
 	}
-	if people.Mailer != nil {
-		s.Alarm = func(ctx context.Context, subject, text string) error {
-			all, err := people.Store.List(ctx)
-			// An answer does not wait for the mail server.
-			go func() {
-				for _, a := range all {
-					if !a.Admin {
-						continue
-					}
-					if err := people.Mailer.Send(context.WithoutCancel(ctx), account.Mail{To: a.Email, Subject: subject, Text: text}); err != nil {
-						slog.Error("mail to an admin", "err", err)
-					}
-				}
-			}()
-			return err
-		}
-	}
 	return s, nil
 }
 
 // answersEvery is how often postgate is asked for answers to reports.
 const answersEvery = 20 * time.Second
 
-// reports wires the bug reports. Without postgate nobody can send any; without
-// a mail server the answers stay in postgate.
-func reports(stopping context.Context, cfg config.Config, db *pgxpool.Pool, people *account.Service) *report.Service {
-	s := &report.Service{Store: reportpg.NewStore(db), Now: now}
+// reports wires the bug reports. Without postgate nobody can send any.
+func reports(stopping context.Context, cfg config.Config, db *pgxpool.Pool, news *news) *report.Service {
+	s := &report.Service{Store: reportpg.NewStore(db), News: news, Now: now}
 	if cfg.PostgateURL == "" {
 		return s
 	}
 	s.Inbox = postgate.New(cfg.PostgateURL, cfg.PostgateKey, cfg.Version)
-	if people.Mailer == nil {
-		return s
-	}
-	s.Answer = func(ctx context.Context, id uuid.UUID, subject, text string) error {
-		all, err := people.Store.List(ctx)
-		if err != nil {
-			return err
-		}
-		for _, a := range all {
-			if a.ID == id {
-				return people.Mailer.Send(ctx, account.Mail{To: a.Email, Subject: subject, Text: text})
-			}
-		}
-		return nil // the account is gone
-	}
 	go func() {
 		tick := time.NewTicker(answersEvery)
 		defer tick.Stop()

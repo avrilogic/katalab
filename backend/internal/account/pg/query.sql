@@ -12,6 +12,9 @@ WHERE s.token_hash = @token_hash AND s.expires_at > @now;
 -- name: ListAccounts :many
 SELECT * FROM accounts ORDER BY email;
 
+-- name: AccountByID :one
+SELECT * FROM accounts WHERE id = $1;
+
 -- name: DeleteExpiredSessions :exec
 DELETE FROM sessions WHERE expires_at <= @now;
 

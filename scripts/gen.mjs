@@ -1,6 +1,8 @@
 // Writes all generated code: `npm run gen` in webui/ (npm puts buf on the
 // path). Check in what changes; CI compares.
 import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { mailColours } from './mail-colours.mjs';
 
 const root = new URL('..', import.meta.url);
 
@@ -18,3 +20,7 @@ run('buf generate');
 // builds it and takes a minute or two. It needs no C compiler, so none is
 // asked for.
 run('go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate', { dir: 'backend', env: { CGO_ENABLED: '0' } });
+
+// The colours of the mails, from those of the web app.
+const css = readFileSync(new URL('webui/src/colours.css', root), 'utf8');
+writeFileSync(new URL('backend/internal/platform/paper/colours.json', root), JSON.stringify(mailColours(css), null, '\t') + '\n');

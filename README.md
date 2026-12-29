@@ -46,6 +46,8 @@ the page, read the task, fix the code, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
 - **Accounts.** E-mail and password, Google, or an OpenID Connect provider of
   your own. Your work is saved on the server and **synchronised across
   devices**; when two devices saved in between, you choose which version to keep.
+- **Notifications.** What happens to your account and what is answered to your
+  reports stands at the bell and comes by mail, as you choose ([notifications](docu/notifications.md)).
 - **AI tutor.** Ask about an error, a selection or the next step. It points at
   lines, draws pictures of memory and lifetimes, but never hands out the
   solution. Admins choose providers, models and budgets ([tutor](docu/tutor.md)).
@@ -134,6 +136,6 @@ origins and keep their licences
 | Rust | [rust-lang/rustlings](https://github.com/rust-lang/rustlings) | MIT, [`backend/exercises/rustlings/LICENSE`](backend/exercises/rustlings/LICENSE) |
 | C | [a-hariti/clings](https://github.com/a-hariti/clings) | MIT, stated in its README; the project has no licence file |
 
-Made from `jean/starter-template`. Built with [Svelte](https://svelte.dev/), [shadcn-svelte](https://shadcn-svelte.com/),
+Made from `jean/starter-template`; notifications and mails brought up to `0540a56`. Built with [Svelte](https://svelte.dev/), [shadcn-svelte](https://shadcn-svelte.com/),
 [Monaco](https://microsoft.github.io/monaco-editor/), [Connect](https://connectrpc.com/),
 [gVisor](https://gvisor.dev/) and the [Figtree](https://github.com/erikdkennedy/figtree) font.

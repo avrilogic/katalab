@@ -136,7 +136,7 @@
 		</Dialog.Header>
 
 		{#if sent !== undefined}
-			{#if session.me && session.site?.mail}<p>If there is an answer, you get it by mail to {session.me.email}.</p>{/if}
+			{#if session.me}<p>If there is an answer, it stands at the bell{session.site?.mail ? `, and comes by mail to ${session.me.email}` : ''}.</p>{/if}
 			<Dialog.Footer><Button onclick={() => (reporting.open = false)}>Close</Button></Dialog.Footer>
 		{:else}
 			<form class="grid min-w-0 gap-4" onsubmit={send} onpaste={paste}>

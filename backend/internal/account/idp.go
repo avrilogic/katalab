@@ -2,7 +2,6 @@ package account
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"katalab/internal/kernel"
@@ -36,6 +35,14 @@ var (
 // OpensWithoutIdp reports whether there is another way into the account.
 func (a Account) OpensWithoutIdp(google bool) bool {
 	return a.PasswordHash != "" || google && a.GoogleSub != ""
+}
+
+// called is what people call the identity provider of who.
+func (s *Service) called(who Subject) string {
+	if s.Idp != nil {
+		return s.Options.IdpName
+	}
+	return s.LabelOf(who.Issuer)
 }
 
 // BeginIdp returns where to send the browser. To connect an account, the
@@ -104,18 +111,7 @@ func (s *Service) ConnectIdp(ctx context.Context, a Account, at Attempt, answer 
 	if err := s.mayConnect(ctx, a, who); err != nil {
 		return "", err
 	}
-	return s.askForCode(ctx, Link{Purpose: ProvingIdp, Email: a.Email, Idp: who}, client, func(code string) string {
-		return fmt.Sprintf(`Hello,
-
-somebody, probably you, wants to sign in to your KataLab account with
-%s from now on. This is the code for the page where they began:
-
-%s
-
-It works once and for one hour. If this was not you, give the code to nobody
-and choose a new password: somebody is signed in to your account.
-`, s.Options.IdpName, code)
-	})
+	return s.askForCode(ctx, Link{Purpose: ProvingIdp, Email: a.Email, Idp: who}, Letter{Says: CodeForIdp, Idp: s.Options.IdpName}, client)
 }
 
 // ConfirmIdp connects a with the code of the mail, in the browser that began.
@@ -133,8 +129,12 @@ func (s *Service) ConfirmIdp(ctx context.Context, a Account, proof, code string)
 	if err := s.mayConnect(ctx, a, l.Idp); err != nil {
 		return Account{}, err
 	}
+	if err := s.Store.LinkIdp(ctx, a.ID, l.Idp, nil); err != nil {
+		return Account{}, err
+	}
 	a.Idp = l.Idp
-	return a, s.Store.LinkIdp(ctx, a.ID, l.Idp, nil)
+	s.tell(ctx, Happened{What: Connected, Account: a, Provider: s.Options.IdpName, Told: true})
+	return a, nil
 }
 
 // DisconnectIdp undoes the connection and ends every session but this one, which goes
@@ -153,6 +153,7 @@ func (s *Service) DisconnectIdp(ctx context.Context, c Caller) (Account, error) 
 	}
 	s.forget(ctx, append(ended, c.sid)...)
 	s.changed()
+	s.tell(ctx, Happened{What: Disconnected, Account: a, Provider: s.called(a.Idp)})
 	a.Idp = Subject{}
 	return a, nil
 }

@@ -17,7 +17,9 @@ features, each with its spec, plan and tasks: `specs/`.
 | [practice.md](practice.md) | developers, authors | concepts, tags, the concept map and its rule |
 | [problems.md](problems.md) | developers, authors | the algorithms course: problem files, harnesses, checking |
 | [system-design.md](system-design.md) | developers, authors | the system design course: lessons, checks, design tasks, the review |
-| [reports.md](reports.md) | operators, developers | reporting problems: postgate, what goes along, answers by mail |
+| [reports.md](reports.md) | operators, developers | reporting problems: postgate, what goes along, answers |
+| [notifications.md](notifications.md) | developers | what people are told at the bell and by mail, a new kind |
+| [mail.md](mail.md) | operators, developers | the mail server, how a mail looks, one event is one mail |
 | [configuration.md](configuration.md) | operators | every environment variable |
 | [deployment.md](deployment.md) | operators | how the public instance runs, backups |
 | [updates.md](updates.md) | maintainers | vulnerabilities, Renovate, the nightly audit |

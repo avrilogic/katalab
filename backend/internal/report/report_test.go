@@ -3,6 +3,8 @@ package report
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -131,46 +133,40 @@ func TestLimits(t *testing.T) {
 	}
 }
 
+// told is who hears of answers, unless it is broken.
+type told struct {
+	got    []string
+	broken error
+}
+
+func (n *told) Answered(_ context.Context, id uuid.UUID, u Update) error {
+	if n.broken == nil {
+		n.got = append(n.got, fmt.Sprint(id, " #", u.Number, " ", u.Text))
+	}
+	return n.broken
+}
+
 func TestDeliver(t *testing.T) {
 	member := uuid.New()
 	b := &box{updates: []Update{
-		{Cursor: 3, Number: 7, Reporter: member.String(), At: noon},                 // only a new state
-		{Cursor: 4, Number: 8, Text: "to a guest", At: noon},                        // no account
-		{Cursor: 5, Number: 7, Reporter: member.String(), Text: "Fixed.", At: noon}, // an answer
-		{Cursor: 6, Number: 7, Reporter: member.String(), Text: "Really.", At: noon},
+		{Cursor: 3, Number: 7, Reporter: member.String()},                    // only a new state
+		{Cursor: 4, Number: 8, Text: "to a guest"},                           // no account
+		{Cursor: 5, Number: 7, Reporter: member.String(), Text: " Fixed.\n"}, // an answer
+		{Cursor: 6, Number: 7, Reporter: member.String(), Text: "Really."},
 	}}
-	now := noon
-	var sent []string
-	var broken error
-	s := &Service{Inbox: b, Store: b, Now: func() time.Time { return now },
-		Answer: func(_ context.Context, id uuid.UUID, subject, text string) error {
-			if broken != nil {
-				return broken
-			}
-			if id != member {
-				t.Errorf("mail to %s", id)
-			}
-			sent = append(sent, subject+"\n"+text)
-			return nil
-		}}
-
-	broken = errors.New("no mail server")
-	if err := s.Deliver(t.Context()); !errors.Is(err, broken) || b.cursor != 4 {
-		t.Fatalf("with a broken mail server: %v, cursor %d", err, b.cursor)
+	news := &told{broken: errors.New("no database")}
+	s := &Service{Inbox: b, Store: b, News: news}
+	if err := s.Deliver(t.Context()); !errors.Is(err, news.broken) || b.cursor != 4 {
+		t.Fatalf("while nobody can be told: %v, cursor %d", err, b.cursor)
 	}
-	broken = nil
+	news.broken = nil
 	for range 2 { // the second time there is nothing new
 		if err := s.Deliver(t.Context()); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if len(sent) != 2 || !strings.Contains(sent[0], "report #7") || !strings.Contains(sent[0], "Fixed.") || b.cursor != 6 {
-		t.Errorf("cursor %d, sent %q", b.cursor, sent)
-	}
-
-	// An address that never works holds the others up for a day, no longer.
-	b.cursor, broken, now = 4, errors.New("no such mailbox"), noon.Add(patience)
-	if err := s.Deliver(t.Context()); err != nil || b.cursor != 6 {
-		t.Errorf("a day later: %v, cursor %d", err, b.cursor)
+	want := []string{member.String() + " #7 Fixed.", member.String() + " #7 Really."}
+	if !slices.Equal(news.got, want) || b.cursor != 6 {
+		t.Errorf("cursor %d, told %q", b.cursor, news.got)
 	}
 }

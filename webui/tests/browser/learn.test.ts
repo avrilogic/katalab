@@ -1,5 +1,5 @@
 import { describe, expect, inject, it } from 'vitest';
-import { mailTo, newAddress, newPerson } from '../api/client.js';
+import { codeIn, mailTo, newAddress, newPerson } from '../api/client.js';
 import { browser, code, device, file, open, problems, heading, ready, result, saved, saving, shot, type, visitor, type Person } from './app.js';
 
 const url = inject('url');
@@ -98,7 +98,7 @@ describe('a guest', () => {
 		await page.getByLabel('Code').fill('AAAAA-AAAAA');
 		await page.getByRole('button', { name: 'Sign in' }).click();
 		await expect.poll(() => page.getByRole('alert').textContent()).toBe('this code is wrong or too old');
-		await page.getByLabel('Code').fill((await mailTo(who.email)).match(/^\w{5}-\w{5}$/m)![0]);
+		await page.getByLabel('Code').fill(codeIn(await mailTo(who.email)));
 		await page.getByRole('button', { name: 'Sign in' }).click();
 		await page.waitForURL('**/rustlings/if2');
 		await page.getByRole('button', { name: 'Account' }).waitFor();

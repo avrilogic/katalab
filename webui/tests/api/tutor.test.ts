@@ -388,7 +388,7 @@ describe('limits', () => {
 		await set({ monthBudget: costMonth + 60_000n });
 		await ask(me, 'one more');
 		// That was more than 80 %.
-		await expect.poll(() => mailTo(inject('admin').email).catch(() => ''), { timeout: 15_000 }).toContain('80 % of this month');
+		await expect.poll(() => mailTo(inject('admin').email).catch(() => ''), { timeout: 15_000 }).toContain('the budget of this month');
 		await set({});
 		expect((await a.getTutorAdmin({})).costToday).toBe(costToday + price);
 	});

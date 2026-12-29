@@ -24,8 +24,8 @@ type Service struct {
 	Sealer Sealer
 	// Allowed are the addresses providers may have.
 	Allowed []string
-	// Alarm may be nil: no mails.
-	Alarm Alarm
+	// News may be nil: nobody is told.
+	News News
 	// Counted may be nil. It is told of every question that was paid for,
 	// for the concept map; never of its text.
 	Counted func(ctx context.Context, actor kernel.Actor, exercise string)
@@ -383,7 +383,7 @@ func (s *Service) pay(ctx context.Context, actor kernel.Actor, u Usage, c Choice
 
 // warn tells the admins once a month that the budget goes to its end.
 func (s *Service) warn(ctx context.Context, month int64, now time.Time) error {
-	if s.Alarm == nil {
+	if s.News == nil {
 		return nil
 	}
 	set, err := s.Store.Set(ctx)
@@ -394,10 +394,7 @@ func (s *Service) warn(ctx context.Context, month int64, now time.Time) error {
 	if err != nil || !first {
 		return err
 	}
-	// A mail that cannot be sent must not spoil the answer.
-	_ = s.Alarm(ctx, "The tutor has used 80 % of its budget",
-		"The tutor of KataLab has used 80 % of this month's budget.\n\n"+
-			"When it is used up, the tutor stops until the 1st. You can change the budget or switch the tutor off in KataLab on the page \"Tutor\".\n")
+	s.News.BudgetLow(ctx)
 	return nil
 }
 

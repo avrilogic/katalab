@@ -1,7 +1,7 @@
 *The German text is the binding one. [English summary](#english-summary) at the
 end.*
 
-Stand: 27. Dezember 2026
+Stand: 29. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -70,11 +70,17 @@ berechnet und an niemanden übermittelt. Dazu gehören auch Ihre Einstellungen
 unter „What matters to me“ und Ihre Listen unter „For you“. Rechtsgrundlage
 ist Art. 6 Abs. 1 lit. b DSGVO.
 
-**E-Mails** bekommen Sie nur zur Bestätigung der Adresse, wenn jemand für
-Ihre Adresse ein neues Passwort anfordert, wenn Ihr Konto mit einem
-Google-Konto verbunden wurde und wenn ich auf eine Meldung von
-Ihnen antworte (Abschnitt 8). Sie gehen über meinen eigenen
-Mailserver auf dem oben genannten VPS. Eine Registrierung, die nicht bestätigt
+**E-Mails und Benachrichtigungen.** E-Mails bekommen Sie nur zur Bestätigung
+der Adresse, wenn jemand für Ihre Adresse ein neues Passwort anfordert, wenn
+Ihr Passwort geändert wurde, wenn Ihr Konto mit einem Google-Konto oder einem
+anderen Anmeldedienst verbunden oder davon getrennt wurde und wenn ich auf eine
+Meldung von Ihnen antworte (Abschnitt 8). Die Antworten können Sie unter
+*Account* → *Notifications* als E-Mail abbestellen oder gesammelt einmal am Tag
+bekommen; die übrigen E-Mails schützen Ihr Konto und kommen immer. Was Ihr Konto
+betrifft und die Antworten stehen außerdem in KataLab hinter der Glocke und
+werden dort nach 90 Tagen gelöscht. Die E-Mails gehen über meinen eigenen
+Mailserver auf dem oben genannten VPS; bis er sie annimmt, höchstens aber drei
+Tage, liegen sie auf meinem eigenen Server. Eine Registrierung, die nicht bestätigt
 wird, ist nach 24 Stunden abgelaufen und wird danach gelöscht; bei einer
 Anmeldung mit Google, die auf ihren Code wartet, ist es eine Stunde.
 
@@ -156,7 +162,8 @@ Server, nicht an Dritte. Gespeichert werden Ihr Text, ein Bildschirmfoto, wenn
 Sie eines hinzufügen, und, wenn Sie den Haken lassen, die Seite, die Übung, das
 letzte Ergebnis und die Kennung Ihres Browsers; das Formular zeigt diese Angaben
 vorher an. Mit Konto kommt dessen Kennung dazu, nicht Ihr Name und nicht Ihre
-E-Mail-Adresse; eine Antwort bekommen Sie per E-Mail. Ohne Konto können Sie
+E-Mail-Adresse; eine Antwort finden Sie hinter der Glocke und bekommen Sie, wenn
+Sie das nicht abbestellt haben, per E-Mail. Ohne Konto können Sie
 angeben, wie ich Sie erreiche.
 
 Meldungen lösche ich spätestens ein Jahr nach ihrer Erledigung, auf Ihren Wunsch
@@ -206,7 +213,10 @@ is deleted with your account, and it is computed on my server only.
 A picture you mark as helpful may be shown to others, without your name.
 Problems you report go to postgate, my own inbox on my own server: your text, a
 screenshot if you add one, and the page, exercise, last result and browser if
-you agree; with an account also its identifier, not your name or address. I
+you agree; with an account also its identifier, not your name or address. Answers
+stand at the bell and come by mail, unless you switch that off. So does what
+happens to your account, such as a new password; those mails always come. The
+list at the bell goes back 90 days and is deleted with your account. I
 delete reports at the latest one year after they are settled, or earlier if you
 ask; deleting your account does not delete them by itself. There is no tracking and no advertising.
 Questions and requests: [jean@jeanavril.com](mailto:jean@jeanavril.com).

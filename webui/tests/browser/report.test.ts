@@ -60,7 +60,7 @@ describe('reporting a problem', () => {
 			await dialog.getByLabel('Description').fill('More of it.');
 			if (!agreed) await dialog.getByLabel('Send this along').click();
 			await dialog.getByRole('button', { name: 'Send' }).click();
-			await dialog.getByText('you get it by mail').waitFor();
+			await dialog.getByText('it stands at the bell').waitFor();
 			await dialog.getByRole('button', { name: 'Close' }).first().click();
 			await dialog.waitFor({ state: 'hidden' });
 			const [got] = await titled(title);

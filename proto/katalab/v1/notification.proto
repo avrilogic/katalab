@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package katalab.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// NotificationService is for the signed-in person: what the service tells them,
+// and on which ways (docu/notifications.md).
+service NotificationService {
+  // LookAtBell returns the number at the bell. Pages ask again and again.
+  rpc LookAtBell(LookAtBellRequest) returns (LookAtBellResponse);
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc MarkRead(MarkReadRequest) returns (MarkReadResponse);
+  rpc GetWays(GetWaysRequest) returns (GetWaysResponse);
+  rpc ChoosePreset(ChoosePresetRequest) returns (ChoosePresetResponse);
+  // ChooseWay changes one kind. `failed_precondition`: this kind does not allow
+  // it, because it guards the account.
+  rpc ChooseWay(ChooseWayRequest) returns (ChooseWayResponse);
+}
+
+enum MailWay {
+  MAIL_WAY_UNSPECIFIED = 0;
+  MAIL_WAY_AT_ONCE = 1;
+  // One mail in the morning with everything since the last one.
+  MAIL_WAY_DAILY = 2;
+  MAIL_WAY_NEVER = 3;
+}
+
+enum WaysPreset {
+  WAYS_PRESET_UNSPECIFIED = 0;
+  // By mail at once only what cannot wait.
+  WAYS_PRESET_QUIET = 1;
+  // Everything by mail, at once.
+  WAYS_PRESET_ALL = 2;
+  WAYS_PRESET_OWN = 3;
+}
+
+message Notification {
+  string id = 1;
+  // What it is about, by the name of its kind, e.g. "account". The page has an
+  // icon for each, and one for those that it does not know.
+  string kind = 2;
+  string title = 3;
+  string text = 4;
+  // The page that it is about, as a path.
+  string target = 5;
+  google.protobuf.Timestamp at = 6;
+  bool read = 7;
+}
+
+message LookAtBellRequest {}
+
+message LookAtBellResponse {
+  // How many are new.
+  int64 count = 1;
+}
+
+message ListNotificationsRequest {
+  bool only_new = 1;
+  // Only what came before this one; empty for the newest.
+  string before = 2;
+}
+
+message ListNotificationsResponse {
+  // The newest first, at most 40.
+  repeated Notification entries = 1;
+  bool more = 2;
+  // As in LookAtBell.
+  int64 count = 3;
+}
+
+message MarkReadRequest {
+  repeated string ids = 1;
+  // This one and all before it.
+  string until = 2;
+}
+
+message MarkReadResponse {
+  int64 count = 1;
+}
+
+message Way {
+  string kind = 1;
+  // Only admins hear of it.
+  bool admins = 2;
+  // Whether it is in the list in the app.
+  bool listed = 3;
+  MailWay mail = 4;
+  // What there is to choose from.
+  repeated MailWay mails = 5;
+}
+
+message GetWaysRequest {}
+
+message GetWaysResponse {
+  WaysPreset preset = 1;
+  // The kinds that leave a choice.
+  repeated Way ways = 2;
+  // There is no mail server, so nothing comes by mail.
+  bool without_mail = 3;
+}
+
+message ChoosePresetRequest {
+  WaysPreset preset = 1;
+}
+
+message ChoosePresetResponse {
+  WaysPreset preset = 1;
+  repeated Way ways = 2;
+}
+
+message ChooseWayRequest {
+  string kind = 1;
+  bool listed = 2;
+  MailWay mail = 3;
+}
+
+message ChooseWayResponse {
+  WaysPreset preset = 1;
+  repeated Way ways = 2;
+}

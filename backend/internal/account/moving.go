@@ -108,6 +108,7 @@ func (s *Service) TakeBack(ctx context.Context, c Caller, token, password string
 	}
 	s.forget(ctx, append(ended, c.sid)...)
 	s.changed()
+	s.tell(ctx, Happened{What: PasswordSet, Account: c.Account})
 	return s.doneWith(ctx, w)
 }
 

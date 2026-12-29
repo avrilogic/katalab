@@ -9,7 +9,7 @@ sequenceDiagram
     participant B as Browser
     participant K as katalab
     participant P as postgate
-    participant M as Mail server
+    participant M as Member
     B->>K: ReportService.SubmitReport
     Note over K: rules, limits
     K->>P: SubmitReport (key of the tool)
@@ -18,7 +18,7 @@ sequenceDiagram
     loop every 20 seconds
         K->>P: PullUpdates after the last one read
         P-->>K: answer, id of the account
-        K->>M: mail to the member
+        K->>M: bell, and mail
     end
 ```
 
@@ -42,7 +42,7 @@ postgate is called KataLab, its key is `claude-secrets/katalab-postgate-key`.
 | Screenshot | if added | if added |
 | Page, exercise, last result, browser | if the box is ticked | if the box is ticked |
 | Who | the contact, if given | the id of the account, no name, no address |
-| Answer | by hand, over the contact | by mail, by itself |
+| Answer | by hand, over the contact | at the bell and by mail, by itself |
 
 A screenshot is made a JPEG of at most 600 KiB in the browser
 (`webui/src/lib/report/image.ts`). So a report fits into the limit of 1 MiB
@@ -64,7 +64,7 @@ per day of its own.
 
 ## Answers
 
-`report_feed` holds how far the feed of postgate has been read. A mail that
-fails is tried again for a day, and the answers after it wait. Without a mail
-server the answers stay in postgate. Changes of the state without a text send
-no mail.
+`report_feed` holds how far the feed of postgate has been read. An answer is a
+[notification](notifications.md) of the kind `answers`: it stands at the bell and comes by
+mail, as the member has chosen. One that cannot be written down comes again 20 seconds
+later, and the answers after it wait. Changes of the state without a text tell nobody.

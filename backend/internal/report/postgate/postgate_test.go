@@ -54,7 +54,7 @@ func TestClient(t *testing.T) {
 
 	answer = `{"updates":[{"seq":"5","kind":"UPDATE_KIND_REPLY","number":12,"reporterRef":"me","text":"Fixed.","createdAt":"2026-12-18T12:00:00Z"}],"cursor":"5"}`
 	list, err := c.Updates(t.Context(), 4)
-	if err != nil || len(list) != 1 || list[0].Cursor != 5 || list[0].Text != "Fixed." || list[0].At.Hour() != 12 {
+	if err != nil || len(list) != 1 || list[0].Cursor != 5 || list[0].Text != "Fixed." {
 		t.Errorf("%+v %v", list, err)
 	}
 	if !strings.Contains(body, `"after":"4"`) {

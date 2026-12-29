@@ -12,7 +12,7 @@ of being ignored.
 | `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails, Google and the identity provider |
 | `KATALAB_GUESTS` | `false` | people may practise without an account. Then **anybody** can run code on the runner, so it should stand on a machine of its own ([runner.md](runner.md)) |
 | `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail, with Google or with idp |
-| `KATALAB_SMTP_HOST` | empty | mail server with port, e.g. `mx.example.org:587`; it must offer STARTTLS |
+| `KATALAB_SMTP_HOST` | empty | mail server with port, e.g. `mx.example.org:587`; it must offer STARTTLS ([mail.md](mail.md)) |
 | `KATALAB_SMTP_USER`, `KATALAB_SMTP_PASSWORD` | empty | sign-in at the mail server |
 | `KATALAB_SMTP_PLAIN` | `false` | allow a mail server without encryption; for tests |
 | `KATALAB_MAIL_FROM` | required with a mail server | sender, e.g. `KataLab <no-reply@example.org>` |

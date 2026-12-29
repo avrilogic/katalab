@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import MailTest from '#lib/mail/MailTest.svelte';
 	import { setup } from '#lib/admin/setup.svelte.js';
 	import { accounts, errorText } from '#lib/api.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -76,4 +77,5 @@
 			</div>
 		{/each}
 	</dl>
+	{#if site?.mail}<MailTest />{/if}
 </section>

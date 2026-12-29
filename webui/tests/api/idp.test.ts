@@ -110,7 +110,7 @@ describe('signing in with the own identity provider', () => {
 		const fresh = newAddress();
 		expect(await withIdp(b, crypto.randomUUID(), undefined, {}, { ...same, email: fresh })).toBe(problem('unknown'));
 		await b.accounts.requestPassword({ email: fresh });
-		expect(await mailTo(fresh)).toContain('no\naccount with this address');
+		expect(await mailTo(fresh)).toContain('no account with this address');
 		expect((await p.browser.accounts.getMe({})).account?.hasIdp).toBe(false);
 	});
 

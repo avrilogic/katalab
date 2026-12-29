@@ -116,6 +116,11 @@ func (s Store) List(ctx context.Context) ([]account.Account, error) {
 	return restoreAll(s.q.ListAccounts(ctx))
 }
 
+// ByID finds an account.
+func (s Store) ByID(ctx context.Context, id uuid.UUID) (account.Account, error) {
+	return found(s.q.AccountByID(ctx, id))
+}
+
 func (q *Queries) startSession(ctx context.Context, v account.Session) error {
 	if err := q.DeleteExpiredSessions(ctx, v.CreatedAt); err != nil {
 		return err

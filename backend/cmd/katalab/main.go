@@ -159,13 +159,13 @@ func serve(ctx context.Context) error {
 	}
 	stopping, stop := context.WithCancel(context.Background())
 	defer stop()
-	handler, err := server.Handler(stopping, cfg, pool, app)
+	service, err := server.New(stopping, cfg, pool, app)
 	if err != nil {
 		return err
 	}
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           handler,
+		Handler:           service,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}
@@ -173,6 +173,8 @@ func serve(ctx context.Context) error {
 	srv.RegisterOnShutdown(stop)
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
+	worked := make(chan struct{})
+	go func() { defer close(worked); service.Work(ctx) }()
 	slog.Info("katalab is listening", "addr", cfg.Addr, "version", version)
 	select {
 	case err := <-failed:
@@ -182,7 +184,9 @@ func serve(ctx context.Context) error {
 	// Long enough for a delivery that is under way.
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	return srv.Shutdown(ctx)
+	err = srv.Shutdown(ctx)
+	<-worked
+	return err
 }
 
 // healthcheck asks the local service's /readyz.

@@ -21,6 +21,8 @@ type Service struct {
 	Options Options
 	// Mailer, Google and Idp may be nil: not set up.
 	Mailer Mailer
+	// News may be nil: nobody is told.
+	News   News
 	Google Google
 	Idp    Idp
 	// Line is the connection with idp, if one is possible; then Idp is nil.
@@ -287,10 +289,12 @@ func (s *Service) ChangePassword(ctx context.Context, c Caller, current, next, f
 		return "", err
 	}
 	ended, err := s.Store.SetPassword(ctx, c.Account.ID, s.Secrets.HashPassword(next), s.Secrets.HashToken(c.Token))
-	if err == nil {
-		s.forget(ctx, ended...)
+	if err != nil {
+		return "", err
 	}
-	return "", err
+	s.forget(ctx, ended...)
+	s.tell(ctx, Happened{What: PasswordChanged, Account: c.Account})
+	return "", nil
 }
 
 func (s *Service) changeThere(ctx context.Context, c Caller, current, next, from string) (string, error) {

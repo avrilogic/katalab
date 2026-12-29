@@ -444,8 +444,12 @@ func (s *Service) arrived(ctx context.Context, w Way, who Person, session []byte
 		if kernel.Is(err, kernel.Exists) {
 			return Taken
 		}
+		if err != nil {
+			return err
+		}
 		s.changed()
-		return err
+		s.tell(ctx, Happened{What: Connected, Account: v.Account, Provider: s.called(who.Subject)})
+		return nil
 	case stepMove:
 		ended, err := s.Store.HandOver(ctx, w.AccountID, who, session)
 		if kernel.Is(err, kernel.Exists) {
@@ -509,6 +513,7 @@ func (s *Service) open(ctx context.Context, who Person) (Account, string, error)
 		return Account{}, "", err
 	}
 	s.changed()
+	s.tell(ctx, Happened{What: Opened, Account: a})
 	return a, token, nil
 }
 
@@ -582,5 +587,6 @@ func (s *Service) LinkNewcomer(ctx context.Context, token, email, password, clie
 	}
 	a.Idp = w.Person.Subject
 	s.changed()
+	s.tell(ctx, Happened{What: Connected, Account: a, Provider: s.called(a.Idp)})
 	return a, session, w.Next, s.doneWith(ctx, w)
 }
