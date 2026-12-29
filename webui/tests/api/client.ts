@@ -88,7 +88,7 @@ export async function newestTo(email: string): Promise<{ Subject: string; Text: 
 /** Its text. */
 export const mailTo = async (email: string) => (await newestTo(email)).Text.replaceAll('\r', '');
 /** One that nobody waits for comes a moment later. */
-export const comesTo = (email: string) => expect.poll(() => newestTo(email).catch(() => undefined), { timeout: 15_000, interval: 200 });
+export const comesTo = (email: string, timeout = 15_000) => expect.poll(() => newestTo(email).catch(() => undefined), { timeout, interval: 200 });
 
 export const newAddress = () => `p-${crypto.randomUUID()}@example.test`;
 /** The code in a mail. */

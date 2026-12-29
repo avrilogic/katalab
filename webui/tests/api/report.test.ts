@@ -60,7 +60,8 @@ describe('a report', () => {
 		expect(JSON.stringify(got)).not.toContain(p.email);
 
 		await answer(postgate, number, 'Good idea, it is there now.');
-		await comesTo(p.email).toMatchObject({ Subject: `Your report #${number} was answered`, Text: expect.stringContaining('Good idea, it is there now.') });
+		// KataLab asks for answers every 20 seconds.
+		await comesTo(p.email, 30_000).toMatchObject({ Subject: `Your report #${number} was answered`, Text: expect.stringContaining('Good idea, it is there now.') });
 		const { entries } = await p.browser.notifications.listNotifications({});
 		expect(entries).toMatchObject([{ kind: 'answers', text: 'Good idea, it is there now.', read: false }]);
 	}, 40_000);
