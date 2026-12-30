@@ -13,7 +13,7 @@ import (
 )
 
 const accountByGoogle = `-- name: AccountByGoogle :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE google_sub = $1::text
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE google_sub = $1::text
 `
 
 func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Account, error) {
@@ -31,12 +31,13 @@ func (q *Queries) AccountByGoogle(ctx context.Context, googleSub string) (Accoun
 		&i.IdpSub,
 		&i.KeptBy,
 		&i.EndsAt,
+		&i.HeldAt,
 	)
 	return i, err
 }
 
 const accountByID = `-- name: AccountByID :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE id = $1
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE id = $1
 `
 
 func (q *Queries) AccountByID(ctx context.Context, id uuid.UUID) (Account, error) {
@@ -54,12 +55,13 @@ func (q *Queries) AccountByID(ctx context.Context, id uuid.UUID) (Account, error
 		&i.IdpSub,
 		&i.KeptBy,
 		&i.EndsAt,
+		&i.HeldAt,
 	)
 	return i, err
 }
 
 const accountByIdp = `-- name: AccountByIdp :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE idp_issuer = $1::text AND idp_sub = $2::text
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE idp_issuer = $1::text AND idp_sub = $2::text
 `
 
 type AccountByIdpParams struct {
@@ -82,12 +84,13 @@ func (q *Queries) AccountByIdp(ctx context.Context, arg AccountByIdpParams) (Acc
 		&i.IdpSub,
 		&i.KeptBy,
 		&i.EndsAt,
+		&i.HeldAt,
 	)
 	return i, err
 }
 
 const accountsByEmail = `-- name: AccountsByEmail :many
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE email = $1 ORDER BY id
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE email = $1 ORDER BY id
 `
 
 func (q *Queries) AccountsByEmail(ctx context.Context, email string) ([]Account, error) {
@@ -111,6 +114,7 @@ func (q *Queries) AccountsByEmail(ctx context.Context, email string) ([]Account,
 			&i.IdpSub,
 			&i.KeptBy,
 			&i.EndsAt,
+			&i.HeldAt,
 		); err != nil {
 			return nil, err
 		}
@@ -137,15 +141,20 @@ func (q *Queries) CallAccount(ctx context.Context, arg CallAccountParams) error 
 	return err
 }
 
-const countAdmins = `-- name: CountAdmins :one
-SELECT count(*) FROM accounts WHERE is_admin AND ends_at IS NULL
+const countGone = `-- name: CountGone :one
+SELECT (SELECT count(*) FROM accounts_gone) AS gone, (SELECT count(*) FROM accounts WHERE held_at IS NOT NULL) AS held
 `
 
-func (q *Queries) CountAdmins(ctx context.Context) (int64, error) {
-	row := q.db.QueryRow(ctx, countAdmins)
-	var count int64
-	err := row.Scan(&count)
-	return count, err
+type CountGoneRow struct {
+	Gone int64
+	Held int64
+}
+
+func (q *Queries) CountGone(ctx context.Context) (CountGoneRow, error) {
+	row := q.db.QueryRow(ctx, countGone)
+	var i CountGoneRow
+	err := row.Scan(&i.Gone, &i.Held)
+	return i, err
 }
 
 const countKeptHere = `-- name: CountKeptHere :one
@@ -159,13 +168,27 @@ func (q *Queries) CountKeptHere(ctx context.Context) (int64, error) {
 	return count, err
 }
 
-const deleteAccount = `-- name: DeleteAccount :exec
+const countOtherAdmins = `-- name: CountOtherAdmins :one
+SELECT count(*) FROM accounts WHERE is_admin AND ends_at IS NULL AND held_at IS NULL AND id <> $1
+`
+
+func (q *Queries) CountOtherAdmins(ctx context.Context, id uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countOtherAdmins, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const deleteAccount = `-- name: DeleteAccount :execrows
 DELETE FROM accounts WHERE id = $1
 `
 
-func (q *Queries) DeleteAccount(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteAccount, id)
-	return err
+func (q *Queries) DeleteAccount(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteAccount, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const deleteEndedAccounts = `-- name: DeleteEndedAccounts :exec
@@ -204,12 +227,31 @@ func (q *Queries) DeleteExpiredWays(ctx context.Context, now time.Time) error {
 	return err
 }
 
-const deleteLinksOf = `-- name: DeleteLinksOf :exec
-DELETE FROM mail_links WHERE email = $1
+const deleteHangingSessions = `-- name: DeleteHangingSessions :exec
+DELETE FROM sessions WHERE account_id = $1 AND sid <> ''
 `
 
-func (q *Queries) DeleteLinksOf(ctx context.Context, email string) error {
-	_, err := q.db.Exec(ctx, deleteLinksOf, email)
+func (q *Queries) DeleteHangingSessions(ctx context.Context, accountID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteHangingSessions, accountID)
+	return err
+}
+
+const deleteLinksTo = `-- name: DeleteLinksTo :exec
+DELETE FROM mail_links WHERE email = $1 AND account_id IS NULL
+`
+
+// Those of an account go with it.
+func (q *Queries) DeleteLinksTo(ctx context.Context, email string) error {
+	_, err := q.db.Exec(ctx, deleteLinksTo, email)
+	return err
+}
+
+const deleteOldGone = `-- name: DeleteOldGone :exec
+DELETE FROM accounts_gone WHERE at <= $1
+`
+
+func (q *Queries) DeleteOldGone(ctx context.Context, before time.Time) error {
+	_, err := q.db.Exec(ctx, deleteOldGone, before)
 	return err
 }
 
@@ -261,6 +303,21 @@ func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
 	return err
 }
 
+const deleteWaysOf = `-- name: DeleteWaysOf :exec
+DELETE FROM idp_ways WHERE person ->> 'issuer' = $1::text AND person ->> 'sub' = $2::text
+`
+
+type DeleteWaysOfParams struct {
+	Issuer string
+	Sub    string
+}
+
+// Those that ask somebody something know their name and address, and perhaps no account.
+func (q *Queries) DeleteWaysOf(ctx context.Context, arg DeleteWaysOfParams) error {
+	_, err := q.db.Exec(ctx, deleteWaysOf, arg.Issuer, arg.Sub)
+	return err
+}
+
 const forgetIdp = `-- name: ForgetIdp :exec
 WITH gone AS (DELETE FROM idp_state)
 DELETE FROM sessions WHERE sid <> ''
@@ -300,6 +357,20 @@ type HangSessionParams struct {
 
 func (q *Queries) HangSession(ctx context.Context, arg HangSessionParams) error {
 	_, err := q.db.Exec(ctx, hangSession, arg.Sid, arg.TokenHash)
+	return err
+}
+
+const holdAccount = `-- name: HoldAccount :exec
+UPDATE accounts SET held_at = $1::timestamptz WHERE id = $2 AND held_at IS NULL
+`
+
+type HoldAccountParams struct {
+	Now time.Time
+	ID  uuid.UUID
+}
+
+func (q *Queries) HoldAccount(ctx context.Context, arg HoldAccountParams) error {
+	_, err := q.db.Exec(ctx, holdAccount, arg.Now, arg.ID)
 	return err
 }
 
@@ -383,8 +454,8 @@ func (q *Queries) InsertIdpState(ctx context.Context, arg InsertIdpStateParams) 
 }
 
 const insertLink = `-- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at, account_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 `
 
 type InsertLinkParams struct {
@@ -397,6 +468,7 @@ type InsertLinkParams struct {
 	IdpIssuer    string
 	IdpSub       string
 	ExpiresAt    time.Time
+	AccountID    *uuid.UUID
 }
 
 func (q *Queries) InsertLink(ctx context.Context, arg InsertLinkParams) error {
@@ -410,6 +482,7 @@ func (q *Queries) InsertLink(ctx context.Context, arg InsertLinkParams) error {
 		arg.IdpIssuer,
 		arg.IdpSub,
 		arg.ExpiresAt,
+		arg.AccountID,
 	)
 	return err
 }
@@ -500,7 +573,7 @@ func (q *Queries) LinkIdp(ctx context.Context, arg LinkIdpParams) (int64, error)
 }
 
 const linkedWith = `-- name: LinkedWith :many
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE idp_issuer = $1::text ORDER BY id
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE idp_issuer = $1::text ORDER BY id
 `
 
 func (q *Queries) LinkedWith(ctx context.Context, issuer string) ([]Account, error) {
@@ -524,6 +597,7 @@ func (q *Queries) LinkedWith(ctx context.Context, issuer string) ([]Account, err
 			&i.IdpSub,
 			&i.KeptBy,
 			&i.EndsAt,
+			&i.HeldAt,
 		); err != nil {
 			return nil, err
 		}
@@ -536,7 +610,7 @@ func (q *Queries) LinkedWith(ctx context.Context, issuer string) ([]Account, err
 }
 
 const listAccounts = `-- name: ListAccounts :many
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts ORDER BY email
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts ORDER BY email
 `
 
 func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
@@ -560,6 +634,7 @@ func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
 			&i.IdpSub,
 			&i.KeptBy,
 			&i.EndsAt,
+			&i.HeldAt,
 		); err != nil {
 			return nil, err
 		}
@@ -572,7 +647,7 @@ func (q *Queries) ListAccounts(ctx context.Context) ([]Account, error) {
 }
 
 const lockAccount = `-- name: LockAccount :one
-SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at FROM accounts WHERE id = $1 FOR UPDATE
+SELECT id, email, name, password_hash, is_admin, created_at, google_sub, idp_issuer, idp_sub, kept_by, ends_at, held_at FROM accounts WHERE id = $1 FOR UPDATE
 `
 
 func (q *Queries) LockAccount(ctx context.Context, id uuid.UUID) (Account, error) {
@@ -590,6 +665,7 @@ func (q *Queries) LockAccount(ctx context.Context, id uuid.UUID) (Account, error
 		&i.IdpSub,
 		&i.KeptBy,
 		&i.EndsAt,
+		&i.HeldAt,
 	)
 	return i, err
 }
@@ -605,8 +681,35 @@ func (q *Queries) LockIdpState(ctx context.Context, name string) ([]byte, error)
 	return value, err
 }
 
+const noteGone = `-- name: NoteGone :exec
+INSERT INTO accounts_gone (at) VALUES ($1)
+`
+
+func (q *Queries) NoteGone(ctx context.Context, at time.Time) error {
+	_, err := q.db.Exec(ctx, noteGone, at)
+	return err
+}
+
+const separateIdp = `-- name: SeparateIdp :one
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL
+WHERE idp_issuer = $1::text AND idp_sub = $2::text RETURNING id
+`
+
+type SeparateIdpParams struct {
+	IdpIssuer string
+	IdpSub    string
+}
+
+func (q *Queries) SeparateIdp(ctx context.Context, arg SeparateIdpParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, separateIdp, arg.IdpIssuer, arg.IdpSub)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
 const setKeeper = `-- name: SetKeeper :exec
-UPDATE accounts SET kept_by = $1, password_hash = $2, idp_issuer = $3, idp_sub = $4 WHERE id = $5
+UPDATE accounts SET kept_by = $1, password_hash = $2, idp_issuer = $3, idp_sub = $4, held_at = NULL
+WHERE id = $5
 `
 
 type SetKeeperParams struct {
@@ -617,7 +720,7 @@ type SetKeeperParams struct {
 	ID           uuid.UUID
 }
 
-// Whoever it is, there is no other password then.
+// Whoever it is, there is no other password then, and nothing waits because of idp.
 func (q *Queries) SetKeeper(ctx context.Context, arg SetKeeperParams) error {
 	_, err := q.db.Exec(ctx, setKeeper,
 		arg.KeptBy,
@@ -644,7 +747,7 @@ func (q *Queries) SetPasswordHash(ctx context.Context, arg SetPasswordHashParams
 }
 
 const takeLink = `-- name: TakeLink :one
-DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at, google_sub, idp_issuer, idp_sub
+DELETE FROM mail_links WHERE token_hash = $1 AND purpose = $2 AND expires_at > $3 RETURNING token_hash, purpose, email, name, password_hash, expires_at, google_sub, idp_issuer, idp_sub, account_id
 `
 
 type TakeLinkParams struct {
@@ -666,6 +769,7 @@ func (q *Queries) TakeLink(ctx context.Context, arg TakeLinkParams) (MailLink, e
 		&i.GoogleSub,
 		&i.IdpIssuer,
 		&i.IdpSub,
+		&i.AccountID,
 	)
 	return i, err
 }
@@ -729,7 +833,7 @@ func (q *Queries) UpdateIdpState(ctx context.Context, arg UpdateIdpStateParams) 
 }
 
 const visitBySession = `-- name: VisitBySession :one
-SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at, a.google_sub, a.idp_issuer, a.idp_sub, a.kept_by, a.ends_at, s.sid, s.created_at AS since FROM accounts a JOIN sessions s ON s.account_id = a.id
+SELECT a.id, a.email, a.name, a.password_hash, a.is_admin, a.created_at, a.google_sub, a.idp_issuer, a.idp_sub, a.kept_by, a.ends_at, a.held_at, s.sid, s.created_at AS since FROM accounts a JOIN sessions s ON s.account_id = a.id
 WHERE s.token_hash = $1 AND s.expires_at > $2
 `
 
@@ -759,6 +863,7 @@ func (q *Queries) VisitBySession(ctx context.Context, arg VisitBySessionParams) 
 		&i.Account.IdpSub,
 		&i.Account.KeptBy,
 		&i.Account.EndsAt,
+		&i.Account.HeldAt,
 		&i.Sid,
 		&i.Since,
 	)

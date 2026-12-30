@@ -153,6 +153,44 @@ func restoreWay(r IdpWay, err error) (account.Way, error) {
 	return w, nil
 }
 
+func (q *Queries) forgetWaysOf(ctx context.Context, who account.Subject) error {
+	return q.DeleteWaysOf(ctx, DeleteWaysOfParams(who))
+}
+
+// ForgetWaysOf forgets the ways that wait for an answer of who.
+func (s Store) ForgetWaysOf(ctx context.Context, who account.Subject) error {
+	return s.q.forgetWaysOf(ctx, who)
+}
+
+// Separate takes the identity away from its account, and the sessions that hang on it.
+func (s Store) Separate(ctx context.Context, who account.Subject) error {
+	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		id, err := q.SeparateIdp(ctx, SeparateIdpParams{IdpIssuer: who.Issuer, IdpSub: who.Sub})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return kernel.Fail(kernel.NotFound, "there is no such account")
+		}
+		if err != nil {
+			return err
+		}
+		return q.DeleteHangingSessions(ctx, id)
+	})
+}
+
+// Hold lets an account wait for the yes of an admin.
+func (s Store) Hold(ctx context.Context, id uuid.UUID, now time.Time) error {
+	return s.q.HoldAccount(ctx, HoldAccountParams{ID: id, Now: now})
+}
+
+// Departures counts who is gone and who waits, and forgets the older ones.
+func (s Store) Departures(ctx context.Context, since time.Time) (account.Departures, error) {
+	if err := s.q.DeleteOldGone(ctx, since); err != nil {
+		return account.Departures{}, err
+	}
+	n, err := s.q.CountGone(ctx)
+	return account.Departures{Gone: int(n.Gone), Held: int(n.Held)}, err
+}
+
 // ForgetIdp removes the connection with idp and the sessions that began there.
 func (s Store) ForgetIdp(ctx context.Context) error { return s.q.ForgetIdp(ctx) }
 

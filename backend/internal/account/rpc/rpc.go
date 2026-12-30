@@ -186,7 +186,7 @@ func (h Handler) startSession(ctx context.Context, token string) {
 func (h Handler) client(ctx context.Context) string { return rpcx.Client(ctx, h.TrustProxy) }
 
 func (h Handler) toProto(a account.Account) *pb.Account {
-	return &pb.Account{KeptBy: h.Service.LabelOf(a.KeptBy), EndsAt: rpcx.Time(a.EndsAt),
+	return &pb.Account{KeptBy: h.Service.LabelOf(a.KeptBy), EndsAt: rpcx.Time(a.EndsAt), HeldAt: rpcx.Time(a.HeldAt),
 		Id: a.ID.String(), Email: a.Email, Name: a.Name, IsAdmin: a.Admin, CreatedAt: rpcx.Time(a.CreatedAt),
 		HasPassword: a.PasswordHash != "", HasGoogle: a.GoogleSub != "", HasIdp: a.Idp != (account.Subject{})}
 }
@@ -247,6 +247,18 @@ func (h Handler) CreateAccount(ctx context.Context, r *pb.CreateAccountRequest) 
 		return nil, err
 	}
 	return &pb.CreateAccountResponse{Account: h.toProto(a), Password: password}, nil
+}
+
+func (h Handler) DeleteGoneAccounts(ctx context.Context, r *pb.DeleteGoneAccountsRequest) (*pb.DeleteGoneAccountsResponse, error) {
+	ids := make([]uuid.UUID, len(r.Ids))
+	for i, text := range r.Ids {
+		id, err := rpcx.ID(text)
+		if err != nil {
+			return nil, err
+		}
+		ids[i] = id
+	}
+	return &pb.DeleteGoneAccountsResponse{}, h.Service.LetGo(ctx, rpcx.Actor(ctx), ids)
 }
 
 func (h Handler) Register(ctx context.Context, r *pb.RegisterRequest) (*pb.RegisterResponse, error) {

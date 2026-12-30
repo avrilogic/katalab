@@ -293,7 +293,10 @@ type Account struct {
 	// What idp is called if it keeps name, address and password; empty: KataLab does.
 	KeptBy string `protobuf:"bytes,9,opt,name=kept_by,json=keptBy,proto3" json:"kept_by,omitempty"`
 	// Not set: for good. After that nobody signs in to it any more.
-	EndsAt        *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	EndsAt *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	// Set while the account waits to be deleted: its owner deleted theirs at idp, on a
+	// day on which so many did that an admin has to say yes.
+	HeldAt        *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=held_at,json=heldAt,proto3" json:"held_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -394,6 +397,13 @@ func (x *Account) GetKeptBy() string {
 func (x *Account) GetEndsAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.EndsAt
+	}
+	return nil
+}
+
+func (x *Account) GetHeldAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.HeldAt
 	}
 	return nil
 }
@@ -1771,6 +1781,86 @@ func (x *CreateAccountResponse) GetPassword() string {
 	return ""
 }
 
+type DeleteGoneAccountsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGoneAccountsRequest) Reset() {
+	*x = DeleteGoneAccountsRequest{}
+	mi := &file_katalab_v1_account_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGoneAccountsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGoneAccountsRequest) ProtoMessage() {}
+
+func (x *DeleteGoneAccountsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_account_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGoneAccountsRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGoneAccountsRequest) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *DeleteGoneAccountsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type DeleteGoneAccountsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGoneAccountsResponse) Reset() {
+	*x = DeleteGoneAccountsResponse{}
+	mi := &file_katalab_v1_account_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGoneAccountsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGoneAccountsResponse) ProtoMessage() {}
+
+func (x *DeleteGoneAccountsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_katalab_v1_account_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGoneAccountsResponse.ProtoReflect.Descriptor instead.
+func (*DeleteGoneAccountsResponse) Descriptor() ([]byte, []int) {
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{32}
+}
+
 type BeginLinkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The account's password. An account without one needs a sign-in of the last 15
@@ -1782,7 +1872,7 @@ type BeginLinkRequest struct {
 
 func (x *BeginLinkRequest) Reset() {
 	*x = BeginLinkRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[31]
+	mi := &file_katalab_v1_account_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +1884,7 @@ func (x *BeginLinkRequest) String() string {
 func (*BeginLinkRequest) ProtoMessage() {}
 
 func (x *BeginLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[31]
+	mi := &file_katalab_v1_account_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1807,7 +1897,7 @@ func (x *BeginLinkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginLinkRequest.ProtoReflect.Descriptor instead.
 func (*BeginLinkRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{31}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *BeginLinkRequest) GetPassword() string {
@@ -1826,7 +1916,7 @@ type BeginLinkResponse struct {
 
 func (x *BeginLinkResponse) Reset() {
 	*x = BeginLinkResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[32]
+	mi := &file_katalab_v1_account_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1838,7 +1928,7 @@ func (x *BeginLinkResponse) String() string {
 func (*BeginLinkResponse) ProtoMessage() {}
 
 func (x *BeginLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[32]
+	mi := &file_katalab_v1_account_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1851,7 +1941,7 @@ func (x *BeginLinkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginLinkResponse.ProtoReflect.Descriptor instead.
 func (*BeginLinkResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{32}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BeginLinkResponse) GetAddress() string {
@@ -1869,7 +1959,7 @@ type GetNewcomerRequest struct {
 
 func (x *GetNewcomerRequest) Reset() {
 	*x = GetNewcomerRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[33]
+	mi := &file_katalab_v1_account_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +1971,7 @@ func (x *GetNewcomerRequest) String() string {
 func (*GetNewcomerRequest) ProtoMessage() {}
 
 func (x *GetNewcomerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[33]
+	mi := &file_katalab_v1_account_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +1984,7 @@ func (x *GetNewcomerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNewcomerRequest.ProtoReflect.Descriptor instead.
 func (*GetNewcomerRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{33}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{35}
 }
 
 type GetNewcomerResponse struct {
@@ -1909,7 +1999,7 @@ type GetNewcomerResponse struct {
 
 func (x *GetNewcomerResponse) Reset() {
 	*x = GetNewcomerResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[34]
+	mi := &file_katalab_v1_account_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1921,7 +2011,7 @@ func (x *GetNewcomerResponse) String() string {
 func (*GetNewcomerResponse) ProtoMessage() {}
 
 func (x *GetNewcomerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[34]
+	mi := &file_katalab_v1_account_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1934,7 +2024,7 @@ func (x *GetNewcomerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNewcomerResponse.ProtoReflect.Descriptor instead.
 func (*GetNewcomerResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{34}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetNewcomerResponse) GetEmail() string {
@@ -1966,7 +2056,7 @@ type JoinAsNewcomerRequest struct {
 
 func (x *JoinAsNewcomerRequest) Reset() {
 	*x = JoinAsNewcomerRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[35]
+	mi := &file_katalab_v1_account_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1978,7 +2068,7 @@ func (x *JoinAsNewcomerRequest) String() string {
 func (*JoinAsNewcomerRequest) ProtoMessage() {}
 
 func (x *JoinAsNewcomerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[35]
+	mi := &file_katalab_v1_account_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1991,7 +2081,7 @@ func (x *JoinAsNewcomerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinAsNewcomerRequest.ProtoReflect.Descriptor instead.
 func (*JoinAsNewcomerRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{35}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{37}
 }
 
 type JoinAsNewcomerResponse struct {
@@ -2005,7 +2095,7 @@ type JoinAsNewcomerResponse struct {
 
 func (x *JoinAsNewcomerResponse) Reset() {
 	*x = JoinAsNewcomerResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[36]
+	mi := &file_katalab_v1_account_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2017,7 +2107,7 @@ func (x *JoinAsNewcomerResponse) String() string {
 func (*JoinAsNewcomerResponse) ProtoMessage() {}
 
 func (x *JoinAsNewcomerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[36]
+	mi := &file_katalab_v1_account_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2030,7 +2120,7 @@ func (x *JoinAsNewcomerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinAsNewcomerResponse.ProtoReflect.Descriptor instead.
 func (*JoinAsNewcomerResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{36}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *JoinAsNewcomerResponse) GetAccount() *Account {
@@ -2058,7 +2148,7 @@ type LinkNewcomerRequest struct {
 
 func (x *LinkNewcomerRequest) Reset() {
 	*x = LinkNewcomerRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[37]
+	mi := &file_katalab_v1_account_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2160,7 @@ func (x *LinkNewcomerRequest) String() string {
 func (*LinkNewcomerRequest) ProtoMessage() {}
 
 func (x *LinkNewcomerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[37]
+	mi := &file_katalab_v1_account_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2083,7 +2173,7 @@ func (x *LinkNewcomerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkNewcomerRequest.ProtoReflect.Descriptor instead.
 func (*LinkNewcomerRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{37}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *LinkNewcomerRequest) GetEmail() string {
@@ -2110,7 +2200,7 @@ type LinkNewcomerResponse struct {
 
 func (x *LinkNewcomerResponse) Reset() {
 	*x = LinkNewcomerResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[38]
+	mi := &file_katalab_v1_account_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2122,7 +2212,7 @@ func (x *LinkNewcomerResponse) String() string {
 func (*LinkNewcomerResponse) ProtoMessage() {}
 
 func (x *LinkNewcomerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[38]
+	mi := &file_katalab_v1_account_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2135,7 +2225,7 @@ func (x *LinkNewcomerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkNewcomerResponse.ProtoReflect.Descriptor instead.
 func (*LinkNewcomerResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{38}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LinkNewcomerResponse) GetAccount() *Account {
@@ -2162,7 +2252,7 @@ type BeginMoveRequest struct {
 
 func (x *BeginMoveRequest) Reset() {
 	*x = BeginMoveRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[39]
+	mi := &file_katalab_v1_account_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2174,7 +2264,7 @@ func (x *BeginMoveRequest) String() string {
 func (*BeginMoveRequest) ProtoMessage() {}
 
 func (x *BeginMoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[39]
+	mi := &file_katalab_v1_account_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2187,7 +2277,7 @@ func (x *BeginMoveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginMoveRequest.ProtoReflect.Descriptor instead.
 func (*BeginMoveRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{39}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *BeginMoveRequest) GetPassword() string {
@@ -2206,7 +2296,7 @@ type BeginMoveResponse struct {
 
 func (x *BeginMoveResponse) Reset() {
 	*x = BeginMoveResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[40]
+	mi := &file_katalab_v1_account_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2218,7 +2308,7 @@ func (x *BeginMoveResponse) String() string {
 func (*BeginMoveResponse) ProtoMessage() {}
 
 func (x *BeginMoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[40]
+	mi := &file_katalab_v1_account_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2231,7 +2321,7 @@ func (x *BeginMoveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginMoveResponse.ProtoReflect.Descriptor instead.
 func (*BeginMoveResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{40}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *BeginMoveResponse) GetAddress() string {
@@ -2249,7 +2339,7 @@ type BeginTakeBackRequest struct {
 
 func (x *BeginTakeBackRequest) Reset() {
 	*x = BeginTakeBackRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[41]
+	mi := &file_katalab_v1_account_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2261,7 +2351,7 @@ func (x *BeginTakeBackRequest) String() string {
 func (*BeginTakeBackRequest) ProtoMessage() {}
 
 func (x *BeginTakeBackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[41]
+	mi := &file_katalab_v1_account_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2274,7 +2364,7 @@ func (x *BeginTakeBackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginTakeBackRequest.ProtoReflect.Descriptor instead.
 func (*BeginTakeBackRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{41}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{43}
 }
 
 type BeginTakeBackResponse struct {
@@ -2286,7 +2376,7 @@ type BeginTakeBackResponse struct {
 
 func (x *BeginTakeBackResponse) Reset() {
 	*x = BeginTakeBackResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[42]
+	mi := &file_katalab_v1_account_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2298,7 +2388,7 @@ func (x *BeginTakeBackResponse) String() string {
 func (*BeginTakeBackResponse) ProtoMessage() {}
 
 func (x *BeginTakeBackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[42]
+	mi := &file_katalab_v1_account_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2311,7 +2401,7 @@ func (x *BeginTakeBackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BeginTakeBackResponse.ProtoReflect.Descriptor instead.
 func (*BeginTakeBackResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{42}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *BeginTakeBackResponse) GetAddress() string {
@@ -2329,7 +2419,7 @@ type GetTakeBackRequest struct {
 
 func (x *GetTakeBackRequest) Reset() {
 	*x = GetTakeBackRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[43]
+	mi := &file_katalab_v1_account_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2341,7 +2431,7 @@ func (x *GetTakeBackRequest) String() string {
 func (*GetTakeBackRequest) ProtoMessage() {}
 
 func (x *GetTakeBackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[43]
+	mi := &file_katalab_v1_account_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2354,7 +2444,7 @@ func (x *GetTakeBackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTakeBackRequest.ProtoReflect.Descriptor instead.
 func (*GetTakeBackRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{43}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{45}
 }
 
 type GetTakeBackResponse struct {
@@ -2366,7 +2456,7 @@ type GetTakeBackResponse struct {
 
 func (x *GetTakeBackResponse) Reset() {
 	*x = GetTakeBackResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[44]
+	mi := &file_katalab_v1_account_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2378,7 +2468,7 @@ func (x *GetTakeBackResponse) String() string {
 func (*GetTakeBackResponse) ProtoMessage() {}
 
 func (x *GetTakeBackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[44]
+	mi := &file_katalab_v1_account_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2391,7 +2481,7 @@ func (x *GetTakeBackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTakeBackResponse.ProtoReflect.Descriptor instead.
 func (*GetTakeBackResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{44}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GetTakeBackResponse) GetEmail() string {
@@ -2411,7 +2501,7 @@ type TakeBackRequest struct {
 
 func (x *TakeBackRequest) Reset() {
 	*x = TakeBackRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[45]
+	mi := &file_katalab_v1_account_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2423,7 +2513,7 @@ func (x *TakeBackRequest) String() string {
 func (*TakeBackRequest) ProtoMessage() {}
 
 func (x *TakeBackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[45]
+	mi := &file_katalab_v1_account_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2436,7 +2526,7 @@ func (x *TakeBackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TakeBackRequest.ProtoReflect.Descriptor instead.
 func (*TakeBackRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{45}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *TakeBackRequest) GetNewPassword() string {
@@ -2454,7 +2544,7 @@ type TakeBackResponse struct {
 
 func (x *TakeBackResponse) Reset() {
 	*x = TakeBackResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[46]
+	mi := &file_katalab_v1_account_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2466,7 +2556,7 @@ func (x *TakeBackResponse) String() string {
 func (*TakeBackResponse) ProtoMessage() {}
 
 func (x *TakeBackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[46]
+	mi := &file_katalab_v1_account_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2479,7 +2569,7 @@ func (x *TakeBackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TakeBackResponse.ProtoReflect.Descriptor instead.
 func (*TakeBackResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{46}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{48}
 }
 
 type Connection struct {
@@ -2500,7 +2590,7 @@ type Connection struct {
 
 func (x *Connection) Reset() {
 	*x = Connection{}
-	mi := &file_katalab_v1_account_proto_msgTypes[47]
+	mi := &file_katalab_v1_account_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2512,7 +2602,7 @@ func (x *Connection) String() string {
 func (*Connection) ProtoMessage() {}
 
 func (x *Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[47]
+	mi := &file_katalab_v1_account_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2525,7 +2615,7 @@ func (x *Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connection.ProtoReflect.Descriptor instead.
 func (*Connection) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{47}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *Connection) GetState() ConnectionState {
@@ -2578,7 +2668,7 @@ type GetConnectionRequest struct {
 
 func (x *GetConnectionRequest) Reset() {
 	*x = GetConnectionRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[48]
+	mi := &file_katalab_v1_account_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2590,7 +2680,7 @@ func (x *GetConnectionRequest) String() string {
 func (*GetConnectionRequest) ProtoMessage() {}
 
 func (x *GetConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[48]
+	mi := &file_katalab_v1_account_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2603,7 +2693,7 @@ func (x *GetConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConnectionRequest.ProtoReflect.Descriptor instead.
 func (*GetConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{48}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{50}
 }
 
 type GetConnectionResponse struct {
@@ -2616,7 +2706,7 @@ type GetConnectionResponse struct {
 
 func (x *GetConnectionResponse) Reset() {
 	*x = GetConnectionResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[49]
+	mi := &file_katalab_v1_account_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2628,7 +2718,7 @@ func (x *GetConnectionResponse) String() string {
 func (*GetConnectionResponse) ProtoMessage() {}
 
 func (x *GetConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[49]
+	mi := &file_katalab_v1_account_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2641,7 +2731,7 @@ func (x *GetConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConnectionResponse.ProtoReflect.Descriptor instead.
 func (*GetConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{49}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GetConnectionResponse) GetConnection() *Connection {
@@ -2670,7 +2760,7 @@ type ConnectWithLineRequest struct {
 
 func (x *ConnectWithLineRequest) Reset() {
 	*x = ConnectWithLineRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[50]
+	mi := &file_katalab_v1_account_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2772,7 @@ func (x *ConnectWithLineRequest) String() string {
 func (*ConnectWithLineRequest) ProtoMessage() {}
 
 func (x *ConnectWithLineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[50]
+	mi := &file_katalab_v1_account_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +2785,7 @@ func (x *ConnectWithLineRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectWithLineRequest.ProtoReflect.Descriptor instead.
 func (*ConnectWithLineRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{50}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ConnectWithLineRequest) GetLine() string {
@@ -2721,7 +2811,7 @@ type ConnectWithLineResponse struct {
 
 func (x *ConnectWithLineResponse) Reset() {
 	*x = ConnectWithLineResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[51]
+	mi := &file_katalab_v1_account_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2733,7 +2823,7 @@ func (x *ConnectWithLineResponse) String() string {
 func (*ConnectWithLineResponse) ProtoMessage() {}
 
 func (x *ConnectWithLineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[51]
+	mi := &file_katalab_v1_account_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2746,7 +2836,7 @@ func (x *ConnectWithLineResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectWithLineResponse.ProtoReflect.Descriptor instead.
 func (*ConnectWithLineResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{51}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ConnectWithLineResponse) GetConnection() *Connection {
@@ -2764,7 +2854,7 @@ type TryLineAgainRequest struct {
 
 func (x *TryLineAgainRequest) Reset() {
 	*x = TryLineAgainRequest{}
-	mi := &file_katalab_v1_account_proto_msgTypes[52]
+	mi := &file_katalab_v1_account_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2776,7 +2866,7 @@ func (x *TryLineAgainRequest) String() string {
 func (*TryLineAgainRequest) ProtoMessage() {}
 
 func (x *TryLineAgainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[52]
+	mi := &file_katalab_v1_account_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2789,7 +2879,7 @@ func (x *TryLineAgainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryLineAgainRequest.ProtoReflect.Descriptor instead.
 func (*TryLineAgainRequest) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{52}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{54}
 }
 
 type TryLineAgainResponse struct {
@@ -2801,7 +2891,7 @@ type TryLineAgainResponse struct {
 
 func (x *TryLineAgainResponse) Reset() {
 	*x = TryLineAgainResponse{}
-	mi := &file_katalab_v1_account_proto_msgTypes[53]
+	mi := &file_katalab_v1_account_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2813,7 +2903,7 @@ func (x *TryLineAgainResponse) String() string {
 func (*TryLineAgainResponse) ProtoMessage() {}
 
 func (x *TryLineAgainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_katalab_v1_account_proto_msgTypes[53]
+	mi := &file_katalab_v1_account_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2826,7 +2916,7 @@ func (x *TryLineAgainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TryLineAgainResponse.ProtoReflect.Descriptor instead.
 func (*TryLineAgainResponse) Descriptor() ([]byte, []int) {
-	return file_katalab_v1_account_proto_rawDescGZIP(), []int{53}
+	return file_katalab_v1_account_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *TryLineAgainResponse) GetConnection() *Connection {
@@ -2841,7 +2931,7 @@ var File_katalab_v1_account_proto protoreflect.FileDescriptor
 const file_katalab_v1_account_proto_rawDesc = "" +
 	"\n" +
 	"\x18katalab/v1/account.proto\x12\n" +
-	"katalab.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x02\n" +
+	"katalab.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf7\x02\n" +
 	"\aAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x12\n" +
@@ -2855,7 +2945,8 @@ const file_katalab_v1_account_proto_rawDesc = "" +
 	"\ahas_idp\x18\b \x01(\bR\x06hasIdp\x12\x17\n" +
 	"\akept_by\x18\t \x01(\tR\x06keptBy\x123\n" +
 	"\aends_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\"W\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x123\n" +
+	"\aheld_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\x06heldAt\"W\n" +
 	"\x0fRegisterRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
@@ -2919,7 +3010,10 @@ const file_katalab_v1_account_proto_rawDesc = "" +
 	"\bis_admin\x18\x03 \x01(\bR\aisAdmin\"b\n" +
 	"\x15CreateAccountResponse\x12-\n" +
 	"\aaccount\x18\x01 \x01(\v2\x13.katalab.v1.AccountR\aaccount\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\".\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"-\n" +
+	"\x19DeleteGoneAccountsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\x1c\n" +
+	"\x1aDeleteGoneAccountsResponse\".\n" +
 	"\x10BeginLinkRequest\x12\x1a\n" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\"-\n" +
 	"\x11BeginLinkResponse\x12\x18\n" +
@@ -3005,7 +3099,7 @@ const file_katalab_v1_account_proto_rawDesc = "" +
 	"\x1aCONNECTION_TROUBLE_NOT_IDP\x10\x04\x12 \n" +
 	"\x1cCONNECTION_TROUBLE_NOT_TAKEN\x10\x05\x12 \n" +
 	"\x1cCONNECTION_TROUBLE_ELSEWHERE\x10\x06\x12\x1e\n" +
-	"\x1aCONNECTION_TROUBLE_UNKNOWN\x10\a2\xe6\x10\n" +
+	"\x1aCONNECTION_TROUBLE_UNKNOWN\x10\a2\xcb\x11\n" +
 	"\x0eAccountService\x12?\n" +
 	"\x06SignIn\x12\x19.katalab.v1.SignInRequest\x1a\x1a.katalab.v1.SignInResponse\x12E\n" +
 	"\bRegister\x12\x1b.katalab.v1.RegisterRequest\x1a\x1c.katalab.v1.RegisterResponse\x12f\n" +
@@ -3022,7 +3116,8 @@ const file_katalab_v1_account_proto_rawDesc = "" +
 	"\rDisconnectIdp\x12 .katalab.v1.DisconnectIdpRequest\x1a!.katalab.v1.DisconnectIdpResponse\x12T\n" +
 	"\rDeleteAccount\x12 .katalab.v1.DeleteAccountRequest\x1a!.katalab.v1.DeleteAccountResponse\x12Q\n" +
 	"\fListAccounts\x12\x1f.katalab.v1.ListAccountsRequest\x1a .katalab.v1.ListAccountsResponse\x12T\n" +
-	"\rCreateAccount\x12 .katalab.v1.CreateAccountRequest\x1a!.katalab.v1.CreateAccountResponse\x12H\n" +
+	"\rCreateAccount\x12 .katalab.v1.CreateAccountRequest\x1a!.katalab.v1.CreateAccountResponse\x12c\n" +
+	"\x12DeleteGoneAccounts\x12%.katalab.v1.DeleteGoneAccountsRequest\x1a&.katalab.v1.DeleteGoneAccountsResponse\x12H\n" +
 	"\tBeginLink\x12\x1c.katalab.v1.BeginLinkRequest\x1a\x1d.katalab.v1.BeginLinkResponse\x12N\n" +
 	"\vGetNewcomer\x12\x1e.katalab.v1.GetNewcomerRequest\x1a\x1f.katalab.v1.GetNewcomerResponse\x12W\n" +
 	"\x0eJoinAsNewcomer\x12!.katalab.v1.JoinAsNewcomerRequest\x1a\".katalab.v1.JoinAsNewcomerResponse\x12Q\n" +
@@ -3051,7 +3146,7 @@ func file_katalab_v1_account_proto_rawDescGZIP() []byte {
 }
 
 var file_katalab_v1_account_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_katalab_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
+var file_katalab_v1_account_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
 var file_katalab_v1_account_proto_goTypes = []any{
 	(Opening)(0),                        // 0: katalab.v1.Opening
 	(LineFrom)(0),                       // 1: katalab.v1.LineFrom
@@ -3088,109 +3183,114 @@ var file_katalab_v1_account_proto_goTypes = []any{
 	(*ListAccountsResponse)(nil),        // 32: katalab.v1.ListAccountsResponse
 	(*CreateAccountRequest)(nil),        // 33: katalab.v1.CreateAccountRequest
 	(*CreateAccountResponse)(nil),       // 34: katalab.v1.CreateAccountResponse
-	(*BeginLinkRequest)(nil),            // 35: katalab.v1.BeginLinkRequest
-	(*BeginLinkResponse)(nil),           // 36: katalab.v1.BeginLinkResponse
-	(*GetNewcomerRequest)(nil),          // 37: katalab.v1.GetNewcomerRequest
-	(*GetNewcomerResponse)(nil),         // 38: katalab.v1.GetNewcomerResponse
-	(*JoinAsNewcomerRequest)(nil),       // 39: katalab.v1.JoinAsNewcomerRequest
-	(*JoinAsNewcomerResponse)(nil),      // 40: katalab.v1.JoinAsNewcomerResponse
-	(*LinkNewcomerRequest)(nil),         // 41: katalab.v1.LinkNewcomerRequest
-	(*LinkNewcomerResponse)(nil),        // 42: katalab.v1.LinkNewcomerResponse
-	(*BeginMoveRequest)(nil),            // 43: katalab.v1.BeginMoveRequest
-	(*BeginMoveResponse)(nil),           // 44: katalab.v1.BeginMoveResponse
-	(*BeginTakeBackRequest)(nil),        // 45: katalab.v1.BeginTakeBackRequest
-	(*BeginTakeBackResponse)(nil),       // 46: katalab.v1.BeginTakeBackResponse
-	(*GetTakeBackRequest)(nil),          // 47: katalab.v1.GetTakeBackRequest
-	(*GetTakeBackResponse)(nil),         // 48: katalab.v1.GetTakeBackResponse
-	(*TakeBackRequest)(nil),             // 49: katalab.v1.TakeBackRequest
-	(*TakeBackResponse)(nil),            // 50: katalab.v1.TakeBackResponse
-	(*Connection)(nil),                  // 51: katalab.v1.Connection
-	(*GetConnectionRequest)(nil),        // 52: katalab.v1.GetConnectionRequest
-	(*GetConnectionResponse)(nil),       // 53: katalab.v1.GetConnectionResponse
-	(*ConnectWithLineRequest)(nil),      // 54: katalab.v1.ConnectWithLineRequest
-	(*ConnectWithLineResponse)(nil),     // 55: katalab.v1.ConnectWithLineResponse
-	(*TryLineAgainRequest)(nil),         // 56: katalab.v1.TryLineAgainRequest
-	(*TryLineAgainResponse)(nil),        // 57: katalab.v1.TryLineAgainResponse
-	(*timestamppb.Timestamp)(nil),       // 58: google.protobuf.Timestamp
+	(*DeleteGoneAccountsRequest)(nil),   // 35: katalab.v1.DeleteGoneAccountsRequest
+	(*DeleteGoneAccountsResponse)(nil),  // 36: katalab.v1.DeleteGoneAccountsResponse
+	(*BeginLinkRequest)(nil),            // 37: katalab.v1.BeginLinkRequest
+	(*BeginLinkResponse)(nil),           // 38: katalab.v1.BeginLinkResponse
+	(*GetNewcomerRequest)(nil),          // 39: katalab.v1.GetNewcomerRequest
+	(*GetNewcomerResponse)(nil),         // 40: katalab.v1.GetNewcomerResponse
+	(*JoinAsNewcomerRequest)(nil),       // 41: katalab.v1.JoinAsNewcomerRequest
+	(*JoinAsNewcomerResponse)(nil),      // 42: katalab.v1.JoinAsNewcomerResponse
+	(*LinkNewcomerRequest)(nil),         // 43: katalab.v1.LinkNewcomerRequest
+	(*LinkNewcomerResponse)(nil),        // 44: katalab.v1.LinkNewcomerResponse
+	(*BeginMoveRequest)(nil),            // 45: katalab.v1.BeginMoveRequest
+	(*BeginMoveResponse)(nil),           // 46: katalab.v1.BeginMoveResponse
+	(*BeginTakeBackRequest)(nil),        // 47: katalab.v1.BeginTakeBackRequest
+	(*BeginTakeBackResponse)(nil),       // 48: katalab.v1.BeginTakeBackResponse
+	(*GetTakeBackRequest)(nil),          // 49: katalab.v1.GetTakeBackRequest
+	(*GetTakeBackResponse)(nil),         // 50: katalab.v1.GetTakeBackResponse
+	(*TakeBackRequest)(nil),             // 51: katalab.v1.TakeBackRequest
+	(*TakeBackResponse)(nil),            // 52: katalab.v1.TakeBackResponse
+	(*Connection)(nil),                  // 53: katalab.v1.Connection
+	(*GetConnectionRequest)(nil),        // 54: katalab.v1.GetConnectionRequest
+	(*GetConnectionResponse)(nil),       // 55: katalab.v1.GetConnectionResponse
+	(*ConnectWithLineRequest)(nil),      // 56: katalab.v1.ConnectWithLineRequest
+	(*ConnectWithLineResponse)(nil),     // 57: katalab.v1.ConnectWithLineResponse
+	(*TryLineAgainRequest)(nil),         // 58: katalab.v1.TryLineAgainRequest
+	(*TryLineAgainResponse)(nil),        // 59: katalab.v1.TryLineAgainResponse
+	(*timestamppb.Timestamp)(nil),       // 60: google.protobuf.Timestamp
 }
 var file_katalab_v1_account_proto_depIdxs = []int32{
-	58, // 0: katalab.v1.Account.created_at:type_name -> google.protobuf.Timestamp
-	58, // 1: katalab.v1.Account.ends_at:type_name -> google.protobuf.Timestamp
-	4,  // 2: katalab.v1.ConfirmRegistrationResponse.account:type_name -> katalab.v1.Account
-	4,  // 3: katalab.v1.ResetPasswordResponse.account:type_name -> katalab.v1.Account
-	4,  // 4: katalab.v1.ConfirmGoogleResponse.account:type_name -> katalab.v1.Account
-	4,  // 5: katalab.v1.ConfirmIdpResponse.account:type_name -> katalab.v1.Account
-	4,  // 6: katalab.v1.DisconnectIdpResponse.account:type_name -> katalab.v1.Account
-	4,  // 7: katalab.v1.SignInResponse.account:type_name -> katalab.v1.Account
-	4,  // 8: katalab.v1.GetMeResponse.account:type_name -> katalab.v1.Account
-	4,  // 9: katalab.v1.ListAccountsResponse.accounts:type_name -> katalab.v1.Account
-	4,  // 10: katalab.v1.CreateAccountResponse.account:type_name -> katalab.v1.Account
-	0,  // 11: katalab.v1.GetNewcomerResponse.opening:type_name -> katalab.v1.Opening
-	4,  // 12: katalab.v1.JoinAsNewcomerResponse.account:type_name -> katalab.v1.Account
-	4,  // 13: katalab.v1.LinkNewcomerResponse.account:type_name -> katalab.v1.Account
-	2,  // 14: katalab.v1.Connection.state:type_name -> katalab.v1.ConnectionState
-	3,  // 15: katalab.v1.Connection.trouble:type_name -> katalab.v1.ConnectionTrouble
-	51, // 16: katalab.v1.GetConnectionResponse.connection:type_name -> katalab.v1.Connection
-	1,  // 17: katalab.v1.GetConnectionResponse.line_from:type_name -> katalab.v1.LineFrom
-	51, // 18: katalab.v1.ConnectWithLineResponse.connection:type_name -> katalab.v1.Connection
-	51, // 19: katalab.v1.TryLineAgainResponse.connection:type_name -> katalab.v1.Connection
-	23, // 20: katalab.v1.AccountService.SignIn:input_type -> katalab.v1.SignInRequest
-	5,  // 21: katalab.v1.AccountService.Register:input_type -> katalab.v1.RegisterRequest
-	7,  // 22: katalab.v1.AccountService.ConfirmRegistration:input_type -> katalab.v1.ConfirmRegistrationRequest
-	9,  // 23: katalab.v1.AccountService.RequestPassword:input_type -> katalab.v1.RequestPasswordRequest
-	11, // 24: katalab.v1.AccountService.ResetPassword:input_type -> katalab.v1.ResetPasswordRequest
-	13, // 25: katalab.v1.AccountService.ConfirmGoogle:input_type -> katalab.v1.ConfirmGoogleRequest
-	15, // 26: katalab.v1.AccountService.DisconnectGoogle:input_type -> katalab.v1.DisconnectGoogleRequest
-	25, // 27: katalab.v1.AccountService.SignOut:input_type -> katalab.v1.SignOutRequest
-	27, // 28: katalab.v1.AccountService.GetMe:input_type -> katalab.v1.GetMeRequest
-	29, // 29: katalab.v1.AccountService.ChangePassword:input_type -> katalab.v1.ChangePasswordRequest
-	17, // 30: katalab.v1.AccountService.ConfirmIdp:input_type -> katalab.v1.ConfirmIdpRequest
-	19, // 31: katalab.v1.AccountService.DisconnectIdp:input_type -> katalab.v1.DisconnectIdpRequest
-	21, // 32: katalab.v1.AccountService.DeleteAccount:input_type -> katalab.v1.DeleteAccountRequest
-	31, // 33: katalab.v1.AccountService.ListAccounts:input_type -> katalab.v1.ListAccountsRequest
-	33, // 34: katalab.v1.AccountService.CreateAccount:input_type -> katalab.v1.CreateAccountRequest
-	35, // 35: katalab.v1.AccountService.BeginLink:input_type -> katalab.v1.BeginLinkRequest
-	37, // 36: katalab.v1.AccountService.GetNewcomer:input_type -> katalab.v1.GetNewcomerRequest
-	39, // 37: katalab.v1.AccountService.JoinAsNewcomer:input_type -> katalab.v1.JoinAsNewcomerRequest
-	41, // 38: katalab.v1.AccountService.LinkNewcomer:input_type -> katalab.v1.LinkNewcomerRequest
-	43, // 39: katalab.v1.AccountService.BeginMove:input_type -> katalab.v1.BeginMoveRequest
-	45, // 40: katalab.v1.AccountService.BeginTakeBack:input_type -> katalab.v1.BeginTakeBackRequest
-	47, // 41: katalab.v1.AccountService.GetTakeBack:input_type -> katalab.v1.GetTakeBackRequest
-	49, // 42: katalab.v1.AccountService.TakeBack:input_type -> katalab.v1.TakeBackRequest
-	52, // 43: katalab.v1.AccountService.GetConnection:input_type -> katalab.v1.GetConnectionRequest
-	54, // 44: katalab.v1.AccountService.ConnectWithLine:input_type -> katalab.v1.ConnectWithLineRequest
-	56, // 45: katalab.v1.AccountService.TryLineAgain:input_type -> katalab.v1.TryLineAgainRequest
-	24, // 46: katalab.v1.AccountService.SignIn:output_type -> katalab.v1.SignInResponse
-	6,  // 47: katalab.v1.AccountService.Register:output_type -> katalab.v1.RegisterResponse
-	8,  // 48: katalab.v1.AccountService.ConfirmRegistration:output_type -> katalab.v1.ConfirmRegistrationResponse
-	10, // 49: katalab.v1.AccountService.RequestPassword:output_type -> katalab.v1.RequestPasswordResponse
-	12, // 50: katalab.v1.AccountService.ResetPassword:output_type -> katalab.v1.ResetPasswordResponse
-	14, // 51: katalab.v1.AccountService.ConfirmGoogle:output_type -> katalab.v1.ConfirmGoogleResponse
-	16, // 52: katalab.v1.AccountService.DisconnectGoogle:output_type -> katalab.v1.DisconnectGoogleResponse
-	26, // 53: katalab.v1.AccountService.SignOut:output_type -> katalab.v1.SignOutResponse
-	28, // 54: katalab.v1.AccountService.GetMe:output_type -> katalab.v1.GetMeResponse
-	30, // 55: katalab.v1.AccountService.ChangePassword:output_type -> katalab.v1.ChangePasswordResponse
-	18, // 56: katalab.v1.AccountService.ConfirmIdp:output_type -> katalab.v1.ConfirmIdpResponse
-	20, // 57: katalab.v1.AccountService.DisconnectIdp:output_type -> katalab.v1.DisconnectIdpResponse
-	22, // 58: katalab.v1.AccountService.DeleteAccount:output_type -> katalab.v1.DeleteAccountResponse
-	32, // 59: katalab.v1.AccountService.ListAccounts:output_type -> katalab.v1.ListAccountsResponse
-	34, // 60: katalab.v1.AccountService.CreateAccount:output_type -> katalab.v1.CreateAccountResponse
-	36, // 61: katalab.v1.AccountService.BeginLink:output_type -> katalab.v1.BeginLinkResponse
-	38, // 62: katalab.v1.AccountService.GetNewcomer:output_type -> katalab.v1.GetNewcomerResponse
-	40, // 63: katalab.v1.AccountService.JoinAsNewcomer:output_type -> katalab.v1.JoinAsNewcomerResponse
-	42, // 64: katalab.v1.AccountService.LinkNewcomer:output_type -> katalab.v1.LinkNewcomerResponse
-	44, // 65: katalab.v1.AccountService.BeginMove:output_type -> katalab.v1.BeginMoveResponse
-	46, // 66: katalab.v1.AccountService.BeginTakeBack:output_type -> katalab.v1.BeginTakeBackResponse
-	48, // 67: katalab.v1.AccountService.GetTakeBack:output_type -> katalab.v1.GetTakeBackResponse
-	50, // 68: katalab.v1.AccountService.TakeBack:output_type -> katalab.v1.TakeBackResponse
-	53, // 69: katalab.v1.AccountService.GetConnection:output_type -> katalab.v1.GetConnectionResponse
-	55, // 70: katalab.v1.AccountService.ConnectWithLine:output_type -> katalab.v1.ConnectWithLineResponse
-	57, // 71: katalab.v1.AccountService.TryLineAgain:output_type -> katalab.v1.TryLineAgainResponse
-	46, // [46:72] is the sub-list for method output_type
-	20, // [20:46] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	60, // 0: katalab.v1.Account.created_at:type_name -> google.protobuf.Timestamp
+	60, // 1: katalab.v1.Account.ends_at:type_name -> google.protobuf.Timestamp
+	60, // 2: katalab.v1.Account.held_at:type_name -> google.protobuf.Timestamp
+	4,  // 3: katalab.v1.ConfirmRegistrationResponse.account:type_name -> katalab.v1.Account
+	4,  // 4: katalab.v1.ResetPasswordResponse.account:type_name -> katalab.v1.Account
+	4,  // 5: katalab.v1.ConfirmGoogleResponse.account:type_name -> katalab.v1.Account
+	4,  // 6: katalab.v1.ConfirmIdpResponse.account:type_name -> katalab.v1.Account
+	4,  // 7: katalab.v1.DisconnectIdpResponse.account:type_name -> katalab.v1.Account
+	4,  // 8: katalab.v1.SignInResponse.account:type_name -> katalab.v1.Account
+	4,  // 9: katalab.v1.GetMeResponse.account:type_name -> katalab.v1.Account
+	4,  // 10: katalab.v1.ListAccountsResponse.accounts:type_name -> katalab.v1.Account
+	4,  // 11: katalab.v1.CreateAccountResponse.account:type_name -> katalab.v1.Account
+	0,  // 12: katalab.v1.GetNewcomerResponse.opening:type_name -> katalab.v1.Opening
+	4,  // 13: katalab.v1.JoinAsNewcomerResponse.account:type_name -> katalab.v1.Account
+	4,  // 14: katalab.v1.LinkNewcomerResponse.account:type_name -> katalab.v1.Account
+	2,  // 15: katalab.v1.Connection.state:type_name -> katalab.v1.ConnectionState
+	3,  // 16: katalab.v1.Connection.trouble:type_name -> katalab.v1.ConnectionTrouble
+	53, // 17: katalab.v1.GetConnectionResponse.connection:type_name -> katalab.v1.Connection
+	1,  // 18: katalab.v1.GetConnectionResponse.line_from:type_name -> katalab.v1.LineFrom
+	53, // 19: katalab.v1.ConnectWithLineResponse.connection:type_name -> katalab.v1.Connection
+	53, // 20: katalab.v1.TryLineAgainResponse.connection:type_name -> katalab.v1.Connection
+	23, // 21: katalab.v1.AccountService.SignIn:input_type -> katalab.v1.SignInRequest
+	5,  // 22: katalab.v1.AccountService.Register:input_type -> katalab.v1.RegisterRequest
+	7,  // 23: katalab.v1.AccountService.ConfirmRegistration:input_type -> katalab.v1.ConfirmRegistrationRequest
+	9,  // 24: katalab.v1.AccountService.RequestPassword:input_type -> katalab.v1.RequestPasswordRequest
+	11, // 25: katalab.v1.AccountService.ResetPassword:input_type -> katalab.v1.ResetPasswordRequest
+	13, // 26: katalab.v1.AccountService.ConfirmGoogle:input_type -> katalab.v1.ConfirmGoogleRequest
+	15, // 27: katalab.v1.AccountService.DisconnectGoogle:input_type -> katalab.v1.DisconnectGoogleRequest
+	25, // 28: katalab.v1.AccountService.SignOut:input_type -> katalab.v1.SignOutRequest
+	27, // 29: katalab.v1.AccountService.GetMe:input_type -> katalab.v1.GetMeRequest
+	29, // 30: katalab.v1.AccountService.ChangePassword:input_type -> katalab.v1.ChangePasswordRequest
+	17, // 31: katalab.v1.AccountService.ConfirmIdp:input_type -> katalab.v1.ConfirmIdpRequest
+	19, // 32: katalab.v1.AccountService.DisconnectIdp:input_type -> katalab.v1.DisconnectIdpRequest
+	21, // 33: katalab.v1.AccountService.DeleteAccount:input_type -> katalab.v1.DeleteAccountRequest
+	31, // 34: katalab.v1.AccountService.ListAccounts:input_type -> katalab.v1.ListAccountsRequest
+	33, // 35: katalab.v1.AccountService.CreateAccount:input_type -> katalab.v1.CreateAccountRequest
+	35, // 36: katalab.v1.AccountService.DeleteGoneAccounts:input_type -> katalab.v1.DeleteGoneAccountsRequest
+	37, // 37: katalab.v1.AccountService.BeginLink:input_type -> katalab.v1.BeginLinkRequest
+	39, // 38: katalab.v1.AccountService.GetNewcomer:input_type -> katalab.v1.GetNewcomerRequest
+	41, // 39: katalab.v1.AccountService.JoinAsNewcomer:input_type -> katalab.v1.JoinAsNewcomerRequest
+	43, // 40: katalab.v1.AccountService.LinkNewcomer:input_type -> katalab.v1.LinkNewcomerRequest
+	45, // 41: katalab.v1.AccountService.BeginMove:input_type -> katalab.v1.BeginMoveRequest
+	47, // 42: katalab.v1.AccountService.BeginTakeBack:input_type -> katalab.v1.BeginTakeBackRequest
+	49, // 43: katalab.v1.AccountService.GetTakeBack:input_type -> katalab.v1.GetTakeBackRequest
+	51, // 44: katalab.v1.AccountService.TakeBack:input_type -> katalab.v1.TakeBackRequest
+	54, // 45: katalab.v1.AccountService.GetConnection:input_type -> katalab.v1.GetConnectionRequest
+	56, // 46: katalab.v1.AccountService.ConnectWithLine:input_type -> katalab.v1.ConnectWithLineRequest
+	58, // 47: katalab.v1.AccountService.TryLineAgain:input_type -> katalab.v1.TryLineAgainRequest
+	24, // 48: katalab.v1.AccountService.SignIn:output_type -> katalab.v1.SignInResponse
+	6,  // 49: katalab.v1.AccountService.Register:output_type -> katalab.v1.RegisterResponse
+	8,  // 50: katalab.v1.AccountService.ConfirmRegistration:output_type -> katalab.v1.ConfirmRegistrationResponse
+	10, // 51: katalab.v1.AccountService.RequestPassword:output_type -> katalab.v1.RequestPasswordResponse
+	12, // 52: katalab.v1.AccountService.ResetPassword:output_type -> katalab.v1.ResetPasswordResponse
+	14, // 53: katalab.v1.AccountService.ConfirmGoogle:output_type -> katalab.v1.ConfirmGoogleResponse
+	16, // 54: katalab.v1.AccountService.DisconnectGoogle:output_type -> katalab.v1.DisconnectGoogleResponse
+	26, // 55: katalab.v1.AccountService.SignOut:output_type -> katalab.v1.SignOutResponse
+	28, // 56: katalab.v1.AccountService.GetMe:output_type -> katalab.v1.GetMeResponse
+	30, // 57: katalab.v1.AccountService.ChangePassword:output_type -> katalab.v1.ChangePasswordResponse
+	18, // 58: katalab.v1.AccountService.ConfirmIdp:output_type -> katalab.v1.ConfirmIdpResponse
+	20, // 59: katalab.v1.AccountService.DisconnectIdp:output_type -> katalab.v1.DisconnectIdpResponse
+	22, // 60: katalab.v1.AccountService.DeleteAccount:output_type -> katalab.v1.DeleteAccountResponse
+	32, // 61: katalab.v1.AccountService.ListAccounts:output_type -> katalab.v1.ListAccountsResponse
+	34, // 62: katalab.v1.AccountService.CreateAccount:output_type -> katalab.v1.CreateAccountResponse
+	36, // 63: katalab.v1.AccountService.DeleteGoneAccounts:output_type -> katalab.v1.DeleteGoneAccountsResponse
+	38, // 64: katalab.v1.AccountService.BeginLink:output_type -> katalab.v1.BeginLinkResponse
+	40, // 65: katalab.v1.AccountService.GetNewcomer:output_type -> katalab.v1.GetNewcomerResponse
+	42, // 66: katalab.v1.AccountService.JoinAsNewcomer:output_type -> katalab.v1.JoinAsNewcomerResponse
+	44, // 67: katalab.v1.AccountService.LinkNewcomer:output_type -> katalab.v1.LinkNewcomerResponse
+	46, // 68: katalab.v1.AccountService.BeginMove:output_type -> katalab.v1.BeginMoveResponse
+	48, // 69: katalab.v1.AccountService.BeginTakeBack:output_type -> katalab.v1.BeginTakeBackResponse
+	50, // 70: katalab.v1.AccountService.GetTakeBack:output_type -> katalab.v1.GetTakeBackResponse
+	52, // 71: katalab.v1.AccountService.TakeBack:output_type -> katalab.v1.TakeBackResponse
+	55, // 72: katalab.v1.AccountService.GetConnection:output_type -> katalab.v1.GetConnectionResponse
+	57, // 73: katalab.v1.AccountService.ConnectWithLine:output_type -> katalab.v1.ConnectWithLineResponse
+	59, // 74: katalab.v1.AccountService.TryLineAgain:output_type -> katalab.v1.TryLineAgainResponse
+	48, // [48:75] is the sub-list for method output_type
+	21, // [21:48] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_katalab_v1_account_proto_init() }
@@ -3204,7 +3304,7 @@ func file_katalab_v1_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_katalab_v1_account_proto_rawDesc), len(file_katalab_v1_account_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   54,
+			NumMessages:   56,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

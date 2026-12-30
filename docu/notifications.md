@@ -13,6 +13,7 @@ way something takes (Account → Notifications). Spec:
 | `answers`: the operator answered a [report](reports.md) of theirs | can be left out | at once, once a day, never | at once |
 | `budget`, to admins: 80 % of the [tutor's](tutor.md) month are used | can be left out | at once, once a day | at once |
 | `people`, to admins: somebody made an account | can be left out | at once, once a day, never | never |
+| `leaving`, to admins: more accounts than usual were [deleted at idp](architecture.md#gone-at-idp), and the rest waits for a yes | can be left out | at once, once a day | at once |
 
 **Nobody can switch off what guards the account**, neither on the page nor by a call:
 whoever got into it would do that first. A test tries every way.

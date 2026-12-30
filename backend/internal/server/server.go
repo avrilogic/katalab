@@ -244,10 +244,16 @@ func connectIdp(stopping context.Context, cfg config.Config, db *pgxpool.Pool, p
 	if err != nil {
 		return nil, err
 	}
+	connected := make(chan struct{})
+	defer close(connected)
 	there, err := line.Open(stopping,
 		line.Settings{Text: cfg.IdpLine, PublicURL: cfg.PublicURL, Version: cfg.Version, Label: cfg.IdpLabel},
 		line.Stores{Connection: accountpg.NewStateStore(db, sealed, "connection"), Watch: accountpg.NewStateStore(db, sealed, "watch")},
-		account.Roster{Store: people.Store})
+		account.Roster{Store: people.Store},
+		func(ctx context.Context, who account.Subject) error {
+			<-connected // people has its Line
+			return people.Gone(ctx, who)
+		})
 	if err != nil {
 		return nil, fmt.Errorf("the connection with idp, which KATALAB_SECRET_KEY seals: %w", err)
 	}

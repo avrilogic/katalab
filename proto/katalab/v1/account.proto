@@ -57,6 +57,9 @@ service AccountService {
   // CreateAccount adds an account and returns its first password, which is
   // shown once. Admins only.
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  // DeleteGoneAccounts deletes those of these accounts that wait for it (held_at).
+  // Admins only. `failed_precondition`: one of them is the last admin.
+  rpc DeleteGoneAccounts(DeleteGoneAccountsRequest) returns (DeleteGoneAccountsResponse);
 
   // From here on: idp, connected by one line (specs/015-kept-by-idp). Where a call
   // returns an address, the page sends the browser there. It comes back to
@@ -110,6 +113,9 @@ message Account {
   string kept_by = 9;
   // Not set: for good. After that nobody signs in to it any more.
   google.protobuf.Timestamp ends_at = 10;
+  // Set while the account waits to be deleted: its owner deleted theirs at idp, on a
+  // day on which so many did that an admin has to say yes.
+  google.protobuf.Timestamp held_at = 11;
 }
 
 message RegisterRequest {
@@ -247,6 +253,12 @@ message CreateAccountResponse {
   Account account = 1;
   string password = 2;
 }
+
+message DeleteGoneAccountsRequest {
+  repeated string ids = 1;
+}
+
+message DeleteGoneAccountsResponse {}
 
 message BeginLinkRequest {
   // The account's password. An account without one needs a sign-in of the last 15

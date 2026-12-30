@@ -33,6 +33,7 @@ func TestSettings(t *testing.T) {
 		Offer: notification.Offer{
 			Kinds: map[notification.Kind]notification.Label{
 				notification.Answers: {Name: "Answers"}, notification.Budget: {Name: "Budget", Admins: true}, notification.People: {Name: "People", Admins: true},
+				notification.Leaving: {Name: "Leaving", Admins: true},
 			},
 			Always: []string{"Your password is changed"},
 		},
@@ -51,7 +52,7 @@ func TestSettings(t *testing.T) {
 	if err != nil || ways.Preset != channel.Quiet || len(ways.Ways) != 1 || ways.Ways[0].Name != "Answers" || len(ways.Always) != 1 || ways.Page != s.Page {
 		t.Errorf("%+v %v", ways, err)
 	}
-	if ways, err = s.Ways(t.Context(), channel.Person{Account: "admin"}); err != nil || len(ways.Ways) != 3 || ways.Ways[1].Kind != "budget" || len(ways.Ways[1].Mails) != 2 {
+	if ways, err = s.Ways(t.Context(), channel.Person{Account: "admin"}); err != nil || len(ways.Ways) != 4 || ways.Ways[1].Kind != "budget" || len(ways.Ways[1].Mails) != 2 {
 		t.Errorf("an admin: %+v %v", ways, err)
 	}
 	ways, err = s.Choose(t.Context(), ada, "answers", false, channel.Daily)

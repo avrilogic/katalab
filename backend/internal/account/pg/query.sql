@@ -41,8 +41,9 @@ DELETE FROM sessions WHERE account_id = @account_id AND token_hash <> @keep RETU
 SELECT * FROM accounts WHERE id = $1 FOR UPDATE;
 
 -- name: SetKeeper :exec
--- Whoever it is, there is no other password then.
-UPDATE accounts SET kept_by = @kept_by, password_hash = @password_hash, idp_issuer = @idp_issuer, idp_sub = @idp_sub WHERE id = @id;
+-- Whoever it is, there is no other password then, and nothing waits because of idp.
+UPDATE accounts SET kept_by = @kept_by, password_hash = @password_hash, idp_issuer = @idp_issuer, idp_sub = @idp_sub, held_at = NULL
+WHERE id = @id;
 
 -- name: CallAccount :exec
 UPDATE accounts SET email = @email, name = @name WHERE id = @id;
@@ -71,24 +72,44 @@ UPDATE accounts SET idp_issuer = @idp_issuer::text, idp_sub = @idp_sub::text WHE
 -- name: UnlinkIdp :exec
 UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL WHERE id = $1;
 
--- name: CountAdmins :one
-SELECT count(*) FROM accounts WHERE is_admin AND ends_at IS NULL;
+-- name: SeparateIdp :one
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL
+WHERE idp_issuer = @idp_issuer::text AND idp_sub = @idp_sub::text RETURNING id;
 
--- name: DeleteAccount :exec
+-- name: DeleteHangingSessions :exec
+DELETE FROM sessions WHERE account_id = $1 AND sid <> '';
+
+-- name: CountOtherAdmins :one
+SELECT count(*) FROM accounts WHERE is_admin AND ends_at IS NULL AND held_at IS NULL AND id <> $1;
+
+-- name: DeleteAccount :execrows
 DELETE FROM accounts WHERE id = $1;
+
+-- name: HoldAccount :exec
+UPDATE accounts SET held_at = @now::timestamptz WHERE id = @id AND held_at IS NULL;
+
+-- name: NoteGone :exec
+INSERT INTO accounts_gone (at) VALUES ($1);
+
+-- name: DeleteOldGone :exec
+DELETE FROM accounts_gone WHERE at <= @before;
+
+-- name: CountGone :one
+SELECT (SELECT count(*) FROM accounts_gone) AS gone, (SELECT count(*) FROM accounts WHERE held_at IS NOT NULL) AS held;
 
 -- name: DeleteExpiredLinks :exec
 DELETE FROM mail_links WHERE expires_at <= @now;
 
 -- name: InsertLink :exec
-INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+INSERT INTO mail_links (token_hash, purpose, email, name, password_hash, google_sub, idp_issuer, idp_sub, expires_at, account_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
 
 -- name: TakeLink :one
 DELETE FROM mail_links WHERE token_hash = @token_hash AND purpose = @purpose AND expires_at > @now RETURNING *;
 
--- name: DeleteLinksOf :exec
-DELETE FROM mail_links WHERE email = $1;
+-- name: DeleteLinksTo :exec
+-- Those of an account go with it.
+DELETE FROM mail_links WHERE email = $1 AND account_id IS NULL;
 
 -- name: DeleteOldGuests :exec
 DELETE FROM guests WHERE seen_at <= @before;
@@ -105,6 +126,10 @@ DELETE FROM idp_ways WHERE expires_at <= @now;
 -- name: InsertWay :exec
 INSERT INTO idp_ways (token_hash, wish, account_id, session_hash, next, trip, person, expires_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+
+-- name: DeleteWaysOf :exec
+-- Those that ask somebody something know their name and address, and perhaps no account.
+DELETE FROM idp_ways WHERE person ->> 'issuer' = @issuer::text AND person ->> 'sub' = @sub::text;
 
 -- name: WayByToken :one
 SELECT * FROM idp_ways WHERE token_hash = @token_hash AND expires_at > @now;

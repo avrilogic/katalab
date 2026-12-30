@@ -40,11 +40,22 @@ type Store interface {
 	UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) (ended []string, err error)
 	// LinkedWith returns all who are connected with somebody at an issuer.
 	LinkedWith(ctx context.Context, issuer string) ([]Account, error)
-	// Admins counts those whose account does not end by itself.
-	Admins(ctx context.Context) (int, error)
-	// Delete removes the account with sessions, links and everything that
-	// hangs on it.
-	Delete(ctx context.Context, a Account) (ended []string, err error)
+	// OtherAdmins counts those beside id whose account goes on: it does not end by
+	// itself and is not held.
+	OtherAdmins(ctx context.Context, id uuid.UUID) (int, error)
+	// Delete removes the account with sessions, links, mails and everything that
+	// hangs on it. gone, unless it is zero, counts for Departures.
+	Delete(ctx context.Context, a Account, gone time.Time) (ended []string, err error)
+
+	// ForgetWaysOf forgets who came back from idp and is asked something.
+	ForgetWaysOf(ctx context.Context, who Subject) error
+	// Separate forgets the identity of who and ends the sessions that hang on it;
+	// kernel.NotFound if there is none.
+	Separate(ctx context.Context, who Subject) error
+	// Hold lets an account wait for the yes of an admin.
+	Hold(ctx context.Context, id uuid.UUID, now time.Time) error
+	// Departures counts those gone after since, and forgets the older ones.
+	Departures(ctx context.Context, since time.Time) (Departures, error)
 
 	// Join adds an account and starts its first session; kernel.Exists if its
 	// identity is connected already.

@@ -75,6 +75,9 @@ flowchart LR
 - **An event has a name**, if several processes can notice it: `certificate
   shop.example.org 2026-12-28`. A name can be there only once. After sending, the letter
   is deleted and the name stays for 30 days.
+- **It goes with the account.** A mail knows whose it is (`mail.Mail.Account`): if the
+  account is deleted, however that happens, it is not sent any more, and the name of its
+  event goes, too.
 - **If the mail server is away**, the same mail is tried again after 1, 2, 4 … 60 minutes
   until it is worth nothing any more: news after three days. What runs out first is sent
   first. The log names the subject of a mail that failed, never the address.

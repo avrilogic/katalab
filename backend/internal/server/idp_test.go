@@ -439,6 +439,72 @@ func TestIdpEndsSessions(t *testing.T) {
 	}
 }
 
+// Whoever deletes their account at idp for good is deleted here, too, unless the account
+// has a way in of its own. More than five a day wait for an admin.
+func TestIdpGoneForGood(t *testing.T) {
+	i := install(t, nil)
+	admin, _ := i.signedIn("admin@example.org", true)
+	accounts := func() (all map[string]said) {
+		all = map[string]said{}
+		list, _ := admin.must("AccountService/ListAccounts", nil)["accounts"].([]any)
+		for _, a := range list {
+			one := said(a.(map[string]any))
+			all[one.text("email")] = one
+		}
+		return all
+	}
+	i.opened("ada", "ada@example.org")
+	eve, first := i.signedIn("eve@example.org", false)
+	i.as("eve", "eve@there.example", "Eve")
+	eve.back(eve.must("AccountService/BeginLink", said{"password": first}).text("address"))
+	i.told("eve")
+
+	i.idp.RemoveAccount("ada")
+	i.idp.RemoveAccount("eve")
+	eventually(t, "both are gone", func() bool {
+		all := accounts()
+		return all["ada@example.org"] == nil && all["eve@example.org"].at("hasIdp") != true
+	})
+	eve.me()
+	i.browser().must("AccountService/SignIn", said{"email": "eve@example.org", "password": first})
+
+	many := []string{"b", "c", "d", "e", "f", "g"}
+	for _, sub := range many {
+		i.opened(sub, sub+"@example.org")
+	}
+	for _, sub := range many {
+		i.idp.RemoveAccount(sub)
+	}
+	held := []string{}
+	eventually(t, "the last two wait", func() bool {
+		all := accounts()
+		held = held[:0]
+		for _, sub := range many {
+			if a := all[sub+"@example.org"]; a.text("heldAt") != "" {
+				held = append(held, a.text("id"))
+			}
+		}
+		return len(held) == 2 && len(all) == 4
+	})
+	told := 0
+	list, _ := admin.must("NotificationService/ListNotifications", nil)["entries"].([]any)
+	for _, n := range list {
+		if said(n.(map[string]any)).text("kind") == "leaving" {
+			told++
+		}
+	}
+	if told != 1 {
+		t.Errorf("the admin was told %d times: %v", told, list)
+	}
+	eve.refused("permission_denied", "AccountService/DeleteGoneAccounts", said{"ids": held})
+	// What does not wait does not go.
+	admin.must("AccountService/DeleteGoneAccounts", said{"ids": append(held, accounts()["eve@example.org"].text("id"))})
+	if all := accounts(); len(all) != 2 || all["eve@example.org"] == nil {
+		t.Errorf("%v", all)
+	}
+	eventually(t, "idp hears that they are gone here", func() bool { return len(i.idp.Compared().Accounts) == 0 })
+}
+
 func TestIdpTakesWhatIsTyped(t *testing.T) {
 	i := install(t, nil)
 	i.opened("ada", "ada@example.org")

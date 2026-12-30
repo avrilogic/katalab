@@ -64,6 +64,9 @@ const (
 	// AccountServiceCreateAccountProcedure is the procedure name of the AccountService's CreateAccount
 	// RPC.
 	AccountServiceCreateAccountProcedure = "/katalab.v1.AccountService/CreateAccount"
+	// AccountServiceDeleteGoneAccountsProcedure is the procedure name of the AccountService's
+	// DeleteGoneAccounts RPC.
+	AccountServiceDeleteGoneAccountsProcedure = "/katalab.v1.AccountService/DeleteGoneAccounts"
 	// AccountServiceBeginLinkProcedure is the procedure name of the AccountService's BeginLink RPC.
 	AccountServiceBeginLinkProcedure = "/katalab.v1.AccountService/BeginLink"
 	// AccountServiceGetNewcomerProcedure is the procedure name of the AccountService's GetNewcomer RPC.
@@ -200,6 +203,13 @@ var (
 			Procedure:  AccountServiceCreateAccountProcedure,
 		}
 	})
+	accountServiceDeleteGoneAccountsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_katalab_v1_account_proto.Services().ByName("AccountService").Methods().ByName("DeleteGoneAccounts"),
+			Procedure:  AccountServiceDeleteGoneAccountsProcedure,
+		}
+	})
 	accountServiceBeginLinkSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -329,6 +339,9 @@ type AccountServiceClient interface {
 	// CreateAccount adds an account and returns its first password, which is
 	// shown once. Admins only.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// DeleteGoneAccounts deletes those of these accounts that wait for it (held_at).
+	// Admins only. `failed_precondition`: one of them is the last admin.
+	DeleteGoneAccounts(context.Context, *v1.DeleteGoneAccountsRequest) (*v1.DeleteGoneAccountsResponse, error)
 	// BeginLink connects the account with one at idp. `failed_precondition`: it is
 	// connected already, or there is no idp.
 	BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error)
@@ -418,6 +431,9 @@ type AccountServiceHandler interface {
 	// CreateAccount adds an account and returns its first password, which is
 	// shown once. Admins only.
 	CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error)
+	// DeleteGoneAccounts deletes those of these accounts that wait for it (held_at).
+	// Admins only. `failed_precondition`: one of them is the last admin.
+	DeleteGoneAccounts(context.Context, *v1.DeleteGoneAccountsRequest) (*v1.DeleteGoneAccountsResponse, error)
 	// BeginLink connects the account with one at idp. `failed_precondition`: it is
 	// connected already, or there is no idp.
 	BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error)
@@ -471,6 +487,7 @@ func RegisterAccountServiceHandler(server *connect.Server, svc AccountServiceHan
 		connect.Method{Spec: accountServiceDeleteAccountSpec(), Handler: adapter.deleteAccount},
 		connect.Method{Spec: accountServiceListAccountsSpec(), Handler: adapter.listAccounts},
 		connect.Method{Spec: accountServiceCreateAccountSpec(), Handler: adapter.createAccount},
+		connect.Method{Spec: accountServiceDeleteGoneAccountsSpec(), Handler: adapter.deleteGoneAccounts},
 		connect.Method{Spec: accountServiceBeginLinkSpec(), Handler: adapter.beginLink},
 		connect.Method{Spec: accountServiceGetNewcomerSpec(), Handler: adapter.getNewcomer},
 		connect.Method{Spec: accountServiceJoinAsNewcomerSpec(), Handler: adapter.joinAsNewcomer},
@@ -546,6 +563,10 @@ func (UnimplementedAccountServiceHandler) ListAccounts(context.Context, *v1.List
 
 func (UnimplementedAccountServiceHandler) CreateAccount(context.Context, *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.CreateAccount is not implemented")
+}
+
+func (UnimplementedAccountServiceHandler) DeleteGoneAccounts(context.Context, *v1.DeleteGoneAccountsRequest) (*v1.DeleteGoneAccountsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "katalab.v1.AccountService.DeleteGoneAccounts is not implemented")
 }
 
 func (UnimplementedAccountServiceHandler) BeginLink(context.Context, *v1.BeginLinkRequest) (*v1.BeginLinkResponse, error) {
@@ -711,6 +732,14 @@ func (c *accountServiceClient) ListAccounts(ctx context.Context, req *v1.ListAcc
 func (c *accountServiceClient) CreateAccount(ctx context.Context, req *v1.CreateAccountRequest) (*v1.CreateAccountResponse, error) {
 	var res v1.CreateAccountResponse
 	if err := c.client.CallUnary(ctx, accountServiceCreateAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *accountServiceClient) DeleteGoneAccounts(ctx context.Context, req *v1.DeleteGoneAccountsRequest) (*v1.DeleteGoneAccountsResponse, error) {
+	var res v1.DeleteGoneAccountsResponse
+	if err := c.client.CallUnary(ctx, accountServiceDeleteGoneAccountsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -980,6 +1009,18 @@ func (h accountServiceHandler) createAccount(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.CreateAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h accountServiceHandler) deleteGoneAccounts(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteGoneAccountsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteGoneAccounts(ctx, &req)
 	if err != nil {
 		return err
 	}

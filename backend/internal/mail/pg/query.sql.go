@@ -54,21 +54,26 @@ func (q *Queries) ForgetMails(ctx context.Context, before time.Time) error {
 }
 
 const insertMail = `-- name: InsertMail :exec
-INSERT INTO mails (id, letter, event, next_at, expires_at) VALUES ($1, $2, $3, $4, $5)
+INSERT INTO mails (id, account_id, letter, event, next_at, expires_at)
+SELECT $1, $2::uuid, $3, $4, $5, $6
+WHERE $2::uuid IS NULL OR EXISTS (SELECT FROM accounts WHERE id = $2::uuid)
 ON CONFLICT (event) DO NOTHING
 `
 
 type InsertMailParams struct {
 	ID        uuid.UUID
+	AccountID *uuid.UUID
 	Letter    []byte
 	Event     *string
 	NextAt    time.Time
 	ExpiresAt time.Time
 }
 
+// Whoever is gone meanwhile gets none.
 func (q *Queries) InsertMail(ctx context.Context, arg InsertMailParams) error {
 	_, err := q.db.Exec(ctx, insertMail,
 		arg.ID,
+		arg.AccountID,
 		arg.Letter,
 		arg.Event,
 		arg.NextAt,

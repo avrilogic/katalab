@@ -44,6 +44,9 @@ func (s Store) Add(ctx context.Context, m mail.Waiting, now time.Time) error {
 	if m.Event != "" {
 		p.Event = &m.Event
 	}
+	if m.Account != uuid.Nil() {
+		p.AccountID = &m.Account
+	}
 	return s.q.InsertMail(ctx, p)
 }
 

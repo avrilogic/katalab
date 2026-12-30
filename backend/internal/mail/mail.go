@@ -22,6 +22,8 @@ type Letter struct {
 // Mail is a letter to one address.
 type Mail struct {
 	To string
+	// Account is whose address that is, if somebody's: what waits for them goes with it.
+	Account uuid.UUID
 	Letter
 }
 

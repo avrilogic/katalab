@@ -19,6 +19,8 @@ const (
 	Budget Kind = "budget"
 	// People: somebody made an account.
 	People Kind = "people"
+	// Leaving: accounts wait to be deleted.
+	Leaving Kind = "leaving"
 )
 
 // kinds are all that there is to tell. One more needs a line here, its words and whom it is
@@ -36,6 +38,8 @@ var kinds = []struct {
 	// Somebody has to look after it, or the tutor stops for everybody.
 	{Kind: Budget, mails: []Mail{AtOnce, Daily}, quiet: AtOnce},
 	{Kind: People, mails: []Mail{AtOnce, Daily, Never}, quiet: Never},
+	// Somebody has to say yes, or they stay for ever.
+	{Kind: Leaving, mails: []Mail{AtOnce, Daily}, quiet: AtOnce},
 }
 
 // Mail is when a mail comes. Another way, e.g. to a phone, is a field of its own in

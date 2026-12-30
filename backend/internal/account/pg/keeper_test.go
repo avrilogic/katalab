@@ -118,7 +118,7 @@ func TestJoinsAndEnds(t *testing.T) {
 	if err := s.LinkIdp(ctx, here.ID, account.Subject{Issuer: issuer, Sub: "y"}, &linked); err != nil {
 		t.Fatal(err)
 	}
-	if ended, err := s.Delete(ctx, here); err != nil || !slices.Equal(ended, []string{"sid-2"}) {
+	if ended, err := s.Delete(ctx, here, time.Time{}); err != nil || !slices.Equal(ended, []string{"sid-2"}) {
 		t.Errorf("deleting: %v, %v", ended, err)
 	}
 
@@ -128,7 +128,7 @@ func TestJoinsAndEnds(t *testing.T) {
 	if err := s.Insert(ctx, rescue); err != nil {
 		t.Fatal(err)
 	}
-	if n, err := s.Admins(ctx); err != nil || n != 0 {
+	if n, err := s.OtherAdmins(ctx, kept.ID); err != nil || n != 0 {
 		t.Errorf("%d admins, %v", n, err)
 	}
 	later := session(kept, "later", "")

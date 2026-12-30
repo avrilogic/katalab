@@ -1,5 +1,8 @@
 -- name: InsertMail :exec
-INSERT INTO mails (id, letter, event, next_at, expires_at) VALUES ($1, $2, $3, $4, $5)
+-- Whoever is gone meanwhile gets none.
+INSERT INTO mails (id, account_id, letter, event, next_at, expires_at)
+SELECT @id, sqlc.narg('account_id')::uuid, @letter, sqlc.narg('event'), @next_at, @expires_at
+WHERE sqlc.narg('account_id')::uuid IS NULL OR EXISTS (SELECT FROM accounts WHERE id = sqlc.narg('account_id')::uuid)
 ON CONFLICT (event) DO NOTHING;
 
 -- name: TakeTurn :execrows

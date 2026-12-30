@@ -259,6 +259,7 @@ Without idp that is KataLab, and nothing of this section shows anywhere. Once Ka
 | name and address | here | here | from there; they change here within seconds |
 | their session ends there | nothing | sessions that began there end here | the same |
 | the account is closed there | nothing | nobody is signed in | nobody is signed in |
+| it is [deleted there for good](#gone-at-idp) | nothing | the connection goes | it is deleted here, too |
 | `accounts.kept_by` | empty | empty | idp's address |
 
 The account itself, its id, its code and its progress are here in every case. Who somebody
@@ -343,6 +344,39 @@ What if idp is not heard, for whoever is known there:
 
 Accounts that are kept here and connected with nobody notice nothing of all this. What to
 do then: [deployment.md](deployment.md#without-idp).
+
+### Gone at idp
+
+Whoever deletes their account at idp has 30 days to change their mind; until then it is
+closed. After that idp says that they are gone, and KataLab clears up
+(`internal/account/gone.go`). idp says it again until that has worked.
+
+```mermaid
+flowchart TD
+    G[gone at idp, for good] --> H{an account here?}
+    H -- no --> OK[done]
+    H -- yes --> O{"kept here, with a<br/>password or Google?"}
+    O -- yes --> L["the connection goes, and the<br/>sessions that hang on it"] --> OK
+    O -- no --> W{"it waits, or the sixth<br/>within a day?"}
+    W -- no --> D["deleted like by its owner,<br/>in one transaction"] --> OK
+    W -- yes --> A[an admin has to say yes] -- "Administration → Accounts" --> D
+```
+
+- **Only this deletes.** *Closed* can change, and an idp that does not know somebody may be
+  an older copy.
+- **More than five within a day wait** (`GoneADay`): a mistake at idp must not empty
+  KataLab. Admins are told once, when the first one waits; the page shows them all, and the
+  log names each. They wait as long as it takes. `accounts_gone` keeps when somebody went,
+  for one day, and not who. `take-accounts-back` ends the waiting of those it takes back.
+- **The last admin stays** until there is another one, like when they delete it themselves.
+- **Nothing stays with name, address or id**, however an account is deleted. What belongs to
+  an account refers to it and goes with it, also what is written at that very moment: a mail
+  that waits, and a link in one (`account_id`). Without the person stay what an answer of the
+  tutor has cost and [pictures](tutor.md) that helped; outside of KataLab
+  [reports](reports.md#deleting). `TestNothingIsLeft` looks through every table and wants a
+  row in each that knows accounts, so a new one cannot be forgotten.
+- A provider that is [set up by hand](#a-provider-that-is-set-up-by-hand) says nothing of
+  this kind. Its accounts keep their own way in anyway.
 
 ## Connected by one line
 

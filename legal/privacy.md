@@ -110,7 +110,9 @@ es dort führen lassen; dann gelten Name, E-Mail-Adresse und Passwort von dort.
 
 - **Von dort bekommt KataLab** Ihre Kennung, Ihren Namen, Ihre bestätigte
   E-Mail-Adresse und die Nachricht, wann eine Anmeldung beginnt oder endet und
-  ob Ihr Konto dort gesperrt oder gelöscht ist.
+  ob Ihr Konto dort gesperrt oder gelöscht ist. Ist es dort endgültig gelöscht,
+  löscht KataLab Ihr Konto hier ebenfalls, wenn es dort geführt wurde oder Sie sonst nicht
+  mehr hineinkämen; andernfalls löscht es nur die Verbindung.
 - **Dorthin übermittelt KataLab,** dass Sie hier ein Konto haben und ob Sie
   Administrator sind. Lassen Sie Ihr Konto dort führen, kommen Name,
   E-Mail-Adresse und der nicht umkehrbare Wert Ihres Passworts dazu.
@@ -199,7 +201,9 @@ more. Signing in with Google is optional and gives me
 your name, address and an identifier. You can also sign in with
 id.jeanavril.com, my own sign-in service, connect your account with it or let it
 keep your account. KataLab then gets your identifier, name and address from there,
-and learns when a session ends or the account is closed. It tells that service that
+and learns when a session ends or the account is closed. Once your account there is
+deleted for good, KataLab deletes yours here as well if it was kept there or nothing else
+opens it, and otherwise only the connection. It tells that service that
 you have an account here and whether you are an administrator and, if it shall keep
 your account, name, address and the hash of your password. An address and a password
 that you type here go there to be checked if KataLab keeps no account for that

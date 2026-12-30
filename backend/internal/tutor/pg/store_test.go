@@ -174,7 +174,7 @@ func TestBudgetHolds(t *testing.T) {
 	}
 
 	// With the account goes the person, not the number.
-	_, err := accountpg.NewStore(db).Delete(context.WithoutCancel(ctx), account.Account{ID: me.ID, Email: "a@example.test"})
+	_, err := accountpg.NewStore(db).Delete(context.WithoutCancel(ctx), account.Account{ID: me.ID, Email: "a@example.test"}, time.Time{})
 	must(t, err)
 	b, err := s.Books(ctx, from.Day, from)
 	if err != nil || b.Today != 907 || len(b.Days) != 1 || b.Days[0].Name != "2026-12-14" || b.Days[0].Answers != 7 || len(b.Accounts) != 1 {

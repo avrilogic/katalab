@@ -47,12 +47,13 @@ describe('notifications', () => {
 		expect(quiet.ways.map((w) => [w.kind, w.admins, w.mail])).toEqual([
 			['answers', false, MailWay.AT_ONCE],
 			['budget', true, MailWay.AT_ONCE],
-			['people', true, MailWay.NEVER]
+			['people', true, MailWay.NEVER],
+			['leaving', true, MailWay.AT_ONCE]
 		]);
 		await refused(notifications.chooseWay({ kind: 'account', listed: false, mail: MailWay.NEVER }), Code.FailedPrecondition);
 		await refused(notifications.chooseWay({ kind: 'budget', listed: false, mail: MailWay.NEVER }), Code.FailedPrecondition);
 
-		expect((await notifications.choosePreset({ preset: WaysPreset.ALL })).ways.map((w) => w.mail)).toEqual([MailWay.AT_ONCE, MailWay.AT_ONCE, MailWay.AT_ONCE]);
+		expect((await notifications.choosePreset({ preset: WaysPreset.ALL })).ways.map((w) => w.mail)).toEqual(Array(4).fill(MailWay.AT_ONCE));
 		const own = await notifications.chooseWay({ kind: 'answers', listed: false, mail: MailWay.DAILY });
 		expect(own).toMatchObject({ preset: WaysPreset.OWN });
 		expect((await notifications.getWays({})).ways).toEqual(own.ways);

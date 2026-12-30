@@ -46,6 +46,9 @@ func restore(r Account) account.Account {
 	if r.EndsAt != nil {
 		a.EndsAt = *r.EndsAt
 	}
+	if r.HeldAt != nil {
+		a.HeldAt = *r.HeldAt
+	}
 	return a
 }
 
@@ -212,23 +215,31 @@ func (s Store) UnlinkIdp(ctx context.Context, id uuid.UUID, keep []byte) ([]stri
 	})
 }
 
-// Admins is the number of admins whose account does not end by itself.
-func (s Store) Admins(ctx context.Context) (int, error) {
-	n, err := s.q.CountAdmins(ctx)
+// OtherAdmins is the number of other admins whose account goes on.
+func (s Store) OtherAdmins(ctx context.Context, id uuid.UUID) (int, error) {
+	n, err := s.q.CountOtherAdmins(ctx, id)
 	return int(n), err
 }
 
 // Delete removes an account with everything that belongs to it.
-func (s Store) Delete(ctx context.Context, a account.Account) (ended []string, err error) {
+func (s Store) Delete(ctx context.Context, a account.Account, gone time.Time) (ended []string, err error) {
 	err = pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
-		if err := q.DeleteLinksOf(ctx, a.Email); err != nil {
+		if err := q.DeleteLinksTo(ctx, a.Email); err != nil {
+			return err
+		}
+		if err := q.forgetWaysOf(ctx, a.Idp); err != nil {
 			return err
 		}
 		if ended, err = q.DeleteOtherSessions(ctx, DeleteOtherSessionsParams{AccountID: a.ID, Keep: []byte{}}); err != nil {
 			return err
 		}
-		return q.DeleteAccount(ctx, a.ID) // works go along
+		// Works, mails and all the others go along.
+		n, err := q.DeleteAccount(ctx, a.ID)
+		if err != nil || n == 0 || gone.IsZero() {
+			return err
+		}
+		return q.NoteGone(ctx, gone)
 	})
 	return ended, err
 }
@@ -240,10 +251,14 @@ func (s Store) PutLink(ctx context.Context, l account.Link, now time.Time) error
 		if err := q.DeleteExpiredLinks(ctx, now); err != nil {
 			return err
 		}
-		return q.InsertLink(ctx, InsertLinkParams{
+		p := InsertLinkParams{
 			TokenHash: l.TokenHash, Purpose: string(l.Purpose), Email: l.Email, Name: l.Name, PasswordHash: l.PasswordHash,
 			GoogleSub: l.GoogleSub, IdpIssuer: l.Idp.Issuer, IdpSub: l.Idp.Sub, ExpiresAt: l.ExpiresAt,
-		})
+		}
+		if l.Account != uuid.Nil() {
+			p.AccountID = &l.Account
+		}
+		return q.InsertLink(ctx, p)
 	})
 }
 
@@ -253,10 +268,14 @@ func (s Store) TakeLink(ctx context.Context, tokenHash []byte, purpose account.P
 	if errors.Is(err, pgx.ErrNoRows) {
 		return account.Link{}, kernel.Fail(kernel.NotFound, "there is no such link")
 	}
-	return account.Link{
+	l := account.Link{
 		TokenHash: r.TokenHash, Purpose: account.Purpose(r.Purpose), Email: r.Email, Name: r.Name, PasswordHash: r.PasswordHash,
 		GoogleSub: r.GoogleSub, Idp: account.Subject{Issuer: r.IdpIssuer, Sub: r.IdpSub}, ExpiresAt: r.ExpiresAt,
-	}, err
+	}
+	if r.AccountID != nil {
+		l.Account = *r.AccountID
+	}
+	return l, err
 }
 
 // PutGuest remembers a browser and forgets those not seen since before.

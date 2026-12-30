@@ -111,7 +111,7 @@ func (s *Service) ConnectIdp(ctx context.Context, a Account, at Attempt, answer 
 	if err := s.mayConnect(ctx, a, who); err != nil {
 		return "", err
 	}
-	return s.askForCode(ctx, Link{Purpose: ProvingIdp, Email: a.Email, Idp: who}, Letter{Says: CodeForIdp, Idp: s.Options.IdpName}, client)
+	return s.askForCode(ctx, Link{Purpose: ProvingIdp, Email: a.Email, Account: a.ID, Idp: who}, Letter{Says: CodeForIdp, Idp: s.Options.IdpName}, client)
 }
 
 // ConfirmIdp connects a with the code of the mail, in the browser that began.

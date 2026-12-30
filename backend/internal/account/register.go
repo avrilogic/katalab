@@ -141,8 +141,8 @@ func (s *Service) ForgotPassword(ctx context.Context, email, client string) erro
 		return err
 	}
 	l := Letter{Says: NoAccount, To: email, Link: s.Options.URL}
-	if _, here := keptHere(same); here {
-		url, err := s.link(ctx, Link{Purpose: NewPassword, Email: email}, passwordFor, "/password")
+	if a, here := keptHere(same); here {
+		url, err := s.link(ctx, Link{Purpose: NewPassword, Email: email, Account: a.ID}, passwordFor, "/password")
 		if err != nil {
 			return err
 		}
@@ -344,7 +344,7 @@ func (s *Service) join(ctx context.Context, who Identity, notify bool) (Account,
 // mayMail: who uses up the mails of an address must not silence this one, and
 // an account is connected only once.
 func (s *Service) tellConnected(ctx context.Context, a Account, sub string) error {
-	url, err := s.link(ctx, Link{Purpose: UndoingGoogle, Email: a.Email, GoogleSub: sub}, undoFor, "/google/undo")
+	url, err := s.link(ctx, Link{Purpose: UndoingGoogle, Email: a.Email, Account: a.ID, GoogleSub: sub}, undoFor, "/google/undo")
 	if err != nil {
 		return err
 	}
@@ -394,22 +394,7 @@ func (s *Service) Delete(ctx context.Context, c Caller, email, password string) 
 			return err
 		}
 	}
-	if a.Admin && a.EndsAt.IsZero() {
-		n, err := s.Store.Admins(ctx)
-		if err != nil {
-			return err
-		}
-		if n < 2 {
-			return kernel.Fail(kernel.Precondition, "you are the last admin; make somebody else an admin first")
-		}
-	}
-	ended, err := s.Store.Delete(ctx, a)
-	if err != nil {
-		return err
-	}
-	s.forget(ctx, ended...)
-	s.changed()
-	return nil
+	return s.remove(ctx, a, time.Time{})
 }
 
 // Guest returns the actor of a browser without a session. Its ID is zero as

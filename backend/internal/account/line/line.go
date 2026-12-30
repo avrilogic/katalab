@@ -45,8 +45,10 @@ type Stores struct{ Connection, Watch idpkit.KeyStore }
 
 // Open goes on with what is kept, or begins with the line. It does not wait for idp,
 // and the connection lives until ctx ends. From then on a sign-in counts only if idp
-// has announced it, and whoever is signed out there is out here.
-func Open(ctx context.Context, s Settings, stores Stores, roster account.Roster) (Line, error) {
+// has announced it, and whoever is signed out there is out here. gone hears of whoever
+// idp has deleted for good, again and again until it returns no error; perhaps before
+// Open returns.
+func Open(ctx context.Context, s Settings, stores Stores, roster account.Roster, gone func(context.Context, account.Subject) error) (Line, error) {
 	idp, err := idpkit.Open(ctx, s.Text, idpkit.About{
 		Redirect: callback(s.PublicURL), Software: "katalab", Version: s.Version,
 		Accounts: []idpkit.Accounts{idpkit.Link, idpkit.Keep, idpkit.ChangeHere},
@@ -54,17 +56,31 @@ func Open(ctx context.Context, s Settings, stores Stores, roster account.Roster)
 	if err != nil {
 		return Line{}, err
 	}
+	issuer := func() (string, error) {
+		kit := idp.Provider()
+		if kit == nil {
+			return "", errors.New("KataLab is not connected")
+		}
+		return kit.Issuer(), nil
+	}
 	at := func(ask func(context.Context, string) ([]string, error)) func(context.Context) ([]string, error) {
 		return func(ctx context.Context) ([]string, error) {
-			kit := idp.Provider()
-			if kit == nil {
-				return nil, errors.New("KataLab is not connected")
+			there, err := issuer()
+			if err != nil {
+				return nil, err
 			}
-			return ask(ctx, kit.Issuer())
+			return ask(ctx, there)
 		}
 	}
 	w, err := watch.With(ctx, idp, watch.Program{
 		Accounts: at(roster.Linked), Administrators: at(roster.Administrators), KeptHere: roster.KeptHere,
+		Gone: func(ctx context.Context, sub string) error {
+			there, err := issuer()
+			if err != nil {
+				return err
+			}
+			return gone(ctx, account.Subject{Issuer: there, Sub: sub})
+		},
 	}, stores.Watch, nil)
 	return Line{idp: idp, watch: w, line: s.Text, label: s.Label}, err
 }

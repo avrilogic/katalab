@@ -82,6 +82,14 @@ func (n *news) Tell(ctx context.Context, h account.Happened) {
 		own(h.Provider+" opens your account", "An account of "+h.Provider+" was connected with yours and can sign in to it.")
 	case account.Disconnected:
 		own(h.Provider+" was disconnected", "Your account of "+h.Provider+" does not open this one any more.")
+	case account.Held:
+		err = n.admins(ctx, words{
+			News: notification.News{
+				Kind: notification.Leaving, Title: "Accounts wait for your yes", Target: "/admin/accounts",
+				Text: "Within a day, more accounts than usual were deleted at " + h.Provider + ". The further ones stay here until you have looked at the list and say that they go.",
+			},
+			button: "Look at the accounts",
+		})
 	case account.Opened:
 		err = n.admins(ctx, words{
 			News: notification.News{
@@ -139,6 +147,7 @@ func (n *news) offer() notification.Offer {
 			notification.Answers: {Name: "Answers", Text: "To problems, ideas and questions that you reported"},
 			notification.Budget:  {Name: "Budget of the tutor", Text: "Of what a month has, 80 % are used", Admins: true},
 			notification.People:  {Name: "New accounts", Text: "Somebody made one here themselves", Admins: true},
+			notification.Leaving: {Name: "Accounts that wait to go", Text: "Many were deleted at the identity service, and the rest needs your yes", Admins: true},
 		},
 		Always: []string{
 			"Your password is changed, or your account gets one",
@@ -170,7 +179,7 @@ func (n *news) tell(ctx context.Context, to account.Account, w words) error {
 }
 
 func (n *news) post(ctx context.Context, to account.Account, p paper.Paper, event string) error {
-	err := n.mails.Post(ctx, mail.Mail{To: to.Email, Letter: mail.Letter(p.Letter(n.house))}, worthSending, event)
+	err := n.mails.Post(ctx, mail.Mail{To: to.Email, Account: to.ID, Letter: mail.Letter(p.Letter(n.house))}, worthSending, event)
 	select {
 	case n.wake <- struct{}{}:
 	default: // it is awake already

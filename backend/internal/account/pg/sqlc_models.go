@@ -22,6 +22,7 @@ type Account struct {
 	IdpSub       *string
 	KeptBy       string
 	EndsAt       *time.Time
+	HeldAt       *time.Time
 }
 
 type IdpWay struct {
@@ -45,4 +46,5 @@ type MailLink struct {
 	GoogleSub    string
 	IdpIssuer    string
 	IdpSub       string
+	AccountID    *uuid.UUID
 }

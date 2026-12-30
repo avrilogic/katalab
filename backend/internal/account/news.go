@@ -15,8 +15,10 @@ const (
 	PasswordSet
 	Connected
 	Disconnected
-	// Opened: somebody made it themselves. This is for admins.
+	// Opened: somebody made it themselves. This and the next are for admins.
 	Opened
+	// Held: accounts wait for the yes of an admin (GoneADay). It names none.
+	Held
 )
 
 // Happened is what somebody should hear of, in case it was not them. What happens at
@@ -51,10 +53,11 @@ func (s *Service) Reach(ctx context.Context, id uuid.UUID) (Account, error) {
 	return s.asThere(a), nil
 }
 
-// Administrators are all admins whose account goes on.
+// Administrators are all admins whose account goes on; one whose owner is gone at idp
+// does not.
 func (s *Service) Administrators(ctx context.Context) ([]Account, error) {
 	all, err := s.Store.List(ctx)
-	all = slices.DeleteFunc(all, func(a Account) bool { return !a.Admin || a.ended(s.Now()) })
+	all = slices.DeleteFunc(all, func(a Account) bool { return !a.Admin || a.ended(s.Now()) || !a.HeldAt.IsZero() })
 	for i, a := range all {
 		all[i] = s.asThere(a)
 	}

@@ -51,6 +51,9 @@ type Account struct {
 	CreatedAt time.Time
 	// EndsAt is zero for almost everybody. After it the account is no way in.
 	EndsAt time.Time
+	// HeldAt is since when it waits for the yes of an admin to be deleted: its owner is
+	// gone at idp, with more others than usual.
+	HeldAt time.Time
 }
 
 // ended: nobody signs in to it any more.
@@ -94,6 +97,8 @@ type Link struct {
 	TokenHash []byte
 	Purpose   Purpose
 	Email     string
+	// Account is whose it is, if they have one.
+	Account uuid.UUID
 	// Name and PasswordHash are those of a registration, Name and GoogleSub
 	// those of a sign-in with Google, Idp that of a connection.
 	Name, PasswordHash, GoogleSub string
