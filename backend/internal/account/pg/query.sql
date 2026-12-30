@@ -73,7 +73,8 @@ UPDATE accounts SET idp_issuer = @idp_issuer::text, idp_sub = @idp_sub::text WHE
 UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL WHERE id = $1;
 
 -- name: SeparateIdp :one
-UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL
+-- Nothing waits because of idp then, either.
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL, held_at = NULL
 WHERE idp_issuer = @idp_issuer::text AND idp_sub = @idp_sub::text RETURNING id;
 
 -- name: DeleteHangingSessions :exec

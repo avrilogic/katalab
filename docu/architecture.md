@@ -366,7 +366,8 @@ flowchart TD
   an older copy.
 - **More than five within a day wait** (`GoneADay`): a mistake at idp must not empty
   KataLab. Admins are told once, when the first one waits; the page shows them all, and the
-  log names each. They wait as long as it takes. `accounts_gone` keeps when somebody went,
+  log names each. They wait as long as it takes. Whoever chooses a password meanwhile, by
+  mail, has a way in again and keeps the account, also if an admin says yes later. `accounts_gone` keeps when somebody went,
   for one day, and not who. `take-accounts-back` ends the waiting of those it takes back.
 - **The last admin stays** until there is another one, like when they delete it themselves.
 - **Nothing stays with name, address or id**, however an account is deleted. What belongs to

@@ -35,10 +35,13 @@ const (
 	waits
 )
 
+// hasOwnWay: it is kept here, and somebody gets in without idp. Google counts also while
+// KataLab does not offer it: that can change.
+func (a Account) hasOwnWay() bool { return a.KeptBy == "" && a.OpensWithoutIdp(true) }
+
 func judgeLeaving(a Account, d Departures) leaving {
 	switch {
-	// Google counts also while KataLab does not offer it: that can change.
-	case a.KeptBy == "" && a.OpensWithoutIdp(true):
+	case a.hasOwnWay():
 		return leavesIdp
 	case !a.HeldAt.IsZero():
 		return waits
@@ -68,15 +71,7 @@ func (s *Service) Gone(ctx context.Context, who Subject) error {
 	}
 	switch judgeLeaving(a, d) {
 	case leavesIdp:
-		err := s.Store.Separate(ctx, who)
-		if kernel.Is(err, kernel.NotFound) {
-			return nil
-		}
-		if err == nil {
-			s.changed()
-			s.tell(ctx, Happened{What: Disconnected, Account: a, Provider: s.LabelOf(who.Issuer)})
-		}
-		return err
+		return s.separate(ctx, a)
 	case leavesKataLab:
 		return s.remove(ctx, a, now)
 	case leavesLater:
@@ -103,11 +98,29 @@ func (s *Service) LetGo(ctx context.Context, actor kernel.Actor, ids []uuid.UUID
 		if err != nil {
 			return err
 		}
-		if err := s.remove(ctx, a, time.Time{}); err != nil {
+		if a.hasOwnWay() { // they have chosen a password since it waits
+			err = s.separate(ctx, a)
+		} else {
+			err = s.remove(ctx, a, time.Time{})
+		}
+		if err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// separate takes idp away from an account, which stays with the way in that it has here.
+func (s *Service) separate(ctx context.Context, a Account) error {
+	err := s.Store.Separate(ctx, a.Idp)
+	if kernel.Is(err, kernel.NotFound) {
+		return nil
+	}
+	if err == nil {
+		s.changed()
+		s.tell(ctx, Happened{What: Disconnected, Account: a, Provider: s.LabelOf(a.Idp.Issuer)})
+	}
+	return err
 }
 
 // remove deletes an account with everything in it, unless nobody is left then who looks

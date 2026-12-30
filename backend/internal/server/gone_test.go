@@ -162,6 +162,39 @@ func TestNothingIsLeft(t *testing.T) {
 	}
 }
 
+// Whoever waits and has only idp as a way in can still choose a password by mail. From
+// then on the account is theirs, whatever an admin says yes to.
+func TestAPasswordKeepsWhatWaits(t *testing.T) {
+	ctx, db := t.Context(), testdb.New(t)
+	people := Accounts(db)
+	admin := kernel.Actor{ID: uuid.NewV7(), Admin: true}
+	for _, first := range []string{"idp says it again", "an admin says yes"} {
+		there := account.Subject{Issuer: "https://id.example.org", Sub: first}
+		ada := account.Account{ID: uuid.NewV7(), Email: "ada" + first[:3] + "@example.org", Name: "Ada", Idp: there, CreatedAt: now(), HeldAt: now()}
+		if err := people.Store.Insert(ctx, ada); err != nil {
+			t.Fatal(err)
+		}
+		if err := people.Store.Hold(ctx, ada.ID, now()); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := people.Store.SetPassword(ctx, ada.ID, "hash", []byte{}); err != nil {
+			t.Fatal(err)
+		}
+		if first == "idp says it again" {
+			if err := people.Gone(ctx, there); err != nil {
+				t.Errorf("%s: %v", first, err)
+			}
+		}
+		if err := people.LetGo(ctx, admin, []uuid.UUID{ada.ID}); err != nil {
+			t.Errorf("%s: %v", first, err)
+		}
+		a, err := people.Store.ByID(ctx, ada.ID)
+		if err != nil || !a.HeldAt.IsZero() || a.Idp != (account.Subject{}) || a.PasswordHash != "hash" {
+			t.Errorf("%s: %+v %v", first, a, err)
+		}
+	}
+}
+
 // Somebody has to be left who looks after KataLab, whatever idp says.
 func TestTheLastAdminStays(t *testing.T) {
 	ctx, people := t.Context(), Accounts(testdb.New(t))

@@ -691,7 +691,7 @@ func (q *Queries) NoteGone(ctx context.Context, at time.Time) error {
 }
 
 const separateIdp = `-- name: SeparateIdp :one
-UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL
+UPDATE accounts SET idp_issuer = NULL, idp_sub = NULL, held_at = NULL
 WHERE idp_issuer = $1::text AND idp_sub = $2::text RETURNING id
 `
 
@@ -700,6 +700,7 @@ type SeparateIdpParams struct {
 	IdpSub    string
 }
 
+// Nothing waits because of idp then, either.
 func (q *Queries) SeparateIdp(ctx context.Context, arg SeparateIdpParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, separateIdp, arg.IdpIssuer, arg.IdpSub)
 	var id uuid.UUID
