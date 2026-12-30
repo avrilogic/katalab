@@ -4,11 +4,18 @@ import type { Component } from 'svelte';
 import Bell from '@lucide/svelte/icons/bell';
 import MessageSquareReply from '@lucide/svelte/icons/message-square-reply';
 import ShieldAlert from '@lucide/svelte/icons/shield-alert';
+import UserRoundMinus from '@lucide/svelte/icons/user-round-minus';
 import UserRoundPlus from '@lucide/svelte/icons/user-round-plus';
 import Wallet from '@lucide/svelte/icons/wallet';
 import { MailWay, WaysPreset } from '../gen/katalab/v1/notification_pb.js';
 
-const icons: Record<string, Component> = { account: ShieldAlert, answers: MessageSquareReply, budget: Wallet, people: UserRoundPlus };
+const icons: Record<string, Component> = {
+	account: ShieldAlert,
+	answers: MessageSquareReply,
+	budget: Wallet,
+	people: UserRoundPlus,
+	leaving: UserRoundMinus
+};
 /** One that a newer backend knows is one like any other. */
 export const iconOf = (kind: string): Component => icons[kind] ?? Bell;
 

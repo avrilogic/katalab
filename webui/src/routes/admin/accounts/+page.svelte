@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Plus from '@lucide/svelte/icons/plus';
+	import UserRoundMinus from '@lucide/svelte/icons/user-round-minus';
 	import { toast } from 'svelte-sonner';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -26,6 +27,25 @@
 		}
 	}
 	onMount(load);
+
+	// Deleted at the identity service by their owners, more than usual within a day.
+	const waiting = $derived(rows.filter((a) => a.heldAt));
+	/** Those that the open dialog names: others may wait meanwhile. */
+	let going = $state.raw<Account[]>([]);
+	let letting = $state(false);
+
+	async function letGo() {
+		busy = true;
+		try {
+			await accounts.deleteGoneAccounts({ ids: going.map((a) => a.id) });
+			letting = false;
+		} catch (err) {
+			toast.error(errorText(err));
+		} finally {
+			busy = false;
+			await load();
+		}
+	}
 
 	let adding = $state(false);
 	let email = $state('');
@@ -68,6 +88,28 @@
 	<Alert.Root variant="destructive" class="mb-4"><Alert.Description>{error}</Alert.Description></Alert.Root>
 {/if}
 
+{#if waiting.length > 0}
+	<Alert.Root class="mb-4">
+		<UserRoundMinus />
+		<Alert.Title>{waiting.length === 1 ? 'One account waits' : `${waiting.length} accounts wait`} for your yes</Alert.Title>
+		<Alert.Description>
+			<p>
+				Their owners deleted their accounts at the identity service, more of them within a day than usual. Perhaps something went wrong there, so nothing of theirs is
+				deleted here until you say so.
+			</p>
+			<Button
+				variant="destructive"
+				size="sm"
+				class="mt-2"
+				onclick={() => {
+					going = waiting;
+					letting = true;
+				}}>Delete them…</Button
+			>
+		</Alert.Description>
+	</Alert.Root>
+{/if}
+
 <div class="surface overflow-hidden">
 	<Table.Root>
 		<Table.Header>
@@ -84,6 +126,7 @@
 						{a.name}
 						{#if a.isAdmin}<Badge variant="secondary" class="ml-2">Admin</Badge>{/if}
 						{#if a.keptBy}<Badge variant="outline" class="ml-2">Kept by {a.keptBy}</Badge>{/if}
+						{#if a.heldAt}<Badge variant="destructive" class="ml-2">Waits to go</Badge>{/if}
 						{#if a.endsAt}<span class="block text-sm font-normal text-muted-foreground">Ends {when(a.endsAt)}</span>{/if}
 						<span class="block font-normal wrap-anywhere text-muted-foreground sm:hidden">{a.email}</span>
 					</Table.Cell>
@@ -94,6 +137,24 @@
 		</Table.Body>
 	</Table.Root>
 </div>
+
+<Dialog.Root bind:open={letting}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Delete {going.length === 1 ? 'this account' : `these ${going.length} accounts`}?</Dialog.Title>
+			<Dialog.Description>With everything in them: code, progress and conversations. Nothing brings them back.</Dialog.Description>
+		</Dialog.Header>
+		<ul class="max-h-60 overflow-y-auto text-sm">
+			{#each going as a (a.id)}
+				<li class="py-1 wrap-anywhere">{a.name} <span class="text-muted-foreground">{a.email}</span></li>
+			{/each}
+		</ul>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (letting = false)}>Cancel</Button>
+			<Button variant="destructive" disabled={busy} onclick={letGo}>Delete them</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
 
 <Dialog.Root bind:open={adding}>
 	<Dialog.Content>
