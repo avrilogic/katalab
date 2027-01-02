@@ -81,9 +81,13 @@ async fn serve() -> Result<()> {
     tracing::info!(addr = %cfg.addr, capacity = cfg.capacity, version = VERSION, "katalab-runner is listening");
 
     let (stop, stopping) = watch::channel(false);
+    // The backend gives a quiet connection up after 90 seconds. Whoever closes first must not
+    // be the runner, or a job now and then meets a closed door. hyper has one time for this and
+    // for the head of a request.
+    let idle = Duration::from_secs(120);
     let connections = ConnectionConfig::new()
-        .with_header_read_timeout(Duration::from_secs(10))
-        .with_max_connection_idle(Duration::from_secs(120));
+        .with_header_read_timeout(idle)
+        .with_max_connection_idle(idle);
     let server = connectrpc::axum::serve(listener, router)
         .with_connection_config(connections)
         .with_graceful_shutdown(async move {
