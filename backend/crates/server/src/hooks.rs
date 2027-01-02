@@ -5,8 +5,11 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::sync::{Arc, OnceLock};
 
-use katalab_core::kernel::{Actor, Result, Time, async_trait, fault};
-use katalab_core::{course, live, practice, run, tutor};
+use katalab_core::kernel::{Actor, Result, Time, Uuid, async_trait, fault};
+use katalab_core::{course, live, practice, report, run, tutor};
+
+use crate::news::News;
+use crate::seal::Sealer;
 
 /// Passes the changes of a course on to the pages of the account.
 pub struct Announcer(pub live::Hub);
@@ -132,5 +135,45 @@ fn design(t: course::DesignTask) -> tutor::Design {
         rubric: rubric.collect(),
         max_boxes: t.max_boxes,
         max_arrows: t.max_arrows,
+    }
+}
+
+#[async_trait]
+impl report::News for News {
+    async fn answered(&self, account: Uuid, u: &report::Update) -> Result<()> {
+        self.answered(account, u.cursor, u.number.into(), &u.text)
+            .await
+    }
+}
+
+#[async_trait]
+impl tutor::News for News {
+    async fn budget_low(&self) {
+        self.budget_low().await;
+    }
+}
+
+/// The tutor has a change run in the sandboxes before it shows it.
+pub struct Checker(pub Arc<run::Service>);
+
+#[async_trait]
+impl tutor::Checker for Checker {
+    async fn passes(
+        &self,
+        actor: &Actor,
+        address: &str,
+        exercise: &str,
+        source: &str,
+    ) -> Result<bool> {
+        self.0.passes(actor, address, exercise, source).await
+    }
+}
+
+impl tutor::Sealer for Sealer {
+    fn seal(&self, name: &str, secret: &str) -> Vec<u8> {
+        self.seal(name, secret.as_bytes())
+    }
+    fn open(&self, name: &str, sealed: &[u8]) -> Result<String> {
+        Ok(String::from_utf8(self.open(name, sealed)?)?)
     }
 }

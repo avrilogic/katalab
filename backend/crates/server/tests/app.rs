@@ -16,9 +16,12 @@ fn web(path: &str) -> Option<(Cow<'static, [u8]>, String)> {
 
 #[tokio::test]
 async fn app_and_api_together() {
-    let db = PgPoolOptions::new().connect_lazy("postgres://nobody@127.0.0.1:1/none");
+    const NOWHERE: &str = "postgres://nobody@127.0.0.1:1/none";
+    let cfg = Config::load(|name| (name == "KATALAB_DATABASE_URL").then(|| NOWHERE.to_owned()));
+    let cfg = cfg.unwrap();
+    let db = PgPoolOptions::new().connect_lazy(NOWHERE);
     let (_stop, stopping) = watch::channel(false);
-    let all = app(&Config::default(), db.unwrap(), Some(web), stopping);
+    let all = app(&cfg, db.unwrap(), Some(web), stopping);
     let router = all.await.unwrap().router;
     for (method, path, code, body) in [
         ("GET", "/", 200, "the app"),

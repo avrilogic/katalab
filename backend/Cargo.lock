@@ -194,16 +194,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blockify-accounts"
-version = "0.3.0"
-source = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"
-checksum = "33451ed35e3c6ebca393ec7c97eeaeb3e108044e0d3f5837efa8d295e232b13c"
-dependencies = [
- "blockify-base",
- "serde_json",
-]
-
-[[package]]
 name = "blockify-base"
 version = "0.1.0"
 source = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"
@@ -211,24 +201,6 @@ checksum = "0d74a3df0a0fc025b7c6a8a00afa5c227ab2bdc1e7afa94f10a7ddd92bd7d24a"
 dependencies = [
  "async-trait",
  "time",
-]
-
-[[package]]
-name = "blockify-connect"
-version = "0.1.1"
-source = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"
-checksum = "181b817a6f5c4cdf5f0adf4f7c6173df1b5b2293c0ae3008fa7e4dbc27a77f3f"
-dependencies = [
- "axum",
- "blockify-base",
- "buffa",
- "buffa-descriptor",
- "buffa-types",
- "connectrpc",
- "http",
- "tokio",
- "tower",
- "tracing",
 ]
 
 [[package]]
@@ -255,35 +227,6 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
-]
-
-[[package]]
-name = "blockify-notify-connect"
-version = "0.2.0"
-source = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"
-checksum = "89ddfb9995304efda7492a1d8681a5ce56acf2c6c076d2d6b3930c3477a52f37"
-dependencies = [
- "axum",
- "blockify-connect",
- "blockify-notify",
- "buffa",
- "buffa-types",
- "connectrpc",
- "connectrpc-build",
- "http",
- "serde",
- "tower",
-]
-
-[[package]]
-name = "blockify-notify-idp"
-version = "0.2.0"
-source = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"
-checksum = "7b253c16708400d82ec37dc02fc7060cc443c3ace93f168c847221a8ffd77207"
-dependencies = [
- "blockify-accounts",
- "blockify-notify",
- "idp-kit",
 ]
 
 [[package]]
@@ -1428,8 +1371,8 @@ dependencies = [
 name = "katalab-runner"
 version = "0.1.0"
 dependencies = [
+ "aws-lc-rs",
  "axum",
- "base64 0.23.1",
  "buffa",
  "buffa-types",
  "connectrpc",
@@ -1446,6 +1389,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "url",
  "uuid",
 ]
 
@@ -1458,22 +1402,21 @@ dependencies = [
  "axum",
  "base64 0.23.1",
  "blockify-base",
- "blockify-connect",
  "blockify-mail",
- "blockify-notify",
- "blockify-notify-connect",
- "blockify-notify-idp",
  "buffa",
  "buffa-types",
  "connectrpc",
  "futures-util",
  "http",
  "idp-kit",
+ "jsonwebtoken",
  "katalab-api",
  "katalab-content",
  "katalab-core",
+ "lettre",
  "reqwest",
  "rust-embed",
+ "rustls-platform-verifier",
  "serde",
  "serde_json",
  "sqlx",

@@ -1,7 +1,7 @@
 // KataLab with a schema of its own and an idp beside it, for the tests of accounts that
 // idp keeps.
 import { Code, ConnectError } from '@connectrpc/connect';
-import { expect, vi } from 'vitest';
+import { expect, inject, vi } from 'vitest';
 import { Browser, newAddress, signedIn } from './client.js';
 import { ownSchema } from './database.js';
 import { newLine, startIdp, visit, type Difference, type Idp, type Person } from './idp.js';
@@ -25,7 +25,14 @@ export class Installation {
 
 	static async start(more: (idp: Idp) => Settings = () => ({})): Promise<Installation> {
 		const [idp, db] = [await startIdp(), await ownSchema()];
-		const settings = { KATALAB_DATABASE_URL: db.url, KATALAB_IDP: newLine(idp.issuer), ...more(idp) };
+		const settings = {
+			KATALAB_DATABASE_URL: db.url,
+			KATALAB_IDP: newLine(idp.issuer),
+			KATALAB_GOOGLE_ISSUER: inject('google'),
+			KATALAB_GOOGLE_CLIENT_ID: 'test-client',
+			KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret',
+			...more(idp)
+		};
 		const i = new Installation(idp, db, await freePort(), settings);
 		try {
 			i.first = createAdmin(settings);
@@ -113,6 +120,16 @@ export class Installation {
 	/** The button "with idp". */
 	async through(b: Browser, as: Person, query = '', difference?: Difference) {
 		return this.back(b, await b.follow('/auth/idp/start' + query), as, difference);
+	}
+
+	/** The button "with Google" in a new browser, and where that ends. Google hosts the address, or only knows it. */
+	async withGoogle({ hosted = true, ...who }: { sub: string; email: string; hosted?: boolean }) {
+		const b = this.browser();
+		const q = new URL(await b.follow('/auth/google/start?next=/account')).searchParams;
+		const claims = { ...who, email_verified: true, name: 'Gina', ...(hosted && { hd: 'example.test' }) };
+		const body = { claims, nonce: q.get('nonce'), challenge: q.get('code_challenge'), redirect: q.get('redirect_uri') };
+		const { code } = (await (await fetch(inject('google') + '/issue', { method: 'POST', body: JSON.stringify(body) })).json()) as { code: string };
+		return { b, page: await b.follow(`/auth/google/callback?state=${q.get('state')}&code=${code}`) };
 	}
 
 	/** Comes from idp for a new account, which idp keeps. */

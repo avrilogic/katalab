@@ -21,19 +21,18 @@ aws-lc-rs.workspace = true
 axum.workspace = true
 base64.workspace = true
 blockify-base.workspace = true
-blockify-connect.workspace = true
 blockify-mail.workspace = true
-blockify-notify.workspace = true
-blockify-notify-connect.workspace = true
-blockify-notify-idp.workspace = true
 buffa.workspace = true
 buffa-types.workspace = true
 connectrpc.workspace = true
 futures-util.workspace = true
 http.workspace = true
 idp-kit.workspace = true
+jsonwebtoken.workspace = true
+lettre.workspace = true
 reqwest.workspace = true
 rust-embed.workspace = true
+rustls-platform-verifier.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
@@ -46,11 +45,9 @@ url.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
-blockify-notify = { workspace = true, features = ["testing"] }
-blockify-notify-connect = { workspace = true, features = ["testing"] }
 idp-kit = { workspace = true, features = ["testing"] }
 time = { workspace = true, features = ["macros"] }
-tokio = { workspace = true, features = ["io-std"] }
+tokio = { workspace = true, features = ["io-std", "test-util"] }
 tower.workspace = true
 
 [lints]

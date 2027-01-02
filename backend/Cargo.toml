@@ -25,11 +25,7 @@ buffa-types = { version = "0.9", features = ["json"] }
 
 # What people are told, and the mails (docu/notifications.md, docu/mail.md).
 blockify-base = { version = "0.1", registry = "gitea" }
-blockify-connect = { version = "0.1", registry = "gitea" }
 blockify-mail = { version = "0.2", registry = "gitea", features = ["notify"] }
-blockify-notify = { version = "0.2", registry = "gitea" }
-blockify-notify-connect = { version = "0.2", registry = "gitea" }
-blockify-notify-idp = { version = "0.2", registry = "gitea" }
 # Speaking with idp.
 idp-kit = { version = "1.6", registry = "gitea", features = ["channel"] }
 
@@ -42,6 +38,11 @@ http = "1"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+# The ID tokens of an identity provider that is configured by hand; idp-kit
+# brings it along with the same features.
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
+# The connection with the mail server, in the version and with the features of blockify-mail.
+lettre = { version = "0.11", default-features = false, features = ["aws-lc-rs", "builder", "rustls-native-certs", "smtp-transport", "tokio1", "tokio1-rustls"] }
 tar = { version = "0.4", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
@@ -64,6 +65,8 @@ rust-embed = { version = "8", features = ["include-exclude", "mime-guess"] }
 # TLS is rustls on aws-lc-rs everywhere: no OpenSSL in the image. Not ring:
 # rustls deprecated it in 0.23.48 (no post-quantum key exchange). A C compiler
 # is enough to build it, cmake and nasm are not needed any more.
+# Trusts whom the machine trusts, for a runner behind TLS; reqwest brings it anyway.
+rustls-platform-verifier = "0.7"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "stream"] }
 sqlx = { version = "0.9", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio", "time", "tls-rustls-aws-lc-rs-native-roots", "uuid"] }
 

@@ -53,7 +53,7 @@ export default async function setup(project: TestProject) {
 	const [bin, ...args] = (process.env.KATALAB_BIN ?? '').split(' ').filter(Boolean);
 	if (!bin) throw new Error('set KATALAB_BIN to the command that runs the backend');
 	const port = await freePort();
-	const runner = process.env.KATALAB_TEST_RUNNER_URL ?? 'http://localhost:8821';
+	const runner = process.env.KATALAB_TEST_RUNNER_URL ?? 'http://127.0.0.1:8821';
 	const hasRunner = await fetch(runner + '/readyz').then(
 		(r) => r.ok,
 		() => false
@@ -68,7 +68,7 @@ export default async function setup(project: TestProject) {
 		...process.env,
 		KATALAB_DATABASE_URL:
 			process.env.KATALAB_TEST_DATABASE_URL ??
-			'postgres://katalab:katalab@localhost:5436/katalab_test?sslmode=disable',
+			'postgres://katalab:katalab@127.0.0.1:5436/katalab_test?sslmode=disable',
 		KATALAB_ADDR: `127.0.0.1:${port}`,
 		KATALAB_COOKIE_SECURE: 'false',
 		// Every test comes from an address of its own (client.ts).
@@ -76,7 +76,7 @@ export default async function setup(project: TestProject) {
 		KATALAB_PUBLIC_URL: url,
 		KATALAB_GUESTS: 'true',
 		KATALAB_REGISTRATION: 'true',
-		KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? 'localhost:1025',
+		KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? '127.0.0.1:1025',
 		KATALAB_SMTP_PLAIN: 'true',
 		KATALAB_MAIL_FROM: 'KataLab <katalab@example.test>',
 		KATALAB_GOOGLE_ISSUER: google.url,
@@ -117,7 +117,7 @@ export default async function setup(project: TestProject) {
 	project.provide('idp', idp.url);
 	project.provide('model', model.url);
 	project.provide('postgate', postgate.url);
-	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://localhost:8025');
+	project.provide('mailbox', process.env.KATALAB_TEST_MAILBOX_URL ?? 'http://127.0.0.1:8025');
 	return () => {
 		backend.kill();
 		google.stop();

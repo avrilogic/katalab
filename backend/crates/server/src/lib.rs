@@ -40,7 +40,10 @@ use idp_kit::channel::{Channel, Program};
 use katalab_api::v1 as pb;
 use katalab_core::account::{self as accounts, LineFrom, Roster, Subject};
 use katalab_core::kernel::{Actor, Duration as Span, Result, Time, Uuid, fault};
-use katalab_core::{course as courses, live as feeds, practice as practising, report as reports, run as running, tutor as tutors};
+use katalab_core::{
+    course as courses, live as feeds, practice as practising, report as reports, run as running,
+    tutor as tutors,
+};
 use sqlx::PgPool;
 use tokio::sync::{SetOnce, watch};
 
@@ -62,29 +65,25 @@ fn now() -> Time {
 pub async fn accounts(db: &PgPool) -> Result<accounts::Service> {
     let store = Arc::new(account::pg::Store(db.clone()));
     let secrets = Arc::new(password::Argon::default());
-    Ok(accounts::Service::new(store, secrets, now, Uuid::now_v7).await)
+    Ok(accounts::Service::new(store, secrets, Arc::new(now), Arc::new(Uuid::now_v7)).await)
 }
 
-/// Wires the mails (docu/mail.md). What there is to tell goes through `news`, which asks
-/// people how they want it.
-fn mails(cfg: &Config, db: &PgPool) -> Result<mail::Service> {
-    let house = mail::house(&cfg.public_url)?;
-    let mailer = match cfg.smtp_host.is_empty() {
-        true => None,
-        false => Some(Arc::new(mail::smtp::Sender::new(cfg, house)?) as _),
+/// Wires the list of news and the mails (docu/mail.md, docu/notifications.md).
+fn news(cfg: &Config, db: &PgPool) -> Result<news::News> {
+    let smtp = mail::smtp::Settings {
+        host: cfg.smtp_host.clone(),
+        user: cfg.smtp_user.clone(),
+        password: cfg.smtp_password.reveal().to_owned(),
+        from: cfg.mail_from.clone(),
+        plain: cfg.smtp_plain,
     };
-    Ok(mail::Service {
-        store: Arc::new(mail::pg::Store(db.clone())),
-        mailer,
-        settings: mail::Settings {
-            configured: !cfg.smtp_host.is_empty(),
-            host: cfg.smtp_host.clone(),
-            from: cfg.mail_from.clone(),
-        },
-        test: letters::test(),
-        now,
-        new_id: Uuid::now_v7,
-    })
+    news::News::new(
+        db,
+        smtp,
+        &cfg.public_url,
+        Arc::new(now),
+        Arc::new(Uuid::now_v7),
+    )
 }
 
 /// Wires the operator's identity provider: a client that is configured by hand, or idp by
@@ -98,22 +97,27 @@ async fn connect_idp(
     if !cfg.idp_issuer.is_empty() {
         people.line_from = LineFrom::Settings;
         let back = format!("{}/auth/idp/callback", cfg.public_url);
-        let client =
-            account::oidc::Client::new(&cfg.idp_issuer, &cfg.idp_id, &cfg.idp_secret, &back)?;
+        let client = account::oidc::Client::new(
+            &cfg.idp_issuer,
+            &cfg.idp_id,
+            cfg.idp_secret.reveal(),
+            &back,
+        )?;
         people.idp = Some(Arc::new(client));
         return Ok(None);
     }
-    let possible = !cfg.secret_key.is_empty() && account::line::usable(&cfg.public_url).is_ok();
-    if cfg.idp_line.is_empty() && !possible {
+    let possible =
+        !cfg.secret_key.reveal().is_empty() && account::line::usable(&cfg.public_url).is_ok();
+    if cfg.idp_line.reveal().is_empty() && !possible {
         return Ok(None); // nobody asked for idp, so the service runs without
     }
-    people.line_from = match cfg.idp_line.is_empty() {
+    people.line_from = match cfg.idp_line.reveal().is_empty() {
         true => LineFrom::Page,
         false => LineFrom::Environment,
     };
-    let sealed = Arc::new(Sealer::new(&cfg.secret_key)?);
+    let sealed = Arc::new(Sealer::new(cfg.secret_key.reveal())?);
     let settings = account::line::Settings {
-        text: cfg.idp_line.clone(),
+        text: cfg.idp_line.reveal().to_owned(),
         public_url: cfg.public_url.clone(),
         version: cfg.version.clone(),
         label: cfg.idp_label.clone(),
@@ -144,7 +148,7 @@ async fn connect_idp(
 pub struct App {
     /// Serves the API, the probes and the web app, if there is one.
     pub router: Router,
-    news: Arc<news::News>,
+    news: news::News,
     inbox: Arc<reports::Service>,
     /// idp asks over it, as long as the service runs.
     _channel: Option<Channel>,
@@ -182,17 +186,24 @@ async fn answers(inbox: Arc<reports::Service>, mut stop: watch::Receiver<bool>) 
 }
 
 /// Wires the runs: who checks them, and who is told.
-fn runs(cfg: &Config, courses: hooks::Courses, practise: Arc<practising::Service>) -> Result<running::Service> {
+fn runs(
+    cfg: &Config,
+    courses: hooks::Courses,
+    practise: Arc<practising::Service>,
+) -> Result<running::Service> {
     let mut runners: Vec<Arc<dyn running::Runner>> = Vec::new();
     for url in &cfg.runners {
-        runners.push(Arc::new(run::runner::Runner::new(url, &cfg.runner_token)?));
+        runners.push(Arc::new(run::rpc::runner::Runner::new(
+            url,
+            cfg.runner_token.reveal(),
+        )?));
     }
     let catalogue = Arc::new(katalab_content::catalogue::run::embedded());
     let recorder = Arc::new(hooks::Recorder { courses, practise });
-    let mut service = running::Service::new(catalogue, recorder, runners, now);
+    let mut service = running::Service::new(catalogue, recorder, runners, Arc::new(now));
     service.harness = Some(Arc::new(running::harness::Writer));
     // The marker of a harness's lines: random, not from the clock.
-    service.nonce = Arc::new(|| Uuid::new_v4().simple().to_string());
+    service.nonce = Some(Arc::new(|| Uuid::new_v4().simple().to_string()));
     Ok(service)
 }
 
@@ -207,13 +218,13 @@ fn tutor(
         Arc::new(tutor::pg::Store(db.clone())),
         Arc::new(hooks::Exercises(catalogue.clone())),
         Arc::new(tutor::provider::Client::new()?),
-        now,
-        Uuid::now_v7,
+        Arc::new(now),
+        Arc::new(Uuid::now_v7),
     );
-    service.checker = Some(checks);
+    service.checker = Some(Arc::new(hooks::Checker(checks)));
     service.allowed = cfg.tutor_urls.clone();
-    if !cfg.secret_key.is_empty() {
-        service.sealer = Some(Arc::new(Sealer::new(&cfg.secret_key)?));
+    if !cfg.secret_key.reveal().is_empty() {
+        service.sealer = Some(Arc::new(Sealer::new(cfg.secret_key.reveal())?));
     }
     Ok(service)
 }
@@ -221,7 +232,7 @@ fn tutor(
 /// Tells the others what the tutor did, and the tutor how far somebody is.
 fn tell_the_tutor(
     mut ask: tutors::Service,
-    news: &Arc<news::News>,
+    news: &news::News,
     courses: hooks::Courses,
     practise: &Arc<practising::Service>,
 ) -> tutors::Service {
@@ -230,7 +241,7 @@ fn tell_the_tutor(
         let coach = coach.clone();
         Box::pin(async move { coach.coach(&actor).await })
     }));
-    ask.news = Some(news.clone());
+    ask.news = Some(Arc::new(news.clone()));
     // A review that covers every must-have completes a design task; where the tutor cannot
     // review, the learner's own tick does (spec 010).
     let map = practise.clone();
@@ -273,31 +284,28 @@ pub async fn app(
         url: cfg.public_url.clone(),
         idp_name: cfg.idp_label.clone(),
     };
-    let mails = Arc::new(mails(cfg, &db)?);
-    if mails.mailer.is_some() {
-        people.mailer = Some(Arc::new(letters::Letters(mails.clone())));
-    }
-    let notifications = Arc::new(notification::Service {
-        store: Arc::new(notification::pg::Store(db.clone())),
-        now,
-        new_id: Uuid::now_v7,
-    });
-    let there = Arc::new(SetOnce::new());
-    let news = Arc::new(news::News::new(there.clone(), notifications.clone(), mails.clone()));
-    people.news = Some(news.clone());
+    let news = news(cfg, &db)?;
+    people.mailer = news.letters().map(|letters| Arc::new(letters) as _);
+    people.news = Some(Arc::new(news.clone()));
     if !cfg.google_id.is_empty() {
         let issuer = match cfg.google_issuer.as_str() {
             "" => account::google::ISSUER,
             own => own,
         };
         let back = format!("{}/auth/google/callback", cfg.public_url);
-        let client =
-            account::google::Client::new(issuer, &cfg.google_id, &cfg.google_secret, &back)?;
+        let client = account::google::Client::new(
+            issuer,
+            &cfg.google_id,
+            cfg.google_secret.reveal(),
+            &back,
+        )?;
         people.google = Some(Arc::new(client));
     }
+    let there = Arc::new(SetOnce::new());
     let idp = connect_idp(cfg, &db, &mut people, there.clone()).await?;
     let people = Arc::new(people);
     let _ = there.set(people.clone());
+    news.meet(people.clone());
     let (imprint, privacy) = site::legal(&cfg.legal_dir)?;
 
     let hub = feeds::Hub::new(feeds::MAX_WATCHERS);
@@ -312,7 +320,7 @@ pub async fn app(
         Arc::new(practice::pg::Store(db.clone())),
         Arc::new(katalab_content::catalogue::practice::embedded()),
         Arc::new(hooks::Progress(kept.clone())),
-        now,
+        Arc::new(now),
     ));
     let late = hooks::Courses::default();
     let checks = Arc::new(runs(cfg, late.clone(), practise.clone())?);
@@ -321,7 +329,7 @@ pub async fn app(
     let ask = tutor(cfg, &db, &catalogue, checks.clone())?;
     let ask = Arc::new(tell_the_tutor(ask, &news, late.clone(), &practise));
 
-    let mut courses = courses::Service::new(kept, catalogue, now);
+    let mut courses = courses::Service::new(kept, catalogue, Arc::new(now));
     courses.announcer = Some(Arc::new(hooks::Announcer(hub.clone())));
     let noted = practise.clone();
     // A lesson or design task done counts on the map like a passed run.
@@ -348,12 +356,15 @@ pub async fn app(
 
     let mut inbox = reports::Service::new(
         Arc::new(report::pg::Store(db.clone())),
-        news.clone(),
-        now,
+        Arc::new(news.clone()),
+        Arc::new(now),
     );
     if !cfg.postgate_url.is_empty() {
-        let client =
-            report::postgate::Client::new(&cfg.postgate_url, &cfg.postgate_key, &cfg.version)?;
+        let client = report::postgate::Client::new(
+            &cfg.postgate_url,
+            cfg.postgate_key.reveal(),
+            &cfg.version,
+        )?;
         inbox.inbox = Some(Arc::new(client));
     }
     let inbox = Arc::new(inbox);
@@ -384,17 +395,7 @@ pub async fn app(
     let trust_proxy = cfg.trust_proxy;
 
     let channel = idp.map(|line| {
-        let people = people.clone();
-        let settings = notification::idp::Settings {
-            service: notifications.clone(),
-            offer: news.offer(),
-            who: Arc::new(move |sub: String| {
-                let people = people.clone();
-                Box::pin(async move { people.asked_for(&sub).await })
-            }),
-            page: "/account/notifications".into(),
-        };
-        let program = Program::default().notifications(settings);
+        let program = Program::default().notifications(news.at_idp());
         Channel::keep(line.idp(), program, Arc::new(account::line::log))
     });
 
@@ -423,13 +424,9 @@ pub async fn app(
         trust_proxy,
     };
     let rpc = pb::ReportServiceExt::register(Arc::new(handler), rpc);
-    let handler = mail::rpc::Handler { service: mails };
-    let rpc = pb::MailServiceExt::register(Arc::new(handler), rpc);
-    let handler = notification::rpc::Handler {
-        service: notifications,
-        offer: news.offer(),
-    };
-    let rpc = pb::NotificationServiceExt::register(Arc::new(handler), rpc);
+    let (mails, notifications) = news.handlers();
+    let rpc = pb::MailServiceExt::register(Arc::new(mails), rpc);
+    let rpc = pb::NotificationServiceExt::register(Arc::new(notifications), rpc);
     let rpc = ConnectRpcService::new(rpc)
         .with_limits(
             Limits::default()
@@ -448,9 +445,11 @@ pub async fn app(
         router = router.route_service(&format!("/katalab.v1.{name}/{{method}}"), rpc.clone());
     }
     if let Some(files) = web {
-        router = router.fallback(move |method: Method, uri: Uri, headers: HeaderMap| async move {
-            webui::serve(files, &method, &uri, &headers)
-        });
+        router = router.fallback(
+            move |method: Method, uri: Uri, headers: HeaderMap| async move {
+                webui::serve(files, &method, &uri, &headers)
+            },
+        );
     }
     let router = router
         .layer(middleware::from_fn(guard::own_pages_only))

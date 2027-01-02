@@ -35,8 +35,8 @@ fn crates() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-/// Every Rust file below `dir` with its path relative to it, without comments and without
-/// tests.
+/// Every Rust file below `dir` with its path relative to it, without comments, without tests
+/// and without the texts that lines begin with: a harness is code for somewhere else.
 fn sources(dir: &Path) -> Vec<(String, String)> {
     let mut found = Vec::new();
     let mut open = vec![dir.to_path_buf()];
@@ -51,6 +51,10 @@ fn sources(dir: &Path) -> Vec<(String, String)> {
                     .lines()
                     .take_while(|l| l.trim() != "#[cfg(test)]")
                     .filter(|l| !l.trim_start().starts_with("//"))
+                    .map(|l| match l.trim_start().strip_prefix('"') {
+                        Some(text) => text.rsplit_once('"').map_or("", |(_, code)| code),
+                        None => l,
+                    })
                     .collect();
                 let name = path.strip_prefix(dir).unwrap().to_string_lossy();
                 let name = name.replace('\\', "/");

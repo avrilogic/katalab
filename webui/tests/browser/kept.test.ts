@@ -73,7 +73,7 @@ describe.runIf(testidp)('an account that idp keeps', () => {
 			KATALAB_GUESTS: 'true',
 			KATALAB_REGISTRATION: 'true',
 			// Registration needs some way that is there from the start.
-			KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? 'localhost:1025',
+			KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? '127.0.0.1:1025',
 			KATALAB_SMTP_PLAIN: 'true',
 			KATALAB_MAIL_FROM: 'KataLab <katalab@example.test>',
 			KATALAB_SECRET_KEY: 'only-for-tests-only-for-tests-0000',

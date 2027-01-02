@@ -3,7 +3,7 @@
 // tested in idp-kit; the connection itself in connection.test.ts, and what happens when
 // somebody is gone there in gone.test.ts.
 import { Code, ConnectError } from '@connectrpc/connect';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Opening } from '../../src/lib/gen/katalab/v1/account_pb.js';
 import { WorkState } from '../../src/lib/gen/katalab/v1/course_pb.js';
 import { Browser, newAddress, refused, signedIn } from './client.js';
@@ -16,11 +16,7 @@ const wrong = 'e-mail or password is wrong';
 let i: Installation, label: string;
 
 beforeAll(async () => {
-	i = await Installation.start(() => ({
-		KATALAB_GOOGLE_ISSUER: inject('google'),
-		KATALAB_GOOGLE_CLIENT_ID: 'test-client',
-		KATALAB_GOOGLE_CLIENT_SECRET: 'test-secret'
-	}));
+	i = await Installation.start();
 	label = new URL(i.idp.issuer).host;
 });
 afterAll(() => i?.close());
@@ -294,35 +290,27 @@ describe('the work of a guest', () => {
 });
 
 describe('Google beside idp', () => {
-	async function withGoogle(claims: { sub: string; email: string }) {
-		const b = i.browser();
-		const q = new URL(await b.follow('/auth/google/start?next=/account')).searchParams;
-		const who = { ...claims, email_verified: true, hd: 'example.test', name: 'Gina' };
-		const body = { claims: who, nonce: q.get('nonce'), challenge: q.get('code_challenge'), redirect: q.get('redirect_uri') };
-		const { code } = (await (await fetch(inject('google') + '/issue', { method: 'POST', body: JSON.stringify(body) })).json()) as { code: string };
-		return { b, page: await b.follow(`/auth/google/callback?state=${q.get('state')}&code=${code}`) };
-	}
 	const gina = (ada?: Person) => ({ sub: crypto.randomUUID(), email: ada?.email ?? newAddress() });
 
 	it('stays a way into an account that moves, and idp has a say in it', async () => {
 		const who = gina();
-		const { b, page } = await withGoogle(who);
+		const { b, page } = await i.withGoogle(who);
 		expect(page).toBe('/account');
 		const { id } = await me(b);
 		// There is no password to move, so a sign-in of now has to do.
 		const ada = i.person({ email: who.email });
 		expect(await i.back(b, (await b.accounts.beginMove({})).address, ada)).toBe('/account?done=moved');
-		const again = await withGoogle(who);
+		const again = await i.withGoogle(who);
 		expect(again.page).toBe('/account');
 		expect(await me(again.b)).toMatchObject({ id, keptBy: label, hasGoogle: true });
 
 		i.idp.events.turn(ada.sub, 'closed');
 		await soon(() => state(again.b)).toBe('PermissionDenied');
-		expect((await withGoogle(who)).page).toBe('/login?problem=google_idp_says_no');
+		expect((await i.withGoogle(who)).page).toBe('/login?problem=google_idp_says_no');
 	});
 
 	it('does not give away by its address what idp keeps', async () => {
 		const { ada } = await i.opened();
-		expect((await withGoogle(gina(ada))).page).toBe('/login?problem=google_kept');
+		expect((await i.withGoogle(gina(ada))).page).toBe('/login?problem=google_kept');
 	});
 });

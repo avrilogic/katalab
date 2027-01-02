@@ -1,6 +1,6 @@
 //! What an account may be called and how it is found: the rules of `model.rs`.
 
-use std::net::IpAddr;
+use core::net::IpAddr;
 
 use super::*;
 use crate::kernel::{Duration, Kind, Result, Time, refusal};

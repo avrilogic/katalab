@@ -22,7 +22,7 @@ function settings(port: number, more: Settings): NodeJS.ProcessEnv {
 		KATALAB_PUBLIC_URL: `http://127.0.0.1:${port}`,
 		KATALAB_GUESTS: 'true',
 		KATALAB_REGISTRATION: 'true',
-		KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? 'localhost:1025',
+		KATALAB_SMTP_HOST: process.env.KATALAB_TEST_SMTP_HOST ?? '127.0.0.1:1025',
 		KATALAB_SMTP_PLAIN: 'true',
 		KATALAB_MAIL_FROM: 'KataLab <katalab@example.test>',
 		KATALAB_SECRET_KEY: secretKey,

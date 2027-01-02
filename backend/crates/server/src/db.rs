@@ -124,7 +124,6 @@ pub mod testdb {
             )
             .await;
             run("INSERT INTO schema_migrations (version) SELECT generate_series(1, 17)").await;
-            run("INSERT INTO mail_turn DEFAULT VALUES ON CONFLICT DO NOTHING").await;
             for _ in 0..2 {
                 take_over(&pool).await.unwrap();
                 MIGRATIONS.run(&pool).await.unwrap();

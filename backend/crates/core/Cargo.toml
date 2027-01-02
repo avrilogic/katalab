@@ -20,7 +20,8 @@ uuid.workspace = true
 
 [dev-dependencies]
 time = { workspace = true, features = ["macros"] }
-tokio.workspace = true
+# Tests of the line do not wait for a clock.
+tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true

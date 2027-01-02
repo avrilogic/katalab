@@ -4,6 +4,7 @@ import { Code } from '@connectrpc/connect';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ReportKind } from '../../src/lib/gen/katalab/v1/report_pb.js';
 import { comesTo, mailTo, refused, signedIn, tokenIn, type Browser } from './client.js';
+import type { Person } from './idp.js';
 import { eventually, Installation, me, soon, state } from './installation.js';
 import { answer, startPostgate } from './postgate.js';
 import { createAdmin } from './service.js';
@@ -44,7 +45,7 @@ describe('an account', () => {
 	});
 
 	it('waits for an admin if it is the sixth within a day', async () => {
-		const many = [];
+		const many: Person[] = [];
 		for (let n = 0; n < 7; n++) many.push((await i.opened()).ada);
 		const { b: learner, email: stays } = await i.here();
 		for (const { sub } of many) gone(sub);

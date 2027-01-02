@@ -55,7 +55,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
 async fn switches(State(idp): Idp, body: Bytes) -> Response {
     match serde_json::from_slice(&body) {
-        Ok(switches) => idp.set(switches).into_response(),
+        Ok(switches) => {
+            idp.set(switches);
+            StatusCode::OK.into_response()
+        }
         Err(e) => (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
     }
 }
