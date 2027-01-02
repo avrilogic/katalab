@@ -32,7 +32,7 @@ change. What cannot be updated yet is written down in
 
 ## From the Go backend
 
-Until the end of 2026 the backend was written in Go. Tables, calls, cookies, settings and
+Until January 2027 the backend was written in Go. Tables, calls, cookies, settings and
 the connection with idp are the same, so the change is a new image and nothing else:
 
 - **The first start takes over** what the other one had done to the database (`take_over` in

@@ -85,11 +85,10 @@ pub(super) fn quoted(s: &str) -> String {
     out
 }
 
-/// Letters, marks, numbers, punctuation, symbols and the space.
+/// Letters, numbers, punctuation, symbols and the space. Not marks: how a text with them is
+/// escaped depends on the version of Rust.
 fn printable(c: char) -> bool {
-    // Behind a letter a mark counts as printable, in front of a text it does not.
-    let pair = String::from_iter(['a', c]);
-    pair.escape_debug().nth(1) == Some(c)
+    c == '\'' || c.escape_debug().eq([c])
 }
 
 /// A number as short as it can be, large and small ones with an exponent.

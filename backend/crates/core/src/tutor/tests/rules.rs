@@ -378,7 +378,7 @@ fn numbers_and_quotes_look_as_ever() {
     ] {
         assert_eq!(text::short_number(n), want);
     }
-    let odd = "a\"\\\x7f\0\n\u{a0}e\u{301}\u{200d}😀\u{ad}\u{85}\u{e0041}";
-    let want = "\"a\\\"\\\\\\x7f\\x00\\n\\u00a0e\u{301}\\u200d😀\\u00ad\\u0085\\U000e0041\"";
+    let odd = "it's a\"\\\x7f\0\n\u{a0}e\u{301}\u{200d}😀\u{ad}\u{85}\u{e0041}";
+    let want = "\"it's a\\\"\\\\\\x7f\\x00\\n\\u00a0e\\u0301\\u200d😀\\u00ad\\u0085\\U000e0041\"";
     assert_eq!(text::quoted(odd), want);
 }

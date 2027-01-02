@@ -143,11 +143,9 @@ pub(super) fn string(s: &str) -> String {
     out
 }
 
-/// Whether Go prints it as it is. Rust asks the same of a character, but for a mark that
-/// stands alone; so there is a letter before it. And it escapes an apostrophe.
+/// Whether it is written as it is. Go does so with marks, too; escaped they mean the same.
 fn printable(c: char) -> bool {
-    let after_a_letter: String = ['a', c].iter().collect();
-    c == '\'' || after_a_letter.escape_debug().count() == 2
+    c == '\'' || c.escape_debug().eq([c])
 }
 
 fn ints(v: &Json) -> String {

@@ -9,6 +9,7 @@ of being ignored.
 | `KATALAB_ADDR` | `:8820` | address and port to listen on |
 | `KATALAB_COOKIE_SECURE` | `true` | send the session cookie over HTTPS only; `false` for plain HTTP in development |
 | `KATALAB_TRUST_PROXY` | `false` | take the client's address from the last `X-Forwarded-For` entry; only behind a proxy that sets it (edgegate) |
+| `RUST_LOG` | `info` | how much the log says, e.g. `debug`; the runner reads it too |
 | `KATALAB_PUBLIC_URL` | empty | address people use, e.g. `https://katalab.example.org`; needed for mails, Google and the identity provider |
 | `KATALAB_GUESTS` | `false` | people may practise without an account. Then **anybody** can run code on the runner, so it should stand on a machine of its own ([runner.md](runner.md)) |
 | `KATALAB_REGISTRATION` | `false` | people may make accounts by themselves, by mail, with Google or with idp |
