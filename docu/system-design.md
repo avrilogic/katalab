@@ -33,8 +33,8 @@ mixes them the same way every time) or an `estimate` (a value, a factor
 from 1.1 to 10 within which an answer counts, a unit and the worked
 calculation). The checks go to the page with their answers, so it answers at
 once and also without a connection; when all are right it calls
-`CompleteLesson`, and `course/check.go` checks every answer again before the
-lesson counts as done.
+`CompleteLesson`, and the core (`backend/crates/core/src/course/check.rs`) checks
+every answer again before the lesson counts as done.
 
 The models follow the explainers of spec 005: an interesting state when the
 page opens, a handful of `Choice` controls, the state in the address
@@ -45,10 +45,10 @@ well.
 
 `backend/design/tasks/<id>.json`: title, summary, product (Markdown), the
 functional and non-functional requirements, a prompt for each of the fixed
-steps (`course.Steps`), the limits of the diagram, concepts, the rubric
+steps (`backend/crates/core/src/course`), the limits of the diagram, concepts, the rubric
 (points with `must`, and the lesson that explains each) and an example design
-in the form of a work's text. `design_test.go` holds all of it to account,
-also that the example fits its own limits.
+in the form of a work's text. The tests of `backend/crates/content` hold all of
+it to account, also that the example fits its own limits.
 
 The learner's design is the text of the work (`webui/src/lib/design/work.ts`):
 
@@ -58,7 +58,7 @@ The learner's design is the text of the work (`webui/src/lib/design/work.ts`):
 
 So it is saved against a version, kept in `localStorage`, synced to the other
 pages of the account and kept in the browser of a guest like code. The kinds
-of boxes are a fixed palette (`work.ts` and `tutor.Kinds`); a database may
+of boxes are a fixed palette (`work.ts`, and the tutor in the core); a database may
 name its kind. `readDesign` reads only what fits, so nothing odd from the
 store, another device or the tutor reaches the canvas, and the canvas is drawn
 by `Diagram.svelte` alone.
@@ -96,7 +96,7 @@ removes, and takes it over or back as one step.
 **Without the tutor** (a guest, the tutor off, the review not offered, or the
 daily limit reached) "Submit and compare" shows the rubric and the example,
 and `TickDesign` counts the learner's own tick. The server allows the tick
-only when `tutor.Service.CanReview` says no.
+only when `tutor::Service::can_review` says no.
 
 ## Adding
 

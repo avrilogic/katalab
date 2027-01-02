@@ -1,0 +1,19 @@
+# cargo-deny: `node scripts/deps.mjs audit` runs it.
+[graph]
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+
+[advisories]
+# Vulnerabilities always fail. So does an unmaintained crate we use ourselves;
+# one deep in the tree is the problem of whoever depends on it.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[sources]
+unknown-registry = "deny"
+allow-registry = [
+    "https://github.com/rust-lang/crates.io-index",
+    # idp-kit and the building blocks (docu/versions.md)
+    "sparse+https://code.jeanavril.com/api/packages/jean/cargo/",
+]
+unknown-git = "deny"

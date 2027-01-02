@@ -29,11 +29,12 @@ pattern is named, its usual wording and data are not used.
 
 ## Checking
 
-The backend writes a harness from the signature (`backend/internal/run/harness`, an adapter of `run`):
-the learner's function, the inputs as literals of the language, and one line
-per case behind a marker that is new for every run. Expected results never go
-to the runner; `judge.go` compares them in the backend, numbers by value and
-lists in any order where the problem says so. A submission hides what the
+The backend writes a harness from the signature
+(`backend/crates/core/src/run/harness/`): the learner's function, the inputs as
+literals of the language, and one line per case behind a marker that is new for
+every run. Expected results never go to the runner; `judge.rs` beside it
+compares them in the backend, numbers by value and lists in any order where the
+problem says so. A submission hides what the
 program printed, so hidden inputs cannot be printed out.
 
 A problem in one language is an exercise of its own for works and runs
@@ -61,8 +62,8 @@ number), as the output of a run is limited to 64 KiB.
 
 ## Tests
 
-- `backend/problems`: every problem is complete and fits its signature.
-- `backend/internal/run`, with a runner: every harness with every type, and for
+- `backend/crates/content`: every problem is complete and fits its signature.
+- `backend/crates/runner/tests/problems.rs`, with a runner: every harness with every type, and for
   every problem and language that the reference passes and the starter does not
   (FR-004).
 - `webui/tests/api/problems.test.ts`, `webui/tests/browser/problems.test.ts`.

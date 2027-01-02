@@ -20,9 +20,9 @@ Everything is written for KataLab, in `backend/asm`, by hand (not by
 | `exercises/<id>/harness.c` | for a function: the C program that calls it with test values, prints each case and stops at the first wrong one |
 
 An exercise id never changes; saved work hangs on `assembly/<id>`. The tests
-`backend/asm` (complete, known concepts) and `TestAssemblyExercises` in
-`backend/internal/check/rpc` (with a runner: every solution passes, every
-starter fails) guard new exercises.
+of `backend/crates/content` (complete, known concepts) and those in
+`backend/crates/runner/tests/exercises.rs` (with a runner: every solution passes,
+every starter fails) guard new exercises.
 
 The course is listed once a runner names `asm` among its languages, so an
 old runner never gets assembly to check. It is in no language of the
@@ -47,7 +47,7 @@ above `rsp`. After 5,000 steps or 2 MiB it stops tracing and lets the
 program run on; a crash ends the trace with its signal. The runner fetches
 the file with a command of its own, whatever the verdict.
 
-The backend checks the form (`run.ParseTrace`: header, lines within the
+The backend checks the form (`run::parse_trace`: header, lines within the
 source, known registers, hex values, counts, the end) and hands it on in
 `RunResult.trace`; a trace that is not one is dropped. Nothing of it is
 stored. The page rebuilds every state once (`webui/src/lib/asm/stepper.ts`),

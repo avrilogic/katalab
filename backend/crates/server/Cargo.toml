@@ -1,0 +1,57 @@
+[package]
+name = "katalab-server"
+description = "The app: adapters around the core, the Connect API, the web app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "katalab"
+path = "src/main.rs"
+
+[dependencies]
+katalab-api.workspace = true
+katalab-content.workspace = true
+katalab-core.workspace = true
+
+argon2.workspace = true
+aws-lc-rs.workspace = true
+axum.workspace = true
+base64.workspace = true
+blockify-base.workspace = true
+blockify-connect.workspace = true
+blockify-mail.workspace = true
+blockify-notify.workspace = true
+blockify-notify-connect.workspace = true
+blockify-notify-idp.workspace = true
+buffa.workspace = true
+buffa-types.workspace = true
+connectrpc.workspace = true
+futures-util.workspace = true
+http.workspace = true
+idp-kit.workspace = true
+reqwest.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+blockify-notify = { workspace = true, features = ["testing"] }
+blockify-notify-connect = { workspace = true, features = ["testing"] }
+idp-kit = { workspace = true, features = ["testing"] }
+time = { workspace = true, features = ["macros"] }
+tokio = { workspace = true, features = ["io-std"] }
+tower.workspace = true
+
+[lints]
+workspace = true

@@ -2,8 +2,8 @@ import { googleProblem } from './google.js';
 
 /**
  * What the server says in ?problem= when the operator's identity provider
- * opened nothing (backend/internal/account/rpc/idp.go, and the problems of a way in
- * backend/internal/account/way.go). As with Google it is a code, never a text.
+ * opened nothing (backend/crates/server/src/account/rpc/idp.rs, and `Problem` in
+ * backend/crates/core/src/account/model.rs). As with Google it is a code, never a text.
  */
 const words: Record<string, (name: string) => string> = {
 	idp_off: () => 'No other provider to sign in with is set up.',

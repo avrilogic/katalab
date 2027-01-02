@@ -12,9 +12,3 @@ plugins:
     opt:
       - target=ts
       - import_extension=js
-  - local: ["go", "-C", "backend", "tool", "protoc-gen-go"]
-    out: backend/gen
-    opt: paths=source_relative
-  - local: ["go", "-C", "backend", "tool", "protoc-gen-connect-go"]
-    out: backend/gen
-    opt: paths=source_relative

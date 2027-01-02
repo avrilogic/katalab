@@ -1,8 +1,8 @@
 /**
  * What the server says in ?problem= after a sign-in with Google that did not
- * work (backend/internal/account/rpc/google.go). It sends a code; a text in
- * the address is never shown, or every link could put its own words on the
- * sign-in page.
+ * work (backend/crates/server/src/account/rpc/google.rs). It sends a code; a
+ * text in the address is never shown, or every link could put its own words on
+ * the sign-in page.
  */
 const words: Record<string, string> = {
 	google_off: 'Signing in with Google is not set up.',

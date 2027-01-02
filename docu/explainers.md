@@ -4,7 +4,7 @@ Pages that answer one question each by letting people try it (spec 005):
 `/explained`. They need no server and no account.
 
 The tutor points at the explainers as well: a new one needs an entry in
-`backend/internal/tutor/pages.json` ([tutor.md](tutor.md)).
+`backend/crates/core/src/tutor/pages.json` ([tutor.md](tutor.md)).
 
 ## Where the outputs come from
 

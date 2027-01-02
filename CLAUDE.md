@@ -15,7 +15,7 @@ technology). How the parts fit: `docu/architecture.md`.
   `/speckit-tasks`, `/speckit-implement`.
 - No secrets in the repo.
 - Submitted code runs in the runner's sandboxes only (`docu/runner.md`). A
-  change there needs the hostile programs of `backend/internal/check/rpc`,
+  change there needs the hostile programs of `backend/crates/runner/tests`,
   run with `KATALAB_TEST_REQUIRE_RUNNER=1`.
 - Every input field gets the no-fill attributes (`webui/src/lib/no-fill.ts`).
 - SvelteKit 3 or newer, never 2. Look up the newest major version before
@@ -23,9 +23,9 @@ technology). How the parts fit: `docu/architecture.md`.
 - If the architecture test fails, move the code. Do not widen the test.
 - A rule belongs into the aggregate, not into a handler and not into SQL. A
   port method is named after what the module needs, not one per screen.
-- Generated code (`webui/src/lib/gen`,
-  `backend/gen`, `query.sql.go` and `sqlc_*.go` in the `pg` packages) is
-  never edited; `npm run gen` writes it.
+- Generated code (`webui/src/lib/gen`, `backend/crates/api/katalab.binpb`,
+  `backend/crates/server/src/mail/colours.json`) is never edited; `npm run gen`
+  writes it.
 - `backend/exercises/<course>/` is written by `scripts/exercises.py`, never by
   hand. An exercise's id never changes: saved work hangs on it.
 - `{@html}` only for texts out of `backend/exercises`, `backend/problems`,
@@ -37,8 +37,9 @@ technology). How the parts fit: `docu/architecture.md`.
 - `webui/src/lib/explain/recorded.json` is written by `scripts/explainers.mjs`
   (`docu/explainers.md`), never by hand.
 - A new call is for members only. Opening it to guests or everybody is a line in
-  `backend/internal/account/rpc/rpc.go` and a decision.
-- SQL is written in `pg/query.sql`, never as a string in Go.
+  `backend/crates/server/src/account/rpc/session.rs` and a decision.
+- SQL is written in the `pg` adapter of a module, with bind parameters, and
+  nowhere else.
 - After `npx shadcn-svelte add`, compare `git diff webui/package.json`: the
   tool writes older versions.
 - Vulnerabilities and updates: skill `deps-update`, `docu/updates.md`.
@@ -48,14 +49,15 @@ technology). How the parts fit: `docu/architecture.md`.
 ```sh
 cd webui && npm run gen                       # changes nothing that is checked in
 npm run check && npm test && npm run build
-cd ../backend && gofmt -l . && go vet ./... && KATALAB_TEST_REQUIRE_DB=1 KATALAB_TEST_REQUIRE_RUNNER=1 go test ./...
-go build -o bin/katalab ./cmd/katalab
-cd ../webui && KATALAB_TEST_REQUIRE_RUNNER=1 KATALAB_BIN=../backend/bin/katalab npm run test:api   # Windows: bin/katalab.exe
-# after node scripts/webui.mjs and go build, with the same variables:
+cd ../backend && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
+KATALAB_TEST_REQUIRE_DB=1 KATALAB_TEST_REQUIRE_RUNNER=1 cargo test --workspace && cargo build
+cd ../webui && KATALAB_TEST_REQUIRE_RUNNER=1 KATALAB_BIN=../backend/target/debug/katalab npm run test:api   # Windows: katalab.exe
+# after node scripts/webui.mjs and cargo build, with the same variables:
 npm run test:browser
 node scripts/deps.mjs audit                   # from the root
 ```
 
+On Windows it is `cargo +stable-x86_64-pc-windows-msvc` (`docu/development.md`).
 They need `docker compose up -d --build db mail runner` (PostgreSQL on
 localhost:5436, mails on localhost:8025, the runner on localhost:8821). Repo
 `jean/katalab` (private); a push to `master` rolls the app out

@@ -79,21 +79,21 @@ The screenshots are taken by a browser test against a local instance:
 
 ```mermaid
 flowchart LR
-    B[Browser<br/>SvelteKit SPA] -- Connect RPC --> K[katalab<br/>Go, one binary]
+    B[Browser<br/>SvelteKit SPA] -- Connect RPC --> K[katalab<br/>Rust, one binary]
     K --> DB[(PostgreSQL)]
     K -- Check --> R[katalab-runner]
     R --> S[sandboxes<br/>under gVisor]
     K -- questions --> M[language models]
 ```
 
-One Go binary serves the API and the web app; a second service, the runner,
+One Rust binary serves the API and the web app; a second service, the runner,
 compiles and runs learners' code and nothing else. Details:
 [architecture](docu/architecture.md).
 
 | Part | What |
 |---|---|
 | `proto/` | the contract: Connect services, source of all generated code |
-| `backend/` | Go service with the web app built in |
+| `backend/` | Rust service with the web app built in, and the runner |
 | `docker/` | images of the runner and of its sandbox host |
 | `webui/` | SvelteKit 3 app |
 | `docu/` | the [documentation](docu/README.md): [architecture](docu/architecture.md), [development](docu/development.md), [design](docu/design.md), [explainers](docu/explainers.md), [configuration](docu/configuration.md), [runner](docu/runner.md), [tutor](docu/tutor.md), [deployment](docu/deployment.md), [updates](docu/updates.md), [versions](docu/versions.md) |

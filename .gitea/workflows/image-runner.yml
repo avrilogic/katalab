@@ -16,12 +16,10 @@ on:
     branches: [master]
     paths:
       - 'docker/**'
-      - 'backend/go.mod'
-      - 'backend/cmd/katalab-runner/**'
-      - 'backend/internal/check/**'
-      - 'backend/internal/kernel/**'
-      - 'backend/internal/platform/config/**'
-      - 'backend/internal/platform/rpcx/**'
+      - 'backend/Cargo.lock'
+      - 'backend/crates/runner/**'
+      - 'backend/crates/core/src/check/**'
+      - 'backend/crates/core/src/kernel.rs'
       - 'proto/katalab/runner/**'
       - '.gitea/workflows/image-runner.yml'
   workflow_dispatch:

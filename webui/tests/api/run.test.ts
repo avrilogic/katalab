@@ -10,7 +10,7 @@ const forever = '#include <unistd.h>\nint main(void) { for (;;) { sleep(1); } }'
 const someone = async () => (await newPerson()).browser;
 const last = <T>(list: T[]) => list[list.length - 1]!;
 
-// What the sandbox holds back is tested at the runner: backend/internal/check/rpc.
+// What the sandbox holds back is tested at the runner: backend/crates/runner/tests.
 describe.runIf(inject('hasRunner'))('a run', () => {
 	it('tells a solution from everything else', async () => {
 		const me = await someone();

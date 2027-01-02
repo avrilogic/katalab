@@ -1,0 +1,3 @@
+# Where idp-kit comes from; Cargo.lock holds its checksum (docu/versions.md).
+[registries.gitea]
+index = "sparse+https://code.jeanavril.com/api/packages/jean/cargo/"

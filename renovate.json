@@ -11,10 +11,6 @@
 	],
 	"minimumReleaseAge": "3 days",
 	"internalChecksFilter": "strict",
-	"postUpdateOptions": [
-		"gomodTidy",
-		"gomodUpdateImportPaths"
-	],
 	"osvVulnerabilityAlerts": true,
 	"vulnerabilityAlerts": {
 		"labels": [
@@ -57,39 +53,15 @@
 	"customManagers": [
 		{
 			"customType": "regex",
-			"description": "Go: the version in the workflows",
+			"description": "Rust: the version in the workflows",
 			"managerFilePatterns": [
 				"/^\\.gitea/workflows/.+\\.yml$/"
 			],
 			"matchStrings": [
-				"GO_VERSION: '(?<currentValue>[^']+)'"
+				"RUST_VERSION: '(?<currentValue>[^']+)'"
 			],
-			"depNameTemplate": "go",
-			"datasourceTemplate": "golang-version"
-		},
-		{
-			"customType": "regex",
-			"description": "Go: govulncheck",
-			"managerFilePatterns": [
-				"/^scripts/deps\\.mjs$/"
-			],
-			"matchStrings": [
-				"golang\\.org/x/vuln/cmd/govulncheck@(?<currentValue>v[\\d.]+)"
-			],
-			"depNameTemplate": "golang.org/x/vuln",
-			"datasourceTemplate": "go"
-		},
-		{
-			"customType": "regex",
-			"description": "Go: sqlc",
-			"managerFilePatterns": [
-				"/^scripts/gen\\.mjs$/"
-			],
-			"matchStrings": [
-				"github\\.com/sqlc-dev/sqlc/cmd/sqlc@(?<currentValue>v[\\d.]+)"
-			],
-			"depNameTemplate": "github.com/sqlc-dev/sqlc",
-			"datasourceTemplate": "go"
+			"depNameTemplate": "rust",
+			"datasourceTemplate": "rust-version"
 		}
 	]
 }

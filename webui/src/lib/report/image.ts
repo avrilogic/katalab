@@ -2,7 +2,7 @@
 // it small enough for one call and leaves everything behind that is no picture,
 // like the place where a photo was taken.
 
-/** The limit of the service (report.MaxScreenshot). */
+/** The limit of the service (`MAX_SCREENSHOT` in backend/crates/core/src/report). */
 export const maxBytes = 600 * 1024;
 const maxSide = 1920;
 

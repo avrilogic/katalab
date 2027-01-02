@@ -58,7 +58,7 @@ Deleting an account leaves its reports in postgate.
 
 ## Limits
 
-Constants in `backend/internal/report`: 10 reports an hour for a member, 3 for
+Constants in `backend/crates/core/src/report`: 10 reports an hour for a member, 3 for
 a guest by network address, 30 for all guests together. postgate has a limit
 per day of its own.
 

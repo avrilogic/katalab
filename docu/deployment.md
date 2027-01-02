@@ -119,7 +119,8 @@ ssh -N -L 18821:10.77.0.2:8821 jean@public.mgmt &
 cd backend
 export KATALAB_TEST_RUNNER_URL=http://localhost:18821 KATALAB_TEST_REQUIRE_RUNNER=1
 export KATALAB_TEST_RUNNER_TOKEN=$(cat /c/Users/Jean/.config/claude-secrets/katalab-runner-token)
-go test -count=1 ./internal/check/rpc/
+cargo test -p katalab-runner --test hostile --test protocol     # quick
+cargo test -p katalab-runner --test exercises --test problems   # every one of them, takes long
 ```
 
 Run them after every new image. They take places, so learners wait meanwhile.

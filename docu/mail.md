@@ -36,12 +36,10 @@ say the same, and a mail program shows the one it can.
 | `Button`, `Link` | leads to a page (`/account`); with `Link` the address can be read and copied as well |
 | `Warn` | what to do if something is wrong |
 
-What stands where is in `backend/internal/platform/paper/paper.go`, how it looks in
-`paper.html` beside it.
+What stands where, and how it looks, is a building block of ours, the crate `blockify-mail`
+([versions](versions.md#looks-odd)). Of this project are the colours
+(`backend/crates/server/src/mail/colours.json`) and the name.
 
-- **Another look:** change `paper.html`. It holds one part after the other, with places
-  like `{{title}}` for what is filled in and `{{light.card}}` for a colour. A test finds a
-  place that nobody fills.
 - **The colours are those of the web app**, light and dark. Mail programs know
   neither variables nor `oklch()`, so `npm run gen` works out plain ones
   (`scripts/mail-colours.mjs`) and writes them to `colours.json`. After a change of
@@ -52,7 +50,7 @@ What stands where is in `backend/internal/platform/paper/paper.go`, how it looks
 - **For mail programs, not for browsers:** tables, every colour at its element, a width of
   560 pixels that shrinks. Outlook shows square corners, and a program that throws
   `<style>` away shows the light colours; nothing else is missing then.
-- **The name in the mails** is the one of the `House` in the wiring.
+- **The name in the mails** is the one of the `House` in `backend/crates/server/src/mail/mod.rs`.
 
 ## One event, one mail
 
@@ -75,7 +73,7 @@ flowchart LR
 - **An event has a name**, if several processes can notice it: `certificate
   shop.example.org 2026-12-28`. A name can be there only once. After sending, the letter
   is deleted and the name stays for 30 days.
-- **It goes with the account.** A mail knows whose it is (`mail.Mail.Account`): if the
+- **It goes with the account.** A mail knows whose it is (`Mail::account`): if the
   account is deleted, however that happens, it is not sent any more, and the name of its
   event goes, too.
 - **If the mail server is away**, the same mail is tried again after 1, 2, 4 … 60 minutes
@@ -87,7 +85,8 @@ is cut, after the mail server took a mail and before that is written down, nobod
 that it arrived. It is then sent again: twice is better than not at all. Both have the
 same `Message-ID`, and some mailboxes show only one of them.
 
-`backend/internal/mail/pg/store_test.go` holds this with two senders at one database.
+The tests of `backend/crates/server/src/mail/pg.rs` hold this with two senders at one
+database.
 
 **News wait as they are**, so whoever reads the database or a backup reads them, until
 they are sent. Nothing with a code or a link that opens something may go there.
@@ -101,8 +100,8 @@ undoes it. It is no notification: nobody can switch it off, and it stands in no 
 - It goes out **at once and is written down nowhere**, so no code is in the database or a
   backup. The database knows the hash only.
 - If the mail server does not take it, the person hears so on the page and tries again.
-- The account module says what it is about (`account.Letter`), the words are in
-  `internal/server/letters.go`, and `mail.Service.SendNow` sends it.
+- The account module says what it is about (`account::Letter`), the words are in
+  `backend/crates/server/src/letters.rs`, and `mail::Service::send_now` sends it.
 
 ## Sending from a module
 

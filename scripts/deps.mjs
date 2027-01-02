@@ -23,11 +23,11 @@ function run(dir, command) {
 const checks = [
 	{ name: 'npm audit (webui)', dir: 'webui', command: 'npm audit', found: (r) => /severity/i.test(r.all) },
 	{
-		name: 'govulncheck (Go modules and the standard library)',
+		name: 'cargo-deny (crates)',
 		dir: 'backend',
-		command: 'go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...',
-		found: (r) => /^Vulnerability #1/m.test(r.all)
-	},
+		command: 'cargo deny --all-features check advisories sources',
+		found: (r) => /^(advisories|sources|.*, sources) FAILED/m.test(r.all)
+	}
 ];
 
 async function audit() {
@@ -89,42 +89,22 @@ function npm() {
 	return Object.entries(found).map(([name, v]) => ({ name, now: v.current ?? v.wanted, latest: v.latest }));
 }
 
-/** Tools that the scripts run by version, as lines like those of `go list`. */
-function tools() {
-	return ['scripts/gen.mjs', 'scripts/deps.mjs']
-		.flatMap((file) => [...readFileSync(new URL(file, root), 'utf8').matchAll(/go run (\S+?)\/cmd\/\w+@(v[\d.]+)/g)])
-		.map(([, path, now]) => `${path} ${now} ${run('backend', `go list -m -f "{{.Version}}" ${path}@latest`).out.trim()}`);
-}
-
-function go() {
-	const list = run(
-		'backend',
-		`go list -m -u -f "{{if and (not .Indirect) (not .Main)}}{{.Path}} {{.Version}} {{with .Update}}{{.Version}}{{end}}{{end}}" all`
-	);
-	if (list.code) throw new Error(list.all);
-	return list.out
-		.split('\n')
-		.filter(Boolean)
-		.concat(tools())
-		.map((line) => {
-			const [path, now, update] = line.split(' ');
-			// A new major version of a Go module has a path of its own (…/v2), so
-			// `go list -u` never mentions it. Ask for the next ones by name.
-			const [, base, major] = path.match(/^(.*?)(?:\/v(\d+))?$/);
-			let latest = update || now;
-			for (let n = Number(major ?? 1) + 1; ; n++) {
-				const next = run('backend', `go list -m -f "{{.Version}}" ${base}/v${n}@latest`);
-				if (next.code) break;
-				latest = next.out.trim();
-			}
-			return { name: path, now, latest };
-		});
+function rust() {
+	const manifest = readFileSync(new URL('backend/Cargo.toml', root), 'utf8');
+	const direct = new Set([...manifest.matchAll(/^([\w-]+) = (?:"\d|\{ version)/gm)].map((m) => m[1]));
+	const { all } = run('backend', 'cargo update --dry-run --verbose');
+	const found = [];
+	for (const line of all.split('\n')) {
+		const m = line.match(/^\s+(Updating|Unchanged) (\S+) v(\S+)(?: -> v(\S+))?(?: \((?:latest|available): v(\S+)\))?/);
+		if (m && direct.has(m[2])) found.push({ name: m[2], now: m[3], latest: m[5] ?? m[4] ?? m[3] });
+	}
+	return found;
 }
 
 function outdated() {
 	const groups = {
 		npm,
-		go,
+		rust
 	};
 	for (const [group, list] of Object.entries(groups)) {
 		const old = list().filter((d) => d.now !== d.latest);

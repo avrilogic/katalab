@@ -11,7 +11,7 @@ flowchart LR
 
 | | Finds | Where |
 |---|---|---|
-| `node scripts/deps.mjs audit` | known vulnerabilities, indirect packages too, and the standard library | `audit.yml` every night and on every change of a lock file; by hand |
+| `node scripts/deps.mjs audit` | known vulnerabilities, indirect packages too, and crates of our own choice that are unmaintained | `audit.yml` every night and on every change of a lock file; by hand |
 | `node scripts/deps.mjs outdated` | direct dependencies that are not the newest, also new major versions | by hand |
 | Renovate | new versions, as pull requests | `renovate.json`; meant to run in a repo of its own, `jean/renovate`. Not set up yet (2026-12-12); until then `outdated` by hand |
 
@@ -29,3 +29,17 @@ Tell Claude Code: "fix the vulnerabilities". The skill
 `.claude/skills/deps-update` knows the way from the finding to a tested
 change. What cannot be updated yet is written down in
 [versions.md](versions.md).
+
+## From the Go backend
+
+Until the end of 2026 the backend was written in Go. Tables, calls, cookies, settings and
+the connection with idp are the same, so the change is a new image and nothing else:
+
+- **The first start takes over** what the other one had done to the database (`take_over` in
+  `backend/crates/server/src/db.rs`) and then applies what is new. From then on sqlx keeps
+  its own list, `_sqlx_migrations`. The old one, `schema_migrations`, stays.
+- **The way back is the last Go image.** It finds its list and its tables; what came since,
+  it does not look at.
+- **The runner** changes by [a command of its own](deployment.md#the-runners-machine), before
+  or after: the contract between the two is the same.
+- `take_over` and the old table can go once nobody wants to go back.

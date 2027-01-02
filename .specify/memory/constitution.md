@@ -21,7 +21,8 @@ protobuf are adapters around it. `docu/architecture.md` shows the parts.
 1. **A change of state is decided by a method of the aggregate.** SQL stores
    the result and nothing more: no `UPDATE … WHERE state = …` that
    replaces a rule, no rule in a handler.
-2. **The core uses the standard library and the kernel only.** The
+2. **The core is a crate that depends on nothing that does input or
+   output**, and a module of it uses the kernel and no other module. The
    architecture test checks it. If it fails, the code is in the wrong place.
    Widening its lists is an amendment of this document, never a fix on the
    way.
@@ -51,10 +52,11 @@ faster, the call fails with `aborted` and changes nothing.
 ### III. The contract lives in `proto/`
 
 The Connect services under `proto/katalab/v1/` are the only interface of the
-backend. Code for the backend and the web app is generated (`npm run gen`),
-checked in and never edited by hand. A change starts in the proto and stays
-backward compatible within `v1`. Plain HTTP exists for the probes, the web
-app and the redirects of a sign-in with another provider.
+backend. Code for the web app and the descriptor from which the backend's
+build makes its own are generated (`npm run gen`), checked in and never edited
+by hand. A change starts in the proto and stays backward compatible within
+`v1`. Plain HTTP exists for the probes, the web app and the redirects of a
+sign-in with another provider.
 
 ### IV. Nothing is trusted
 
@@ -105,11 +107,9 @@ work (`docu/updates.md`).
 
 ## Technical Guardrails
 
-- Go 1.27, `connectrpc.com/connect/v2`, PostgreSQL 19 through
-  `github.com/jackc/pgx/v5`, plain SQL files as migrations. Queries are
-  written as SQL in each module's `pg/query.sql`; sqlc checks them against the
-  migrations and writes the Go code. No SQL in Go strings. Module in
-  `backend/`.
+- Rust (edition 2024), axum, `connectrpc` with `buffa`, PostgreSQL 19 through
+  `sqlx`, plain SQL files as migrations. SQL is written in the `pg` adapter of
+  each module, with bind parameters, and nowhere else. Workspace in `backend/`.
 - SvelteKit 3 as a static SPA (`adapter-static`, `ssr = false`), Svelte 5
   runes, Tailwind CSS 4, shadcn-svelte, Connect-Web. App in `webui/`.
 - Times are stored as `timestamptz` and shown in the browser's zone.
@@ -134,4 +134,4 @@ says why under *Complexity Tracking*. Amendments change the version (MAJOR: a
 principle removed or redefined; MINOR: one added; PATCH: wording) and the
 date below.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-14
+**Version**: 1.3.1 | **Ratified**: 2026-12-13 | **Last Amended**: 2027-01-01

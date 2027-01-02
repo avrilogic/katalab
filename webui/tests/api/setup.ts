@@ -1,6 +1,6 @@
 // Starts a backend for the contract tests: the same tests for every backend.
 //
-//   KATALAB_BIN                 command that runs the backend, e.g. ../backend/bin/katalab
+//   KATALAB_BIN                 command that runs the backend, e.g. ../backend/target/debug/katalab
 //   KATALAB_TEST_DATABASE_URL   default: katalab_test of compose.yml
 //   KATALAB_TEST_SMTP_HOST      default: the mail server of compose.yml, and
 //   KATALAB_TEST_MAILBOX_URL    its page, where the tests read the mails

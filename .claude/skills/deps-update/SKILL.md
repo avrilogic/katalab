@@ -21,7 +21,6 @@ over.
 
 For each vulnerability find out: does our code reach it, which version fixes
 it, and is that within the major version we use.
-`govulncheck` lists only what our Go code reaches.
 For npm look whether the package is in the built app or only a build tool.
 
 ## 2. Change
@@ -29,12 +28,13 @@ For npm look whether the package is in the built app or only a build tool.
 - **Indirect package:** update the direct one that brings it. Only if that has
   no fixed release yet, pin it and note it in `docu/versions.md` with the
   reason and when it can go. npm: `overrides`.
-  Go: `go get pkg@version`.
-- **Go standard library:** raise the version in `go.mod`, the workflows and
-  the `golang:` image of the `Dockerfile`, all three.
-- **A new major version:** read its migration guide first.
-  Go modules change their import path (`…/v2`), which `go get -u` never does by
-  itself.
+  Rust: `cargo update -p pkg --precise version`.
+- **Rust itself:** raise the version in the workflows and the `rust:` image of
+  both Dockerfiles (`Dockerfile`, `docker/runner/Dockerfile`).
+- **An unmaintained crate** is reported like a vulnerability. Replace it while
+  it is still easy.
+- **A new major version:** read its migration guide first. `connectrpc` and
+  `buffa` go together (`docu/versions.md`).
 - **shadcn-svelte components:** `npx shadcn-svelte add` writes the versions it
   knows into `package.json`. Compare `git diff webui/package.json` afterwards;
   it has put `tailwind-variants` back to 3 before.

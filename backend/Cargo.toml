@@ -1,0 +1,84 @@
+[workspace]
+resolver = "3"
+members = ["crates/api", "crates/content", "crates/core", "crates/runner", "crates/server"]
+# `cargo run` means the server; tests and clippy take --workspace.
+default-members = ["crates/server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[workspace.dependencies]
+katalab-api = { path = "crates/api" }
+katalab-content = { path = "crates/content" }
+katalab-core = { path = "crates/core" }
+
+# The contract: Connect on axum; buffa is its protobuf runtime.
+# The client is for the app, which calls the runners.
+connectrpc = { version = "0.10", features = ["axum", "client-tls", "server"] }
+connectrpc-build = "0.10"
+buffa = { version = "0.9", features = ["json"] }
+buffa-types = { version = "0.9", features = ["json"] }
+
+# What people are told, and the mails (docu/notifications.md, docu/mail.md).
+blockify-base = { version = "0.1", registry = "gitea" }
+blockify-connect = { version = "0.1", registry = "gitea" }
+blockify-mail = { version = "0.2", registry = "gitea", features = ["notify"] }
+blockify-notify = { version = "0.2", registry = "gitea" }
+blockify-notify-connect = { version = "0.2", registry = "gitea" }
+blockify-notify-idp = { version = "0.2", registry = "gitea" }
+# Speaking with idp.
+idp-kit = { version = "1.6", registry = "gitea", features = ["channel"] }
+
+async-trait = "0.1"
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "query", "tokio"] }
+base64 = "0.23"
+futures-util = "0.3"
+http = "1"
+# The runner speaks with Docker over its socket.
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tar = { version = "0.4", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower = { version = "0.5", features = ["util"] }
+# Not chrono: unmaintained (RUSTSEC-2026-0543).
+time = { version = "0.3", features = ["formatting", "parsing"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+uuid = { version = "1", features = ["serde", "v4", "v7"] }
+
+# Passwords, tokens and what is sealed.
+argon2 = "0.6"
+aws-lc-rs = "1"
+
+include_dir = "0.7"
+rust-embed = { version = "8", features = ["include-exclude", "mime-guess"] }
+# TLS is rustls on aws-lc-rs everywhere: no OpenSSL in the image. Not ring:
+# rustls deprecated it in 0.23.48 (no post-quantum key exchange). A C compiler
+# is enough to build it, cmake and nasm are not needed any more.
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "stream"] }
+sqlx = { version = "0.9", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio", "time", "tls-rustls-aws-lc-rs-native-roots", "uuid"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+# A password hash takes half a second without optimisation.
+[profile.dev.package]
+argon2 = { opt-level = 3 }
+blake2 = { opt-level = 3 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

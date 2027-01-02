@@ -12,8 +12,13 @@ import { SiteService } from '../../src/lib/gen/katalab/v1/site_pb.js';
 import { RunService } from '../../src/lib/gen/katalab/v1/run_pb.js';
 import { TutorAdminService, TutorProviderKind, TutorService } from '../../src/lib/gen/katalab/v1/tutor_pb.js';
 
+/** Which service it opens: that of all tests, or one of its own (service.ts). */
+class Tab {
+	constructor(readonly url = inject('url')) {}
+}
+
 /** A browser of its own: the services sharing one cookie jar. */
-export class Browser {
+export class Browser extends Tab {
 	private jar = new Map<string, string>();
 	/** Where it comes from; limits count per address. */
 	address = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
@@ -40,7 +45,7 @@ export class Browser {
 
 	/** Opens a page that answers with a redirect, and returns where to. */
 	async follow(path: string): Promise<string> {
-		const res = await fetch(inject('url') + path, {
+		const res = await fetch(this.url + path, {
 			redirect: 'manual',
 			headers: { Cookie: this.cookie, 'X-Forwarded-For': this.address }
 		});
@@ -50,7 +55,7 @@ export class Browser {
 	}
 
 	private transport = createConnectTransport({
-		baseUrl: inject('url'),
+		baseUrl: this.url,
 		fetch: async (input, init) => {
 			const headers = new Headers(init?.headers);
 			headers.set('X-Forwarded-For', this.address);
@@ -96,8 +101,8 @@ export const codeIn = (mail: string) => mail.match(/^ *([A-Z2-7]{5}-[A-Z2-7]{5})
 /** The token of the link in a mail. */
 export const tokenIn = (mail: string) => mail.match(/#(\S+)/)?.[1] ?? '';
 
-export async function signedIn(who = inject('admin')): Promise<Browser> {
-	const b = new Browser();
+export async function signedIn(who = inject('admin'), url?: string): Promise<Browser> {
+	const b = new Browser(url);
 	await b.accounts.signIn(who);
 	return b;
 }

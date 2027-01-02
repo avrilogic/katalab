@@ -42,14 +42,13 @@ flowchart LR
     N --> B[bell and page]
 ```
 
-| In `backend/internal/` | Does |
+| In `backend/crates/server/src/` | Does |
 |---|---|
-| `notification/ways.go` | the kinds, how each may come, and what somebody chose |
-| `notification/offer.go`, `notification/idp` | what the choice looks like, here and [at idp](#chosen-at-idp) |
-| `notification/notification.go` | the list, and what the mail of the day has to tell. It knows no mail and no address |
-| `server/news.go` | takes what a module says, finds the words, asks for the way and does it; sends in the background |
-| `mail/outbox.go` | whose turn it is, tries, what is too old |
-| `platform/paper` | how a mail looks |
+| `notification/ways.rs` | the kinds, how each may come, and what somebody chose |
+| `notification/offer.rs`, `notification/idp.rs` | what the choice looks like, here and [at idp](#chosen-at-idp) |
+| `notification/mod.rs` | the list, and what the mail of the day has to tell. It knows no mail and no address |
+| `news.rs` | takes what a module says, finds the words, asks for the way and does it; sends in the background |
+| `mail/outbox.rs` | whose turn it is, tries, what is too old. How a mail looks is [a building block](mail.md#how-a-mail-looks) |
 
 - **What happened stays so, told or not.** News never fail the call that they are about; a
   problem stands in the log. An answer to a report is different: if it cannot be written
@@ -80,16 +79,17 @@ Say a module `backup` wants to tell the admins that one is late.
 
 1. **The module says what happened**, through a port of its own, in its own words. It knows
    nothing of kinds, mails or addresses:
-   ```go
-   // internal/backup/ports.go
-   type News interface {
-   	Late(ctx context.Context, since time.Time) error
+   ```rust
+   // core/src/backup/ports.rs
+   #[async_trait]
+   pub trait News: Send + Sync {
+       async fn late(&self, since: Time) -> Result<()>;
    }
    ```
-2. **The kind** in `notification/ways`: its name, when its mail may come, what goes without
+2. **The kind** in `notification/ways.rs`: its name, when its mail may come, what goes without
    a choice. Leave out *never* if somebody has to hear of it, and allow only *at once* for
    what guards an account.
-3. **The words** in `news`: a title that says it all, one sentence, the page that it is
+3. **The words** in `news.rs`: a title that says it all, one sentence, the page that it is
    about, and what the button to it says. If several processes notice it, give it an
    **event**, a name that is the same for all of them and new the next time (`backup late
    2026-12-28`).
@@ -104,15 +104,14 @@ page, and a sender beside the outbox. It is not built.
 To send no mails, leave out `KATALAB_SMTP_HOST`. To have none of it, delete this together
 with the mail:
 
-- `backend/internal/notification/`, `internal/mail/`, `internal/platform/paper/`,
-  `internal/server/news.go` and `letters.go` with their test, and both entries in
-  `backend/sqlc.yaml`.
-- In `internal/server/server.go`: `mails`, `Service` with `Work` (`New` returns the
-  handler then), the two services, `channel.Keep` and everything called `news`; in `cmd/katalab/main.go`
-  the lines around `Work`.
-- In the modules: `account/news.go` and the calls of `s.tell`, `News` in `report` and
-  `tutor`. Without letters nobody can register by mail either.
-- The fields `SMTP*` and `MailFrom` in `internal/platform/config/config.go`.
+- In `backend/crates/server/src/`: `notification/`, `mail/`, `news.rs`, `letters.rs`, and
+  their `mod` lines.
+- In `lib.rs` there: the two services, the background work (`work`), the channel to idp and
+  everything called `mails` or `news`; in `main.rs` the lines around `work`.
+- In `backend/crates/core/src/`: `account/news.rs` and the calls of `tell` and `announce`,
+  `News` in `report` and `tutor`. Without letters nobody can register by mail either.
+- The fields for `KATALAB_SMTP_*` and `KATALAB_MAIL_FROM` in `server/src/config.rs`;
+  `blockify-mail` and `lettre` in both `Cargo.toml`.
 - `mail.proto` and `notification.proto`, the colours at the end of `scripts/gen.mjs` with
   `scripts/mail-colours.mjs`, then `npm run gen`.
 - In `webui/`: `src/lib/notifications/`, `src/lib/mail/`, `src/routes/notifications/`,

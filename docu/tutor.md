@@ -33,16 +33,16 @@ includes credit for the API, which has to be
 
 ## Functions
 
-Eight come with KataLab; `tutor.BuiltIn()` has their original instructions. An
+Eight come with KataLab; `tutor::built_in()` has their original instructions. An
 admin can change them, go back, and add others. A new one can be for admins only
-until it is good enough. The rules in `prompt.go` hold for all of them and
+until it is good enough. The rules in `prompt.rs` hold for all of them and
 cannot be changed in the administration.
 
 ### On a design task
 
 The system design course (spec 010) has tasks without code. There only
 "Review my design" (place `design_review`) and the question field are
-offered; the rules of `design.go` take the place of those for code, the
+offered; the rules of `design.rs` take the place of those for code, the
 model gets the task with its rubric and the design as text, never the example.
 A review answers in a block `review` with one entry per rubric point; anything
 else is dropped and the page says so. A review counts as several questions
@@ -52,7 +52,7 @@ else is dropped and the page says so. A review counts as several questions
 ## What a model says is text
 
 - It has no tools. It can do nothing but write.
-- A change or a picture is a fenced block in its answer. `parts.go` takes these
+- A change or a picture is a fenced block in its answer. `parts.rs` takes these
   out when the answer is complete and keeps only what fits; everything else is
   dropped, and the words stay.
 - `lib/tutor/text.ts` cuts the answer into paragraphs, lists, code and places
@@ -87,7 +87,7 @@ Data of fixed kinds; a function has to be allowed to draw.
 On a design task there are no pictures; a block `diagram` with a whole diagram
 of the palette is the one kind of data there (`DiagramChange.svelte`).
 
-The form of the data is in `drawRules` (`parts.go`), with an example for each kind.
+The form of the data is in `DRAW_RULES` (`picture.rs`), with an example for each kind.
 
 **The catalogue** is what the model chooses from before it draws something new:
 
@@ -101,8 +101,8 @@ The form of the data is in `drawRules` (`parts.go`), with an example for each ki
 
 Only pictures for the language of the exercise are offered, 60 at most.
 
-A new kind of picture: the rules for the model in `drawRules` with an example, a check
-in `kinds.go`, the contract, a component, and hostile data in the tests.
+A new kind of picture: the rules for the model in `DRAW_RULES` with an example, a check
+in `kinds.rs`, the contract, a component, and hostile data in the tests.
 
 ## Money
 
@@ -136,5 +136,6 @@ switched off for good. After a solved run "What was good?" looks back.
 
 ## Another kind of provider
 
-A file in `internal/tutor/provider`, a constant in `tutor.go`, the enum in the
-contract, the `CHECK` in a migration, and its stream in `provider_test.go`.
+A file in `backend/crates/server/src/tutor/provider/`, a kind in
+`backend/crates/core/src/tutor`, the enum in the contract, the `CHECK` in a
+migration, and its stream in the tests of `provider`.

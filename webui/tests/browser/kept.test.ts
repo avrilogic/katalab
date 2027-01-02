@@ -1,8 +1,9 @@
 // Accounts that idp keeps (spec 015), on their pages. How it all works behind them is
-// tested in backend/internal/server/idp_test.go. The KataLab here is one of its own,
+// tested in ../api/kept.test.ts. The KataLab here is one of its own,
 // which nobody has connected yet, beside the test idp of idp-kit:
 //
-//   KATALAB_TESTIDP_BIN   the command of backend/cmd/testidp; without it these are skipped
+//   KATALAB_TESTIDP_BIN   the command of backend/crates/server/examples/testidp.rs
+//                          (backend/target/debug/examples/testidp); without it these are skipped
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';

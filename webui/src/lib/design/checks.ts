@@ -12,7 +12,7 @@ export const noAnswer: Answer = { choice: -1, order: [], number: NaN };
 
 type Check = Pick<DesignCheck, 'kind' | 'correct' | 'items' | 'value' | 'factor'>;
 
-/** The same rule as course.Check.Right in the backend, so that the page answers at once. */
+/** The same rule as `right` in backend/crates/core/src/course/check.rs, so that the page answers at once. */
 export function right(c: Check, a: Answer): boolean {
 	switch (c.kind) {
 		case 'choice':

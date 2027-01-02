@@ -99,7 +99,7 @@ describe.runIf(inject('hasRunner'))('the concept map after runs', () => {
 		// Where to gain most: lifetimes, not ownership.
 		expect(map.gains).toContain('lifetimes');
 		expect(map.gains).not.toContain('ownership');
-		// Fading needs weeks; the rule's tests (practice/level_test.go) cover it.
+		// Fading needs weeks; the rule's tests (core/src/practice) cover it.
 
 		// Nobody else sees it.
 		expect((await (await newPerson()).browser.practice.getConceptMap({})).levels).toEqual([]);
@@ -283,7 +283,7 @@ describe('reviews', () => {
 		await admin.practice.savePracticeSettings({ intervals: [1, 3, 7, 16, 35] });
 	});
 	// When reviews fall due, which come, and that they take half of the time at
-	// most needs days to pass: practice/review_test.go.
+	// most needs days to pass: core/src/practice.
 });
 
 describe('the tutor on For You', () => {

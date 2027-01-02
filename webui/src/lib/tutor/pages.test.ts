@@ -5,7 +5,7 @@ import { explainers } from '#lib/explain/explainers.js';
 import { safeLink } from './text.js';
 
 const read = (path: string) => readFileSync(path, 'utf8');
-const pages = JSON.parse(read('../backend/internal/tutor/pages.json')) as { id: string; href: string; title: string }[];
+const pages = JSON.parse(read('../backend/crates/core/src/tutor/pages.json')) as { id: string; href: string; title: string }[];
 const data = readdirSync('src/lib/explain')
 	.filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
 	.map((f) => read(`src/lib/explain/${f}`))

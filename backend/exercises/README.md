@@ -9,5 +9,5 @@ edited by hand, and the files of the exercises are as in their origin.
 | `clings/` | [a-hariti/clings](https://github.com/a-hariti/clings), commit `d808a05` | "MIT License." in its README, no licence file; the same goes for `docker/sandbox-host/clings.h` |
 
 Another course in Rust or C is another folder with a `course.json`.
-`exercises.go` names its fields. Solutions (`*.solution.*`) leave the backend
+`backend/crates/content/src/exercises.rs` names its fields. Solutions (`*.solution.*`) leave the backend
 only for those who have solved the exercise.

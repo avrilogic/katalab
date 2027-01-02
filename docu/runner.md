@@ -20,7 +20,7 @@ flowchart LR
    capabilities, read-only files, 64 MB in `/tmp`, limits for memory,
    processor and processes.
 2. The source goes in through standard input of the first command. The
-   commands are fixed per language (`backend/internal/check/check.go`).
+   commands are fixed per language (`backend/crates/core/src/check`).
    - **Rust**, like Rustlings 6.5: build, tests, Clippy, run. Called without
      `cargo`, which would take ten times as long.
    - **C**, like a-hariti/clings: `gcc` with its warnings as errors and with
@@ -104,7 +104,7 @@ On Jean's PC, 2026-12-13, time of a whole run at the runner:
 | C | 0.6 s | 1.5 s |
 
 ```sh
-cd backend && go test -count=1 -run Speed -v ./internal/check/rpc/
+cd backend && cargo test -p katalab-runner --test exercises speed -- --ignored --nocapture
 ```
 
 ## Known limits

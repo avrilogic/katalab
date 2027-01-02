@@ -19,7 +19,7 @@ of being ignored.
 | `KATALAB_GOOGLE_CLIENT_ID`, `KATALAB_GOOGLE_CLIENT_SECRET` | empty | OAuth client of type "web application"; redirect address: `<public url>/auth/google/callback` |
 | `KATALAB_GOOGLE_ISSUER` | Google | another OpenID provider; for tests |
 | `KATALAB_IDP` | empty | the line that idp made for KataLab. It is needed once and may stay; a new one connects anew. Needs `KATALAB_PUBLIC_URL` (https) and `KATALAB_SECRET_KEY`. Empty: an admin can paste one ([below](#idp-by-one-line)) |
-| `KATALAB_IDP_ISSUER` | empty | the operator's own OpenID Connect provider, letter by letter as it names itself, e.g. `https://id.example.org`; `http` only on this machine. Empty means that there is no button ([below](#an-identity-provider-of-your-own)) |
+| `KATALAB_IDP_ISSUER` | empty | the operator's own OpenID Connect provider, letter by letter as it names itself, e.g. `https://id.example.org`; `http` only on this machine. Empty means that there is no button ([below](#another-identity-provider)) |
 | `KATALAB_IDP_CLIENT_ID`, `KATALAB_IDP_CLIENT_SECRET` | required with an issuer | KataLab's client there; redirect address: `<public url>/auth/idp/callback` |
 | `KATALAB_IDP_LABEL` | its host | what people call it, up to 40 characters: "Continue with …" |
 | `KATALAB_LEGAL_DIR` | empty | folder with `imprint.md` and `privacy.md`; the drafts are in `legal/` |
@@ -75,8 +75,8 @@ What the runner is: [runner.md](runner.md).
 
 A source text may have 64 KiB. Members have 30 runs a minute and 100 places in
 the line; guests 10 runs, 60 per network address, and 50 places. These are
-constants in `backend/internal/run`, the limits for mails and new guests in
-`backend/internal/account`.
+constants in `backend/crates/core/src/run`, the limits for mails and new guests
+in `backend/crates/core/src/account`.
 
 ## Commands
 

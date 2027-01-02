@@ -1,15 +1,13 @@
 # Development
 
 Needs Node from 24 on and Docker for PostgreSQL.
-Go: `go.mod` names the version; an older installed Go fetches it by itself
-(`GOTOOLCHAIN=auto`, the default).
+Rust: 1.99 or newer (`rustup update`; CI and the images have 1.100) and a C
+compiler for `aws-lc`. On Windows that means the MSVC toolchain: write
+`cargo +stable-x86_64-pc-windows-msvc`, or once per checkout, in `backend/`,
+`rustup override set stable-x86_64-pc-windows-msvc`.
 
-The module `idp-kit` comes from Jean's Gitea. Once per machine:
-
-```sh
-go env -w GOPROXY=https://code.jeanavril.com/api/packages/jean/go,https://proxy.golang.org,direct
-go env -w GONOSUMDB=code.jeanavril.com   # the public checksum database cannot see it; go.sum has it all the same
-```
+Run cargo in `backend/`: only there it finds the registry of `idp-kit` and
+`blockify-mail` (`backend/.cargo/config.toml`).
 
 ## Run it
 
@@ -37,8 +35,8 @@ KATALAB_SECRET_KEY=development-only-secret-key-00000000
 
 ```sh
 cd backend
-go run ./cmd/katalab create-admin --email me@example.test --name Me
-go run ./cmd/katalab serve       # API on :8820
+cargo run -- create-admin --email me@example.test --name Me
+cargo run -- serve               # API on :8820
 ```
 
 ```sh
@@ -47,17 +45,19 @@ npm run dev                      # web app on :5173, forwards the API to :8820
 ```
 
 For the whole thing in one binary, `node scripts/webui.mjs` builds the web app
-into the backend; then `go build`. The `Dockerfile` does the same.
+into the backend (`backend/crates/server/dist/`); then `cargo build`. The
+`Dockerfile` does the same.
 
 ## Tests
 
 | What | Command | Needs |
 |---|---|---|
-| rules, stores, adapters, architecture | `go test ./...` in `backend/` | the database; without it the store tests are skipped, with `KATALAB_TEST_REQUIRE_DB=1` they fail |
+| rules, stores, adapters, architecture | `cargo test --workspace` in `backend/` | the database; without it the store tests are skipped, with `KATALAB_TEST_REQUIRE_DB=1` they fail |
 | web app: view logic, colours, no-fill | `npm test` in `webui/` | nothing |
-| exercises and hostile programs (`internal/check/rpc`) | `go test ./...` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail |
+| hostile programs, and what the runner answers (`hostile.rs` and `protocol.rs` in `backend/crates/runner/tests/`) | `cargo test -p katalab-runner --test hostile --test protocol` in `backend/` | the runner; without it they are skipped, with `KATALAB_TEST_REQUIRE_RUNNER=1` they fail. `KATALAB_TEST_RUNNER_URL` names another one than that on localhost:8821 |
+| every exercise and every problem with its solution (`exercises.rs`, `problems.rs`) | `… --test exercises --test problems`; takes long | the same. `KATALAB_TEST_EXERCISES` and `KATALAB_TEST_PROBLEMS`, ids with commas between them, check only some |
 | the pages in a real browser | `npm run test:browser` in `webui/` | the same as below, with the web app built in, and an installed Edge or Chrome (`KATALAB_BROWSER=chrome`); `KATALAB_SHOTS=<folder>` keeps screenshots |
-| the pages around idp (`kept.test.ts`) | the same, with `KATALAB_TESTIDP_BIN=../backend/bin/testidp` | `go build -o bin/testidp ./cmd/testidp` in `backend/`: the test idp of idp-kit. It makes and drops a schema in `KATALAB_TEST_DATABASE_URL`. Without it they are skipped |
+| the pages around idp (`kept.test.ts`) | the same, with `KATALAB_TESTIDP_BIN=../backend/target/debug/examples/testidp` | `cargo build --example testidp` in `backend/`: the test idp of idp-kit. It makes and drops a schema in `KATALAB_TEST_DATABASE_URL`. Without it they are skipped |
 | user stories through the contract | `npm run test:api` in `webui/` | the database, the mail server and `KATALAB_BIN`, the built backend |
 
 Tests use the database `katalab_test`. Each store test gets a schema of its
@@ -66,7 +66,7 @@ admin for every run:
 
 ```sh
 cd webui
-KATALAB_BIN=../backend/bin/katalab npm run test:api
+KATALAB_BIN=../backend/target/debug/katalab npm run test:api
 ```
 
 The tutor's tests play the language model themselves (`tests/api/model.ts`); no
@@ -78,16 +78,22 @@ test needs a key or costs money.
 it changes; CI compares.
 
 - **The contract:** `proto/` is the source; buf comes with the web app's
-  packages.
-- **The queries:** `query.sql` of each module is the source. sqlc compares it
-  with the migrations, so a wrong column or type fails here. The first run builds sqlc and takes a minute or two.
+  packages. It writes the TypeScript and the descriptor
+  `backend/crates/api/katalab.binpb`, from which `build.rs` beside it makes the
+  Rust code. No generated Rust is checked in.
+- **The colours of the mails:** `colours.json` in `backend/crates/server/src/mail/`,
+  from `webui/src/colours.css` ([mail](mail.md#how-a-mail-looks)).
+
+SQL is not generated: it stands in the `pg` adapter of each module, and the store
+tests run it against a real database, with all migrations
+(`backend/crates/server/migrations/`).
 
 ## Exercises
 
 `backend/exercises/` is written by `scripts/exercises.py` (Python 3.11) from
 fixed commits of the collections. What has to be handled specially in a
 collection stands in that script with its reason. After a change run the
-exercises in the runner: `go test -run Exercises ./internal/check/rpc/`.
+exercises in the runner: `cargo test -p katalab-runner --test exercises`.
 
 ## Design
 
@@ -108,7 +114,7 @@ for Chrome).
 variables of the browser tests and the runner up:
 
 ```sh
-cd webui && KATALAB_README_SHOTS=../docu/assets/screenshots KATALAB_BIN=../backend/bin/katalab npm run test:browser -- readme
+cd webui && KATALAB_README_SHOTS=../docu/assets/screenshots KATALAB_BIN=../backend/target/debug/katalab npm run test:browser -- readme
 ```
 
 The tutor's answer in them comes from the language model the tests play

@@ -25,7 +25,7 @@ function course(id: string, tags: string[][]): Course {
 
 describe('concepts', () => {
 	it('are named for the same explainers in the backend and here', () => {
-		// The backend checks that they are known concepts (exercises_test.go).
+		// The backend checks that they are known concepts (backend/crates/content/tests).
 		expect(tagged.map((x) => x.id).sort()).toEqual(explainers.map((e) => e.id).sort());
 	});
 

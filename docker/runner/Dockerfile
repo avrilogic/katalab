@@ -2,22 +2,18 @@
 
 # The runner service. Build it from the root of the repo:
 #   docker build -t katalab-runner -f docker/runner/Dockerfile .
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
-ARG TARGETOS
-ARG TARGETARCH
-ARG VERSION=dev
-ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
+FROM rust:1.100-trixie AS build
 WORKDIR /src/backend
-COPY backend/go.mod backend/go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY backend/ ./
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    GOOS=$TARGETOS GOARCH=$TARGETARCH \
-    go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o /out/katalab-runner ./cmd/katalab-runner
+ARG VERSION=dev
+# As in the Dockerfile of the app, which shares the caches.
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=katalab-target,target=/src/backend/target,sharing=locked \
+    find . -path ./target -prune -o -type f -exec touch {} + && \
+    VERSION=$VERSION cargo build --release --locked -p katalab-runner && cp target/release/katalab-runner /katalab-runner
 
-FROM gcr.io/distroless/static-debian13:nonroot
-COPY --from=build /out/katalab-runner /katalab-runner
+FROM gcr.io/distroless/cc-debian13:nonroot
+COPY --from=build /katalab-runner /katalab-runner
 USER nonroot:nonroot
 EXPOSE 8821
 HEALTHCHECK --interval=5s --timeout=5s --start-period=60s --retries=3 CMD ["/katalab-runner", "healthcheck"]
