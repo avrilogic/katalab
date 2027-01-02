@@ -2,7 +2,7 @@
 //! line"). A client that is configured by hand goes the way of `idp.rs` instead.
 
 use super::rules::*;
-use super::signing_in::{Outcome, many_failed, wrong_password};
+use super::signing_in::{Outcome, wrong_password};
 use super::*;
 use crate::kernel::{Duration, Error, Kind, Result, Time, refusal};
 
@@ -114,17 +114,10 @@ impl Service {
                 )),
             };
         }
-        let key = format!("{} {client}", a.email);
-        if self.throttle.blocked(&key, (self.now)()) {
-            return Err(many_failed());
+        match self.is_theirs(a, password, client).await? {
+            true => Ok(()),
+            false => Err(refusal(Kind::Invalid, "the password is wrong")),
         }
-        let right = self.secrets.verify_password(&a.password_hash, password);
-        if !right.await {
-            self.throttle.failed(&key, (self.now)());
-            return Err(refusal(Kind::Invalid, "the password is wrong"));
-        }
-        self.throttle.succeeded(&key);
-        Ok(())
     }
 
     /// Starts signing in, or up, at idp. It returns where the browser goes and the token of
@@ -461,7 +454,7 @@ impl Service {
         let mut a = match self.typed(&t).await? {
             Outcome::Right(a) => *a,
             Outcome::Wrong => return Err(wrong_password()),
-            Outcome::Unknown => {
+            Outcome::Unknown(_wrong) => {
                 self.unknown(&t).await;
                 return Err(wrong_password());
             }

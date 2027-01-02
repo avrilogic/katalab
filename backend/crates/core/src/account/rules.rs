@@ -144,23 +144,21 @@ pub(super) fn proposed_name(name: &str, email: &str) -> String {
 
 /// Reads how long an account is for: "24h", "30m" or "7d".
 pub(super) fn length(s: &str) -> Result<Duration> {
-    let seconds = match s.chars().next_back() {
-        Some('s') => 1,
-        Some('m') => 60,
-        Some('h') => 60 * 60,
-        Some('d') => 24 * 60 * 60,
-        _ => 0,
+    let one = match s.chars().next_back() {
+        Some('s') => Duration::SECOND,
+        Some('m') => Duration::MINUTE,
+        Some('h') => Duration::HOUR,
+        Some('d') => Duration::DAY,
+        _ => Duration::ZERO,
     };
     let count = s
         .get(..s.len().saturating_sub(1))
         .filter(|count| count.bytes().all(|b| b.is_ascii_digit()))
-        .and_then(|count| count.parse::<u32>().ok())
-        .unwrap_or(0);
-    // It wraps round like it always did: some absurd counts of days pass as a few minutes.
-    let lasts = Duration::nanoseconds(i64::from(count).wrapping_mul(seconds * 1_000_000_000));
-    match lasts > Duration::ZERO && lasts <= MAX_LENGTH {
-        true => Ok(lasts),
-        false => Err(refusal(
+        .and_then(|count| count.parse::<i32>().ok());
+    let lasts = count.and_then(|count| one.checked_mul(count));
+    match lasts.filter(|lasts| *lasts > Duration::ZERO && *lasts <= MAX_LENGTH) {
+        Some(lasts) => Ok(lasts),
+        None => Err(refusal(
             Kind::Invalid,
             "write how long the account is for as 24h, 30m or 7d; 30 days at most",
         )),
@@ -267,6 +265,9 @@ mod tests {
             ("1.5h", None),
             ("7ä", None),
             ("99999999999d", None),
+            ("2147483647d", None),
+            // So many that they once came out as a few minutes.
+            ("213504d", None),
         ] {
             assert_eq!(length(s).ok(), want, "{s:?}");
         }

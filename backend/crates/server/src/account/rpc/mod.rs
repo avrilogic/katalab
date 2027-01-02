@@ -156,11 +156,11 @@ impl pb::AccountService for Handler {
         ctx: RequestContext,
         r: ServiceRequest<'_, pb::ChangePasswordRequest>,
     ) -> ServiceResult<pb::ChangePasswordResponse> {
-        let (c, from) = (me(&ctx)?, rpcx::address(&ctx, self.trust_proxy));
-        let r = r.to_owned_message();
+        let (c, client) = (me(&ctx)?, self.client(&ctx));
+        let (r, from) = (r.to_owned_message(), rpcx::address(&ctx, self.trust_proxy));
         let (current, new) = (r.current_password, r.new_password);
-        let done =
-            self.whole(|s| async move { s.change_password(&c, &current, &new, &from).await });
+        let done = self
+            .whole(|s| async move { s.change_password(&c, &current, &new, &client, &from).await });
         Response::ok(pb::ChangePasswordResponse {
             address: done.await?,
             ..Default::default()
@@ -292,8 +292,8 @@ impl pb::AccountService for Handler {
         ctx: RequestContext,
         r: ServiceRequest<'_, pb::DeleteAccountRequest>,
     ) -> ServiceResult<pb::DeleteAccountResponse> {
-        let (c, r) = (me(&ctx)?, r.to_owned_message());
-        self.whole(|s| async move { s.delete(&c, &r.email, &r.password).await })
+        let (c, client, r) = (me(&ctx)?, self.client(&ctx), r.to_owned_message());
+        self.whole(|s| async move { s.delete(&c, &r.email, &r.password, &client).await })
             .await?;
         answer(Default::default(), [self.session_cookie("")])
     }

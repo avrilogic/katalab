@@ -1,16 +1,17 @@
 //! Accounts that an admin makes, signing in and out, and changing the password.
 
 use super::rules::*;
+use super::throttle::Try;
 use super::*;
 use crate::kernel::{Actor, Error, Kind, Result, refusal};
 
 /// What came of something that somebody typed, as far as accounts are concerned that are
 /// kept here.
-pub(super) enum Outcome {
+pub(super) enum Outcome<'a> {
     Right(Box<Account>),
     Wrong,
-    /// No account here has the address.
-    Unknown,
+    /// No account here has the address, so nobody has looked at the password yet.
+    Unknown(Try<'a>),
 }
 
 pub(super) fn wrong_password() -> Error {
@@ -40,10 +41,6 @@ impl Typing {
             email: lower(self.email.trim()),
             ..self.clone()
         }
-    }
-
-    fn key(&self) -> String {
-        format!("{} {}", self.email, self.client)
     }
 }
 
@@ -125,12 +122,12 @@ impl Service {
                 })
             }
             Outcome::Wrong => Err(self.wrong_words()),
-            Outcome::Unknown => self.typed_there(&t, next).await,
+            Outcome::Unknown(open) => self.typed_there(&t, next, open).await,
         }
     }
 
     /// Asks idp.
-    async fn typed_there(&self, t: &Typing, next: &str) -> Result<SignInEnd> {
+    async fn typed_there(&self, t: &Typing, next: &str, open: Try<'_>) -> Result<SignInEnd> {
         let Some((line, there)) = self.connected() else {
             self.unknown(t).await;
             return Err(self.wrong_words());
@@ -138,7 +135,11 @@ impl Service {
         let typed = match line.sign_in(t).await {
             Ok(typed) => typed,
             Err(e) => {
-                let Some(problem) = e.cause::<Problem>() else {
+                let problem = e.cause::<Problem>();
+                if !matches!(problem, Some(Problem::NotAllowed | Problem::Wrong)) {
+                    open.undecided();
+                }
+                let Some(problem) = problem else {
                     return Err(e);
                 };
                 return Err(match problem {
@@ -146,10 +147,7 @@ impl Service {
                         self.unknown(t).await;
                         self.wrong_words()
                     }
-                    Problem::Wrong => {
-                        self.throttle.failed(&t.key(), (self.now)());
-                        self.wrong_words()
-                    }
+                    Problem::Wrong => self.wrong_words(),
                     Problem::SlowDown => refusal(
                         Kind::Exhausted,
                         format!(
@@ -168,6 +166,7 @@ impl Service {
         let mut w = Way::to(Wish::SignIn, next);
         match typed {
             Typed::Elsewhere { address, trip } => {
+                open.undecided();
                 w.trip = trip;
                 Ok(SignInEnd {
                     address,
@@ -176,7 +175,7 @@ impl Service {
                 })
             }
             Typed::Who(who) => {
-                self.throttle.succeeded(&t.key());
+                open.right();
                 let mut end = SignInEnd::default();
                 end.arrival.wish = Some(w.wish);
                 end.arrival.next = next.into();
@@ -203,23 +202,31 @@ impl Service {
         Ok(list)
     }
 
-    /// Counts an address without an account like a wrong password, and takes as long.
+    /// Takes as long for an address without an account as for a wrong password.
     pub(super) async fn unknown(&self, t: &Typing) {
         self.secrets.verify_password(&self.decoy, &t.password).await;
-        self.throttle.failed(&t.key(), (self.now)());
     }
 
-    pub(super) async fn typed(&self, t: &Typing) -> Result<Outcome> {
+    /// Lets them try the password of this address, unless too many were wrong.
+    fn lets_try(&self, email: &str, client: &str) -> Result<Try<'_>> {
+        let open = self.throttle.begin(email, client, (self.now)());
+        open.ok_or_else(many_failed)
+    }
+
+    pub(super) async fn typed(&self, t: &Typing) -> Result<Outcome<'_>> {
         if t.email.len() > MAX_EMAIL {
             return Ok(Outcome::Wrong); // no account has it, and the throttle need not remember it
         }
-        let key = t.key();
-        if self.throttle.blocked(&key, (self.now)()) {
-            return Err(many_failed());
-        }
-        let same = self.with(&t.email).await?;
+        let open = self.lets_try(&t.email, &t.client)?;
+        let same = match self.with(&t.email).await {
+            Ok(same) => same,
+            Err(e) => {
+                open.undecided();
+                return Err(e);
+            }
+        };
         let Some(a) = kept_here(&same) else {
-            return Ok(Outcome::Unknown);
+            return Ok(Outcome::Unknown(open));
         };
         if a.password_hash.is_empty() {
             self.unknown(t).await; // Google opens it, and nothing else
@@ -227,11 +234,27 @@ impl Service {
         }
         let right = self.secrets.verify_password(&a.password_hash, &t.password);
         if !right.await {
-            self.throttle.failed(&key, (self.now)());
             return Ok(Outcome::Wrong);
         }
-        self.throttle.succeeded(&key);
+        open.right();
         Ok(Outcome::Right(Box::new(a.clone())))
+    }
+
+    /// Whether the password of somebody who is signed in is right. A session that somebody
+    /// else got hold of is no place to guess it, so wrong ones count like at a sign-in.
+    pub(super) async fn is_theirs(
+        &self,
+        a: &Account,
+        password: &str,
+        client: &str,
+    ) -> Result<bool> {
+        let open = self.lets_try(&a.email, client)?;
+        let right = self.secrets.verify_password(&a.password_hash, password);
+        let right = right.await;
+        if right {
+            open.right();
+        }
+        Ok(right)
     }
 
     /// Begins a session and returns its token. `sid` is the one at idp that it hangs on;
@@ -273,13 +296,14 @@ impl Service {
     }
 
     /// Sets a new password where the account is kept, and ends every other session. If it
-    /// returns an address, nothing is changed: they do it there. `from` is their network
-    /// address.
+    /// returns an address, nothing is changed: they do it there. `client` is whose limit
+    /// wrong passwords count for, and `from` the network address as idp wants to know it.
     pub async fn change_password(
         &self,
         c: &Caller,
         current: &str,
         next: &str,
+        client: &str,
         from: &str,
     ) -> Result<String> {
         let a = &c.account;
@@ -292,8 +316,7 @@ impl Service {
                 "you have no password yet; get one with \"Forgot password\" on the sign-in page",
             ));
         }
-        let right = self.secrets.verify_password(&a.password_hash, current);
-        if !right.await {
+        if !self.is_theirs(a, current, client).await? {
             return Err(refusal(Kind::Invalid, "the current password is wrong"));
         }
         check_new_password(next)?;

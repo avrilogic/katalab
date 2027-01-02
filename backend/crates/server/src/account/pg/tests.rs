@@ -327,6 +327,74 @@ async fn joins_and_ends() {
     .await;
 }
 
+/// What is taken may be something else than the address, and the message says what.
+#[tokio::test]
+async fn what_is_taken() {
+    testdb::with(async |pool| {
+        let s = Store(pool);
+        let first = Account {
+            google_sub: "google-a".into(),
+            idp: subject("a"),
+            ..account("a@example.test", "A")
+        };
+        s.insert(&first).await.unwrap();
+        let other = || account("b@example.test", "B");
+        for (what, second) in [
+            (
+                "there is already an account for a@example.test",
+                account("a@example.test", "B"),
+            ),
+            (
+                "this Google account is connected with another account",
+                Account {
+                    google_sub: "google-a".into(),
+                    ..other()
+                },
+            ),
+            (
+                "this account of the identity service is connected with another one here",
+                Account {
+                    idp: subject("a"),
+                    ..other()
+                },
+            ),
+        ] {
+            let no = s.insert(&second).await.unwrap_err();
+            assert!(no.is(Kind::Exists));
+            assert_eq!(no.to_string(), what);
+        }
+        let b = add(&s, "b@example.test").await;
+        let no = s.link_google(b.id, "google-a").await;
+        assert_eq!(refused(no), Some(Kind::Exists));
+    })
+    .await;
+}
+
+/// Counting and forgetting are one step: whoever counts again must not find less than
+/// whoever was interrupted.
+#[tokio::test]
+async fn departures_are_counted_in_one_step() {
+    testdb::with(async |pool| {
+        let s = Store(pool.clone());
+        let a = add(&s, "a@example.test").await;
+        s.delete(&a, Some(now())).await.unwrap();
+        // The second half has to wait, and then its caller is gone.
+        let mut busy = pool.begin().await.unwrap();
+        let lock = sqlx::query("LOCK TABLE accounts IN ACCESS EXCLUSIVE MODE");
+        lock.execute(&mut *busy).await.unwrap();
+        let count = s.departures(now());
+        let waits = tokio::time::timeout(std::time::Duration::from_millis(300), count);
+        assert!(waits.await.is_err(), "it does not wait");
+        busy.rollback().await.unwrap();
+        let gone: i64 = sqlx::query_scalar("SELECT count(*) FROM accounts_gone")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(gone, 1, "half of it is done");
+    })
+    .await;
+}
+
 /// Who waits for the yes of an admin, and who is gone at idp.
 #[tokio::test]
 async fn departures() {

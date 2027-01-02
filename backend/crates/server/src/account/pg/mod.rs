@@ -84,7 +84,8 @@ impl account::Store for Store {
 
     async fn link_google(&self, id: Uuid, sub: &str) -> Result<()> {
         let set = sqlx::query("UPDATE accounts SET google_sub = $2 WHERE id = $1");
-        set.bind(id).bind(sub).execute(&self.0).await?;
+        let done = set.bind(id).bind(sub).execute(&self.0).await;
+        free(done, google_taken)?;
         Ok(())
     }
 
@@ -196,14 +197,16 @@ impl account::Store for Store {
     }
 
     async fn departures(&self, since: Time) -> Result<Departures> {
+        let mut tx = self.0.begin().await?;
         let old = sqlx::query("DELETE FROM accounts_gone WHERE at <= $1").bind(since);
-        old.execute(&self.0).await?;
+        old.execute(&mut *tx).await?;
         let (gone, held): (i64, i64) = sqlx::query_as(
             "SELECT (SELECT count(*) FROM accounts_gone), \
              (SELECT count(*) FROM accounts WHERE held_at IS NOT NULL)",
         )
-        .fetch_one(&self.0)
+        .fetch_one(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(Departures {
             gone: gone.try_into()?,
             held: held.try_into()?,

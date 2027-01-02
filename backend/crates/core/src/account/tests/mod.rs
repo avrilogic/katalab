@@ -3,6 +3,7 @@
 
 mod fakes;
 
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use super::*;
@@ -386,7 +387,7 @@ async fn an_account_moves() {
     let ada = t.s.authenticate(&ada.token).await.unwrap();
     assert!(ada.account.kept_by == ISSUER && ada.account.password_hash.is_empty());
     assert_eq!(
-        t.s.change_password(&ada, "a", "b", "").await.unwrap(),
+        t.s.change_password(&ada, "a", "b", "", "").await.unwrap(),
         "https://id.example.org/password"
     );
 
@@ -482,16 +483,109 @@ async fn deleting_an_account() {
         ("ada@example.test", "wrong", Kind::Invalid),
         ("ada@example.test", PASSWORD, Kind::Precondition),
     ] {
-        let no = t.s.delete(&ada, email, password).await;
+        let no = t.s.delete(&ada, email, password, "net").await;
         assert_eq!(kind(no), Some(want), "{email}");
     }
     t.s.create("eve@example.test", "Eve", true, "")
         .await
         .unwrap();
-    t.s.delete(&ada, " Ada@example.test", PASSWORD)
+    t.s.delete(&ada, " Ada@example.test", PASSWORD, "net")
         .await
         .unwrap();
     assert_eq!(t.store.rows().accounts.len(), 1);
+}
+
+/// A session that somebody else got hold of is no place to guess the password: wrong ones
+/// count wherever it is asked, all together, and only for whoever is at the same address.
+#[tokio::test]
+async fn guessing_with_a_session() {
+    let t = Town::new().await;
+    let ada = t.member("ada@example.test").await;
+    for _ in 0..5 {
+        let no =
+            t.s.change_password(&ada, "wrong", PASSWORD, "net", "")
+                .await;
+        assert_eq!(kind(no), Some(Kind::Invalid));
+        let no = t.s.delete(&ada, "ada@example.test", "wrong", "net").await;
+        assert_eq!(kind(no), Some(Kind::Invalid));
+    }
+    let next = "another password";
+    for client in ["net", "elsewhere"] {
+        let want = (client == "net").then_some(Kind::Exhausted);
+        let no = t.s.change_password(&ada, PASSWORD, next, client, "").await;
+        assert_eq!(kind(no), want, "changing it from {client}");
+    }
+    let gone = t.s.delete(&ada, "ada@example.test", next, "net").await;
+    assert_eq!(kind(gone), Some(Kind::Exhausted), "deleting the account");
+    let no = t.s.sign_in(&typing("ada@example.test", next), "").await;
+    assert_eq!(kind(no), Some(Kind::Exhausted), "signing in");
+    let owner = Typing {
+        client: "home".into(),
+        ..typing("ada@example.test", next)
+    };
+    assert!(t.s.sign_in(&owner, "").await.is_ok(), "the owner at home");
+    let ada = t.s.authenticate(&ada.token).await.unwrap();
+    t.s.delete(&ada, "ada@example.test", next, "home")
+        .await
+        .unwrap();
+}
+
+/// Many at the same moment are no way round the limit, and a wrong address is no faster way
+/// to an answer than a wrong password.
+#[tokio::test]
+async fn guessing_all_at_once() {
+    let t = Arc::new(Town::new().await);
+    t.member("ada@example.test").await;
+    t.line.set(|l| l.problem = Some(Problem::NotAllowed));
+    for email in ["ada@example.test", "nobody@example.test"] {
+        let before = t.checks.load(Ordering::Relaxed);
+        // They take turns: all have begun before the first one is through.
+        let mut all = tokio::task::JoinSet::new();
+        for _ in 0..30 {
+            let t = t.clone();
+            all.spawn(async move { kind(t.s.sign_in(&typing(email, "wrong"), "").await) });
+        }
+        let ends = all.join_all().await;
+        let refused = ends.iter().filter(|k| **k == Some(Kind::Exhausted));
+        assert_eq!(refused.count(), 20, "{email}");
+        let checked = t.checks.load(Ordering::Relaxed) - before;
+        assert_eq!(checked, 10, "{email}: each of the others was checked");
+    }
+}
+
+/// What idp could not decide is no wrong password.
+#[tokio::test]
+async fn an_idp_that_is_away_shuts_nobody_out() {
+    let t = Town::new().await;
+    let typed = typing("eve@example.test", "right");
+    for problem in [Problem::Offline, Problem::SlowDown, Problem::Interrupted] {
+        t.line.set(|l| l.problem = Some(problem));
+        for _ in 0..10 {
+            assert!(t.s.sign_in(&typed, "").await.is_err());
+        }
+    }
+    t.line.set(|l| l.problem = Some(Problem::Wrong));
+    for _ in 0..10 {
+        let no = t.s.sign_in(&typed, "").await;
+        assert_eq!(kind(no), Some(Kind::Unauthenticated));
+    }
+    t.line.set(|l| l.problem = None);
+    assert_eq!(kind(t.s.sign_in(&typed, "").await), Some(Kind::Exhausted));
+}
+
+/// Two sign-ins with the same Google account at the same moment want to connect it with two
+/// accounts: the second one is told so.
+#[tokio::test]
+async fn a_google_account_that_is_taken() {
+    let t = Town::new().await;
+    for email in ["ada@gmail.com", "eve@gmail.com"] {
+        t.member(email).await;
+    }
+    let (_, proof) = t.s.begin_google().await.unwrap();
+    t.store.rows().google_is_taken = true;
+    let back = t.s.finish_google(&proof, "", "ada@gmail.com", "net");
+    let no = back.await.unwrap_err();
+    assert_eq!(no.cause::<Why>(), Some(&Why::GoogleTaken), "{no}");
 }
 
 #[tokio::test]

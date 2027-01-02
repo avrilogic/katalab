@@ -11,6 +11,7 @@ const words: Record<string, string> = {
 	google_unconfirmed: 'Google has not confirmed your e-mail address.',
 	google_bad_address: 'Google did not send a valid e-mail address.',
 	google_other: 'This account is connected with another Google account.',
+	google_taken: 'This Google account is connected with another KataLab account. Please sign in once more.',
 	google_closed: 'Registration is switched off.',
 	google_kept:
 		'An identity service keeps the account for this address, so Google cannot open it. Sign in the way you always do.',

@@ -178,10 +178,18 @@ where the account has other code, the learner chooses.
 E-mail and password, argon2id (19 MiB, 2 passes), Google, or the operator's own
 identity provider: set up by hand, or idp by [one line](#connected-by-one-line),
 which can also [keep accounts](#who-keeps-an-account). The session is a random token in an `HttpOnly`,
-`SameSite=Lax` cookie for 30 days; the database keeps only its SHA-256. Ten
-wrong passwords for one e-mail from one address mean waiting 15 minutes. Those
-counts live in memory, so they assume one process. A new password ends all
-other sessions.
+`SameSite=Lax` cookie for 30 days; the database keeps only its SHA-256. A new password ends all other sessions.
+
+Ten wrong passwords for one e-mail from one address mean waiting 15 minutes
+(`account/throttle.rs`):
+
+- It is one count, wherever the password is asked: signing in, changing it,
+  deleting or moving the account.
+- A password counts from the moment its check begins, and no more once it was
+  right, or once nobody can say, because the database or idp was away.
+- The address is part of it, so nobody shuts out somebody else. An e-mail
+  without an account is counted and checked in the same way, and takes as long.
+- The counts live in memory, so they assume one process.
 
 - **Registering** stores name and password hash with the hash of a token in
   `mail_links`. The account exists only after the link in the mail was used.

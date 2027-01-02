@@ -336,6 +336,7 @@ pub enum Why {
     Unconfirmed,
     BadAddress,
     OtherGoogle,
+    GoogleTaken,
     KeptByIdp,
     IdpSaysNo,
     Closed,
@@ -362,6 +363,10 @@ impl Why {
             Why::OtherGoogle => (
                 Forbidden,
                 "this account is connected with another Google account",
+            ),
+            Why::GoogleTaken => (
+                Forbidden,
+                "this Google account is connected with another KataLab account",
             ),
             Why::KeptByIdp => (
                 Forbidden,

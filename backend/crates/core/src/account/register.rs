@@ -319,7 +319,12 @@ impl Service {
             if notify && self.mailer.is_some() {
                 self.tell_connected(a, &who.sub).await?;
             }
-            self.store.link_google(a.id, &who.sub).await?;
+            // Two sign-ins at the same moment: the other one was first.
+            let linked = self.store.link_google(a.id, &who.sub).await;
+            linked.map_err(|e| match e.is(Kind::Exists) {
+                true => Why::GoogleTaken.refusal(),
+                false => e,
+            })?;
             let a = Account {
                 google_sub: who.sub,
                 ..a.clone()
@@ -380,8 +385,14 @@ impl Service {
 
     /// Removes an account with everything in it. `email` is typed again as a confirmation,
     /// `password` is needed if there is one. If idp keeps it, they have to have signed in
-    /// lately instead.
-    pub async fn delete(&self, c: &Caller, email: &str, password: &str) -> Result<()> {
+    /// lately instead. Wrong passwords count for the limit of `client`.
+    pub async fn delete(
+        &self,
+        c: &Caller,
+        email: &str,
+        password: &str,
+        client: &str,
+    ) -> Result<()> {
         let a = &c.account;
         if clean_email(email).ok().as_ref() != Some(&a.email) {
             return Err(refusal(
@@ -389,14 +400,8 @@ impl Service {
                 "type the e-mail address of this account to confirm",
             ));
         }
-        if !a.password_hash.is_empty() {
-            let right = self.secrets.verify_password(&a.password_hash, password);
-            if !right.await {
-                return Err(refusal(Kind::Invalid, "the password is wrong"));
-            }
-        }
-        if !a.kept_by.is_empty() {
-            self.ask_again(c, "", "").await?;
+        if !a.password_hash.is_empty() || !a.kept_by.is_empty() {
+            self.ask_again(c, password, client).await?;
         }
         self.remove(a, None).await
     }

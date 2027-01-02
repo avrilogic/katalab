@@ -45,6 +45,8 @@ pub struct Town {
     pub line: Arc<FakeLine>,
     pub mail: Arc<Mailbox>,
     pub news: Arc<Paper>,
+    /// How many passwords were checked.
+    pub checks: Arc<AtomicU64>,
     seconds: Arc<AtomicU64>,
 }
 
@@ -55,9 +57,11 @@ impl Town {
         let (mail, news) = (Arc::new(Mailbox::default()), Arc::new(Paper::default()));
         let seconds = Arc::new(AtomicU64::new(1000));
         let (clock, ids) = (seconds.clone(), AtomicU64::new(100));
+        let secrets = Plain::default();
+        let checks = secrets.checks.clone();
         let mut s = Service::new(
             store.clone(),
-            Arc::new(Plain::default()),
+            Arc::new(secrets),
             Arc::new(move || at(&clock)),
             Arc::new(move || Uuid::from_u128(ids.fetch_add(1, Ordering::Relaxed).into())),
         )
@@ -74,6 +78,7 @@ impl Town {
             line,
             mail,
             news,
+            checks,
             seconds,
         }
     }
@@ -103,7 +108,10 @@ fn at(seconds: &AtomicU64) -> Time {
 
 /// Secrets that say what they are.
 #[derive(Default)]
-struct Plain(AtomicU64);
+struct Plain {
+    made: AtomicU64,
+    checks: Arc<AtomicU64>,
+}
 
 #[async_trait]
 impl Secrets for Plain {
@@ -111,13 +119,15 @@ impl Secrets for Plain {
         format!("hash of {password}")
     }
     async fn verify_password(&self, hash: &str, password: &str) -> bool {
+        self.checks.fetch_add(1, Ordering::Relaxed);
+        tokio::task::yield_now().await; // it takes a while
         hash == format!("hash of {password}")
     }
     fn new_password(&self) -> String {
-        format!("password {}", self.0.fetch_add(1, Ordering::Relaxed))
+        format!("password {}", self.made.fetch_add(1, Ordering::Relaxed))
     }
     fn new_token(&self) -> String {
-        format!("token{}", self.0.fetch_add(1, Ordering::Relaxed))
+        format!("token{}", self.made.fetch_add(1, Ordering::Relaxed))
     }
     fn hash_token(&self, token: &str) -> Vec<u8> {
         format!("hash of {token}").into_bytes()
@@ -334,6 +344,8 @@ pub struct Rows {
     ways: Vec<Way>,
     guests: HashMap<Vec<u8>, (Uuid, Time)>,
     gone: Vec<Time>,
+    /// Somebody else connects it in the last moment.
+    pub google_is_taken: bool,
 }
 
 fn none() -> Error {
@@ -433,7 +445,11 @@ impl Store for Memory {
         self.rows().find(|a| a.google_sub == sub)
     }
     async fn link_google(&self, id: Uuid, sub: &str) -> Result<()> {
-        self.rows().change(id, |a| a.google_sub = sub.into());
+        let mut rows = self.rows();
+        if rows.google_is_taken {
+            return Err(exists());
+        }
+        rows.change(id, |a| a.google_sub = sub.into());
         Ok(())
     }
     async fn unlink_google(&self, id: Uuid) -> Result<Vec<String>> {

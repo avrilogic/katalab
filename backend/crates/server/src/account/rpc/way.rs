@@ -33,6 +33,7 @@ impl Handler {
         let (service, way) = (self.service.clone(), self.way_of(&req.headers).to_owned());
         let session = cookie_of(&req.headers, COOKIE_NAME).to_owned();
         let answer = req.uri.query().unwrap_or_default().to_owned();
+        let signed_in = !session.is_empty();
         let arrived = whole(async move { Ok(service.arrive(&way, &session, &answer).await) });
         let (end, done) = match arrived.await {
             Ok(arrived) => arrived,
@@ -53,15 +54,18 @@ impl Handler {
         };
         let session = (!end.session.is_empty()).then(|| self.session_cookie(&end.session));
         let cookies = [Some(self.way_cookie(asks)), session];
-        let mut res = go(&page(&end, problem), cookies.into_iter().flatten());
+        let mut res = go(
+            &page(&end, problem, signed_in),
+            cookies.into_iter().flatten(),
+        );
         let no_store = HeaderValue::from_static("no-store");
         res.headers_mut().insert(header::CACHE_CONTROL, no_store);
         res
     }
 }
 
-/// Where somebody goes who came back.
-fn page(end: &Arrival, problem: Option<&str>) -> String {
+/// Where somebody goes who came back, and was `signed_in` here when they went.
+fn page(end: &Arrival, problem: Option<&str>, signed_in: bool) -> String {
     let Some(problem) = problem else {
         return match (end.newcomer.is_empty(), end.take_back.is_empty()) {
             (false, _) => "/welcome".to_owned(),
@@ -78,6 +82,8 @@ fn page(end: &Arrival, problem: Option<&str>) -> String {
             }
             "/login"
         }
+        // Nobody knows what they wanted. Without a session it can only be to get in.
+        None if !signed_in => "/login",
         _ => "/account",
     };
     q.append_pair("problem", &format!("idp_{problem}"));
@@ -180,13 +186,12 @@ mod tests {
                 Some("connected"),
                 "/account?problem=idp_connected",
             ),
-            (
-                Arrival::default(),
-                Some("failed"),
-                "/account?problem=idp_failed",
-            ),
         ] {
-            assert_eq!(page(&end, problem), want);
+            assert_eq!(page(&end, problem, false), want);
         }
+        // The database was away, so nobody knows with what they went.
+        let lost = |signed_in| page(&Arrival::default(), Some("failed"), signed_in);
+        assert_eq!(lost(false), "/login?problem=idp_failed");
+        assert_eq!(lost(true), "/account?problem=idp_failed");
     }
 }

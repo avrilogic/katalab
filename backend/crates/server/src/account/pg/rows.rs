@@ -185,11 +185,28 @@ pub(super) async fn insert(db: &mut PgConnection, a: &Account) -> Result<()> {
     .bind(a.ends_at)
     .execute(db)
     .await;
-    free(done, || {
-        let msg = format!("there is already an account for {}", a.email);
-        refusal(Kind::Exists, msg)
+    // Each of the three names somebody, and it may be another one than the address does.
+    let taken = match &done {
+        Err(sqlx::Error::Database(e)) => e.constraint().unwrap_or_default().to_owned(),
+        _ => String::new(),
+    };
+    free(done, || match taken.as_str() {
+        "accounts_google_sub_key" => google_taken(),
+        "accounts_idp_key" => {
+            let msg = "this account of the identity service is connected with another one here";
+            refusal(Kind::Exists, msg)
+        }
+        _ => {
+            let msg = format!("there is already an account for {}", a.email);
+            refusal(Kind::Exists, msg)
+        }
     })?;
     Ok(())
+}
+
+pub(super) fn google_taken() -> Error {
+    let msg = "this Google account is connected with another account";
+    refusal(Kind::Exists, msg)
 }
 
 /// Stores a session and forgets expired ones, and accounts that have ended.
