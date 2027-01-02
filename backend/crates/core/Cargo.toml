@@ -15,7 +15,6 @@ serde.workspace = true
 serde_json.workspace = true
 time.workspace = true
 tokio = { workspace = true, features = ["sync", "time"] }
-url.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]

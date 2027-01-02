@@ -1363,7 +1363,6 @@ dependencies = [
  "serde_json",
  "time",
  "tokio",
- "url",
  "uuid",
 ]
 
