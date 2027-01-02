@@ -21,9 +21,12 @@ use url::Url;
 
 type Idp = State<Arc<TestProvider>>;
 
+/// The test database of compose.yml.
+const DATABASE: &str = "postgres://katalab:katalab@127.0.0.1:5436/katalab_test?sslmode=disable";
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    let database = std::env::var("KATALAB_TEST_DATABASE_URL")?;
+    let database = std::env::var("KATALAB_TEST_DATABASE_URL").unwrap_or_else(|_| DATABASE.into());
     let mut db = PgConnection::connect(&database).await?;
     let schema = format!("t_{}", uuid::Uuid::new_v4().simple());
     let create = format!("CREATE SCHEMA {schema}");

@@ -350,7 +350,8 @@ describe('the administration', () => {
 		await shot(page, 'tutor-4-function');
 		await page.getByRole('button', { name: 'Save' }).click();
 		await page.getByText(`browser-model (${name})`).first().waitFor();
-		const saved = (await t.admin.tutorAdmin.getTutorAdmin({})).functions.find((f) => f.id === 'next-step')!;
-		expect(saved.instructions).toBe('Only one sentence.');
+		// The name of the model was there before, in the form.
+		const saved = async () => (await t.admin.tutorAdmin.getTutorAdmin({})).functions.find((f) => f.id === 'next-step')!;
+		await expect.poll(async () => (await saved()).instructions).toBe('Only one sentence.');
 	});
 });
