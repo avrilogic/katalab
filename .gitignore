@@ -3,12 +3,9 @@ node_modules/
 /webui/build/
 /webui/.svelte-kit/
 *.exe
-/backend/bin/
 /backend/target/
 /backend/crates/server/dist/*
 !/backend/crates/server/dist/.gitkeep
-/backend/internal/platform/webui/dist/*
-!/backend/internal/platform/webui/dist/.gitkeep
 # Local settings and secrets
 .env
 .env.*
