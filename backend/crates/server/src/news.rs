@@ -16,6 +16,7 @@ use time::format_description::well_known::Rfc3339;
 use tokio::sync::{Notify, watch};
 use tokio::time::{Instant, Interval, MissedTickBehavior, interval_at};
 
+use crate::db::Step;
 use crate::letters::{Letters, NOT_YOU};
 use crate::mail::{self, Mail, smtp};
 use crate::notification::{self, Kind, Label, Offer, Summary, both};
@@ -385,23 +386,46 @@ impl News {
     }
 
     async fn tell_one(&self, to: &Account, w: &Words) -> Result<()> {
-        let (by_mail, kept) = self.0.notifications.tell(to.id, &w.news).await;
-        if !by_mail || w.told {
-            return kept;
+        let (notifications, mails) = (&self.0.notifications, &self.0.mails);
+        if w.told || mails.mailer.is_none() {
+            return notifications.tell(to.id, &w.news, None).await.map(drop);
         }
-        let event = match w.news.event.as_str() {
-            "" => String::new(),
-            event => format!("{event} {}", to.id),
+        let letter = Posting {
+            mails,
+            mail: self.mail(to, &w.paper()),
+            event: match w.news.event.as_str() {
+                "" => String::new(),
+                event => format!("{event} {}", to.id),
+            },
         };
-        both(kept, self.post(to, &w.paper(), &event).await)
+        let told = notifications.tell(to.id, &w.news, Some(&letter)).await;
+        let e = match told {
+            Ok(waits) => {
+                if waits {
+                    self.0.wake.notify_one();
+                }
+                return Ok(());
+            }
+            Err(e) => e,
+        };
+        if !w.news.kind.guards() {
+            return Err(e);
+        }
+        // What guards the account has two ways, so that one of them is left.
+        let listed = notifications.tell(to.id, &w.news, None).await.map(drop);
+        let sent = self.post(letter.mail, &letter.event).await;
+        both(Err(e), both(listed, sent))
     }
 
-    async fn post(&self, to: &Account, p: &Paper, event: &str) -> Result<()> {
-        let m = Mail {
+    fn mail(&self, to: &Account, p: &Paper) -> Mail {
+        Mail {
             to: to.email.clone(),
             account: Some(to.id),
             letter: p.letter(&self.0.house, ""),
-        };
+        }
+    }
+
+    async fn post(&self, m: Mail, event: &str) -> Result<()> {
         let done = self.0.mails.post(m, WORTH_SENDING, event).await;
         self.0.wake.notify_one();
         done
@@ -431,7 +455,7 @@ impl News {
                 () = stopped() => return,
                 () = writing => {}
             }
-            let (failed, done) = self.0.mails.deliver(&|| !*stop.borrow()).await;
+            let (failed, done) = self.0.mails.deliver(self, &|| !*stop.borrow()).await;
             for why in failed {
                 tracing::warn!(why, "a mail did not go out");
             }
@@ -470,7 +494,7 @@ impl News {
             };
             // Every process writes it, and one of them counts.
             let event = day_event(m.account, m.until)?;
-            self.post(&to, &paper, &event).await?;
+            self.post(self.mail(&to, &paper), &event).await?;
         }
         self.0.notifications.told(m).await
     }
@@ -480,6 +504,29 @@ impl Words {
     fn named(mut self, event: String) -> Words {
         self.news.event = event;
         self
+    }
+}
+
+/// The mail that tells somebody something at once.
+struct Posting<'a> {
+    mails: &'a mail::Service,
+    mail: Mail,
+    event: String,
+}
+
+#[async_trait]
+impl notification::Mailing for Posting<'_> {
+    async fn post(&self, step: &mut Step, entry: Uuid) -> Result<()> {
+        let (mail, event) = (self.mail.clone(), &self.event);
+        let posted = self.mails.post_in(step, entry, mail, WORTH_SENDING, event);
+        posted.await
+    }
+}
+
+#[async_trait]
+impl mail::People for News {
+    async fn is_open(&self, account: Uuid) -> Result<bool> {
+        self.accounts()?.is_open(account).await
     }
 }
 
@@ -552,5 +599,158 @@ fn test_mail(h: &House) -> Paper {
             Block::Quiet("There is nothing to do.".into()),
         ],
         ..Paper::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Mutex;
+
+    use blockify_mail::Letter;
+
+    use super::*;
+    use crate::db::testdb;
+
+    /// Takes every mail and notes to whom it went.
+    #[derive(Default)]
+    struct Server(Mutex<Vec<(String, String)>>);
+
+    #[async_trait]
+    impl mail::Mailer for Server {
+        async fn send(&self, _: Uuid, m: &Mail) -> Result<()> {
+            let (to, subject) = (m.to.clone(), m.letter.subject.clone());
+            self.0.lock().unwrap().push((to, subject));
+            Ok(())
+        }
+    }
+
+    struct Running {
+        news: News,
+        server: Arc<Server>,
+        db: PgPool,
+    }
+
+    async fn start(db: PgPool) -> Running {
+        let server = Arc::new(Server::default());
+        let mails = mail::Service {
+            store: Arc::new(mail::pg::Store(db.clone())),
+            mailer: Some(server.clone()),
+            settings: mail::Settings::default(),
+            test: Letter::default(),
+            now: Arc::new(crate::now),
+            new_id: Arc::new(Uuid::now_v7),
+        };
+        let notifications = notification::Service {
+            store: Arc::new(notification::pg::Store(db.clone())),
+            now: Arc::new(crate::now),
+            new_id: Arc::new(Uuid::now_v7),
+        };
+        let house = mail::house("https://katalab.example.org").unwrap();
+        let news = News::over(Arc::new(notifications), Arc::new(mails), house);
+        news.meet(Arc::new(crate::accounts(&db).await.unwrap()));
+        Running { news, server, db }
+    }
+
+    impl Running {
+        async fn person(&self, name: &str) -> Account {
+            let accounts = self.news.accounts().unwrap();
+            let email = format!("{name}@example.test");
+            accounts.create(&email, name, false, "").await.unwrap().0
+        }
+
+        async fn run(&self, sql: &'static str, account: Uuid) {
+            let sql = sqlx::query(sql).bind(account);
+            sql.execute(&self.db).await.unwrap();
+        }
+
+        async fn alter(&self, sql: &'static str) {
+            sqlx::raw_sql(sql).execute(&self.db).await.unwrap();
+        }
+
+        async fn count(&self, sql: &'static str) -> i64 {
+            sqlx::query_scalar(sql).fetch_one(&self.db).await.unwrap()
+        }
+
+        async fn deliver(&self) {
+            let (failed, done) = self.news.0.mails.deliver(&self.news, &|| true).await;
+            done.unwrap();
+            assert!(failed.is_empty(), "{failed:?}");
+        }
+    }
+
+    fn words(title: &str) -> Words {
+        Words::new(Kind::Answers, title, "Words", "/notifications")
+    }
+
+    const ENTRIES: &str = "SELECT count(*) FROM notifications";
+    const WAITING: &str = "SELECT count(*) FROM mails WHERE done_at IS NULL";
+
+    /// A process that ends between the two leaves none of them, so that whoever tells it once
+    /// more tells all of it.
+    #[tokio::test]
+    async fn the_entry_and_its_mail_are_one_step() {
+        testdb::with(async |db| {
+            let r = start(db).await;
+            let ada = r.person("ada").await;
+            let mut busy = r.db.begin().await.unwrap();
+            let lock = sqlx::query("LOCK TABLE mails IN ACCESS EXCLUSIVE MODE");
+            lock.execute(&mut *busy).await.unwrap();
+            let w = words("an answer").named("answer 1".into());
+            let waits = tokio::time::timeout(Wait::from_millis(500), r.news.tell_one(&ada, &w));
+            assert!(waits.await.is_err(), "it does not wait for the mails");
+            busy.rollback().await.unwrap();
+            assert_eq!((r.count(ENTRIES).await, r.count(WAITING).await), (0, 0));
+            for _ in 0..2 {
+                r.news.tell_one(&ada, &w).await.unwrap();
+                assert_eq!((r.count(ENTRIES).await, r.count(WAITING).await), (1, 1));
+            }
+        })
+        .await;
+    }
+
+    /// If one of the two ways is closed, what guards the account takes the other one.
+    #[tokio::test]
+    async fn what_guards_the_account_has_two_ways() {
+        testdb::with(async |db| {
+            let r = start(db).await;
+            let ada = r.person("ada").await;
+            let w = Words::new(Kind::Account, "a new password", "Words", "/account");
+            r.alter("ALTER TABLE mails RENAME TO away").await;
+            assert!(r.news.tell_one(&ada, &w).await.is_err());
+            r.alter("ALTER TABLE away RENAME TO mails").await;
+            assert_eq!((r.count(ENTRIES).await, r.count(WAITING).await), (1, 0));
+            r.alter("ALTER TABLE notifications RENAME TO away").await;
+            assert!(r.news.tell_one(&ada, &w).await.is_err());
+            assert_eq!(r.count(WAITING).await, 1);
+        })
+        .await;
+    }
+
+    /// Whoever is shut out before the mail goes does not get it, also not later.
+    #[tokio::test]
+    async fn no_mail_for_who_is_shut_out() {
+        testdb::with(async |db| {
+            let r = start(db).await;
+            let (ada, bob, eve) = (
+                r.person("ada").await,
+                r.person("bob").await,
+                r.person("eve").await,
+            );
+            for to in [&ada, &bob, &eve] {
+                r.news.tell_one(to, &words("news")).await.unwrap();
+            }
+            r.run("UPDATE accounts SET held_at = now() WHERE id = $1", ada.id)
+                .await;
+            r.run("UPDATE accounts SET ends_at = now() WHERE id = $1", bob.id)
+                .await;
+            r.deliver().await;
+            r.run("UPDATE accounts SET held_at = NULL WHERE id = $1", ada.id)
+                .await;
+            r.deliver().await;
+            let sent = r.server.0.lock().unwrap().clone();
+            assert_eq!(sent, [("eve@example.test".into(), "news".into())]);
+            assert_eq!(r.count(WAITING).await, 0);
+        })
+        .await;
     }
 }

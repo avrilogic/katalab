@@ -3,9 +3,10 @@
 use blockify_mail::Letter;
 use katalab_core::kernel::{Result, Time, Uuid, async_trait};
 use serde::{Deserialize, Serialize};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 use super::{Mail, TURN, Waiting};
+use crate::db::Step;
 
 pub struct Store(pub PgPool);
 
@@ -18,32 +19,40 @@ struct Stored {
     html: String,
 }
 
+async fn add(db: &mut PgConnection, m: &Waiting, now: Time) -> Result<()> {
+    let letter = m.mail.letter.clone();
+    let stored = Stored {
+        to: m.mail.to.clone(),
+        subject: letter.subject,
+        text: letter.text,
+        html: letter.html,
+    };
+    // Whoever is gone meanwhile gets none.
+    sqlx::query(
+        "INSERT INTO mails (id, account_id, letter, event, next_at, expires_at) \
+         SELECT $1, $2::uuid, $3::text::jsonb, $4, $5, $6 \
+         WHERE $2::uuid IS NULL OR EXISTS (SELECT FROM accounts WHERE id = $2::uuid) \
+         ON CONFLICT (event) DO NOTHING",
+    )
+    .bind(m.id)
+    .bind(m.mail.account)
+    .bind(serde_json::to_string(&stored)?)
+    .bind(Some(&m.event).filter(|name| !name.is_empty()))
+    .bind(now)
+    .bind(m.expires_at)
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
 #[async_trait]
 impl super::Store for Store {
     async fn add(&self, m: &Waiting, now: Time) -> Result<()> {
-        let letter = m.mail.letter.clone();
-        let stored = Stored {
-            to: m.mail.to.clone(),
-            subject: letter.subject,
-            text: letter.text,
-            html: letter.html,
-        };
-        // Whoever is gone meanwhile gets none.
-        sqlx::query(
-            "INSERT INTO mails (id, account_id, letter, event, next_at, expires_at) \
-             SELECT $1, $2::uuid, $3::text::jsonb, $4, $5, $6 \
-             WHERE $2::uuid IS NULL OR EXISTS (SELECT FROM accounts WHERE id = $2::uuid) \
-             ON CONFLICT (event) DO NOTHING",
-        )
-        .bind(m.id)
-        .bind(m.mail.account)
-        .bind(serde_json::to_string(&stored)?)
-        .bind(Some(&m.event).filter(|name| !name.is_empty()))
-        .bind(now)
-        .bind(m.expires_at)
-        .execute(&self.0)
-        .await?;
-        Ok(())
+        add(&mut *self.0.acquire().await?, m, now).await
+    }
+
+    async fn add_in(&self, step: &mut Step, m: &Waiting, now: Time) -> Result<()> {
+        add(&mut step.0, m, now).await
     }
 
     async fn next(&self, sender: Uuid, now: Time) -> Result<Option<Waiting>> {
@@ -61,17 +70,17 @@ impl super::Store for Store {
             return Ok(None);
         }
         // What runs out first: a code before news.
-        let taken: Option<(Uuid, String, i32, Time)> = sqlx::query_as(
+        let taken: Option<(Uuid, Option<Uuid>, String, i32, Time)> = sqlx::query_as(
             "UPDATE mails SET next_at = $2 WHERE id = \
              (SELECT due.id FROM mails due WHERE due.done_at IS NULL AND due.next_at <= $1 \
              ORDER BY due.expires_at, due.id LIMIT 1) \
-             RETURNING id, letter::text, tries, expires_at",
+             RETURNING id, account_id, letter::text, tries, expires_at",
         )
         .bind(now)
         .bind(now + TURN)
         .fetch_optional(&mut *tx)
         .await?;
-        let Some((id, letter, tries, expires_at)) = taken else {
+        let Some((id, account, letter, tries, expires_at)) = taken else {
             let over = sqlx::query("DELETE FROM mail_turn");
             over.execute(&mut *tx).await?;
             tx.commit().await?;
@@ -88,7 +97,7 @@ impl super::Store for Store {
             id,
             mail: Mail {
                 to,
-                account: None, // whoever sends it does not ask
+                account,
                 letter: Letter {
                     subject,
                     text,
@@ -109,13 +118,10 @@ impl super::Store for Store {
     }
 
     async fn done(&self, id: Uuid, now: Time) -> Result<()> {
-        let mut tx = self.0.begin().await?;
-        let gone = sqlx::query("DELETE FROM mails WHERE id = $1 AND event IS NULL").bind(id);
-        gone.execute(&mut *tx).await?;
         let sql = "UPDATE mails SET letter = NULL, done_at = $2 WHERE id = $1 AND done_at IS NULL";
         let empty = sqlx::query(sql).bind(id).bind(now);
-        empty.execute(&mut *tx).await?;
-        Ok(tx.commit().await?)
+        empty.execute(&self.0).await?;
+        Ok(())
     }
 
     async fn forget(&self, before: Time) -> Result<()> {
@@ -133,7 +139,7 @@ mod tests {
     use time::macros::datetime;
     use tokio::sync::Semaphore;
 
-    use super::super::{Mailer, Service, Settings, Store as _};
+    use super::super::{Mailer, People, Service, Settings, Store as _};
     use super::*;
     use crate::db::testdb;
 
@@ -211,8 +217,18 @@ mod tests {
         s.post(mail, length, event).await.unwrap();
     }
 
+    /// Nobody is shut out.
+    struct Everybody;
+
+    #[async_trait]
+    impl People for Everybody {
+        async fn is_open(&self, _: Uuid) -> Result<bool> {
+            Ok(true)
+        }
+    }
+
     async fn deliver(s: &Service) -> Vec<String> {
-        let (failed, done) = s.deliver(&|| true).await;
+        let (failed, done) = s.deliver(&Everybody, &|| true).await;
         done.unwrap();
         failed
     }
@@ -225,7 +241,7 @@ mod tests {
             let p = process(&db, &s, &now);
             post(&p, "news", Duration::hours(3), "").await;
             post(&p, "a code", Duration::minutes(5), "").await;
-            let none = p.deliver(&|| false).await;
+            let none = p.deliver(&Everybody, &|| false).await;
             assert!(none.0.is_empty() && none.1.is_ok(), "it shall stop");
             let failed = deliver(&p).await;
             let why = [

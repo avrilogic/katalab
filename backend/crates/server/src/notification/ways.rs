@@ -56,6 +56,11 @@ impl Kind {
         }
     }
 
+    /// It guards the account: its mail comes at once, whatever somebody chose.
+    pub fn guards(self) -> bool {
+        self.mails() == [Mail::AtOnce]
+    }
+
     /// When it comes for whoever chose nothing.
     fn quiet(self) -> Mail {
         match self {

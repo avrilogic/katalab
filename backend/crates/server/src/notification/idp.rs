@@ -110,7 +110,7 @@ mod tests {
 
     use katalab_core::kernel::{Time, Uuid, async_trait, fault, refusal};
 
-    use super::super::{Entry, Filter, Label, Store};
+    use super::super::{AtOnce, Entry, Filter, Label, Store};
     use super::*;
 
     /// Keeps what one person chose; none: the database is broken.
@@ -139,7 +139,7 @@ mod tests {
         async fn mark_read_until(&self, _: &Actor, _: Uuid, _: Time) -> Result<()> {
             unreachable!()
         }
-        async fn keep(&self, _: &Entry) -> Result<()> {
+        async fn tell(&self, _: &Entry, _: Option<AtOnce<'_>>) -> Result<bool> {
             unreachable!()
         }
         async fn for_the_day(&self, _: Time) -> Result<Vec<Entry>> {

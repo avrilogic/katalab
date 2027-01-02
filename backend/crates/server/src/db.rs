@@ -3,9 +3,9 @@
 use std::time::Duration;
 
 use katalab_core::kernel::{Kind, Result, refusal};
-use sqlx::PgPool;
 use sqlx::migrate::Migrator;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
+use sqlx::{PgPool, Postgres, Transaction};
 
 /// Connects and brings the database up to date. An applied file of
 /// migrations/ is never edited; a change is a new one.
@@ -29,6 +29,10 @@ async fn connect(options: PgConnectOptions) -> Result<PgPool> {
     MIGRATIONS.run(&pool).await?;
     Ok(pool)
 }
+
+/// A step in which more than one module writes something down: all of it counts, or nothing.
+/// Only the adapters for PostgreSQL look inside.
+pub struct Step(pub(crate) Transaction<'static, Postgres>);
 
 static MIGRATIONS: Migrator = sqlx::migrate!();
 

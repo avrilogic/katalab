@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Row};
 
-use super::{Entry, Filter, Kind, Mail, Preset, Way, Ways};
+use super::{AtOnce, Entry, Filter, Kind, Mail, Preset, Way, Ways};
+use crate::db::Step;
 
 pub struct Store(pub PgPool);
 
@@ -137,12 +138,34 @@ impl super::Store for Store {
         Ok(Ways::restore(preset, known.collect()))
     }
 
-    async fn keep(&self, e: &Entry) -> Result<()> {
-        // Whoever is gone meanwhile needs none.
-        sqlx::query(
+    async fn tell(&self, e: &Entry, mail: Option<AtOnce<'_>>) -> Result<bool> {
+        let mut step = Step(self.0.begin().await?);
+        // One after the other, so that they count right. Whoever is gone needs none.
+        let account = sqlx::query("SELECT FROM accounts WHERE id = $1 FOR NO KEY UPDATE");
+        let account = account.bind(e.account).fetch_optional(&mut *step.0).await?;
+        if account.is_none() {
+            return Ok(false);
+        }
+        let (mut daily, mut now) = (e.daily, None);
+        if let Some(mail) = mail {
+            // A mail has the id of what it tells, and stays there without its words (mail/pg.rs).
+            let sent: Vec<String> = sqlx::query_scalar(
+                "SELECT n.kind FROM notifications n JOIN mails m ON m.id = n.id \
+                 WHERE n.account_id = $1 AND n.at > $2",
+            )
+            .bind(e.account)
+            .bind(mail.since)
+            .fetch_all(&mut *step.0)
+            .await?;
+            match (mail.enough)(&sent) {
+                true => daily = true,
+                false => now = Some(mail.mail),
+            }
+        }
+        let added = sqlx::query(
             "INSERT INTO notifications \
              (id, account_id, kind, event, title, text, target, at, listed, daily) \
-             SELECT $1, a.id, $3, $4, $5, $6, $7, $8, $9, $10 FROM accounts a WHERE a.id = $2 \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
              ON CONFLICT (account_id, event) DO NOTHING",
         )
         .bind(e.id)
@@ -154,10 +177,15 @@ impl super::Store for Store {
         .bind(&e.target)
         .bind(e.at)
         .bind(e.listed)
-        .bind(e.daily)
-        .execute(&self.0)
+        .bind(daily)
+        .execute(&mut *step.0)
         .await?;
-        Ok(())
+        let now = now.filter(|_| added.rows_affected() > 0);
+        if let Some(mail) = now {
+            mail.post(&mut step, e.id).await?;
+        }
+        step.0.commit().await?;
+        Ok(now.is_some())
     }
 
     async fn for_the_day(&self, before: Time) -> Result<Vec<Entry>> {
@@ -197,9 +225,23 @@ mod tests {
     use katalab_core::kernel::Duration;
     use time::macros::datetime;
 
-    use super::super::{News, Service};
+    use super::super::{A_DAY, Mailing, News, Service};
     use super::*;
     use crate::db::testdb;
+
+    /// A mail without any words.
+    struct Empty(Uuid);
+
+    #[async_trait]
+    impl Mailing for Empty {
+        async fn post(&self, step: &mut Step, entry: Uuid) -> Result<()> {
+            let add = "INSERT INTO mails (id, account_id, done_at, next_at, expires_at) \
+                       VALUES ($1, $2, now(), now(), now())";
+            let add = sqlx::query(add).bind(entry).bind(self.0);
+            add.execute(&mut *step.0).await?;
+            Ok(())
+        }
+    }
 
     struct Running {
         service: Service,
@@ -249,9 +291,9 @@ mod tests {
                 text: "Words".into(),
                 target: "/account".into(),
             };
-            let (mail, kept) = self.service.tell(to.id, &news).await;
-            kept.unwrap();
-            mail
+            let mail = Empty(to.id);
+            let told = self.service.tell(to.id, &news, Some(&mail));
+            told.await.unwrap()
         }
 
         async fn list(&self, who: &Actor, f: Filter) -> Vec<Entry> {
@@ -355,6 +397,39 @@ mod tests {
             r.service.tidy().await.unwrap();
             let left = r.list(&ada, Filter::default()).await;
             assert!(left.is_empty(), "after 90 days: {left:?}");
+        })
+        .await;
+    }
+
+    /// A day has an end for mails as well: what comes then waits for the morning. What guards
+    /// the account does not wait for the others, and nobody waits for somebody else.
+    #[tokio::test]
+    async fn so_many_mails_a_day() {
+        testdb::with(async |db| {
+            let r = start(db);
+            let (ada, bob) = (r.person("ada").await, r.person("bob").await);
+            r.choose(&ada, false, Mail::AtOnce).await;
+            for i in 0..A_DAY {
+                assert!(r.tell(&ada, Kind::Answers, "one", "").await, "{i}");
+            }
+            assert!(!r.tell(&ada, Kind::Answers, "one more", "").await);
+            assert!(!r.tell(&ada, Kind::People, "another kind", "").await);
+            assert!(r.tell(&ada, Kind::Account, "the account", "").await);
+            assert!(r.tell(&bob, Kind::Answers, "somebody else", "").await);
+            r.later(Duration::hours(23));
+            assert!(!r.tell(&ada, Kind::Answers, "late", "").await);
+            let due = r.service.due().await.unwrap();
+            let told = due.iter().flat_map(|s| &s.entries);
+            let told: Vec<&str> = told.map(|e| &*e.title).collect();
+            assert_eq!(told, ["one more"], "before the hour");
+            r.later(Duration::HOUR);
+            assert!(r.tell(&ada, Kind::Answers, "the next day", "").await);
+
+            for i in 0..A_DAY {
+                assert!(r.tell(&bob, Kind::Account, "guards", "").await, "{i}");
+            }
+            assert!(!r.tell(&bob, Kind::Account, "guards too", "").await);
+            assert!(r.tell(&bob, Kind::Answers, "the others", "").await);
         })
         .await;
     }

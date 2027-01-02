@@ -1,5 +1,6 @@
 //! Who should hear of something, and where to reach them.
 
+use super::rules::found;
 use super::*;
 use crate::kernel::{Result, Uuid};
 
@@ -26,6 +27,18 @@ impl Service {
     /// address from there.
     pub async fn reach(&self, id: Uuid) -> Result<Account> {
         Ok(self.as_there(self.store.by_id(id).await?))
+    }
+
+    /// Whether an account is open to its owner, and news about it are for them: it is there,
+    /// has not ended and does not wait to be deleted, and idp has not closed it.
+    pub async fn is_open(&self, id: Uuid) -> Result<bool> {
+        let Some(a) = found(self.store.by_id(id).await)? else {
+            return Ok(false);
+        };
+        if a.ended((self.now)()) || a.held_at.is_some() {
+            return Ok(false);
+        }
+        Ok(self.stands("", &self.at_idp(&a)).await.is != Is::Closed)
     }
 
     /// All admins whose account goes on; one whose owner is gone at idp does not.

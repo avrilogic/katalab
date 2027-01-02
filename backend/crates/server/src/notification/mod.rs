@@ -16,6 +16,8 @@ use katalab_core::kernel::{Actor, Clock, Duration, Ids, Result, Time, Uuid, asyn
 pub use offer::*;
 pub use ways::*;
 
+use crate::db::Step;
+
 /// What there is to tell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct News {
@@ -66,6 +68,23 @@ pub struct Filter {
     pub before: Option<Uuid>,
 }
 
+/// The mail that tells an entry now. It waits from the same step on in which the entry is
+/// written: if the process dies, both are there or none.
+#[async_trait]
+pub trait Mailing: Send + Sync {
+    /// Lets it wait, under the id of the entry.
+    async fn post(&self, step: &mut Step, entry: Uuid) -> Result<()>;
+}
+
+/// The same with its limit.
+pub struct AtOnce<'a> {
+    pub mail: &'a dyn Mailing,
+    /// Whether these are enough, the kinds of what mails told at once since then. Then the
+    /// mail of the day tells it.
+    pub since: Time,
+    pub enough: &'a (dyn Fn(&[String]) -> bool + Send + Sync),
+}
+
 /// Keeps the entries, and what people chose. Everything that somebody asks for themselves sees
 /// only what is the actor's.
 #[async_trait]
@@ -80,8 +99,9 @@ pub trait Store: Send + Sync {
 
     /// What goes for whoever chose nothing if this account did.
     async fn ways(&self, account: Uuid) -> Result<Ways>;
-    /// Adds an entry, unless its event is there already.
-    async fn keep(&self, e: &Entry) -> Result<()>;
+    /// Adds an entry, unless its event is there already, and with it the mail that tells it
+    /// at once. It returns whether one does.
+    async fn tell(&self, e: &Entry, mail: Option<AtOnce<'_>>) -> Result<bool>;
     /// What the mail of the day has yet to tell of the time before, by account, the oldest
     /// first.
     async fn for_the_day(&self, before: Time) -> Result<Vec<Entry>>;
@@ -90,6 +110,10 @@ pub trait Store: Send + Sync {
     /// Drops what is older.
     async fn forget(&self, before: Time) -> Result<()>;
 }
+
+/// So many mails tell one account something at once in 24 hours; then the mail of the day tells
+/// the rest.
+pub const A_DAY: usize = 30;
 
 /// How many entries come at once.
 const PAGE: usize = 40;
@@ -106,35 +130,42 @@ pub struct Service {
 }
 
 impl Service {
-    /// Writes news into somebody's list, or down for the mail of the day, as they chose. It
-    /// returns whether a mail tells it now, also with an error: what guards an account has two
-    /// ways, so that one of them is left.
-    pub async fn tell(&self, account: Uuid, n: &News) -> (bool, Result<()>) {
-        let (ways, unknown) = match self.store.ways(account).await {
-            Ok(ways) => (ways, Ok(())),
-            Err(e) => (Ways::default(), Err(e)),
+    /// Writes news into somebody's list, and down for a mail, now or in the morning, as they
+    /// chose. `mail` is the one that could tell it now; without one nothing does. It returns
+    /// whether that one waits.
+    pub async fn tell(&self, account: Uuid, n: &News, mail: Option<&dyn Mailing>) -> Result<bool> {
+        let ways = match n.kind.guards() {
+            true => Ways::default(), // there is nothing to choose
+            false => self.store.ways(account).await?,
         };
         let way = ways.way(n.kind);
+        let mail = mail.filter(|_| way.mail == Mail::AtOnce);
         let daily = way.mail == Mail::Daily;
-        let mut kept = Ok(());
-        if way.listed || daily {
-            let n = n.clone();
-            let entry = Entry {
-                id: (self.new_id)(),
-                account,
-                kind: n.kind.as_str().to_owned(),
-                event: n.event,
-                title: n.title,
-                text: n.text,
-                target: n.target,
-                at: (self.now)(),
-                listed: way.listed,
-                read: false,
-                daily,
-            };
-            kept = self.store.keep(&entry).await;
+        if !way.listed && !daily && mail.is_none() {
+            return Ok(false);
         }
-        (way.mail == Mail::AtOnce, both(unknown, kept))
+        let now = (self.now)();
+        let n = n.clone();
+        let entry = Entry {
+            id: (self.new_id)(),
+            account,
+            kind: n.kind.as_str().to_owned(),
+            event: n.event,
+            title: n.title,
+            text: n.text,
+            target: n.target,
+            at: now,
+            listed: way.listed,
+            read: false,
+            daily,
+        };
+        let enough = |sent: &[String]| is_enough(n.kind, sent);
+        let mail = mail.map(|mail| AtOnce {
+            mail,
+            since: now - Duration::DAY,
+            enough: &enough,
+        });
+        self.store.tell(&entry, mail).await
     }
 
     /// Returns a page of the list, and whether there is more.
@@ -218,6 +249,13 @@ impl Service {
     pub async fn tidy(&self) -> Result<()> {
         self.store.forget((self.now)() - KEPT).await
     }
+}
+
+/// What guards an account is counted by itself: other news must not hold it up.
+fn is_enough(kind: Kind, sent: &[String]) -> bool {
+    let guards = |name: &str| Kind::parse(name).is_some_and(Kind::guards);
+    let alike = sent.iter().filter(|name| guards(name) == kind.guards());
+    alike.count() >= A_DAY
 }
 
 /// The last time that the hour of the daily mail struck.

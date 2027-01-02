@@ -101,6 +101,60 @@ async fn whom_idp_asks_for() {
     }
 }
 
+/// Who is shut out hears of nothing any more.
+#[tokio::test]
+async fn whose_account_is_open() {
+    let t = Town::new().await;
+    let ada = Account {
+        idp: subject("ada"),
+        ..account("ada@example.test")
+    };
+    let (now, later) = (t.now(), t.now() + Duration::HOUR);
+    for (what, a, is, want) in [
+        ("like any", ada.clone(), Is::Goes, true),
+        ("idp is away", ada.clone(), Is::Rests, true),
+        ("closed at idp", ada.clone(), Is::Closed, false),
+        (
+            "closed, but not connected",
+            account("ada@example.test"),
+            Is::Closed,
+            true,
+        ),
+        (
+            "ends later",
+            Account {
+                ends_at: Some(later),
+                ..ada.clone()
+            },
+            Is::Goes,
+            true,
+        ),
+        (
+            "ended",
+            Account {
+                ends_at: Some(now),
+                ..ada.clone()
+            },
+            Is::Goes,
+            false,
+        ),
+        (
+            "waits to be deleted",
+            Account {
+                held_at: Some(now),
+                ..ada.clone()
+            },
+            Is::Goes,
+            false,
+        ),
+    ] {
+        t.line.set(|l| l.is = is);
+        t.store.rows().accounts = vec![a];
+        assert_eq!(t.s.is_open(ada.id).await.unwrap(), want, "{what}");
+    }
+    assert!(!t.s.is_open(Uuid::from_u128(7)).await.unwrap(), "deleted");
+}
+
 /// Typing a password: what it opens, and that ten wrong ones shut the door for a while.
 #[tokio::test]
 async fn signing_in_with_a_password() {

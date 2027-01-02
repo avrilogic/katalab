@@ -143,6 +143,9 @@ mod tests {
         async fn add(&self, _: &Waiting, _: Time) -> Result<()> {
             unreachable!()
         }
+        async fn add_in(&self, _: &mut crate::db::Step, _: &Waiting, _: Time) -> Result<()> {
+            unreachable!()
+        }
         async fn next(&self, _: Uuid, _: Time) -> Result<Option<Waiting>> {
             unreachable!()
         }
