@@ -72,10 +72,13 @@ flowchart LR
   turn runs out, and another one goes on.
 - **An event has a name**, if several processes can notice it: `certificate
   shop.example.org 2026-12-28`. A name can be there only once. After sending, the letter
-  is deleted and the name stays for 30 days.
+  is deleted. That there was one, and the name, stays for 30 days.
 - **It goes with the account.** A mail knows whose it is (`Mail::account`): if the
   account is deleted, however that happens, it is not sent any more, and the name of its
   event goes, too.
+- **Only to open accounts.** Hours can go by between writing a mail and sending it. So the
+  outbox asks once more right before (`mail::People`): an account that has ended, waits to
+  be deleted or is closed at idp gets none, also not later.
 - **If the mail server is away**, the same mail is tried again after 1, 2, 4 … 60 minutes
   until it is worth nothing any more: news after three days. What runs out first is sent
   first. The log names the subject of a mail that failed, never the address.

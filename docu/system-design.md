@@ -96,7 +96,7 @@ removes, and takes it over or back as one step.
 **Without the tutor** (a guest, the tutor off, the review not offered, or the
 daily limit reached) "Submit and compare" shows the rubric and the example,
 and `TickDesign` counts the learner's own tick. The server allows the tick
-only when `tutor::Service::can_review` says no.
+only when `tutor::Service::can_review` says no; a task that is done stays done.
 
 ## Adding
 

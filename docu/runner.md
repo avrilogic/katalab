@@ -82,7 +82,8 @@ registration strangers run code, so the stack stands on a machine of its own.
 - **Another runner:** start the stack elsewhere with the same token and add
   its address to `KATALAB_RUNNERS`. The least busy one gets the next run. One
   that is lost gets none until it answers again; its runs end with "please run
-  it again". To try it out: `docker compose --profile two up -d`.
+  it again". The log of the backend names it and the reason, once until it is
+  back. To try it out: `docker compose --profile two up -d`.
 - Jean's installation: [deployment.md](deployment.md).
 - **Between machines** the connection needs TLS or WireGuard; the token and
   the source texts would otherwise be readable. (Not on a bridge that only the two share.)

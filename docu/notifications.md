@@ -22,6 +22,9 @@ whoever got into it would do that first. A test tries every way.
   mail* sends all at once. Changing one row leads to *My own choice*.
 - **The mail of the day** goes out after 6:00 UTC with what waits for it, one for each
   person. What somebody has read meanwhile is left out; if nothing is left, none comes.
+- **Thirty mails a day** tell one person something at once; the mail of the day tells the rest.
+  What guards the account is counted by itself, so that other news cannot hold it up, and
+  the mail of the day does not count.
 - The list goes back 90 days. The number at the bell counts what is new.
 - An account that idp keeps is told of its password by idp, not twice.
 - **Google that was connected** has a mail of its own, with a link that undoes it. It goes
@@ -37,7 +40,7 @@ whoever got into it would do that first. A test tries every way.
 flowchart LR
     M[a module<br/>account, report, tutor] -- its own port:<br/>what happened --> W[news<br/>the words]
     W -- which way? --> N[notification<br/>kinds, choices, list]
-    W -- at once --> O[(mails)]
+    N -- at once,<br/>in the same step --> O[(mails)]
     N -- once a day --> W
     N --> B[bell and page]
 ```
@@ -46,15 +49,18 @@ flowchart LR
 |---|---|
 | `notification/ways.rs` | the kinds, how each may come, and what somebody chose |
 | `notification/offer.rs`, `notification/idp.rs` | what the choice looks like, here and [at idp](#chosen-at-idp) |
-| `notification/mod.rs` | the list, and what the mail of the day has to tell. It knows no mail and no address |
+| `notification/mod.rs` | the list, how many mails a day are enough, and what the mail of the day has to tell. It knows no address and no words of a mail |
 | `news.rs` | takes what a module says, finds the words, asks for the way and does it; sends in the background |
 | `mail/outbox.rs` | whose turn it is, tries, what is too old. How a mail looks is [a building block](mail.md#how-a-mail-looks) |
 
 - **What happened stays so, told or not.** News never fail the call that they are about; a
   problem stands in the log. An answer to a report is different: if it cannot be written
   down, it comes again 20 seconds later, and its event keeps it from arriving twice.
-- **What guards the account has two ways.** If the list cannot be written, the mail goes
-  out all the same.
+- **An entry and its mail are one step**: a transaction writes both, and the mail has the id of
+  its entry (`notification::Mailing`). If a process dies, both are there or none, and whoever
+  tells it once more tells all of it. By these ids the mails of a day are counted.
+- **What guards the account has two ways.** If this step fails, each of the two is tried
+  by itself: without the list the mail goes out all the same, and the other way round.
 - **An open page asks for the number once a minute**, and not while nobody looks at it. If
   the session has ended meanwhile, this question sends nobody to the login page: somebody
   may be filling in a form.

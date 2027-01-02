@@ -107,9 +107,10 @@ in `kinds.rs`, the contract, a component, and hostile data in the tests.
 ## Money
 
 Whole millionths of a dollar. The highest cost counts every byte of the prompt as
-a token, so it is always enough. If an answer ends without a word about its
-usage (stopped, broken off), the highest cost stays booked: the sum here can be
-higher than the provider's bill, not lower. A question the provider refuses costs
+a token, so it is always enough. A provider tells the usage with the last words of
+an answer, and that counts, also if nobody waits for the end any more. If an
+answer ends without it (stopped, broken off), the highest cost stays booked: the
+sum here can be higher than the provider's bill, not lower. A question the provider refuses costs
 nothing. Days and months are those of UTC.
 
 The prices are what an admin has entered. If a provider changes them, they have
