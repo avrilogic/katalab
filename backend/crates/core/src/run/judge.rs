@@ -110,22 +110,14 @@ pub fn judged(
         false => std::mem::take(&mut got.printed),
     };
     let limit = p.limits_ms.get(language).copied().unwrap_or_default();
-    let mut wrong = None;
-    for &n in cases {
-        let r = case(p, n, &got, limit);
-        if r.passed {
-            res.passed += 1;
-        } else if wrong.is_none() && got.results.contains_key(&n) {
-            wrong = Some((place(n), r.slow));
-        }
-        res.cases.push(r);
-    }
+    res.cases = cases.iter().map(|&n| case(p, n, &got, limit)).collect();
+    res.passed = res.cases.iter().filter(|r| r.passed).count();
     res.total = cases.len();
     res.complexity.clone_from(&p.complexity);
+    let ran = |r: &&CaseResult| got.results.contains_key(&r.index);
     if res.verdict != SOLVED {
         // It crashed, or a limit ended it; the first case without a result is where. A
         // large case that the time ran out on was too slow.
-        let ran = |r: &&CaseResult| got.results.contains_key(&r.index);
         if let Some(r) = res.cases.iter().find(|r| !ran(r)) {
             res.failed = place(r.index);
             if res.verdict == "time_limit" && !r.size.is_empty() {
@@ -133,10 +125,14 @@ pub fn judged(
                 res.limit.clear();
             }
         }
-    } else if res.passed < res.total {
-        let (failed, slow) = wrong.unwrap_or((-1, false));
-        res.failed = failed;
-        res.verdict = if slow { TOO_SLOW } else { WRONG_ANSWER }.to_owned();
+    } else {
+        // If nothing it returned was wrong, it ended well before all came back.
+        let mut failed = res.cases.iter().filter(|r| !r.passed);
+        let first = failed.clone().find(ran).or_else(|| failed.next());
+        if let Some(r) = first {
+            res.failed = place(r.index);
+            res.verdict = if r.slow { TOO_SLOW } else { WRONG_ANSWER }.to_owned();
+        }
     }
     res
 }
@@ -295,7 +291,7 @@ mod tests {
             (TOO_SLOW, "", 2)
         );
         let silent = ran(SOLVED, "M[0,2,0]", true);
-        assert_eq!((silent.verdict.as_str(), silent.failed), (WRONG_ANSWER, -1));
+        assert_eq!((silent.verdict.as_str(), silent.failed), (WRONG_ANSWER, 1));
         let small = ran("time_limit", "M[0,2,0]", true);
         assert_eq!(
             (small.verdict.as_str(), small.limit.as_str()),

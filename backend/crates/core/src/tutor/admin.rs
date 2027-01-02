@@ -48,6 +48,7 @@ impl Service {
     pub async fn save_provider(&self, actor: &Actor, mut p: Provider, key: &str) -> Result<Uuid> {
         self.admin(actor)?;
         p.check(&self.allowed)?;
+        let key = key.trim();
         let mut moved = false;
         if p.id.is_nil() {
             p.id = (self.new_id)();
@@ -65,7 +66,6 @@ impl Service {
                 ));
             }
         }
-        let key = key.trim();
         if !key.is_empty() {
             if key.len() > 1000 || key.contains(|c| c <= ' ' || c > '~') {
                 return Err(refusal(

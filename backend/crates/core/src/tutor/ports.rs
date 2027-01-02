@@ -143,6 +143,9 @@ pub struct Call {
 #[async_trait]
 pub trait Words: Send {
     async fn say(&mut self, w: &str) -> Result<()>;
+    /// What the whole answer has used, as soon as the provider has said so: whoever drops
+    /// the answer after that still has to pay no more.
+    fn used(&mut self, t: Tokens);
 }
 
 /// Asks models.

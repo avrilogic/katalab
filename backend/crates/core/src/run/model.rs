@@ -48,8 +48,7 @@ pub struct Outcome {
     pub cases: Vec<CaseResult>,
     pub passed: usize,
     pub total: usize,
-    /// The index of the first case that failed; -1 if the program ended well before any
-    /// case failed and not all came back.
+    /// The index of the first case that failed, or that did not come back any more.
     pub failed: i32,
     /// What the problem expects, for "too slow".
     pub complexity: String,

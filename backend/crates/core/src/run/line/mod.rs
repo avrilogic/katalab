@@ -140,7 +140,9 @@ impl Line {
         self.tickets += 1;
         let t = Ticket(self.tickets);
         for k in keys(&who) {
-            self.recent.entry(k).or_default().push(now);
+            let times = self.recent.entry(k).or_default();
+            times.retain(|t| is_recent(*t, now));
+            times.push(now);
         }
         self.active.insert(who.id, t);
         let queue = if who.guest {
@@ -321,8 +323,11 @@ fn keys(who: &Who) -> Vec<String> {
 
 /// How many of these are less than a minute old.
 fn within(times: &[Time], now: Time) -> usize {
-    let recent = |t: &&Time| now - **t < Duration::MINUTE;
-    times.iter().filter(recent).count()
+    times.iter().filter(|t| is_recent(**t, now)).count()
+}
+
+fn is_recent(t: Time, now: Time) -> bool {
+    now - t < Duration::MINUTE
 }
 
 /// The state the rule of the order works on. [`Line::next`] uses it on the real line,

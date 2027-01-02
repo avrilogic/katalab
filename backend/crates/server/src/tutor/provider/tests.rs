@@ -136,6 +136,7 @@ async fn serve(router: Router) -> SocketAddr {
 struct Ear {
     heard: String,
     enough: bool,
+    used: Option<Tokens>,
 }
 
 #[async_trait]
@@ -146,6 +147,10 @@ impl Words for Ear {
         }
         self.heard += w;
         Ok(())
+    }
+
+    fn used(&mut self, t: Tokens) {
+        self.used = Some(t);
     }
 }
 
@@ -224,6 +229,38 @@ async fn as_it_was_in_go() {
             });
             assert_eq!(got, want, "{name}");
         }
+    }
+}
+
+/// One that says everything and then does not close the connection.
+#[tokio::test]
+async fn the_usage_is_told_before_the_end() {
+    let all = recorded();
+    for c in good(&all) {
+        let body = c.replies[0].body.clone();
+        // The mark of the end is missing as well.
+        let body = body.replace("data: [DONE]\n\n", "");
+        let lingers = move || async move {
+            let said = stream::iter([Ok::<_, std::io::Error>(Bytes::from(body))]);
+            Response::new(Body::from_stream(said.chain(stream::pending())))
+        };
+        let address = serve(Router::new().fallback(lingers)).await;
+        let (client, call, mut ear) = (
+            Client::new().unwrap(),
+            call(&all, c, address),
+            Ear::default(),
+        );
+        let answer = client.answer(&call, &mut ear);
+        let dropped = tokio::time::timeout(Duration::from_millis(500), answer).await;
+        assert!(dropped.is_err(), "{}", c.kind);
+        let [input, cache_write, cached, output] = c.used;
+        let want = Tokens {
+            input,
+            cache_write,
+            cached,
+            output,
+        };
+        assert_eq!(ear.used, Some(want), "{}", c.kind);
     }
 }
 

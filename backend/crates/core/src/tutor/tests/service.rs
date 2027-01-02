@@ -17,6 +17,8 @@ enum Does {
     Refuses,
     /// Says it and then nothing any more.
     Hangs(&'static str),
+    /// The same, after it has told what it has used.
+    Lingers(&'static str),
 }
 
 /// Everything around the service: store, catalogue, models and the page.
@@ -48,16 +50,22 @@ impl Answerer for World {
     async fn answer(&self, c: &Call, words: &mut dyn Words) -> (Option<Tokens>, Result<()>) {
         assert_eq!((c.url.as_str(), c.key.as_str()), (URL, "sealed"));
         let does = self.models.lock().unwrap().pop_front().unwrap();
+        let used = Tokens {
+            output: 7,
+            ..Tokens::default()
+        };
         match does {
             Does::Answers(text) => {
                 if let Err(e) = words.say(text).await {
                     return (None, Err(e));
                 }
-                let used = Tokens {
-                    output: 7,
-                    ..Tokens::default()
-                };
                 (Some(used), Ok(()))
+            }
+            Does::Lingers(text) => {
+                let _request = Request(self);
+                let _ = words.say(text).await;
+                words.used(used);
+                std::future::pending().await
             }
             Does::Refuses => (None, Err(fault("status 500"))),
             Does::Hangs(text) => {
@@ -345,6 +353,15 @@ async fn nobody_waits_for_the_rest() {
     assert!(cost > 1000, "{cost}");
 }
 
+/// The page closes after the last word, before the connection to the provider does.
+#[tokio::test]
+async fn nobody_waits_for_the_end() {
+    let (world, s) = tutor(vec![Does::Lingers("So.")], Some(true));
+    let m = ask(&world, &s).await.unwrap();
+    assert_eq!(m.text, "So.");
+    assert_eq!(*world.books.lock().unwrap(), [(7, 1, false)]);
+}
+
 #[tokio::test]
 async fn nobody_waits_for_the_first_word() {
     let (world, s) = tutor(vec![Does::Hangs("")], Some(false));
@@ -370,8 +387,11 @@ async fn a_key_stays_with_its_address() {
         url: "https://other.test".into(),
         ..world.set.lock().unwrap().providers[0].clone()
     };
-    let e = s.save_provider(&admin, p.clone(), "").await.unwrap_err();
-    assert!(e.to_string().contains("enter the key again"), "{e}");
+    for nothing in ["", "  \t"] {
+        let e = s.save_provider(&admin, p.clone(), nothing).await;
+        let e = e.unwrap_err().to_string();
+        assert!(e.contains("enter the key again"), "{nothing:?}: {e}");
+    }
     let nobody = Actor::default();
     let e = s
         .save_provider(&nobody, p.clone(), "new")

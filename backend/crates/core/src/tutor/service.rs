@@ -423,6 +423,7 @@ impl Service {
         let mut listener = Listener {
             ear,
             started: false,
+            used: None,
         };
         let (mut used, mut end) = (None, Ok(()));
         if let Some(q) = listener.ear.question.take() {
@@ -430,11 +431,12 @@ impl Service {
         }
         if end.is_ok() {
             let answer = self.models.answer(&call, &mut listener);
-            (used, end) = tokio::select! {
+            let done = tokio::select! {
                 biased;
-                done = answer => done,
-                () = ev.gone() => (None, Err(Gone.into())),
+                done = answer => Some(done),
+                () = ev.gone() => None,
             };
+            (used, end) = done.unwrap_or_else(|| (listener.used, Err(Gone.into())));
         }
         // Without a word from the provider the highest cost stays booked, unless it has
         // refused the question; so the books never say too little.
@@ -581,6 +583,7 @@ pub(super) struct Ear<'a> {
 struct Listener<'a, 'b> {
     ear: &'a mut Ear<'b>,
     started: bool,
+    used: Option<Tokens>,
 }
 
 #[async_trait]
@@ -589,6 +592,10 @@ impl Words for Listener<'_, '_> {
         self.started = true;
         self.ear.said.push_str(w);
         self.ear.ev.words(w).await
+    }
+
+    fn used(&mut self, t: Tokens) {
+        self.used = Some(t);
     }
 }
 

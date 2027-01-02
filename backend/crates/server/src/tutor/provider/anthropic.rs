@@ -136,6 +136,7 @@ impl Client {
                     // The last word about the usage: the sum of the whole answer.
                     ask.used.output = number(&event["usage"]["output_tokens"]);
                     ask.known = true;
+                    mouth.words.used(ask.used);
                     stop = word(&event["delta"]["stop_reason"]).to_owned();
                 }
                 _ => {}

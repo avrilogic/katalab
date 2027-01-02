@@ -1,6 +1,7 @@
 //! Calls a katalab-runner.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::Duration;
 
 use connectrpc::client::{CallOptions, ClientConfig, HttpClient};
@@ -21,7 +22,12 @@ const PROMPT: Duration = Duration::from_secs(1);
 const MAX_ANSWER: usize = 16 << 20;
 
 /// The runner at an address.
-pub struct Runner(pb::RunnerServiceClient<HttpClient>);
+pub struct Runner {
+    calls: pb::RunnerServiceClient<HttpClient>,
+    address: String,
+    /// It did not answer the last time.
+    lost: AtomicBool,
+}
 
 impl Runner {
     /// `url` is such as `http://runner:8821`.
@@ -42,7 +48,34 @@ impl Runner {
         let config = ClientConfig::new(at)
             .with_default_max_message_size(MAX_ANSWER)
             .with_default_header(header::AUTHORIZATION, token);
-        Ok(Runner(pb::RunnerServiceClient::new(client, config)))
+        Ok(Runner {
+            calls: pb::RunnerServiceClient::new(client, config),
+            address: url.to_owned(),
+            lost: AtomicBool::new(false),
+        })
+    }
+
+    /// Everybody reads only that no runner answers, so the log says which one and why: once,
+    /// for it is asked again and again.
+    fn lose(&self, e: &ConnectError) {
+        if !self.lost.swap(true, Relaxed) {
+            tracing::warn!(runner = self.address, error = %e, "a runner is lost");
+        }
+    }
+
+    /// Only a job that is wrong in itself is a refusal.
+    fn said(&self, e: ConnectError) -> Error {
+        if e.code == ErrorCode::InvalidArgument {
+            return refusal(Kind::Invalid, "the runner refused the source text");
+        }
+        self.lose(&e);
+        e.into()
+    }
+
+    fn find(&self) {
+        if self.lost.swap(false, Relaxed) {
+            tracing::info!(runner = self.address, "a runner is back");
+        }
     }
 }
 
@@ -54,8 +87,9 @@ fn within(time: Duration) -> CallOptions {
 impl run::Runner for Runner {
     async fn status(&self) -> Result<Status> {
         let asked = pb::GetStatusRequest::default();
-        let answer = self.0.get_status_with_options(asked, within(PROMPT)).await;
-        let s = answer?.into_owned();
+        let answer = self.calls.get_status_with_options(asked, within(PROMPT));
+        let s = answer.await.inspect_err(|e| self.lose(e))?.into_owned();
+        self.find();
         Ok(Status {
             ready: s.ready,
             capacity: usize::try_from(s.capacity).unwrap_or_default(),
@@ -77,8 +111,8 @@ impl run::Runner for Runner {
             assembly: j.assembly.clone(),
             ..Default::default()
         };
-        let answer = self.0.check_with_options(job, within(SILENT)).await;
-        let res = answer.map_err(said)?.into_owned();
+        let answer = self.calls.check_with_options(job, within(SILENT)).await;
+        let res = answer.map_err(|e| self.said(e))?.into_owned();
         Ok(Outcome {
             verdict: res.verdict,
             limit: res.limit,
@@ -88,14 +122,6 @@ impl run::Runner for Runner {
             trace_text: res.trace,
             ..Outcome::default()
         })
-    }
-}
-
-/// Only a job that is wrong in itself is a refusal.
-fn said(e: ConnectError) -> Error {
-    match e.code {
-        ErrorCode::InvalidArgument => refusal(Kind::Invalid, "the runner refused the source text"),
-        _ => e.into(),
     }
 }
 
@@ -112,6 +138,7 @@ fn step(s: pb::CheckStep) -> Step {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Mutex;
     use std::time::Instant;
 
     use connectrpc::{RequestContext, Response, ServiceRequest, ServiceResult};
@@ -144,7 +171,7 @@ mod tests {
             let _ = self.0.send("came");
             match r.source.as_str() {
                 "wrong" => return Err(ConnectError::invalid_argument("no")),
-                "broken" => return Err(ConnectError::internal("no")),
+                "broken" => return Err(ConnectError::internal("because of a test")),
                 "endless" => {
                     let _waits = Waits(self.0.clone());
                     std::future::pending().await
@@ -253,6 +280,67 @@ mod tests {
         assert_eq!(wrong.to_string(), "the runner refused the source text");
         small.source = "broken".into();
         assert!(r.check(&small).await.unwrap_err().kind().is_none());
+    }
+
+    #[derive(Clone, Default)]
+    struct Log(Arc<Mutex<Vec<u8>>>);
+
+    impl std::io::Write for Log {
+        fn write(&mut self, more: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(more);
+            Ok(more.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn the_log_says_why_one_is_lost() {
+        let log = Log::default();
+        let writer = log.clone();
+        let to_log = tracing_subscriber::fmt()
+            .with_max_level(tracing::Level::INFO)
+            .with_ansi(false)
+            .with_writer(move || writer.clone());
+        let _log = tracing::subscriber::set_default(to_log.finish());
+        let said = || {
+            let all = std::mem::take(&mut *log.0.lock().unwrap());
+            let all = String::from_utf8(all).unwrap();
+            all.lines().map(str::to_owned).collect::<Vec<_>>()
+        };
+        let (r, _said) = runner().await;
+        let mut j = job("x");
+        j.source = "wrong".into();
+        r.check(&j).await.unwrap_err();
+        assert!(said().is_empty(), "that is the job's fault");
+        j.source = "broken".into();
+        for _ in 0..2 {
+            r.check(&j).await.unwrap_err();
+        }
+        let lost = said();
+        let all = ["a runner is lost", &r.address, "because of a test"];
+        assert!(
+            lost.len() == 1 && all.iter().all(|w| lost[0].contains(w)),
+            "{lost:?}"
+        );
+        r.status().await.unwrap();
+        r.status().await.unwrap();
+        let back = said();
+        assert!(
+            back.len() == 1 && back[0].contains("a runner is back"),
+            "{back:?}"
+        );
+
+        let away = Runner::new("http://127.0.0.1:1", "a token").unwrap();
+        for _ in 0..2 {
+            away.status().await.unwrap_err();
+        }
+        let lost = said();
+        assert!(
+            lost.len() == 1 && lost[0].contains("a runner is lost") && !lost[0].contains("token"),
+            "{lost:?}"
+        );
     }
 
     /// The sandbox of a run that nobody waits for is needed for others.

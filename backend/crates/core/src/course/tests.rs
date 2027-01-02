@@ -250,7 +250,8 @@ async fn a_problem_in_its_languages() {
     let mut assembly = course("asm", vec![ex("asm/1")]);
     assembly.language = "asm".into();
     let mut shelf = Arc::into_inner(Shelf::new(vec![algorithms, assembly])).unwrap();
-    shelf.exercises.extend([entry("x/p/rust"), entry("x/p/c")]);
+    let languages = ["x/p/rust", "x/p/c", "x/p/go"];
+    shelf.exercises.extend(languages.map(entry));
     let (me, shelf) = (me(), Arc::new(shelf));
     let mut s = service(&shelf, ticking());
     assert_eq!(s.overview(&me).await.unwrap().courses.len(), 2);
@@ -270,7 +271,10 @@ async fn a_problem_in_its_languages() {
 
     let (e, _) = s.open(&me, "x/p/c").await.unwrap();
     assert_eq!(e.problem.as_ref().unwrap().languages, ["rust", "c"]);
-    assert_eq!(s.solved_in(&me, &e).await.unwrap(), ["rust"]);
+    assert_eq!(s.solved_in(&me, "x/p/c").await.unwrap(), ["rust"]);
+    s.solved(&me, "x/p/go").await.unwrap();
+    let solved = s.solved_in(&me, "x/p/c").await.unwrap();
+    assert_eq!(solved, ["rust", "go"], "also if nobody checks it now");
     assert!(s.solution(&me, "x/p/c").await.is_err());
     let (source, why) = s.solution(&me, "x/p/rust").await.unwrap();
     assert_eq!((source.as_str(), why.as_str()), ("solution", "why"));
@@ -324,5 +328,7 @@ async fn lessons_and_tasks() {
     let no = s.tick_design(&guest(), "d/lesson").await.unwrap_err();
     assert_eq!(no.to_string(), r#""d/lesson" is not a design task"#);
     s.design_example(&me, "d/task", "").await.unwrap();
+    // It was done while the tutor was away, and the page sends the tick once more.
+    s.tick_design(&me, "d/task").await.unwrap();
     assert_eq!(*heard.lock().unwrap(), ["d/lesson", "d/task"]);
 }

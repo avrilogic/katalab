@@ -218,7 +218,7 @@ impl pb::CourseService for Handler {
         let actor = actor(&ctx)?;
         let opened = self.service.open(&actor, r.id).await;
         let (e, w) = opened.map_err(to_connect)?;
-        let solved_in = self.service.solved_in(&actor, &e).await;
+        let solved_in = self.service.solved_in(&actor, r.id).await;
         let solved_in = solved_in.map_err(to_connect)?;
         let exercise = pb::Exercise {
             id: e.id,

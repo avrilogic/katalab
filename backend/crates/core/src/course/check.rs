@@ -166,9 +166,10 @@ impl Work {
     }
 
     /// Completes a task by the learner's own word, after they have compared their design with
-    /// the rubric and the example. Only when the tutor cannot review it (story 4.5).
+    /// the rubric and the example. Only when the tutor cannot review it (story 4.5); one that
+    /// is done stays done.
     pub fn tick(&mut self, can_review: bool, now: Time) -> Result<bool> {
-        if can_review {
+        if can_review && self.state() != State::Solved {
             let msg = "the tutor can review this design; submit it for a review";
             return Err(refusal(Kind::Precondition, msg));
         }
@@ -356,6 +357,7 @@ mod tests {
         }
         assert!(w.tick(false, NOON).unwrap());
         assert_eq!(w.state(), State::Solved);
+        assert!(!w.tick(true, NOON).unwrap(), "done before");
         assert_eq!(w.example(&task, "").unwrap(), task.example, "once done");
     }
 }

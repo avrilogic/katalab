@@ -164,6 +164,15 @@ fn forgets() {
     let later = noon() + seconds(120);
     l.enter(member(), Duration::ZERO, later).unwrap();
     assert_eq!(l.recent.len(), 1);
+
+    // Also of somebody who goes on and on.
+    let (mut l, me) = (line(&[1]), guest());
+    for i in 0..1000 {
+        let t = l.enter(me.clone(), Duration::ZERO, noon() + seconds(10 * i));
+        l.leave(t.unwrap().0);
+    }
+    let kept: Vec<usize> = l.recent.values().map(Vec::len).collect();
+    assert_eq!(kept, [6, 6]);
 }
 
 #[test]

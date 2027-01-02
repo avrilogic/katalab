@@ -263,13 +263,15 @@ impl Service {
         Ok((source, explanation))
     }
 
-    /// The languages in which the actor has solved a problem.
-    pub async fn solved_in(&self, actor: &Actor, e: &Exercise) -> Result<Vec<String>> {
-        let Some(p) = &e.problem else {
+    /// The languages in which the actor has solved a problem, also those that no runner
+    /// checks now.
+    pub async fn solved_in(&self, actor: &Actor, id: &str) -> Result<Vec<String>> {
+        let e = self.catalogue.exercise(id);
+        let Some(p) = e.and_then(|e| e.problem.as_ref()) else {
             return Ok(Vec::new());
         };
         let works = self.store.list(actor).await?;
-        let course = e.id.split('/').next().unwrap_or_default();
+        let course = id.split('/').next().unwrap_or_default();
         let solved = |l: &&String| {
             let work = works.get(&p.variant(course, l));
             work.is_some_and(|d| d.solved_at.is_some())

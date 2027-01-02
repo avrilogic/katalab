@@ -121,6 +121,11 @@ impl Client {
             if let Some(e) = chunk.error {
                 return Err(fault(e.message.unwrap_or_default()));
             }
+            let first = chunk.choices.and_then(|c| c.into_iter().next()).flatten();
+            let (delta, over) = first.map_or((None, None), |f| (f.delta, f.finish_reason));
+            if let Some(f) = over.filter(|f| !f.is_empty()) {
+                finish = f;
+            }
             if let Some(u) = chunk.usage {
                 let cached = u.prompt_tokens_details.and_then(|d| d.cached_tokens);
                 let cached = cached.unwrap_or(0);
@@ -131,13 +136,12 @@ impl Client {
                     ..Tokens::default()
                 };
                 ask.known = true;
+                // Some tell after every word what it was so far; that is not all of it.
+                if !finish.is_empty() {
+                    mouth.words.used(ask.used);
+                }
             }
-            let first = chunk.choices.and_then(|c| c.into_iter().next()).flatten();
-            let Some(first) = first else { continue };
-            if let Some(f) = first.finish_reason.filter(|f| !f.is_empty()) {
-                finish = f;
-            }
-            let words = first.delta.and_then(|d| d.content);
+            let words = delta.and_then(|d| d.content);
             if let Some(w) = words.filter(|w| !w.is_empty())
                 && let Err(e) = mouth.say(&w).await
             {
