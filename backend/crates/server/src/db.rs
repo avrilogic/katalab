@@ -1,5 +1,6 @@
 //! Opens the PostgreSQL pool and applies the embedded migrations.
 
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use katalab_core::kernel::{Kind, Result, refusal};
@@ -34,7 +35,13 @@ async fn connect(options: PgConnectOptions) -> Result<PgPool> {
 /// Only the adapters for PostgreSQL look inside.
 pub struct Step(pub(crate) Transaction<'static, Postgres>);
 
-static MIGRATIONS: Migrator = sqlx::migrate!();
+/// The files, built in. A program that is older than the database starts all the same: the image of
+/// the version before is the way back, and it does not know the newest files.
+static MIGRATIONS: LazyLock<Migrator> = LazyLock::new(|| {
+    let mut all = sqlx::migrate!();
+    all.set_ignore_missing(true);
+    all
+});
 
 /// The first version of this service kept its own list of what it had done. Its files are the
 /// same as the first ones here, so they count as applied. The list stays: that version finds
@@ -138,6 +145,19 @@ pub mod testdb {
             let ours = count("SELECT count(*) FROM _sqlx_migrations WHERE success").await;
             assert_eq!(ours, MIGRATIONS.iter().count().cast_signed() as i64);
             assert_eq!(count("SELECT count(*) FROM schema_migrations").await, 17);
+        })
+        .await;
+    }
+
+    /// A program starts on the database of a newer version: that is the way back.
+    #[tokio::test]
+    async fn the_way_back() {
+        with(async |pool| {
+            let newer = "INSERT INTO _sqlx_migrations \
+                 (version, description, success, checksum, execution_time) \
+                 VALUES (9999, 'of a newer version', true, ''::bytea, 0)";
+            sqlx::query(newer).execute(&pool).await.unwrap();
+            MIGRATIONS.run(&pool).await.unwrap();
         })
         .await;
     }

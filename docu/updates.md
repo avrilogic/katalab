@@ -30,6 +30,12 @@ Tell Claude Code: "fix the vulnerabilities". The skill
 change. What cannot be updated yet is written down in
 [versions.md](versions.md).
 
+## The way back
+
+Is the image of the version before. It starts on a database with newer migrations than it
+knows, so a migration only adds: new tables, new columns with a default. What takes something
+away waits for a later version, when nobody wants to go back before the first one any more.
+
 ## From the Go backend
 
 Until January 2027 the backend was written in Go. Tables, calls, cookies, settings and
