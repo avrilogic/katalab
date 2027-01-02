@@ -38,8 +38,9 @@ the connection with idp are the same, so the change is a new image and nothing e
 - **The first start takes over** what the other one had done to the database (`take_over` in
   `backend/crates/server/src/db.rs`) and then applies what is new. From then on sqlx keeps
   its own list, `_sqlx_migrations`. The old one, `schema_migrations`, stays.
-- **The way back is the last Go image.** It finds its list and its tables; what came since,
-  it does not look at.
+- **The way back is the last Go image:** `sha-9d06fac` for the app, `sha-46db701` for the
+  runner, each on its own. It finds its list and its tables; what came since, it does not look
+  at. Tried on 2027-01-02 with a copy of the real database.
 - **The runner** changes by [a command of its own](deployment.md#the-runners-machine), before
   or after: the contract between the two is the same.
 - `take_over` and the old table can go once nobody wants to go back.
